@@ -10,7 +10,7 @@ import { resolveCanonicalCategoryKey } from "../../utils/categoryCanonical";
 export const NeoCategoryGrid: React.FC<{
   categories: CategoryCardData[];
   favoriteCategory: string | null;
-}> = ({ categories }) => {
+}> = ({ categories, favoriteCategory }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { setActiveCategory } = useShop();
@@ -18,6 +18,10 @@ export const NeoCategoryGrid: React.FC<{
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isGridMode, setIsGridMode] = useState(false);
+
+  const canonicalFavorite = favoriteCategory
+    ? resolveCanonicalCategoryKey(favoriteCategory)
+    : null;
 
   const uniqueCategories = useMemo<CategoryCardData[]>(() => {
     const seen = new Set<string>();
@@ -62,16 +66,16 @@ export const NeoCategoryGrid: React.FC<{
   return (
     <section className="w-full max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8 mb-12 sm:mb-16 pt-1 relative z-20">
       {/* Editorial Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-[#E3E9E5]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-[#E5E2DC]">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#0D5C4B]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#9F1239]">
             <span>{t("home.categories.official_catalog")}</span>
-            <span aria-hidden="true" className="text-[#839497]">·</span>
-            <span className="font-mono tabular-nums text-[#5F7073]">
+            <span aria-hidden="true" className="text-[#A8A29E]">·</span>
+            <span className="font-mono tabular-nums text-[#57534E]">
               {uniqueCategories.length} {t("home.categories.departments_unit")}
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#0F1B1D] tracking-tight text-balance">
+          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#141414] tracking-tight text-balance">
             {t("home.categories.explore_by")}
           </h2>
         </div>
@@ -81,16 +85,16 @@ export const NeoCategoryGrid: React.FC<{
           <button
             type="button"
             onClick={() => setIsGridMode((prev) => !prev)}
-            className="px-4 py-2 rounded-xl border border-[#D4DFD9] hover:border-[#0D5C4B] bg-white hover:bg-[#0D5C4B] text-[#0F1B1D] hover:text-white text-xs font-semibold flex items-center gap-2 transition-colors duration-200 shadow-2xs cursor-pointer whitespace-nowrap"
+            className="group px-4 py-2 rounded-xl border border-[#E5E2DC] hover:border-[#141414] bg-white hover:bg-[#141414] text-[#141414] hover:text-white text-xs font-semibold flex items-center gap-2 transition-colors duration-200 shadow-2xs cursor-pointer whitespace-nowrap"
           >
             {isGridMode ? (
               <>
-                <GalleryHorizontal className="w-3.5 h-3.5 text-[#E59A42]" />
+                <GalleryHorizontal className="w-3.5 h-3.5 text-[#9F1239] group-hover:text-[#FDA4AF] transition-colors" />
                 <span>{t("home.categories.gallery_view")}</span>
               </>
             ) : (
               <>
-                <LayoutGrid className="w-3.5 h-3.5 text-[#0D5C4B] group-hover:text-white" />
+                <LayoutGrid className="w-3.5 h-3.5 text-[#9F1239] group-hover:text-[#FDA4AF] transition-colors" />
                 <span>
                   {t("home.categories.see_all")} ({uniqueCategories.length})
                 </span>
@@ -103,7 +107,7 @@ export const NeoCategoryGrid: React.FC<{
               <button
                 type="button"
                 onClick={() => handleManualScroll("left")}
-                className="w-9 h-9 rounded-xl border border-[#D4DFD9] hover:border-[#0D5C4B] bg-white flex items-center justify-center text-[#0F1B1D] hover:bg-[#0D5C4B] hover:text-white active:scale-95 transition-colors duration-200 shadow-2xs cursor-pointer"
+                className="w-9 h-9 rounded-xl border border-[#E5E2DC] hover:border-[#141414] bg-white flex items-center justify-center text-[#141414] hover:bg-[#141414] hover:text-white active:scale-95 transition-colors duration-200 shadow-2xs cursor-pointer"
                 aria-label={t("home.categories.prev_departments")}
               >
                 <ChevronLeft className={`w-4 h-4 ${isRTL ? "rotate-180" : ""}`} />
@@ -111,7 +115,7 @@ export const NeoCategoryGrid: React.FC<{
               <button
                 type="button"
                 onClick={() => handleManualScroll("right")}
-                className="w-9 h-9 rounded-xl border border-[#D4DFD9] hover:border-[#0D5C4B] bg-white flex items-center justify-center text-[#0F1B1D] hover:bg-[#0D5C4B] hover:text-white active:scale-95 transition-colors duration-200 shadow-2xs cursor-pointer"
+                className="w-9 h-9 rounded-xl border border-[#E5E2DC] hover:border-[#141414] bg-white flex items-center justify-center text-[#141414] hover:bg-[#141414] hover:text-white active:scale-95 transition-colors duration-200 shadow-2xs cursor-pointer"
                 aria-label={t("home.categories.next_departments")}
               >
                 <ChevronRight className={`w-4 h-4 ${isRTL ? "rotate-180" : ""}`} />
@@ -129,6 +133,7 @@ export const NeoCategoryGrid: React.FC<{
               card={card}
               index={index}
               isGridMode={true}
+              isFavorite={Boolean(canonicalFavorite && canonicalFavorite === card.key)}
               onSelect={handleSelectCategory}
             />
           ))}
@@ -146,6 +151,7 @@ export const NeoCategoryGrid: React.FC<{
                 card={card}
                 index={index}
                 isGridMode={false}
+                isFavorite={Boolean(canonicalFavorite && canonicalFavorite === card.key)}
                 onSelect={handleSelectCategory}
               />
             ))}

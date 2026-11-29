@@ -192,7 +192,7 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
         />
       </header>
 
-      {onRollback && (
+      {onRollback && isHistoryOpen && (
         <StudioHistoryModal
           isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} historyList={historyList}
           currentPublishedVersion={isPublished ? versionNumber : undefined}
@@ -202,14 +202,16 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
         />
       )}
 
-      <StudioDirectPublishModal
-        isOpen={isPublishModalOpen}
-        onClose={() => { setPublishError(null); setIsPublishModalOpen(false); }}
-        changeSummary={changeSummary} setChangeSummary={setChangeSummary}
-        isPublishing={effectivePublishing} publishError={publishError}
-        readinessReport={readinessReport} onNavigateToFix={onSelectNavMode}
-        onConfirm={() => void handleConfirmPublish()}
-      />
+      {isPublishModalOpen && (
+        <StudioDirectPublishModal
+          isOpen={isPublishModalOpen}
+          onClose={() => { setPublishError(null); setIsPublishModalOpen(false); }}
+          changeSummary={changeSummary} setChangeSummary={setChangeSummary}
+          isPublishing={effectivePublishing} publishError={publishError}
+          readinessReport={readinessReport} onNavigateToFix={onSelectNavMode}
+          onConfirm={() => void handleConfirmPublish()}
+        />
+      )}
     </>
   );
 };

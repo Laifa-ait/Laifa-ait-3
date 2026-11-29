@@ -16,9 +16,13 @@ import { CartItem } from '../../../../domains/product/product.types';
 import { Coupon, CouponDateType } from '../../../../domains/marketing/coupon.types';
 import { generateRandomAlphanumeric } from '../../../../utils/secureCrypto';
 import type { CheckoutFormData } from "../types";
+import { PlacedSubOrderSummary } from '../../../../types/splitOrder';
 
 export interface CheckoutOrderSummary {
   id: string;
+  parentOrderId?: string;
+  parcelCount?: number;
+  subOrders?: PlacedSubOrderSummary[];
   total: number;
   guestUserId: string;
   guestRecoveryToken?: string | null;
@@ -189,18 +193,44 @@ export const useCheckout = () => {
     }
   }, [formData.fullName, formData.phone, formData.wilaya, formData.daira, formData.commune, formData.address, deliveryMethod, selectedAgency, isDeliveryInfoConfirmed, confirmedSnapshot, t]);
 
+  const baseParcelShipping = useMemo(() => {
+    if (shippingRate) {
+      if (deliveryMethod === 'domicile') {
+        return shippingRate.home_delivery_fee || 600;
+      }
+      return shippingRate.desk_fee || 400;
+    }
+    return deliveryMethod === 'domicile' ? 600 : 400;
+  }, [deliveryMethod, shippingRate]);
+
   const groupedCart = useMemo(() => {
-    const groups: Record<string, { items: CartItem[], total: number, sellerName: string }> = {};
+    const groups: Record<string, { items: CartItem[]; total: number; sellerName: string; shippingFee: number; itemsCount: number }> = {};
     activeCart.forEach(item => {
       const sId = item.sellerId || "default";
       if (!groups[sId]) {
-         groups[sId] = { items: [], total: 0, sellerName: shops[sId]?.shopName || t("independent_store") || "Boutique Indépendante" };
+        const shop = shops[sId];
+        const customTariff = formData.wilaya && shop?.shippingTariffs?.[formData.wilaya] != null
+          ? Number(shop.shippingTariffs[formData.wilaya])
+          : null;
+        const parcelShipping = customTariff !== null
+          ? (deliveryMethod === 'stopdesk' ? Math.max(400, customTariff - 200) : customTariff)
+          : baseParcelShipping;
+
+        groups[sId] = {
+          items: [],
+          total: 0,
+          sellerName: shop?.shopName || item.sellerName || item.shopName || t("independent_store") || "Boutique Indépendante",
+          shippingFee: parcelShipping,
+          itemsCount: 0,
+        };
       }
+      const qty = item.quantity || 1;
       groups[sId].items.push(item);
-      groups[sId].total += (getCartItemPrice(item) * (item.quantity || 1));
+      groups[sId].total += getCartItemPrice(item) * qty;
+      groups[sId].itemsCount += qty;
     });
     return groups;
-  }, [activeCart, shops, getCartItemPrice, t]);
+  }, [activeCart, shops, getCartItemPrice, t, formData.wilaya, deliveryMethod, baseParcelShipping]);
 
   const subtotal = useMemo(() => activeCart.reduce((sum, item) => sum + (getCartItemPrice(item) * (item.quantity || 1)), 0), [activeCart, getCartItemPrice]);
 
@@ -359,14 +389,10 @@ export const useCheckout = () => {
   }, [activeCart.length, subtotal]);
 
   const totalShipping = useMemo(() => {
-    if (shippingRate) {
-      if (deliveryMethod === 'domicile') {
-        return shippingRate.home_delivery_fee || 600;
-      }
-      return shippingRate.desk_fee || 400;
-    }
-    return deliveryMethod === 'domicile' ? 600 : 400;
-  }, [deliveryMethod, shippingRate]);
+    const parcels = Object.values(groupedCart);
+    if (parcels.length === 0) return baseParcelShipping;
+    return parcels.reduce((sum, parcel) => sum + parcel.shippingFee, 0);
+  }, [groupedCart, baseParcelShipping]);
 
   const grandTotal = Math.max(0, subtotal - couponDiscount + totalShipping);
 
@@ -496,6 +522,9 @@ export const useCheckout = () => {
       
       setOrderSummary({ 
          id: data.orderId || deliveryRegId || `ORD-${generateRandomAlphanumeric(8)}`, 
+         parentOrderId: data.parentOrderId || data.orderId,
+         parcelCount: data.parcelCount || Math.max(1, data.subOrders?.length || Object.keys(groupedCart).length),
+         subOrders: data.subOrders || [],
          total: data.total || grandTotal, 
          guestUserId: data.guestUserId || (currentUser?.uid || "guest"),
          guestRecoveryToken: data.guestRecoveryToken || null,

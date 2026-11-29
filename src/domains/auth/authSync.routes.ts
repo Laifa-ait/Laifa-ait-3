@@ -51,7 +51,7 @@ authSyncRouter.post("/sync-user-claims", loginLimiter, authenticateToken, async 
       return res.json({ success: true, degraded: true, message: "Claims sync deferred (quota exceeded)" });
     }
     safeLogger.error("Error syncing claims", { err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    res.status(500).json({ error: "Erreur interne lors de la synchronisation des droits." });
   }
 });
 
@@ -165,7 +165,7 @@ authSyncRouter.post("/sync", loginLimiter, authenticateToken, async (req: Authen
       });
     }
     safeLogger.error("Error syncing user profile", { err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    res.status(500).json({ error: "Erreur interne lors de la synchronisation du profil." });
   }
 });
 

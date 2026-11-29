@@ -48,7 +48,11 @@ export function useStoreFontLoader(theme?: CustomPageTheme | null, scopeId = "st
 
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const families = extractGoogleFontFamilies(theme);
+    const families = extractGoogleFontFamilies({
+      headingFontFamily: headingFont || undefined,
+      bodyFontFamily: bodyFont || undefined,
+      fontFamily: baseFont || undefined,
+    } as CustomPageTheme);
     if (families.length === 0) return;
 
     const queryFamilies = families
@@ -72,7 +76,7 @@ export function useStoreFontLoader(theme?: CustomPageTheme | null, scopeId = "st
     if (linkEl.href !== href) {
       linkEl.href = href;
     }
-  }, [headingFont, bodyFont, baseFont, scopeId, theme]);
+  }, [headingFont, bodyFont, baseFont, scopeId]);
 }
 
 export function resolveHeadingFontStack(theme?: CustomPageTheme | null): string {
@@ -110,10 +114,10 @@ export function buildStoreThemeCssVariables(
   const priceColor = theme.priceColor || secondary;
   const headingFont = resolveHeadingFontStack(theme);
   const bodyFont = resolveBodyFontStack(theme);
-  const radiusPx = typeof theme.borderRadiusPx === "number" ? theme.borderRadiusPx : 12;
-  const spacingYPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : 28;
-  const titleSizePx = typeof theme.titleFontSizePx === "number" ? theme.titleFontSizePx : 36;
-  const bodySizePx = typeof theme.bodyFontSizePx === "number" ? theme.bodyFontSizePx : 15;
+  const radiusPx = typeof theme.borderRadiusPx === "number" ? theme.borderRadiusPx : DEFAULT_MODERN_THEME.borderRadiusPx;
+  const spacingYPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
+  const titleSizePx = typeof theme.titleFontSizePx === "number" ? theme.titleFontSizePx : DEFAULT_MODERN_THEME.titleFontSizePx;
+  const bodySizePx = typeof theme.bodyFontSizePx === "number" ? theme.bodyFontSizePx : DEFAULT_MODERN_THEME.bodyFontSizePx;
   const headingWeight = typeof theme.headingFontWeight === "number" ? String(theme.headingFontWeight) : "700";
   const lineHeight = typeof theme.lineHeight === "number" ? String(theme.lineHeight) : "1.2";
   const buttonHeightPx = typeof theme.buttonHeightPx === "number" ? `${theme.buttonHeightPx}px` : "44px";

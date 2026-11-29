@@ -20,9 +20,10 @@ gcloud storage buckets update gs://${BUCKET_NAME} --lifecycle-file=lifecycle-30-
 # }
 
 # 2. Configurer Cloud Scheduler (tous les jours à 2h du matin)
+DATABASE_ID="${FIREBASE_DATABASE_ID:-ai-studio-217f6d79-c758-4e14-845d-737228cd3915}"
 gcloud scheduler jobs create http firestore-backup \
   --schedule="0 2 * * *" \
-  --uri="https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default):exportDocuments" \
+  --uri="https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}:exportDocuments" \
   --message-body="{\"outputUriPrefix\": \"gs://${BUCKET_NAME}\"}" \
   --oauth-service-account-email="votre-service-account@${PROJECT_ID}.iam.gserviceaccount.com" \
   --headers="Content-Type=application/json" \

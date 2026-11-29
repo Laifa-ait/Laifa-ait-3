@@ -11,6 +11,7 @@ import {
   buildVehicleStudioSvgDataUri,
   configToPublicDto,
 } from "../domains/auto/ephemeralAutoPresets";
+import { resolveAutoPartPhoto } from "../domains/auto/autoAssets";
 
 export { EPHEMERAL_PRESETS, buildVehicleStudioSvgDataUri };
 
@@ -105,13 +106,12 @@ export function useEphemeralAutoStudio(): UseEphemeralAutoStudioReturn {
   const ephemeralVehicles = useMemo<VehiclePublicDetailDto[]>(() => {
     return [
       configToPublicDto(state.customConfig, 0),
-      configToPublicDto(EPHEMERAL_PRESETS[1], 1),
-      configToPublicDto(EPHEMERAL_PRESETS[2], 2),
+      ...EPHEMERAL_PRESETS.slice(1).map((preset, i) => configToPublicDto(preset, i + 1)),
     ];
   }, [state.customConfig]);
 
   const ephemeralSellerListings = useMemo<VehicleSellerPrivateDto[]>(() => {
-    return ephemeralVehicles.map((pub, idx) => ({
+    return ephemeralVehicles.slice(0, 3).map((pub, idx) => ({
       id: pub.id,
       ownerUid: "ephemeral-studio-seller",
       status: idx === 0 ? "active" : idx === 1 ? "pending_review" : "active",
@@ -136,7 +136,7 @@ export function useEphemeralAutoStudio(): UseEphemeralAutoStudioReturn {
         wilayaId: cfg.wilayaId,
         commune: cfg.commune,
         compatibilities: [{ brand: cfg.brand, model: cfg.model, yearStart: cfg.year - 2, yearEnd: cfg.year + 1, isCertified: true }],
-        images: [buildVehicleStudioSvgDataUri(cfg.brand, "Optique Full LED", cfg.year, "#E99856")],
+        images: [resolveAutoPartPhoto("optique")],
         description: "Optique d'origine testé sur banc électronique, pattes de fixation intactes, garantie 3 mois.",
         sellerId: "ephemeral-casse-pro",
         sellerName: "Casse Agréée Olmart Auto",
@@ -146,7 +146,7 @@ export function useEphemeralAutoStudio(): UseEphemeralAutoStudioReturn {
       },
       {
         id: "ephemeral-part-2",
-        title: `Kit Moteur & Distribution OEM · ${cfg.brand} ${cfg.model}`,
+        title: `Kit Distribution & Pompe à Eau OEM · ${cfg.brand} ${cfg.model}`,
         category: "moteur",
         condition: "neuf",
         priceDZD: 94000,
@@ -154,11 +154,47 @@ export function useEphemeralAutoStudio(): UseEphemeralAutoStudioReturn {
         wilayaId: 16,
         commune: "Bab Ezzouar",
         compatibilities: [{ brand: cfg.brand, model: cfg.model, yearStart: 2019, yearEnd: 2025, isCertified: true }],
-        images: [buildVehicleStudioSvgDataUri(cfg.brand, "Kit Moteur OEM", cfg.year, "#A54055")],
+        images: [resolveAutoPartPhoto("moteur")],
         description: "Pièce neuve d'origine constructeur sous scellé avec expédition 69 Wilayas.",
         sellerId: "ephemeral-pieces-pro",
         sellerName: "Comptoir Pièces Auto Algérie",
         isJunkYard: false,
+        status: "active",
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "ephemeral-part-3",
+        title: "Jeu de Disques & Plaquettes Ventilés · Volkswagen Golf 8",
+        category: "freinage",
+        condition: "neuf",
+        priceDZD: 46500,
+        isPriceNegotiable: false,
+        wilayaId: 31,
+        commune: "Es Sénia",
+        compatibilities: [{ brand: "Volkswagen", model: "Golf 8", yearStart: 2020, yearEnd: 2025, isCertified: true }],
+        images: [resolveAutoPartPhoto("freinage")],
+        description: "Kit freinage avant haute performance d'origine européenne, livraison express disponible.",
+        sellerId: "oran-pieces-oem",
+        sellerName: "Oran Pièces OEM",
+        isJunkYard: false,
+        status: "active",
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "ephemeral-part-4",
+        title: "Pare-Chocs Avant Complet · Dacia Duster Phase 2",
+        category: "carrosserie",
+        condition: "bon_etat",
+        priceDZD: 52000,
+        isPriceNegotiable: true,
+        wilayaId: 19,
+        commune: "El Eulma",
+        compatibilities: [{ brand: "Dacia", model: "Duster", yearStart: 2019, yearEnd: 2024, isCertified: true }],
+        images: [resolveAutoPartPhoto("casse_depecage")],
+        description: "Pare-chocs d'origine issu de dépeçage contrôlé, grille et fixations complètes.",
+        sellerId: "casse-setif-pro",
+        sellerName: "Casse Auto El Eulma",
+        isJunkYard: true,
         status: "active",
         createdAt: new Date().toISOString(),
       },

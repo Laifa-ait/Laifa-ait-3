@@ -110,7 +110,7 @@ productCatalogRouter.get("/api/v1/public/home-endless-grid", async (req, res) =>
       return res.json({ products: [], nextCursor: null, degraded: true });
     }
     safeLogger.error("Error in home-endless-grid", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    return res.status(500).json({ error: "Une erreur interne est survenue." });
   }
 });
 
@@ -249,9 +249,10 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
       } catch {
         safeLogger.warn("Index not found or failed for featured query. Falling back to in-memory sorting.");
+        const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
           .where("status", "==", PRODUCT_STATUSES.ACTIVE)
-          .limit(200)
+          .limit(fallbackLimit)
           .get();
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
         products.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
@@ -261,7 +262,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
       cache.set(cacheKey, responseData, 300);
       return res.json(responseData);
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("Error fetching featured products", { err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Une erreur interne est survenue." });
     }
   } else if (isPremium) {
     try {
@@ -274,9 +276,10 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
       } catch {
         safeLogger.warn("Index not found or failed for premium query. Falling back to in-memory filtering.");
+        const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
           .where("status", "==", PRODUCT_STATUSES.ACTIVE)
-          .limit(200)
+          .limit(fallbackLimit)
           .get();
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
         products = products.filter(p => (p as Product & { isPremium?: boolean }).isPremium === true).slice(parsedOffset, parsedOffset + parsedLimit);
@@ -285,7 +288,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
       cache.set(cacheKey, responseData, 300);
       return res.json(responseData);
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("Error fetching premium products", { err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Une erreur interne est survenue." });
     }
   } else if (isFlash) {
     try {
@@ -298,9 +302,10 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
       } catch {
         safeLogger.warn("Index not found or failed for flash query. Falling back to in-memory filtering.");
+        const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
           .where("status", "==", PRODUCT_STATUSES.ACTIVE)
-          .limit(200)
+          .limit(fallbackLimit)
           .get();
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
         products = products.filter(p => p.flashSaleActive === true).slice(parsedOffset, parsedOffset + parsedLimit);
@@ -309,7 +314,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
       cache.set(cacheKey, responseData, 120);
       return res.json(responseData);
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("Error fetching flash products", { err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Une erreur interne est survenue." });
     }
   } else {
     try {
@@ -323,9 +329,10 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
           .map((doc) => ({ id: doc.id, ...doc.data() } as Product))
           .filter((p) => isPubliclyVisible(p));
       } catch {
+        const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
           .where("status", "==", PRODUCT_STATUSES.ACTIVE)
-          .limit(200)
+          .limit(fallbackLimit)
           .get();
         products = snap.docs
           .map((doc) => ({ id: doc.id, ...doc.data() } as Product))
@@ -381,7 +388,8 @@ productCatalogRouter.get("/api/v1/products/shop", async (req, res) => {
       queryRef = queryRef.where("wilaya", "==", String(wilaya));
     }
 
-    const snap = await queryRef.limit(250).get();
+    const shopFetchLimit = Math.min(Math.max(parsedOffset + parsedLimit + 20, 40), 100);
+    const snap = await queryRef.limit(shopFetchLimit).get();
     let products = snap.docs.map((doc) => {
       const data = doc.data() as Product & Record<string, unknown>;
       const subSub = (data.subSubCategory || data.subsubcategory || "") as string;
@@ -427,7 +435,7 @@ productCatalogRouter.get("/api/v1/products/shop", async (req, res) => {
     return res.json(payload);
   } catch (error: unknown) {
     safeLogger.error("Shop endpoint error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    return res.status(500).json({ error: "Une erreur interne est survenue." });
   }
 });
 
@@ -530,7 +538,7 @@ productCatalogRouter.get("/api/v1/products/cross-sell", async (req, res) => {
     return res.json(payload);
   } catch (error: unknown) {
     safeLogger.error("Cross-sell error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    return res.status(500).json({ error: "Une erreur interne est survenue." });
   }
 });
 
@@ -803,7 +811,8 @@ productCatalogRouter.get("/api/v1/products-by-id/:id", async (req, res) => {
     if (process.env.NODE_ENV !== "test") cache.set(productCacheKey, payload, 120);
     return res.json(payload);
   } catch (error: unknown) {
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    safeLogger.error("Product by id fetch error", { err: error instanceof Error ? error.message : String(error) });
+    return res.status(500).json({ error: "Une erreur interne est survenue." });
   }
 });
 
@@ -856,6 +865,7 @@ productCatalogRouter.get("/api/v1/products-by-id/:id/reviews", async (req, res) 
     if (process.env.NODE_ENV !== "test") cache.set(cacheKey, payload, 180);
     return res.json(payload);
   } catch (error: unknown) {
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    safeLogger.error("Product reviews fetch error", { err: error instanceof Error ? error.message : String(error) });
+    return res.status(500).json({ error: "Une erreur interne est survenue." });
   }
 });

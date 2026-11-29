@@ -3,6 +3,7 @@ import { db } from "../../../config/firebase-admin";
 import { optionalAuthenticateToken, AuthenticatedRequest } from "../../../middlewares/auth";
 import { strictLimiter } from "../../../middlewares/rateLimiters";
 import { CouponService } from "../../marketing/coupon.service";
+import { safeLogger } from "../../../utils/logger";
 
 export const couponValidationRouter = Router();
 
@@ -57,7 +58,8 @@ couponValidationRouter.post(
         eligibleSubtotal: validation.eligibleSubtotal,
       });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur validation" });
+      safeLogger.error("[CouponValidation] ❌ Erreur validation coupon", { err: error });
+      return res.status(500).json({ error: "Erreur interne lors de la validation du coupon." });
     }
   }
 );

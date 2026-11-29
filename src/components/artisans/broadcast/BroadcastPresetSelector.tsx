@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { localizeBookingPreset } from '../../../locales/artisan/bookingPresets';
 
 interface BroadcastPresetSelectorProps {
   presets: string[];
@@ -13,28 +13,28 @@ export const BroadcastPresetSelector: React.FC<BroadcastPresetSelectorProps> = (
   selectedPreset,
   onSelectPreset,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <div className="space-y-2">
-      <label className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-        {t('artisan_broadcast_presets_title', 'Sélectionnez un besoin fréquent (en 1 clic) :')}
+      <label className="text-xs font-semibold text-[var(--oa-ink)] block">
+        {t('artisan_broadcast_presets_title')}
       </label>
       <div className="flex flex-wrap gap-1.5">
         {presets.map((preset) => {
-          const isSelected = selectedPreset === preset;
+          const localizedPreset = localizeBookingPreset(preset, i18n.language);
+          const isSelected = selectedPreset === preset || selectedPreset === localizedPreset;
           return (
             <button
               key={preset}
               type="button"
-              onClick={() => onSelectPreset(preset)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+              onClick={() => onSelectPreset(localizedPreset)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 isSelected
-                  ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-2xs font-bold'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'bg-[var(--oa-ink)] text-white border-[var(--oa-ink)]'
+                  : 'bg-[var(--oa-canvas)] hover:bg-[var(--oa-surface-subtle)] text-[var(--oa-ink-secondary)] border-[var(--oa-border-strong)]'
               }`}
             >
-              {preset}
+              {localizedPreset}
             </button>
           );
         })}

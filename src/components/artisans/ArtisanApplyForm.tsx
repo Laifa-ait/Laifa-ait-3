@@ -1,48 +1,108 @@
-import React, { useState } from 'react';
-import { User, Briefcase } from 'lucide-react';
-import { ArtisanProfile, ArtisanTrade } from '../../types/artisan';
-import { WilayaCommuneSelector } from './WilayaCommuneSelector';
-import { submitArtisanApplication } from '../../services/artisan.api';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { User, Briefcase, MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { ArtisanProfile, ArtisanTrade } from "../../types/artisan";
+import { WilayaCommuneSelector } from "./WilayaCommuneSelector";
+import { submitArtisanApplication } from "../../services/artisan.api";
+import { useAuth } from "../../context/AuthContext";
+import { buildArtisanAuthUrl } from "../../utils/authRedirect";
+import { ARTISAN_UI } from "./design/artisanTheme";
+import { localizeTradeName, localizeTradeSpecialty } from "../../utils/artisanI18n";
+
+const DRAFT_STORAGE_KEY = "olmart_artisan_apply_draft";
+const DZ_PHONE_REGEX = /^(0[567][0-9]{8}|\+213[567][0-9]{8}|0[234][0-9]{7})$/;
+const INPUT_CLS =
+  "w-full h-10 px-3.5 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]";
+
+interface ApplyDraft {
+  fullName: string; professionalName: string; phone: string; whatsapp: string;
+  bio: string; tradeId: string; specialtiesList: string[]; yearsOfExp: number;
+  wilaya: string; wilayaCode: string; commune: string;
+}
 
 interface ArtisanApplyFormProps {
   trades: ArtisanTrade[];
   initialTradeId?: string;
+  returnPath?: string;
   onSuccess: (profile: ArtisanProfile) => void;
 }
 
 export const ArtisanApplyForm: React.FC<ArtisanApplyFormProps> = ({
-  trades,
-  initialTradeId,
-  onSuccess,
+  trades, initialTradeId, returnPath = "/artisans/devenir-artisan", onSuccess,
 }) => {
-  const [fullName, setFullName] = useState('');
-  const [professionalName, setProfessionalName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [bio, setBio] = useState('');
-  const [tradeId, setTradeId] = useState(initialTradeId || '');
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { currentUser, userProfile } = useAuth();
+
+  const [fullName, setFullName] = useState("");
+  const [professionalName, setProfessionalName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [bio, setBio] = useState("");
+  const [tradeId, setTradeId] = useState(initialTradeId || "");
   const [specialtiesList, setSpecialtiesList] = useState<string[]>([]);
   const [yearsOfExp, setYearsOfExp] = useState(3);
-  const [wilaya, setWilaya] = useState('Alger');
-  const [wilayaCode, setWilayaCode] = useState<string>('16');
-  const [commune, setCommune] = useState('Alger Centre');
+  const [wilaya, setWilaya] = useState("Alger");
+  const [wilayaCode, setWilayaCode] = useState<string>("16");
+  const [commune, setCommune] = useState("Alger Centre");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const selectedTrade = trades.find((t) => t.id === tradeId);
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as Partial<ApplyDraft>;
+      if (d.fullName) setFullName(d.fullName);
+      if (d.professionalName) setProfessionalName(d.professionalName);
+      if (d.phone) setPhone(d.phone);
+      if (d.whatsapp) setWhatsapp(d.whatsapp);
+      if (d.bio) setBio(d.bio);
+      if (d.tradeId) setTradeId(d.tradeId);
+      if (Array.isArray(d.specialtiesList)) setSpecialtiesList(d.specialtiesList);
+      if (d.yearsOfExp) setYearsOfExp(d.yearsOfExp);
+      if (d.wilaya) setWilaya(d.wilaya);
+      if (d.wilayaCode) setWilayaCode(d.wilayaCode);
+      if (d.commune) setCommune(d.commune);
+    } catch { /* ignore */ }
+  }, []);
 
-  const handleTogglePresetSpecialty = (spec: string) => {
-    setSpecialtiesList((prev) =>
-      prev.includes(spec) ? prev.filter((s) => s !== spec) : [...prev, spec]
-    );
-  };
+  useEffect(() => {
+    if (!fullName && (userProfile?.displayName || currentUser?.displayName)) {
+      setFullName(userProfile?.displayName || currentUser?.displayName || "");
+    }
+    if (!phone && userProfile?.phone) setPhone(userProfile.phone);
+  }, [currentUser, userProfile, fullName, phone]);
+
+  const selectedTrade = trades.find((tr) => tr.id === tradeId);
+
+  const handleToggleSpecialty = (spec: string) =>
+    setSpecialtiesList((prev) => (prev.includes(spec) ? prev.filter((s) => s !== spec) : [...prev, spec]));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-
     if (!fullName.trim() || !phone.trim() || !tradeId || !wilaya || !commune) {
-      setErrorMsg('Veuillez remplir tous les champs obligatoires (*)');
+      setErrorMsg(t("oa.apply.err_required", "Veuillez remplir tous les champs obligatoires (*)."));
+      return;
+    }
+
+    const cleanPhone = phone.replace(/[\s.-]+/g, "").trim();
+    if (!DZ_PHONE_REGEX.test(cleanPhone)) {
+      setErrorMsg(t("oa.apply.err_phone", "Format téléphone algérien requis (ex: 0550 00 00 00 ou +213550000000)."));
+      return;
+    }
+
+    if (!currentUser) {
+      try {
+        const draft: ApplyDraft = {
+          fullName, professionalName, phone, whatsapp, bio, tradeId,
+          specialtiesList, yearsOfExp, wilaya, wilayaCode, commune,
+        };
+        window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      } catch { /* ignore */ }
+      navigate(buildArtisanAuthUrl(returnPath, "signup"));
       return;
     }
 
@@ -51,11 +111,11 @@ export const ArtisanApplyForm: React.FC<ArtisanApplyFormProps> = ({
       const res = await submitArtisanApplication({
         fullName: fullName.trim(),
         professionalName: professionalName.trim() || undefined,
-        phone: phone.trim(),
-        whatsapp: whatsapp.trim() || phone.trim(),
+        phone: cleanPhone,
+        whatsapp: whatsapp.replace(/[\s.-]+/g, "").trim() || cleanPhone,
         bio: bio.trim(),
         tradeId,
-        tradeName: selectedTrade?.name || 'Artisan',
+        tradeName: selectedTrade?.name || "Artisan",
         specialties: specialtiesList,
         yearsOfExperience: Number(yearsOfExp),
         wilaya,
@@ -66,139 +126,89 @@ export const ArtisanApplyForm: React.FC<ArtisanApplyFormProps> = ({
       });
 
       if (res.success && res.data) {
+        try { window.sessionStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* ignore */ }
+        window.dispatchEvent(new Event("artisan:sessionChanged"));
         onSuccess(res.data);
       } else {
-        setErrorMsg(res.error || 'Une erreur est survenue lors de la soumission.');
+        setErrorMsg(res.error || t("oa.offer.err_send_failed", "Une erreur est survenue lors de la soumission."));
       }
-    } catch {
-      setErrorMsg('Erreur réseau ou serveur. Veuillez réessayer.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : t("oa.offer.err_network", "Erreur réseau ou serveur. Veuillez réessayer."));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-6 sm:p-10 space-y-8">
+    <form onSubmit={handleSubmit} className="p-5 sm:p-7 space-y-6">
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+        <div role="alert" className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
           {errorMsg}
         </div>
       )}
 
-      {/* Section 1: Identité */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-          <User className="w-4 h-4 text-amber-500" />
-          <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-            1. Informations Personnelles & Contacts
+      <div className="space-y-3.5">
+        <div className="flex items-center gap-2 border-b border-[var(--oa-border)] pb-2">
+          <User className="w-4 h-4 text-[var(--oa-accent)]" />
+          <h2 className="text-sm font-semibold text-[var(--oa-ink)]">
+            {t("oa.apply.sec1_identity", "1. Identité")}
           </h2>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">Nom & Prénom *</label>
-            <input
-              type="text"
-              required
-              placeholder="Ex: Karim Hadj"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
-            />
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.full_name", "Nom complet *")}</label>
+            <input type="text" required placeholder="Karim Hadj" value={fullName} onChange={(e) => setFullName(e.target.value)} className={INPUT_CLS} />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">
-              Surnom ou nom affiché (facultatif)
-            </label>
-            <input
-              type="text"
-              placeholder="Ex: Karim Plombier Alger (laisser vide si votre nom suffit)"
-              value={professionalName}
-              onChange={(e) => setProfessionalName(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
-            />
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.display_name", "Nom affiché")}</label>
+            <input type="text" placeholder={t("oa.apply.display_name_ph", "Optionnel (ex: Karim Plombier)")} value={professionalName} onChange={(e) => setProfessionalName(e.target.value)} className={INPUT_CLS} />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">Numéro de Téléphone Principal *</label>
-            <input
-              type="tel"
-              required
-              placeholder="0550 00 00 00"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
-            />
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.phone", "Téléphone *")}</label>
+            <input type="tel" required placeholder="0550 00 00 00" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${INPUT_CLS} tabular-nums`} />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">Numéro WhatsApp</label>
-            <input
-              type="tel"
-              placeholder="0550 00 00 00"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
-            />
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.whatsapp", "WhatsApp")}</label>
+            <input type="tel" placeholder="0550 00 00 00" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className={`${INPUT_CLS} tabular-nums`} />
           </div>
         </div>
       </div>
 
-      {/* Section 2: Métier & Spécialités */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-          <Briefcase className="w-4 h-4 text-amber-500" />
-          <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-            2. Métier & Compétences
-          </h2>
+      <div className="space-y-3.5">
+        <div className="flex items-center gap-2 border-b border-[var(--oa-border)] pb-2">
+          <Briefcase className="w-4 h-4 text-[var(--oa-accent)]" />
+          <h2 className="text-sm font-semibold text-[var(--oa-ink)]">{t("oa.apply.sec2_trade", "2. Métier & Savoir-faire")}</h2>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">Métier Principal *</label>
-            <select
-              required
-              value={tradeId}
-              onChange={(e) => setTradeId(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800"
-            >
-              <option value="">Sélectionnez un métier</option>
-              {trades.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.trade_label", "Métier *")}</label>
+            <select required value={tradeId} onChange={(e) => setTradeId(e.target.value)} className={`${INPUT_CLS} font-semibold`}>
+              <option value="">{t("oa.apply.choose_trade", "Choisir un métier")}</option>
+              {trades.map((tr) => <option key={tr.id} value={tr.id}>{localizeTradeName(tr.id, tr.name, i18n.language)}</option>)}
             </select>
           </div>
-
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">Années d'expérience *</label>
-            <input
-              type="number"
-              min="1"
-              max="50"
-              required
-              value={yearsOfExp}
-              onChange={(e) => setYearsOfExp(parseInt(e.target.value, 10) || 1)}
-              className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
-            />
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.exp_years", "Années d'expérience")}</label>
+            <input type="number" min="1" max="50" required value={yearsOfExp} onChange={(e) => setYearsOfExp(parseInt(e.target.value, 10) || 1)} className={`${INPUT_CLS} tabular-nums`} />
           </div>
         </div>
 
         {selectedTrade?.specialties && (
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700">Spécialités recommandées :</label>
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.apply.specialties_label", "Spécialités")}</label>
             <div className="flex flex-wrap gap-2">
               {selectedTrade.specialties.map((spec) => (
                 <button
                   type="button"
                   key={spec}
-                  onClick={() => handleTogglePresetSpecialty(spec)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  onClick={() => handleToggleSpecialty(spec)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     specialtiesList.includes(spec)
-                      ? 'bg-amber-500 text-slate-950 border-amber-600'
-                      : 'bg-slate-50 text-slate-700 border-slate-200'
+                      ? "bg-[var(--oa-ink)] text-white border-[var(--oa-ink)]"
+                      : "bg-[var(--oa-canvas)] text-[var(--oa-ink-secondary)] border-[var(--oa-border-strong)] hover:border-[var(--oa-ink)]/40"
                   }`}
                 >
-                  {spec}
+                  {localizeTradeSpecialty(spec, i18n.language)}
                 </button>
               ))}
             </div>
@@ -206,41 +216,31 @@ export const ArtisanApplyForm: React.FC<ArtisanApplyFormProps> = ({
         )}
 
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">Présentation / Biographie</label>
-          <textarea
-            rows={3}
-            placeholder="Décrivez votre parcours, vos certifications..."
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
-          />
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">{t("oa.detail.about", "Présentation")}</label>
+          <textarea rows={2} placeholder={t("oa.apply.bio_placeholder", "Votre expérience, équipements et garanties...")} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full p-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]" />
         </div>
       </div>
 
-      {/* Section 3: Wilaya & Localisation */}
-      <div className="space-y-4">
-        <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
-          3. Zone d'intervention (69 Wilayas)
-        </h2>
+      <div className="space-y-3.5">
+        <div className="flex items-center gap-2 border-b border-[var(--oa-border)] pb-2">
+          <MapPin className="w-4 h-4 text-[var(--oa-accent)]" />
+          <h2 className="text-sm font-semibold text-[var(--oa-ink)]">{t("oa.apply.sec3_zone", "3. Zone d'intervention")}</h2>
+        </div>
         <WilayaCommuneSelector
           selectedWilaya={wilaya}
           selectedCommune={commune}
-          onWilayaChange={(newWilaya: string, code: string) => {
-            setWilaya(newWilaya);
-            setWilayaCode(code);
-          }}
-          onCommuneChange={(newCommune: string) => setCommune(newCommune)}
+          onWilayaChange={(w: string, c: string) => { setWilaya(w); setWilayaCode(c); }}
+          onCommuneChange={setCommune}
         />
       </div>
 
-      {/* Submit Button */}
-      <div className="pt-4 border-t border-slate-100 flex justify-end">
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
-        >
-          {loading ? 'Soumission du dossier...' : "Soumettre ma candidature d'artisan"}
+      <div className="pt-3 border-t border-[var(--oa-border)] flex justify-end">
+        <button type="submit" disabled={loading} className={`${ARTISAN_UI.primaryBtn} w-full sm:w-auto px-7 h-11 text-xs sm:text-sm`}>
+          {loading
+            ? t("oa.apply.submitting", "Enregistrement...")
+            : currentUser
+            ? t("oa.apply.submit", "Créer mon profil artisan")
+            : t("oa.apply.continue_signup", "Continuer vers l'inscription")}
         </button>
       </div>
     </form>

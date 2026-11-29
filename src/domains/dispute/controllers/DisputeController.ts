@@ -79,7 +79,7 @@ router.get("/", authenticateToken, async (req: AuthenticatedRequest, res: Respon
     res.json({ success: true, disputes });
   } catch (error: unknown) {
     safeLogger.error("Error fetching disputes", { err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -162,8 +162,7 @@ router.get("/:disputeId/attachments/:attachmentId", authenticateToken, async (re
 
   } catch (error: unknown) {
     safeLogger.error("Dispute attachment retrieval error", { err: error instanceof Error ? error.message : String(error) });
-    const messageStr = error instanceof Error ? error.message : "Erreur serveur";
-    return res.status(500).json({ error: messageStr });
+    return res.status(500).json({ error: "Erreur interne lors de la récupération de la pièce jointe." });
   }
 });
 
@@ -207,7 +206,7 @@ router.get("/:id", authenticateToken, async (req: AuthenticatedRequest, res: Res
     res.json({ success: true, dispute, messages });
   } catch (error: unknown) {
     safeLogger.error("Error fetching dispute", { disputeId, err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -415,7 +414,7 @@ Veuillez réanalyser le dossier complet incluant la nouvelle réponse du vendeur
       return res.status(error.statusCode).json({ error: error.message });
     }
     safeLogger.error("Error posting dispute message", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -427,7 +426,7 @@ router.get("/admin/all", authenticateToken, authorizeAdmin, async (req: Authenti
     res.json({ success: true, disputes });
   } catch (error: unknown) {
     safeLogger.error("Error fetching all disputes", { err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -498,8 +497,15 @@ router.post("/admin/:id/resolve", authenticateToken, authorizeAdmin, async (req:
     
     res.json({ success: true, message: "Litige résolu avec succès. Tâche financière asynchrone créée." });
   } catch (error: unknown) {
-    safeLogger.error("Error resolving dispute", { disputeId, err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    const msg = error instanceof Error ? error.message : "";
+    if (msg.includes("introuvable")) {
+      return res.status(404).json({ error: msg });
+    }
+    if (msg.includes("déjà résolu")) {
+      return res.status(400).json({ error: msg });
+    }
+    safeLogger.error("Error resolving dispute", { disputeId, err: msg || String(error) });
+    res.status(500).json({ error: "Erreur interne lors de la résolution du litige." });
   }
 });
 

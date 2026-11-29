@@ -1,19 +1,29 @@
-import React, { Suspense } from "react";
-import { RefreshCw, BarChart3, Activity } from "lucide-react";
+import React, { Suspense, useEffect, useState } from "react";
+import { RefreshCw, Activity, Clock } from "lucide-react";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
-
-const OverviewChart = lazyWithRetry(() => import("../../components/Admin/OverviewChart"), undefined, { fallbackToNull: true });
-const TrafficChart = lazyWithRetry(() => import("../../components/Admin/TrafficChart"), undefined, { fallbackToNull: true });
-
 import { WorkspaceActions } from "../../components/Admin/WorkspaceActions";
 import { AdminManualGuide } from "../../components/Admin/AdminManualGuide";
+import { AdminPageHeader } from "../../components/ui/Admin/AdminPageHeader";
 import { useAdminOverview } from "./hooks/useAdminOverview";
-
+import { useAdminPreferences } from "../../hooks/useAdminPreferences";
 import { OverviewKpiCards } from "../../components/Admin/Overview/OverviewKpiCards";
 import { OverviewQuickActions } from "../../components/Admin/Overview/OverviewQuickActions";
 import { OverviewFunnelAnalytics } from "../../components/Admin/Overview/OverviewFunnelAnalytics";
 import { OverviewTopLists } from "../../components/Admin/Overview/OverviewTopLists";
 import { OverviewGlobalOrdersTable } from "../../components/Admin/Overview/OverviewGlobalOrdersTable";
+
+const OverviewChart = lazyWithRetry(() => import("../../components/Admin/OverviewChart"), undefined, {
+  fallbackToNull: true,
+});
+const TrafficChart = lazyWithRetry(() => import("../../components/Admin/TrafficChart"), undefined, {
+  fallbackToNull: true,
+});
+
+const DATE_RANGES: ReadonlyArray<{ key: "today" | "week" | "month"; label: string }> = [
+  { key: "today", label: "Aujourd'hui" },
+  { key: "week", label: "7 jours" },
+  { key: "month", label: "30 jours" },
+];
 
 export const Overview: React.FC = () => {
   const {
@@ -29,100 +39,192 @@ export const Overview: React.FC = () => {
     refreshAnalytics,
     debouncedRefresh,
     disputeCount,
+    dateFilter,
+    setDateFilter,
     topProducts,
     topSellers,
     wilayaStats,
     realTimeTraffic,
   } = useAdminOverview();
 
+  const { preferences } = useAdminPreferences();
+  const [lastUpdated, setLastUpdated] = useState<string>(() =>
+    new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+  );
+
+  useEffect(() => {
+    if (!loadingRefresh) {
+      setLastUpdated(
+        new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      );
+    }
+  }, [loadingRefresh]);
+
+  useEffect(() => {
+    const seconds = preferences.autoRefreshSeconds;
+    if (!seconds || seconds <= 0) return;
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        void refreshAnalytics();
+      }
+    }, seconds * 1000);
+    return () => clearInterval(timer);
+  }, [preferences.autoRefreshSeconds, refreshAnalytics]);
+
   return (
-    <div className="space-y-6 sm:space-y-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-100">
-        <div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-sans font-bold uppercase tracking-tight text-zinc-900 flex items-center gap-3">
-            <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-[#A54055] shrink-0" />
-            <span>{t("Tableau de Bord Exécutif")}</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 font-medium mt-1">
-            {t("Vue synthétique des métriques financières, de l'état des opérations et des alertes critiques.")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 self-start sm:self-auto">
-          <button
-            onClick={() => {
-              refreshAnalytics();
-              debouncedRefresh();
-            }}
-            disabled={loadingRefresh}
-            className="min-h-[44px] px-5 py-2.5 bg-[#1A1836] text-white hover:bg-[#42164B] rounded-2xl text-xs font-sans font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg transition-all cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 text-[#E99856] ${loadingRefresh ? "animate-spin" : ""}`} />
-            <span>{t("Actualiser")}</span>
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <AdminPageHeader
+        eyebrow={t("Pilotage Exécutif • 69 Wilayas")}
+        title={t("Vue d'Ensemble Marketplace")}
+        subtitle={t(
+          "Métriques financières, files de modération, trafic temps réel et suivi global des expéditions."
+        )}
+        actions={
+          <>
+            <div className="inline-flex items-center p-0.5 rounded-lg bg-[#EFF3F1] border border-[#E3E9E5]">
+              {DATE_RANGES.map((range) => (
+                <button
+                  key={range.key}
+                  type="button"
+                  onClick={() => setDateFilter(range.key)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors border-none cursor-pointer whitespace-nowrap ${
+                    dateFilter === range.key
+                      ? "bg-white text-[#0F1B1D] shadow-xs"
+                      : "bg-transparent text-[#5F7073] hover:text-[#0F1B1D]"
+                  }`}
+                >
+                  {t(range.label)}
+                </button>
+              ))}
+            </div>
 
-      <OverviewKpiCards stats={stats} disputeCount={disputeCount} />
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-[#5F7073] px-2.5 py-1.5 rounded-lg bg-white border border-[#E3E9E5] tabular-nums whitespace-nowrap">
+              <Clock className="w-3.5 h-3.5 text-[#0D5C4B]" />
+              <span>{lastUpdated}</span>
+              {preferences.autoRefreshSeconds > 0 && (
+                <span className="text-[#0D5C4B]">• {preferences.autoRefreshSeconds}s</span>
+              )}
+            </span>
 
-      <OverviewQuickActions />
+            <button
+              type="button"
+              onClick={() => {
+                void refreshAnalytics();
+                debouncedRefresh();
+              }}
+              disabled={loadingRefresh}
+              className="h-9 px-4 bg-[#0D5C4B] hover:bg-[#084236] text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50 border-none whitespace-nowrap"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingRefresh ? "animate-spin" : ""}`} />
+              <span>{t("Actualiser")}</span>
+            </button>
+          </>
+        }
+      />
 
-      <AdminManualGuide />
+      {/* 1. Executive KPI Strip */}
+      <OverviewKpiCards stats={stats} disputeCount={disputeCount} loading={loadingOrders && stats.totalOrders === 0} />
 
-      <WorkspaceActions />
+      {/* 2. Operational Queues Rail */}
+      <OverviewQuickActions stats={stats} disputeCount={disputeCount} />
 
-      <div className="bg-white rounded-2xl sm:rounded-3xl md:rounded-[3rem] p-4 sm:p-6 md:p-10 border border-zinc-100 shadow-sm space-y-4 sm:space-y-6">
-        <h3 className="text-sm sm:text-lg font-sans font-bold text-zinc-900 uppercase tracking-wide">
-          {t("Évolution des Revenus & Commandes")}
-        </h3>
-        <div className="h-[240px] sm:h-[320px] md:h-[350px] w-full">
-          <Suspense fallback={<div className="w-full h-full flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#A54055] border-t-transparent rounded-full animate-spin" /></div>}>
-            <OverviewChart data={data} />
-          </Suspense>
-        </div>
-      </div>
-
-      <OverviewFunnelAnalytics analyticsEvents={analyticsEvents} insights={insights} onRefresh={refreshAnalytics} />
-
-      <OverviewTopLists topProducts={topProducts} topSellers={topSellers} wilayaStats={wilayaStats} />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-        <div className="lg:col-span-2 bg-white rounded-2xl sm:rounded-3xl md:rounded-[3rem] p-4 sm:p-6 md:p-10 border border-zinc-100 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-zinc-50 pb-4 sm:pb-6 mb-4 sm:mb-6">
-            <h4 className="text-sm sm:text-xl font-sans font-bold flex items-center gap-3 text-zinc-900">
-              <Activity className="w-5 h-5 sm:w-7 sm:h-7 text-[#A54055] animate-pulse shrink-0" />
-              <span>{t("Graphique de Trafic & Conversions en Temps Réel")}</span>
-            </h4>
+      {/* 3. Primary Revenue & Traffic Split */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="xl:col-span-7 bg-white rounded-xl p-5 border border-[#E3E9E5] flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E3E9E5]">
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-[#0F1B1D]">
+                {t("Évolution des revenus & commissions")}
+              </h3>
+              <p className="text-xs text-[#5F7073]">
+                {t("Comparatif des ventes brutes et commissions nettes encaissées")}
+              </p>
+            </div>
           </div>
-          <div className="h-[220px] sm:h-[280px] md:h-[300px] w-full">
-            <Suspense fallback={<div className="w-full h-full flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#A54055] border-t-transparent rounded-full animate-spin" /></div>}>
-              <TrafficChart data={realTimeTraffic} t={t} />
+          <div className="h-[260px] sm:h-[300px] w-full">
+            <Suspense
+              fallback={
+                <div className="w-full h-full rounded-lg bg-[#F7F8F6] animate-pulse" />
+              }
+            >
+              <OverviewChart data={data} />
             </Suspense>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl sm:rounded-3xl md:rounded-[3rem] border border-zinc-100 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-5 sm:p-8 border-b border-zinc-50">
-            <h4 className="text-base sm:text-lg font-sans font-bold flex items-center gap-3">
-              <Activity className="w-5 h-5 text-[#E99856]" />
-              {t("Flux d'Activité")}
-            </h4>
+        <div className="xl:col-span-5 bg-white rounded-xl p-5 border border-[#E3E9E5] flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E3E9E5]">
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-[#0F1B1D] flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#0D5C4B]" />
+                <span>{t("Trafic & paniers en temps réel")}</span>
+              </h3>
+              <p className="text-xs text-[#5F7073]">
+                {t("Tranches de 15 minutes — consultations vs ajouts")}
+              </p>
+            </div>
           </div>
-          <div className="flex-1 divide-y divide-zinc-50 overflow-y-auto max-h-[340px]">
-            {recentEvents.map((e, i) => (
-              <div key={i} className="p-4 sm:p-6 hover:bg-zinc-50/50 transition-colors flex gap-3.5">
-                <div className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${(e.color || "text-zinc-400").replace("text-", "bg-")}`} />
-                <div>
-                  <p className="text-xs font-sans font-bold text-zinc-950 leading-tight">{e.label}</p>
-                  <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest mt-0.5 tabular-nums">{e.time}</p>
-                </div>
-              </div>
-            ))}
+          <div className="h-[260px] sm:h-[300px] w-full">
+            <Suspense
+              fallback={
+                <div className="w-full h-full rounded-lg bg-[#F7F8F6] animate-pulse" />
+              }
+            >
+              <TrafficChart data={realTimeTraffic} t={t} />
+            </Suspense>
           </div>
         </div>
       </div>
 
+      {/* 4. Top Performers & Recent Activity */}
+      <OverviewTopLists
+        topProducts={topProducts}
+        topSellers={topSellers}
+        wilayaStats={wilayaStats}
+      />
+
+      {/* 5. Searchable & Filterable Live Global Orders */}
       <OverviewGlobalOrdersTable globalOrders={globalOrders} loadingOrders={loadingOrders} />
+
+      {/* 6. Activity Stream + Conversion Funnel */}
+      <div className="bg-white rounded-xl border border-[#E3E9E5] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E3E9E5] bg-[#F7F8F6] flex items-center justify-between">
+          <h3 className="text-sm font-bold text-[#0F1B1D] flex items-center gap-2">
+            <Activity className="w-4 h-4 text-[#0D5C4B]" />
+            <span>{t("Flux d'activité opérationnel")}</span>
+          </h3>
+          <span className="text-xs font-mono text-[#5F7073] tabular-nums">
+            {recentEvents.length} {t("événements")}
+          </span>
+        </div>
+        <div className="divide-y divide-[#E3E9E5] max-h-[260px] overflow-y-auto">
+          {recentEvents.length === 0 ? (
+            <div className="p-6 text-center text-xs text-[#5F7073]">
+              {t("Aucune activité récente enregistrée.")}
+            </div>
+          ) : (
+            recentEvents.map((e, i) => (
+              <div key={i} className="px-4 py-3 hover:bg-[#F7F8F6]/70 transition-colors flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-[#0D5C4B] shrink-0" />
+                  <p className="text-xs font-medium text-[#0F1B1D] truncate">{e.label}</p>
+                </div>
+                <span className="text-xs font-mono text-[#5F7073] shrink-0 tabular-nums">{e.time}</span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      <OverviewFunnelAnalytics
+        analyticsEvents={analyticsEvents}
+        insights={insights}
+        onRefresh={refreshAnalytics}
+      />
+
+      {/* 7. Workspace Exports & Collapsible Internal Manual */}
+      <WorkspaceActions />
+      <AdminManualGuide />
     </div>
   );
 };
-

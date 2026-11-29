@@ -1,5 +1,5 @@
 import { Router, Response } from "express";
-import { AuthenticatedRequest, authenticateToken, authorizeAdmin } from "../../../middlewares/auth";
+import { AuthenticatedRequest, authenticateToken, authorizeAdmin, require2FA } from "../../../middlewares/auth";
 import { safeLogger } from "../../../utils/logger";
 import {
   listAllPlans,
@@ -24,7 +24,7 @@ router.get(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"], 
   }
 });
 
-router.post(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"], async (req: AuthenticatedRequest, res: Response) => {
+router.post(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const body = req.body as { id?: string; name?: string; price?: number };
@@ -37,7 +37,7 @@ router.post(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"],
   }
 });
 
-router.put(["/admin/subscriptions/plans/:id", "/api/v1/admin/subscriptions/plans/:id"], async (req: AuthenticatedRequest, res: Response) => {
+router.put(["/admin/subscriptions/plans/:id", "/api/v1/admin/subscriptions/plans/:id"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { id } = req.params;
@@ -61,7 +61,7 @@ router.get(["/admin/subscriptions/requests", "/api/v1/admin/subscriptions/reques
 });
 
 // Étape C : Envoi des instructions bancaires au vendeur
-router.post(["/admin/subscriptions/requests/:id/request-payment", "/api/v1/admin/subscriptions/requests/:id/request-payment"], async (req: AuthenticatedRequest, res: Response) => {
+router.post(["/admin/subscriptions/requests/:id/request-payment", "/api/v1/admin/subscriptions/requests/:id/request-payment"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { id } = req.params;
@@ -94,7 +94,7 @@ router.post(["/admin/subscriptions/requests/:id/request-payment", "/api/v1/admin
 });
 
 // Étape E : Confirmation de la réception des fonds sur le compte bancaire réel
-router.post(["/admin/subscriptions/requests/:id/confirm-payment", "/api/v1/admin/subscriptions/requests/:id/confirm-payment"], async (req: AuthenticatedRequest, res: Response) => {
+router.post(["/admin/subscriptions/requests/:id/confirm-payment", "/api/v1/admin/subscriptions/requests/:id/confirm-payment"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { id } = req.params;
@@ -113,7 +113,7 @@ router.post(["/admin/subscriptions/requests/:id/confirm-payment", "/api/v1/admin
 });
 
 // Étape F : Bouton explicite « Accorder l'abonnement » avec transaction ACID
-router.post(["/admin/subscriptions/requests/:id/grant", "/api/v1/admin/subscriptions/requests/:id/grant"], async (req: AuthenticatedRequest, res: Response) => {
+router.post(["/admin/subscriptions/requests/:id/grant", "/api/v1/admin/subscriptions/requests/:id/grant"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { id } = req.params;
@@ -132,7 +132,7 @@ router.post(["/admin/subscriptions/requests/:id/grant", "/api/v1/admin/subscript
   }
 });
 
-router.post(["/admin/subscriptions/requests/:id/reject", "/api/v1/admin/subscriptions/requests/:id/reject"], async (req: AuthenticatedRequest, res: Response) => {
+router.post(["/admin/subscriptions/requests/:id/reject", "/api/v1/admin/subscriptions/requests/:id/reject"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { id } = req.params;

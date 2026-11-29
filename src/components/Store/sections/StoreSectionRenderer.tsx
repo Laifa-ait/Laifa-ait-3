@@ -63,17 +63,8 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
   const activeViewport = useStorefrontViewport(previewViewport);
   const isHovered = useStudioStore((s) => Boolean(isEditable && s.hoveredSectionId === section.id));
   const isStoreSelected = useStudioStore((s) => Boolean(isEditable && s.selectedSectionId === section.id));
-  const hoverElement = useStudioStore((s) => s.hoverElement);
-  const clearHover = useStudioStore((s) => s.clearHover);
-  const selectSection = useStudioStore((s) => s.selectSection);
-  const setActiveInspectorTab = useStudioStore((s) => s.setActiveInspectorTab);
-  const triggerSectionAction = useStudioStore((s) => s.triggerSectionAction);
 
   const isKnownType = KNOWN_STUDIO_SECTION_TYPES.has(section.type);
-  if (!isKnownType && !isEditable) {
-    return null;
-  }
-
   const isExplicitlyHidden = section.isVisible === false || (section as { visible?: boolean }).visible === false;
   const settingsRecord = (section.settings || {}) as Record<string, unknown>;
   const isLocked = Boolean(settingsRecord.isLocked);
@@ -83,21 +74,21 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
   const ariaRole = typeof settingsRecord.ariaRole === "string" && settingsRecord.ariaRole.trim() ? settingsRecord.ariaRole.trim() : undefined;
   const sectionOpacity = typeof settingsRecord.sectionOpacity === "number" ? Math.min(100, Math.max(50, settingsRecord.sectionOpacity)) / 100 : 1;
 
-  const responsiveVals = resolveResponsiveSectionValues(section, theme, activeViewport);
+  const responsiveVals = React.useMemo(
+    () => resolveResponsiveSectionValues(section, theme, activeViewport),
+    [section, theme, activeViewport]
+  );
   const isConditionallyVisible = isSectionConditionallyVisible(settingsRecord, products.length);
   const isViewportHidden = responsiveVals.isHiddenOnViewport || !isConditionallyVisible;
 
-  if ((isExplicitlyHidden || isViewportHidden) && !isEditable) {
-    return null;
-  }
-
-  const effectiveTheme: CustomPageTheme = {
+  const effectiveTheme = React.useMemo<CustomPageTheme>(() => ({
     ...theme,
     titleFontSizePx: responsiveVals.titleFontSizePx,
     bodyFontSizePx: responsiveVals.bodyFontSizePx,
     spacingYPx: responsiveVals.paddingY,
-  };
-  const effectiveSection: CustomPageSection = {
+  }), [theme, responsiveVals.titleFontSizePx, responsiveVals.bodyFontSizePx, responsiveVals.paddingY]);
+
+  const effectiveSection = React.useMemo<CustomPageSection>(() => ({
     ...section,
     settings: {
       ...section.settings,
@@ -109,30 +100,34 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
       paddingY: responsiveVals.paddingY,
       paddingX: responsiveVals.paddingX,
     },
-  };
+  }), [section, responsiveVals.textAlignment, responsiveVals.columns, responsiveVals.paddingY, responsiveVals.paddingX]);
+
+  const handleSelect = React.useCallback(() => {
+    if (!isEditable) return;
+    useStudioStore.getState().selectSection(section.id);
+    onSelectSection?.(section.id);
+  }, [isEditable, section.id, onSelectSection]);
+
+  const handleSectionAction = React.useCallback((action: StudioSectionActionType, e: React.MouseEvent) => {
+    e.stopPropagation();
+    useStudioStore.getState().triggerSectionAction(section.id, action);
+  }, [section.id]);
+
+  const handleSelectInspectorTab = React.useCallback((inspectorTab: StudioInspectorTab, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const store = useStudioStore.getState();
+    store.selectSection(section.id, null);
+    store.setActiveInspectorTab(inspectorTab);
+    onSelectSection?.(section.id);
+    window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: { sectionId: section.id, tab: inspectorTab } }));
+  }, [section.id, onSelectSection]);
+
+  if ((!isKnownType || isExplicitlyHidden || isViewportHidden) && !isEditable) {
+    return null;
+  }
 
   const isSelected = Boolean(propIsSelected || isStoreSelected);
   const sectionBadgeLabel = section.title || SECTION_BADGE_LABELS[section.type] || String(section.type).replace(/_/g, " ");
-
-  const handleSelect = () => {
-    if (!isEditable) return;
-    selectSection(section.id);
-    onSelectSection?.(section.id);
-  };
-
-  const handleSectionAction = (action: StudioSectionActionType, e: React.MouseEvent) => {
-    e.stopPropagation();
-    triggerSectionAction(section.id, action);
-  };
-
-  const handleSelectInspectorTab = (inspectorTab: StudioInspectorTab, e: React.MouseEvent) => {
-    e.stopPropagation();
-    selectSection(section.id, null);
-    setActiveInspectorTab(inspectorTab);
-    onSelectSection?.(section.id);
-    window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: { sectionId: section.id, tab: inspectorTab } }));
-  };
-
   const hiddenOpacityClass = (isExplicitlyHidden || isViewportHidden) && isEditable ? "opacity-50 grayscale" : "";
   const shopifyOutlineClass = isEditable
     ? isSelected
@@ -143,29 +138,16 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
     : "";
 
   const animType = section.styles?.animation || "fade";
-  const shouldAnimate = !prefersReducedMotion && animType !== "none" && typeof IntersectionObserver !== "undefined";
+  const shouldAnimate = !isEditable && !prefersReducedMotion && animType !== "none" && typeof IntersectionObserver !== "undefined";
   const initialAnim = shouldAnimate
     ? animType === "slide-up" ? { opacity: 0, y: 18 } : animType === "zoom" ? { opacity: 0, scale: 0.97 } : { opacity: 0 }
     : false;
 
-  return (
-    <motion.div
-      id={`studio-section-${section.id}`}
-      data-studio-section-id={section.id}
-      data-section-type={section.type}
-      data-resolved-viewport={activeViewport}
-      data-anchor-id={anchorId}
-      aria-label={ariaLabel}
-      role={ariaRole}
-      style={sectionOpacity < 1 ? { opacity: sectionOpacity } : undefined}
-      initial={initialAnim}
-      whileInView={shouldAnimate ? { opacity: 1, y: 0, scale: 1 } : undefined}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: "easeOut" }}
-      onMouseEnter={isEditable ? () => hoverElement(section.id) : undefined}
-      onMouseLeave={isEditable ? () => clearHover() : undefined}
-      className={`relative group/sec transition-all ${hiddenOpacityClass} ${shopifyOutlineClass} ${safeCustomClasses}`.trim()}
-    >
+  const wrapperClassName = `relative group/sec transition-[box-shadow,opacity] duration-150 ${hiddenOpacityClass} ${shopifyOutlineClass} ${safeCustomClasses}`.trim();
+  const wrapperStyle: React.CSSProperties | undefined = sectionOpacity < 1 ? { opacity: sectionOpacity } : undefined;
+
+  const innerContent = (
+    <>
       {anchorId && <span id={anchorId} className="absolute -top-16 pointer-events-none" aria-hidden="true" />}
 
       {(section.styles?.surfaceTexture || section.styles?.ambientLighting) && (
@@ -221,6 +203,47 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
       ) : (
         <SectionContentAndTrust section={effectiveSection} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} />
       )}
+    </>
+  );
+
+  // In Studio edit mode, render a lightweight native <div> (zero Framer IntersectionObserver/animation RAM overhead)
+  if (isEditable || !shouldAnimate) {
+    return (
+      <div
+        id={`studio-section-${section.id}`}
+        data-studio-section-id={section.id}
+        data-section-type={section.type}
+        data-resolved-viewport={activeViewport}
+        data-anchor-id={anchorId}
+        aria-label={ariaLabel}
+        role={ariaRole}
+        style={wrapperStyle}
+        onMouseEnter={isEditable ? () => useStudioStore.getState().hoverElement(section.id) : undefined}
+        onMouseLeave={isEditable ? () => useStudioStore.getState().clearHover() : undefined}
+        className={wrapperClassName}
+      >
+        {innerContent}
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      id={`studio-section-${section.id}`}
+      data-studio-section-id={section.id}
+      data-section-type={section.type}
+      data-resolved-viewport={activeViewport}
+      data-anchor-id={anchorId}
+      aria-label={ariaLabel}
+      role={ariaRole}
+      style={wrapperStyle}
+      initial={initialAnim}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: "easeOut" }}
+      className={wrapperClassName}
+    >
+      {innerContent}
     </motion.div>
   );
 });

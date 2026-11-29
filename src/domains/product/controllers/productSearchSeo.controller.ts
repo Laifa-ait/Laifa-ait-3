@@ -16,7 +16,7 @@ productSearchSeoRouter.get("/api/v1/search", async (req, res) => {
     return res.json(data);
   } catch (error: unknown) {
     safeLogger.error("Search API Error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    return res.status(500).json({ error: "Erreur interne lors de la recherche." });
   }
 });
 

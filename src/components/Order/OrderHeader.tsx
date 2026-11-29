@@ -110,11 +110,18 @@ export const OrderHeader: React.FC<OrderHeaderProps> = ({ order }) => {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-              {t("Commande") || "Commande"}
+              {(order.parcelCount || 1) > 1
+                ? `${t("Colis") || "Colis"} ${order.parcelIndex || 1}/${order.parcelCount}`
+                : (t("Commande") || "Commande")}
             </h1>
             <span className="font-mono text-sm sm:text-base font-semibold text-stone-600 bg-stone-100/90 px-2 py-0.5 rounded-md border border-stone-200/80">
               #{order.id.slice(0, 10).toUpperCase()}
             </span>
+            {order.sellerName && (
+              <span className="text-xs font-semibold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200/80">
+                {t("Expédié par") || "Expédié par"} {order.sellerName}
+              </span>
+            )}
             <button
               type="button"
               onClick={handleCopyOrderId}

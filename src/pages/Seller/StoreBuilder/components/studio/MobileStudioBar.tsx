@@ -138,30 +138,34 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
         />
       </div>
 
-      <StudioMobileMenu
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-        navMode={navMode}
-        onSelectNavMode={onSelectNavMode}
-        onSaveDraft={onSaveDraft}
-        lastSaveError={lastSaveError}
-        shopName={shopName}
-      />
+      {isMobileMenuOpen && (
+        <StudioMobileMenu
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+          navMode={navMode}
+          onSelectNavMode={onSelectNavMode}
+          onSaveDraft={onSaveDraft}
+          lastSaveError={lastSaveError}
+          shopName={shopName}
+        />
+      )}
 
-      <StudioDirectPublishModal
-        isOpen={isPublishModalOpen}
-        onClose={() => {
-          setPublishError(null);
-          setIsPublishModalOpen(false);
-        }}
-        changeSummary={changeSummary}
-        setChangeSummary={setChangeSummary}
-        isPublishing={effectivePublishing}
-        publishError={publishError}
-        readinessReport={readinessReport}
-        onNavigateToFix={onSelectNavMode}
-        onConfirm={() => void handleConfirmPublish()}
-      />
+      {isPublishModalOpen && (
+        <StudioDirectPublishModal
+          isOpen={isPublishModalOpen}
+          onClose={() => {
+            setPublishError(null);
+            setIsPublishModalOpen(false);
+          }}
+          changeSummary={changeSummary}
+          setChangeSummary={setChangeSummary}
+          isPublishing={effectivePublishing}
+          publishError={publishError}
+          readinessReport={readinessReport}
+          onNavigateToFix={onSelectNavMode}
+          onConfirm={() => void handleConfirmPublish()}
+        />
+      )}
     </>
   );
 };

@@ -76,6 +76,9 @@ export default defineConfig(({mode, command}) => {
               if (id.includes('@sentry')) {
                 return 'vendor-sentry';
               }
+              if (id.includes('/motion/') || id.includes('framer-motion')) {
+                return 'vendor-motion';
+              }
             }
           }
         }

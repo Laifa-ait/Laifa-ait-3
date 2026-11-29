@@ -22,12 +22,12 @@ const SIZE_MAP: Record<string, { container: string; text: string; badge: string;
 };
 
 const GRADIENTS = [
-  "from-[#0088A8] to-[#005B73]",
-  "from-[#2563EB] to-[#1D4ED8]",
-  "from-[#059669] to-[#047857]",
-  "from-[#7C3AED] to-[#6D28D9]",
-  "from-[#DB2777] to-[#BE185D]",
-  "from-[#D97706] to-[#B45309]",
+  "from-[#9F1239] to-[#881337]",
+  "from-[#141414] to-[#2E2A27]",
+  "from-[#BE123C] to-[#9F1239]",
+  "from-[#44403C] to-[#292524]",
+  "from-[#881337] to-[#4C0519]",
+  "from-[#57534E] to-[#1C1917]",
 ];
 
 function getInitials(name?: string | null, email?: string | null): string {
@@ -131,13 +131,13 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       {showOnlineBadge && (
         <span
           className={`absolute bottom-0 right-0 ${sizeConfig.badge} rounded-full ring-2 ring-white ${
-            role === "admin"
-              ? "bg-rose-500"
+            role === "admin" || role === "superadmin"
+              ? "bg-[#9F1239]"
               : role === "seller"
-              ? "bg-indigo-500"
-              : "bg-emerald-500"
+              ? "bg-[#141414]"
+              : "bg-[#78716C]"
           }`}
-          title={role === "admin" ? "Administrateur" : role === "seller" ? "Vendeur Pro" : "En ligne"}
+          title={role === "admin" || role === "superadmin" ? "Administrateur" : role === "seller" ? "Vendeur Pro" : "En ligne"}
         />
       )}
     </div>

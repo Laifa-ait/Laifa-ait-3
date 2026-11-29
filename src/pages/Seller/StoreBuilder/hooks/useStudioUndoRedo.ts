@@ -3,17 +3,18 @@ import { CustomPageSection, CustomPageTheme } from "../../../../domains/seller/c
 import {
   areStudioValuesEqual,
   fastDeepClone,
-  loadStudioSessionHistory,
   saveStudioSessionHistory,
   StudioSessionSnapshot,
 } from "./studioBackupStorage";
+import {
+  cloneChangedSections,
+  isStructuralBoundary,
+  resolveInitialStudioHistory,
+} from "./studioUndoHelpers";
 
 const MAX_HISTORY_STEPS = 20;
 const COALESCE_WINDOW_MS = 500;
 const SESSION_SAVE_DEBOUNCE_MS = 650;
-const STRUCTURAL_ACTION_PREFIXES = [
-  "Ajout", "Suppression", "Duplication", "Réorganisation", "Application", "Restauration", "Visibilité", "Publication",
-];
 
 export type StudioHistorySnapshot = StudioSessionSnapshot;
 
@@ -21,14 +22,6 @@ export interface StudioUndoRedoOptions {
   storageKey?: string;
   initialTheme?: CustomPageTheme;
   onThemeChange?: (newTheme: CustomPageTheme) => void;
-}
-
-function isStructuralBoundary(actionLabel: string, prevSections: CustomPageSection[], nextSections: CustomPageSection[]): boolean {
-  if (prevSections.length !== nextSections.length) return true;
-  for (let i = 0; i < prevSections.length; i++) {
-    if (prevSections[i]?.id !== nextSections[i]?.id || prevSections[i]?.type !== nextSections[i]?.type) return true;
-  }
-  return STRUCTURAL_ACTION_PREFIXES.some((prefix) => actionLabel.startsWith(prefix));
 }
 
 export function useStudioUndoRedo(
@@ -39,18 +32,19 @@ export function useStudioUndoRedo(
   const storageKey = options?.storageKey;
   const onThemeChange = options?.onThemeChange;
 
-  const [past, setPast] = useState<StudioHistorySnapshot[]>(() => loadStudioSessionHistory(storageKey, MAX_HISTORY_STEPS)?.past ?? []);
-  const [present, setPresent] = useState<StudioHistorySnapshot>(() => {
-    const cached = loadStudioSessionHistory(storageKey, MAX_HISTORY_STEPS);
-    if (cached?.present && cached.present.sections.length > 0) return cached.present;
-    return {
-      sections: fastDeepClone(initialSections),
-      theme: options?.initialTheme ? fastDeepClone(options.initialTheme) : undefined,
-      actionLabel: "Initialisation",
-      timestamp: Date.now(),
-    };
-  });
-  const [future, setFuture] = useState<StudioHistorySnapshot[]>(() => loadStudioSessionHistory(storageKey, MAX_HISTORY_STEPS)?.future ?? []);
+  const initialHistoryRef = useRef<ReturnType<typeof resolveInitialStudioHistory> | null>(null);
+  if (initialHistoryRef.current === null) {
+    initialHistoryRef.current = resolveInitialStudioHistory(
+      storageKey,
+      MAX_HISTORY_STEPS,
+      initialSections,
+      options?.initialTheme
+    );
+  }
+
+  const [past, setPast] = useState<StudioHistorySnapshot[]>(() => initialHistoryRef.current!.past);
+  const [present, setPresent] = useState<StudioHistorySnapshot>(() => initialHistoryRef.current!.present);
+  const [future, setFuture] = useState<StudioHistorySnapshot[]>(() => initialHistoryRef.current!.future);
 
   const presentRef = useRef<StudioHistorySnapshot>(present);
   const latestHistoryRef = useRef({ storageKey, past, present, future, dirty: false });
@@ -128,8 +122,12 @@ export function useStudioUndoRedo(
 
       const now = Date.now();
       const nextSnap: StudioHistorySnapshot = {
-        sections: fastDeepClone(newSections),
-        theme: resolvedTheme ? fastDeepClone(resolvedTheme) : undefined,
+        sections: sectionsChanged
+          ? cloneChangedSections(currentPresent.sections, newSections)
+          : currentPresent.sections,
+        theme: themeChanged
+          ? (resolvedTheme ? fastDeepClone(resolvedTheme) : undefined)
+          : currentPresent.theme,
         actionLabel,
         timestamp: now,
       };

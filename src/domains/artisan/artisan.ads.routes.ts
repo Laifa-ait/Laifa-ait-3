@@ -15,6 +15,7 @@ import {
   ArtisanAdStatus,
   INDIVIDUAL_ARTISAN_AD_PACKS,
 } from "../../types/artisanAds";
+import { allowAdEventByRateLimit, isValidArtisanDocId } from "./artisanValidation";
 
 export const artisanAdsRouter = Router();
 
@@ -58,11 +59,20 @@ artisanAdsRouter.post("/artisans/ads/events", async (req, res: Response) => {
       eventType?: "impression" | "click" | "lead";
     };
 
-    if (!campaignId || !["impression", "click", "lead"].includes(String(eventType))) {
+    if (
+      !isValidArtisanDocId(campaignId) ||
+      !["impression", "click", "lead"].includes(String(eventType))
+    ) {
       return res.status(400).json({ error: "Paramètres d'événement publicitaire invalides" });
     }
 
-    await ArtisanAdsService.recordEvent(campaignId, eventType as "impression" | "click" | "lead");
+    const validEvent = eventType as "impression" | "click" | "lead";
+    const clientKey = String(req.ip || req.headers["x-forwarded-for"] || "anon").split(",")[0].trim();
+    if (!allowAdEventByRateLimit(clientKey, campaignId, validEvent)) {
+      return res.json({ success: true, data: { recorded: false, deduplicated: true } });
+    }
+
+    await ArtisanAdsService.recordEvent(campaignId, validEvent);
     return res.json({ success: true, data: { recorded: true } });
   } catch (error) {
     safeLogger.warn("[artisanAdsRouter] POST /artisans/ads/events failed", {
@@ -166,6 +176,9 @@ artisanAdsRouter.put(
     try {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Utilisateur non authentifié" });
+      if (!isValidArtisanDocId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant de campagne invalide" });
+      }
 
       const result = await ArtisanAdsService.toggleOwnCampaign(uid, req.params.id);
       if (!result.success) {
@@ -241,6 +254,9 @@ artisanAdsRouter.put(
   authorizeAdmin,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
+      if (!isValidArtisanDocId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant de campagne invalide" });
+      }
       const { status } = req.body as { status?: ArtisanAdStatus };
       if (!status || !["pending_payment", "active", "paused", "ended", "rejected"].includes(status)) {
         return res.status(400).json({ error: "Statut publicitaire invalide" });

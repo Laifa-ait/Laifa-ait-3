@@ -7,9 +7,17 @@ import {
   ReportMessageSchema,
   SendMessageSchema,
 } from "../../schemas/messaging";
+import { ConversationType } from "../../types/messaging";
 import { MessagingService } from "./services/MessagingService";
 import negotiationRouter from "./negotiation.routes";
 import { safeLogger } from "../../utils/logger";
+
+const ALLOWED_CONVERSATION_TYPES = new Set<ConversationType>([
+  "REAL_ESTATE_INQUIRY",
+  "ORDER_SUPPORT",
+  "DIRECT_INQUIRY",
+  "BRICOLAGE_QUOTE",
+]);
 
 const router = Router();
 router.use(chatLimiter);
@@ -26,8 +34,13 @@ router.get("/conversations", authenticateToken, async (req: AuthenticatedRequest
     const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : undefined;
     const before = typeof req.query.before === "string" ? req.query.before : undefined;
     const isArchived = req.query.isArchived === "true";
+    const rawType = typeof req.query.type === "string" ? req.query.type.trim() : undefined;
+    const type =
+      rawType && ALLOWED_CONVERSATION_TYPES.has(rawType as ConversationType)
+        ? (rawType as ConversationType)
+        : undefined;
 
-    const result = await MessagingService.listConversations(callerUid, { limit, before, isArchived });
+    const result = await MessagingService.listConversations(callerUid, { limit, before, isArchived, type });
     return res.status(200).json({
       success: true,
       data: result.conversations,

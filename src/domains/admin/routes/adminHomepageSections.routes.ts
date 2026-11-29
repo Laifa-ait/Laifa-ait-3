@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { db, admin } from "../../../config/firebase-admin";
 import { safeLogger } from "../../../utils/logger";
 import { clearHomepageCache } from "./adminHomepageCache";
@@ -18,14 +18,14 @@ router.get("/admin/homepage/sections", authenticateToken, authorizeAdmin, async 
     safeLogger.info("[Olmart Gateway] 🚀 Loaded homepage sections", { count: sections.length });
     res.json({ success: true, data: sections });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
+    const message = err instanceof Error ? err.message : String(err);
     safeLogger.error("[Olmart Gateway] ❌ Error fetching homepage sections", { err: message });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Erreur serveur lors de la récupération des sections" });
   }
 });
 
 // POST /admin/homepage/sections
-router.post("/admin/homepage/sections", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/homepage/sections", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const data = req.body || {};
     const existingSnap = await db.collection("homepage_sections").get();
@@ -46,14 +46,14 @@ router.post("/admin/homepage/sections", authenticateToken, authorizeAdmin, async
     safeLogger.info("[Olmart Gateway] 🟢 Created homepage section", { sectionId: docRef.id });
     res.json({ success: true, data: { id: docRef.id, ...payload } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur création section";
+    const message = err instanceof Error ? err.message : String(err);
     safeLogger.error("[Olmart Gateway] ❌ Error creating homepage section", { err: message });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Erreur serveur lors de la création de la section" });
   }
 });
 
 // PUT /admin/homepage/sections/reorder
-router.put("/admin/homepage/sections/reorder", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/homepage/sections/reorder", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { items } = req.body;
     if (!Array.isArray(items)) {
@@ -75,13 +75,13 @@ router.put("/admin/homepage/sections/reorder", authenticateToken, authorizeAdmin
     safeLogger.info("[Olmart Gateway] 🔄 Sections reordered", { count: items.length });
     res.json({ success: true, message: "Ordre mis à jour" });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur réordonnancement";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error reordering homepage sections", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors du réordonnancement des sections" });
   }
 });
 
 // PUT /admin/homepage/sections/:id
-router.put("/admin/homepage/sections/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/homepage/sections/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const data = req.body || {};
@@ -97,21 +97,21 @@ router.put("/admin/homepage/sections/:id", authenticateToken, authorizeAdmin, as
 
     res.json({ success: true, data: { id, ...payload } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur mise à jour section";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error updating homepage section", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la mise à jour de la section" });
   }
 });
 
 // DELETE /admin/homepage/sections/:id
-router.delete("/admin/homepage/sections/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/admin/homepage/sections/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     await db.collection("homepage_sections").doc(id).delete();
     await clearHomepageCache();
     res.json({ success: true, data: { id } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur suppression section";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error deleting homepage section", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la suppression de la section" });
   }
 });
 
@@ -125,13 +125,13 @@ router.get("/admin/homepage/categories", async (_req: Request, res: Response) =>
     }));
     res.json({ success: true, data: categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error fetching homepage categories", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la récupération des catégories" });
   }
 });
 
 // POST /admin/homepage/categories
-router.post("/admin/homepage/categories", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/homepage/categories", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const data = req.body || {};
     const docRef = await db.collection("homepage_categories_v2").add({
@@ -142,13 +142,13 @@ router.post("/admin/homepage/categories", authenticateToken, authorizeAdmin, asy
     await clearHomepageCache();
     res.json({ success: true, data: { id: docRef.id, ...data } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur création catégorie";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error creating homepage category", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la création de la catégorie" });
   }
 });
 
 // PUT /admin/homepage/categories/:id
-router.put("/admin/homepage/categories/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/homepage/categories/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const data = req.body || {};
@@ -162,8 +162,8 @@ router.put("/admin/homepage/categories/:id", authenticateToken, authorizeAdmin, 
     await clearHomepageCache();
     res.json({ success: true, data: { id, ...data } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur modification catégorie";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error updating homepage category", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la modification de la catégorie" });
   }
 });
 

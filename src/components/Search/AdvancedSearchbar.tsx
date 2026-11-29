@@ -54,6 +54,27 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
   } = useSearchOverlayState(debouncedQuery);
 
   useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "/") {
+        const activeEl = document.activeElement;
+        const isInput =
+          activeEl &&
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            (activeEl as HTMLElement).isContentEditable);
+        if (!isInput && inputRef.current) {
+          e.preventDefault();
+          inputRef.current.focus();
+          setIsFocused(true);
+          setShowDropdown(true);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
+
+  useEffect(() => {
     if (localQuery) return;
     const interval = setInterval(() => {
       setHintIndex((prev) => (prev + 1) % ROTATING_HINTS.length);
@@ -98,7 +119,7 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
               setShowDropdown(false);
               inputRef.current?.blur();
             }}
-            className="fixed inset-0 bg-[#0F1B1D]/45 backdrop-blur-xs z-[90] transition-opacity duration-200"
+            className="fixed inset-0 bg-[#141414]/45 backdrop-blur-xs z-[90] transition-opacity duration-200"
           />,
           document.body
         )}
@@ -110,11 +131,11 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
         <div
           className={`flex items-center w-full rounded-2xl transition-all duration-200 h-11 sm:h-12 p-1.5 ${
             isOverlayActive
-              ? "bg-white border-2 border-[#0D5C4B] shadow-lg ring-4 ring-[#0D5C4B]/12"
-              : "bg-[#F4F6F4] hover:bg-white border border-[#E3E9E5] hover:border-[#C3D3CB] shadow-2xs"
+              ? "bg-white border-2 border-[#9F1239] shadow-lg ring-4 ring-[#9F1239]/12"
+              : "bg-[#F7F6F4] hover:bg-white border border-[#E5E2DC] hover:border-[#CFCAC0] shadow-2xs"
           }`}
         >
-          <div className="flex items-center justify-center shrink-0 text-[#0D5C4B] ps-3 pe-2">
+          <div className="flex items-center justify-center shrink-0 text-[#9F1239] ps-3 pe-2">
             <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
           </div>
 
@@ -147,12 +168,12 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
               }
               autoComplete="off"
               spellCheck="false"
-              className="bg-transparent border-none focus:outline-none w-full h-full px-1 font-medium text-[#0F1B1D] placeholder:text-[#5F7073]/80 text-[13px] sm:text-[14px]"
+              className="bg-transparent border-none focus:outline-none w-full h-full px-1 font-medium text-[#141414] placeholder:text-[#78716C] text-[13px] sm:text-[14px]"
             />
           </div>
 
           {isSearching ? (
-            <Loader2 className="w-4 h-4 animate-spin mx-2 text-[#0D5C4B] shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin mx-2 text-[#9F1239] shrink-0" />
           ) : localQuery ? (
             <button
               type="button"
@@ -160,7 +181,8 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
                 setLocalQuery("");
                 setResults([]);
               }}
-              className="p-1.5 rounded-full hover:bg-[#EFF3F1] text-[#5F7073] hover:text-[#0F1B1D] mx-1 cursor-pointer border-none bg-transparent"
+              aria-label={t("search.clear", "Effacer")}
+              className="p-1.5 rounded-full hover:bg-[#EFECE6] text-[#78716C] hover:text-[#141414] mx-1 cursor-pointer border-none bg-transparent"
             >
               <X className="w-4 h-4" />
             </button>
@@ -169,17 +191,17 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
           <button
             type="button"
             onClick={handleSearchSubmit}
-            className="h-full px-4 sm:px-6 bg-[#0D5C4B] hover:bg-[#084236] active:bg-[#0F1B1D] text-white font-bold text-xs sm:text-[13px] rounded-xl shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition-colors duration-200 shrink-0 cursor-pointer border-none whitespace-nowrap"
+            className="h-full px-4 sm:px-6 bg-[#141414] hover:bg-[#9F1239] active:bg-[#881337] text-white font-bold text-xs sm:text-[13px] rounded-xl shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition-colors duration-200 shrink-0 cursor-pointer border-none whitespace-nowrap"
           >
             <span>{t("nav.search_btn", "Rechercher")}</span>
           </button>
         </div>
 
         {isOverlayActive && (
-          <div className="absolute left-0 right-0 top-full mt-2 w-full md:left-1/2 md:-translate-x-1/2 md:w-[760px] lg:w-[860px] bg-white border border-[#E3E9E5] shadow-2xl z-[150] rounded-2xl md:rounded-3xl overflow-hidden max-h-[75vh] md:max-h-[80vh] overflow-y-auto">
+          <div className="absolute left-0 right-0 top-full mt-2 w-full md:left-1/2 md:-translate-x-1/2 md:w-[760px] lg:w-[860px] bg-white border border-[#E5E2DC] shadow-2xl z-[150] rounded-2xl md:rounded-3xl overflow-hidden max-h-[75vh] md:max-h-[80vh] overflow-y-auto">
             <div className="p-3.5 sm:p-5 space-y-3.5">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E3E9E5]">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#0D5C4B]">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E5E2DC]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239]">
                   {String(localQuery || "").trim()
                     ? t("search_direct_results", "Résultats directs")
                     : t("explore_catalog", "Articles recommandés")}
@@ -190,7 +212,7 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
                     setIsFocused(false);
                     setShowDropdown(false);
                   }}
-                  className="p-1 rounded-full hover:bg-[#F7F8F6] text-[#5F7073] hover:text-[#0F1B1D] cursor-pointer border-none bg-transparent shrink-0"
+                  className="p-1 rounded-full hover:bg-[#F7F6F4] text-[#78716C] hover:text-[#141414] cursor-pointer border-none bg-transparent shrink-0"
                   aria-label={t("search.close", "Fermer")}
                 >
                   <X className="w-4 h-4" />
@@ -213,16 +235,19 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
                   setLocalQuery(term);
                   setSearchQuery(term);
                   setShowDropdown(false);
+                  setIsFocused(false);
                   navigate("/shop");
                 }}
                 onClearRecent={clearRecentSearches}
                 onSelectStore={(storeId) => {
                   navigate(`/store/${storeId}`);
                   setShowDropdown(false);
+                  setIsFocused(false);
                 }}
                 onSelectProduct={(productId, name) => {
                   saveSearchTerm(name);
                   setShowDropdown(false);
+                  setIsFocused(false);
                   navigate(`/product/${productId}`);
                 }}
                 onSubmitSearch={handleSearchSubmit}

@@ -1,23 +1,24 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Send,
-  ShieldCheck,
-  MessageSquare,
-  CheckCircle2,
-  AlertCircle,
-  Lock,
-} from "lucide-react";
+import { Send, ShieldCheck, MessageSquare, CheckCircle2, AlertCircle, Lock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ArtisanOffer, formatOfferPriceLabel } from "../../../types/artisanOffers";
 import { submitOfferQuoteAndOpenChat } from "../../../services/artisanOffers.api";
 import { useAuth } from "../../../context/AuthContext";
 import { WilayaCommuneSelector } from "../WilayaCommuneSelector";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { buildArtisanAuthUrl } from "../../../utils/authRedirect";
+import { localizeArtisanError } from "../../../utils/artisanI18n";
 
 interface OfferQuotePanelProps {
   offer: ArtisanOffer;
 }
 
+const INPUT_CLASS =
+  "w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] focus:border-[var(--oa-accent)] focus:bg-[var(--oa-surface)] text-xs text-[var(--oa-ink)] outline-none transition-colors";
+
 export const OfferQuotePanel: React.FC<OfferQuotePanelProps> = ({ offer }) => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { currentUser, user } = useAuth();
 
@@ -30,6 +31,7 @@ export const OfferQuotePanel: React.FC<OfferQuotePanelProps> = ({ offer }) => {
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [chatWarning, setChatWarning] = useState<string | null>(null);
   const [createdConversationId, setCreatedConversationId] = useState<string | null>(null);
   const [quoteSent, setQuoteSent] = useState(false);
 
@@ -40,12 +42,12 @@ export const OfferQuotePanel: React.FC<OfferQuotePanelProps> = ({ offer }) => {
     setErrorMsg(null);
 
     if (!currentUser) {
-      navigate(`/auth?redirect=/artisans/offres/${offer.id}`);
+      navigate(buildArtisanAuthUrl(`/artisans/offres/${offer.id}`, "login"));
       return;
     }
 
     if (!description.trim() || !wilaya || !commune) {
-      setErrorMsg("Veuillez décrire votre besoin et préciser votre wilaya et commune.");
+      setErrorMsg(t("oa.offer.err_fill_fields", "Veuillez décrire votre besoin et préciser votre wilaya et commune."));
       return;
     }
 
@@ -57,7 +59,7 @@ export const OfferQuotePanel: React.FC<OfferQuotePanelProps> = ({ offer }) => {
         tradeId: offer.tradeId,
         offerTitle: offer.title,
         offerImageUrl: offer.coverImageUrl || offer.images[0],
-        clientName: user?.displayName || currentUser.displayName || "Demandeur Olmart",
+        clientName: user?.displayName || currentUser.displayName || t("oa.nav.client_olmart", "Client Olmart"),
         description: description.trim(),
         wilaya,
         commune,
@@ -67,103 +69,104 @@ export const OfferQuotePanel: React.FC<OfferQuotePanelProps> = ({ offer }) => {
       });
 
       if (!res.success) {
-        setErrorMsg(res.error || "Impossible d'envoyer la demande pour le moment.");
+        setErrorMsg(
+          localizeArtisanError(res.error, i18n.language) ||
+            t("oa.offer.err_send_failed", "Impossible d'envoyer la demande pour le moment.")
+        );
         return;
       }
 
       setQuoteSent(true);
-      if (res.conversationId) {
-        setCreatedConversationId(res.conversationId);
-      }
+      setChatWarning(res.chatWarning || null);
+      if (res.conversationId) setCreatedConversationId(res.conversationId);
     } catch {
-      setErrorMsg("Erreur réseau. Veuillez réessayer.");
+      setErrorMsg(t("oa.offer.err_network", "Erreur réseau. Veuillez réessayer."));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <aside className="bg-white rounded-2xl border border-slate-200 shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-5 space-y-4 lg:sticky lg:top-20">
-      <div className="border-b border-slate-100 pb-3.5 space-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          Tarification indicative
+    <aside className="bg-[var(--oa-surface)] rounded-xl border border-[var(--oa-border-strong)] p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
+      <div className="border-b border-[var(--oa-border)] pb-4 space-y-1">
+        <p className="text-xs font-medium text-[var(--oa-ink-muted)]">
+          {t("oa.offer.indicative_pricing", "Tarification indicative")}
         </p>
-        <p className="text-xl font-bold text-[#0F172A] tabular-nums">
-          {formatOfferPriceLabel(offer)}
+        <p className="text-2xl font-bold text-[var(--oa-ink)] tabular-nums">
+          {formatOfferPriceLabel(offer, i18n.language)}
         </p>
-        <p className="text-xs text-slate-500">
-          Devis gratuit et échange sécurisé via la messagerie Olma Artisans.
+        <p className="text-xs text-[var(--oa-ink-muted)]">
+          {t("oa.offer.free_quote_secure", "Devis gratuit et échange sécurisé via Olma Artisans.")}
         </p>
       </div>
 
       {quoteSent ? (
-        <div className="space-y-4 py-2">
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-            <p className="text-sm font-bold text-emerald-900 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Demande de devis envoyée</span>
+        <div className="space-y-3.5 py-1">
+          <div className="p-4 rounded-lg bg-[var(--oa-accent-tint)] border border-[var(--oa-accent)]/20 space-y-1.5">
+            <p className="text-sm font-semibold text-[var(--oa-ink)] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[var(--oa-accent)] shrink-0" />
+              <span>{t("oa.offer.request_sent", "Demande transmise")}</span>
             </p>
-            <p className="text-xs text-emerald-800 leading-relaxed">
-              {offer.artisanName} a reçu votre demande. Vous pouvez poursuivre la discussion directement dans la messagerie intégrée.
+            <p className="text-xs text-[var(--oa-ink-secondary)] leading-relaxed">
+              {offer.artisanName} {t("oa.offer.received_by", "a bien reçu votre demande. Poursuivez l'échange dans la messagerie directe.")}
             </p>
           </div>
+
+          {chatWarning && (
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>{chatWarning}</span>
+            </div>
+          )}
 
           <button
             type="button"
             onClick={() =>
-              navigate(
-                createdConversationId
-                  ? `/artisans/messages?conversationId=${encodeURIComponent(createdConversationId)}`
-                  : "/artisans/messages"
-              )
+              navigate(createdConversationId ? `/artisans/messages?conversationId=${encodeURIComponent(createdConversationId)}` : "/artisans/messages")
             }
-            className="w-full h-11 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className={`${ARTISAN_UI.primaryBtn} w-full h-11 text-xs`}
           >
             <MessageSquare className="w-4 h-4" />
-            <span>Ouvrir la messagerie avec l&apos;artisan</span>
+            <span>{t("oa.offer.open_inbox", "Ouvrir la messagerie")}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => navigate("/artisans/mes-demandes")}
-            className="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer transition-colors"
-          >
-            Voir mes demandes de devis
+          <button type="button" onClick={() => navigate("/artisans/mes-demandes")} className={`${ARTISAN_UI.secondaryBtn} w-full h-10 text-xs`}>
+            {t("oa.offer.track_quotes", "Suivre mes commandes & devis")}
           </button>
         </div>
       ) : isOwnOffer ? (
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <p className="text-xs font-semibold text-slate-700">
-            Ceci est votre propre offre de travaux.
+        <div className="p-4 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border)] space-y-3">
+          <p className="text-xs font-medium text-[var(--oa-ink-secondary)]">
+            {t("oa.offer.own_offer", "Ceci est votre propre offre publiée.")}
           </p>
           <button
             type="button"
             onClick={() => navigate("/artisans/dashboard")}
-            className="w-full h-10 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold cursor-pointer"
+            className={`${ARTISAN_UI.primaryBtn} w-full h-10 text-xs`}
           >
-            Gérer depuis mon Espace Artisan
+            {t("oa.offer.manage_in_space", "Gérer dans mon Espace Artisan")}
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-start gap-2">
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700">
-              Décrivez vos travaux *
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[var(--oa-ink)]">
+              {t("oa.offer.your_need", "Votre besoin *")}
             </label>
             <textarea
               rows={3}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ex: Surface approximative, état actuel, détails importants..."
-              className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#1E3A8A] focus:bg-white text-xs text-slate-900 outline-none transition-colors"
+              placeholder={t("oa.offer.need_placeholder", "Décrivez votre projet (surface, état actuel, précisions...)")}
+              className="w-full p-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] focus:border-[var(--oa-accent)] focus:bg-[var(--oa-surface)] text-xs text-[var(--oa-ink)] outline-none transition-colors"
             />
           </div>
 
@@ -176,64 +179,66 @@ export const OfferQuotePanel: React.FC<OfferQuotePanelProps> = ({ offer }) => {
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">Délai souhaité</label>
+              <label className="text-xs font-semibold text-[var(--oa-ink)]">
+                {t("oa.offer.delay_field", "Délai")}
+              </label>
               <select
                 value={urgency}
-                onChange={(e) =>
-                  setUrgency(e.target.value as "urgent" | "standard" | "flexible")
-                }
-                className="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+                onChange={(e) => setUrgency(e.target.value as "urgent" | "standard" | "flexible")}
+                className={INPUT_CLASS}
               >
-                <option value="urgent">Urgent (24-48h)</option>
-                <option value="standard">Cette semaine</option>
-                <option value="flexible">Flexible</option>
+                <option value="urgent">{t("oa.offer.urgency_24_48", "Urgent (24-48h)")}</option>
+                <option value="standard">{t("oa.offer.urgency_week", "Cette semaine")}</option>
+                <option value="flexible">{t("oa.offer.urgency_flexible", "Flexible")}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">Date souhaitée</label>
+              <label className="text-xs font-semibold text-[var(--oa-ink)]">
+                {t("oa.offer.preferred_date", "Date souhaitée")}
+              </label>
               <input
                 type="date"
                 value={preferredDate}
                 onChange={(e) => setPreferredDate(e.target.value)}
-                className="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700">
-              Budget estimatif (DA, facultatif)
+            <label className="text-xs font-semibold text-[var(--oa-ink)]">
+              {t("oa.offer.budget_optional", "Budget estimatif (DA, facultatif)")}
             </label>
             <input
               type="number"
               min={0}
-              placeholder="Ex: 15000"
+              placeholder={t("oa.offer.budget_example", "Ex : 15000")}
               value={estimatedBudget}
               onChange={(e) => setEstimatedBudget(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 tabular-nums"
+              className={`${INPUT_CLASS} tabular-nums`}
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-11 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 disabled:opacity-60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className={`${ARTISAN_UI.primaryBtn} w-full h-11 text-xs disabled:opacity-60`}
           >
             {!currentUser ? <Lock className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
             <span>
               {submitting
-                ? "Envoi et ouverture de la discussion..."
+                ? t("oa.offer.sending", "Envoi en cours...")
                 : currentUser
-                ? "Demander un devis & discuter"
-                : "Se connecter pour demander un devis"}
+                ? t("oa.offer.request_and_chat", "Demander un devis & discuter")
+                : t("oa.offer.login_to_request", "Se connecter pour demander un devis")}
             </span>
           </button>
 
-          <div className="flex items-start gap-2 pt-1 text-[11px] text-slate-500">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 pt-1 text-[11px] text-[var(--oa-ink-muted)] leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-[var(--oa-accent)] shrink-0 mt-0.5" />
             <span>
-              Tous les échanges passent par la messagerie intégrée Olmart pour protéger vos coordonnées et sécuriser votre devis.
+              {t("oa.offer.protected_chat", "Échanges archivés et protégés dans la messagerie intégrée Olma Artisans.")}
             </span>
           </div>
         </form>

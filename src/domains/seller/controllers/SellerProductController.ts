@@ -5,6 +5,7 @@ import { clearProductCatalogCache } from "../../product/controllers/productCatal
 import { clearProductStoreCache } from "../../product/controllers/productStore.controller";
 import { clearProductSearchCache } from "../../../services/ProductSearchService";
 import { parseCatalogPageLimit, querySellerProductsPaginated } from "../services/sellerCatalogQuery.service";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -146,8 +147,8 @@ router.post("/api/v1/seller/products", authenticateToken, authorizeSeller, async
 
     return res.json({ id: docRef.id, success: true });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProduct] ❌ Erreur création produit", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -310,8 +311,8 @@ router.put("/api/v1/seller/products/:id", authenticateToken, authorizeSeller, as
 
     return res.json({ success: true });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProduct] ❌ Erreur mise à jour produit", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -337,8 +338,8 @@ router.get("/api/v1/seller/products", authenticateToken, authorizeSeller, async 
       limit: page.limit,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProduct] ❌ Erreur lecture catalogue vendeur", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -367,8 +368,8 @@ router.delete("/api/v1/seller/products/:id", authenticateToken, authorizeSeller,
 
     return res.json({ success: true });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProduct] ❌ Erreur suppression produit", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

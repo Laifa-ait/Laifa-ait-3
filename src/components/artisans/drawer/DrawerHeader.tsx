@@ -1,8 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { X, LogIn } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../context/AuthContext";
 import { ArtisanProfile } from "../../../types/artisan";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { OlmaArtisanBrandMark } from "../shell/OlmaArtisanBrandMark";
+import { buildArtisanAuthUrl } from "../../../utils/authRedirect";
+import { localizeTradeName } from "../../../utils/artisanI18n";
 
 interface DrawerHeaderProps {
   onClose: () => void;
@@ -13,28 +18,25 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onClose,
   artisanProfile,
 }) => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user, currentUser } = useAuth();
-  const displayName = user?.displayName || currentUser?.displayName || "Client Olmart";
+  const displayName =
+    user?.displayName ||
+    currentUser?.displayName ||
+    t("oa.nav.client_olmart", "Client Olmart");
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="px-5 pt-5 pb-4 bg-white border-b border-slate-200 shrink-0 space-y-4">
+    <div className="px-5 pt-5 pb-4 bg-[var(--oa-surface)] border-b border-[var(--oa-border)] shrink-0 space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-xl font-extrabold tracking-tight text-[#0F172A] font-['Playfair_Display',serif]">
-            OLMA
-          </span>
-          <span className="text-[11px] font-bold tracking-widest uppercase text-slate-500">
-            ARTISANS
-          </span>
-        </div>
+        <OlmaArtisanBrandMark tone="light" />
 
         <button
           type="button"
           onClick={onClose}
-          className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-[#0F172A] flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Fermer le menu"
+          className="w-8 h-8 rounded-lg hover:bg-[var(--oa-surface-subtle)] text-[var(--oa-ink-muted)] hover:text-[var(--oa-ink)] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label={t("oa.nav.close_menu", "Fermer le menu")}
         >
           <X className="w-4 h-4" />
         </button>
@@ -45,17 +47,23 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           type="button"
           onClick={() => {
             onClose();
-            navigate("/dashboard/buyer?tab=profile");
+            navigate(artisanProfile ? "/artisans/dashboard" : "/artisans/mes-demandes");
           }}
-          className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/90 border border-slate-200/80 flex items-center gap-3 text-left transition-colors cursor-pointer"
+          className="w-full p-2.5 rounded-lg bg-[var(--oa-canvas)] hover:bg-[var(--oa-surface-subtle)] border border-[var(--oa-border)] flex items-center gap-3 text-start transition-colors cursor-pointer"
         >
-          <div className="w-9 h-9 rounded-full bg-[#1E3A8A] text-white font-semibold flex items-center justify-center text-xs shrink-0">
+          <div className="w-9 h-9 rounded-md bg-[#1E242B] text-[#F2A900] font-bold flex items-center justify-center text-xs shrink-0">
             {initial}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#0F172A] truncate">{displayName}</p>
-            <p className="text-[11px] text-slate-500 truncate">
-              {artisanProfile ? `Artisan · ${artisanProfile.tradeName}` : user?.email || "Mon compte"}
+            <p className="text-xs font-semibold text-[var(--oa-ink)] truncate">{displayName}</p>
+            <p className="text-[11px] text-[var(--oa-ink-muted)] truncate">
+              {artisanProfile
+                ? `${t("oa.nav.verified_artisan", "Artisan")} · ${localizeTradeName(
+                    artisanProfile.tradeId,
+                    artisanProfile.tradeName,
+                    i18n.language
+                  )}`
+                : user?.email || t("oa.nav.my_account", "Mon compte")}
             </p>
           </div>
         </button>
@@ -64,12 +72,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           type="button"
           onClick={() => {
             onClose();
-            navigate("/auth?redirect=/artisans");
+            navigate(buildArtisanAuthUrl("/artisans", "login"));
           }}
-          className="w-full h-10 px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className={`${ARTISAN_UI.primaryBtn} w-full h-10 px-3.5 text-xs`}
         >
           <LogIn className="w-4 h-4" />
-          <span>Se connecter / S&apos;inscrire</span>
+          <span>{t("oa.nav.login_signup", "Se connecter / S'inscrire")}</span>
         </button>
       )}
     </div>

@@ -1,100 +1,115 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, TrendingUp, Clock, Eye } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ArgusEstimationResult } from "../../domains/auto/auto.argus";
 import { formatPriceDZD, formatPriceMillions } from "../../domains/auto/auto.utils";
-import { BrandImageLogo } from "../../domains/auto/data/brandLogosMap";
+import { Gauge, Clock, FileCheck2, Paintbrush, PlusCircle, Search } from "lucide-react";
 
 export interface ArgusResultCardProps {
-  estimate: ArgusEstimationResult;
   brand: string;
   model: string;
   year: number;
-  onApplyToEphemeral?: () => void;
+  result: ArgusEstimationResult;
 }
 
 export const ArgusResultCard: React.FC<ArgusResultCardProps> = ({
-  estimate,
   brand,
   model,
   year,
-  onApplyToEphemeral,
+  result,
 }) => {
-  const navigate = useNavigate();
-
   return (
-    <div className="bg-gradient-to-br from-[#1A1836] via-[#42164B] to-[#622347] text-white rounded-3xl p-6 shadow-xl border border-[#A54055]/30 sticky top-24 space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <BrandImageLogo brandName={brand} className="w-6 h-6 object-contain" />
-          <span className="text-base font-extrabold text-white">{brand} {model}</span>
-        </div>
-        <span className="text-xs font-mono font-bold text-[#E99856] tabular-nums">
-          Année {year}
-        </span>
-      </div>
-
-      <div className="tabular-nums">
-        <div className="text-xs text-[#E0B4B2] font-medium mb-1">Valeur marchande estimée (Cote Argus) :</div>
-        <div className="text-2xl sm:text-3xl font-extrabold text-[#E99856] tracking-tight">
-          {formatPriceMillions(estimate.estimatedPrice)}
-        </div>
-        <div className="text-xs text-[#E0B4B2] mt-1">
-          Fourchette : <strong className="text-white">{formatPriceDZD(estimate.minPrice)}</strong> à{" "}
-          <strong className="text-white">{formatPriceDZD(estimate.maxPrice)}</strong>
-        </div>
-      </div>
-
-      <div className="space-y-2.5 pt-4 border-t border-white/10 text-xs tabular-nums">
-        <div className="flex items-center justify-between">
-          <span className="text-[#E0B4B2] flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-[#E99856]" />
-            Liquidité marché :
+    <div className="bg-white rounded-2xl border border-[#E2E5EB] overflow-hidden">
+      {/* Dark Obsidian Valuation Header */}
+      <div className="bg-[#111317] text-white p-6 sm:p-7 space-y-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F87171]">
+            <Gauge className="w-4 h-4" />
+            <span>Estimation Cote Argus Algérie</span>
           </span>
-          <span className="font-bold text-white">{estimate.liquidityLabel}</span>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-[#E0B4B2] flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#E0B4B2]" />
-            Délai de vente moyen :
+          <span className="text-xs font-bold text-neutral-400 tabular-nums">
+            {brand} {model} · {year}
           </span>
-          <span className="font-bold text-white">~{estimate.averageSellingDays} jours</span>
         </div>
 
-        <div className="pt-2 text-[11px] text-[#E0B4B2] bg-white/10 rounded-2xl p-3 space-y-1">
-          <div>• {estimate.paperImpactLabel}</div>
-          <div>• {estimate.bodyImpactLabel}</div>
+        <div className="space-y-1 tabular-nums">
+          <div className="text-xs font-semibold text-neutral-400">
+            Valeur médiane estimée sur le marché
+          </div>
+          <div className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+            {formatPriceMillions(result.estimatedPrice)}
+          </div>
+          <div className="text-sm font-semibold text-neutral-300">
+            {formatPriceDZD(result.estimatedPrice)}
+          </div>
+        </div>
+
+        {/* Min / Median / Max Range Gauge */}
+        <div className="space-y-2 pt-2">
+          <div className="h-2 w-full rounded-full bg-[#1D2129] overflow-hidden relative">
+            <div className="absolute inset-y-0 left-[12%] right-[12%] bg-gradient-to-r from-neutral-500 via-[#C81E2B] to-neutral-300 rounded-full" />
+          </div>
+          <div className="flex items-center justify-between text-xs tabular-nums">
+            <div>
+              <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Fourchette basse</span>
+              <span className="font-extrabold text-neutral-200">{formatPriceMillions(result.minPrice)}</span>
+            </div>
+            <div className="text-right">
+              <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Fourchette haute</span>
+              <span className="font-extrabold text-neutral-200">{formatPriceMillions(result.maxPrice)}</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="space-y-2.5 pt-1">
-        {onApplyToEphemeral && (
-          <button
-            type="button"
-            onClick={onApplyToEphemeral}
-            className="w-full py-3 bg-gradient-to-r from-[#E99856] to-[#d8823e] hover:brightness-105 text-[#1A1836] font-extrabold text-xs rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 border-none"
+      {/* Market Factors Breakdown */}
+      <div className="p-6 space-y-5">
+        <div className="space-y-3 divide-y divide-[#E2E5EB]">
+          <div className="flex items-start gap-3 pb-3">
+            <Clock className="w-4.5 h-4.5 text-[#C81E2B] shrink-0 mt-0.5" />
+            <div>
+              <div className="text-xs font-extrabold text-[#111317]">
+                Liquidité : {result.liquidityLabel}
+              </div>
+              <div className="text-xs text-[#5B6270] tabular-nums mt-0.5">
+                Délai moyen de vente constaté : ~{result.averageSellingDays} jours
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 pt-3 pb-3">
+            <FileCheck2 className="w-4.5 h-4.5 text-[#111317] shrink-0 mt-0.5" />
+            <div>
+              <div className="text-xs font-extrabold text-[#111317]">Impact administratif</div>
+              <div className="text-xs text-[#5B6270] mt-0.5">{result.paperImpactLabel}</div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 pt-3">
+            <Paintbrush className="w-4.5 h-4.5 text-[#111317] shrink-0 mt-0.5" />
+            <div>
+              <div className="text-xs font-extrabold text-[#111317]">Impact carrosserie</div>
+              <div className="text-xs text-[#5B6270] mt-0.5">{result.bodyImpactLabel}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Authentic Automotive Actions (Zero dev jargon) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          <Link
+            to="/auto/deposer"
+            className="h-11 px-4 rounded-xl bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors"
           >
-            <Eye className="w-4 h-4" />
-            <span>Appliquer au Modèle Éphémère & Voir Résultat</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => navigate("/auto/deposer")}
-          className="w-full py-2.5 bg-white/15 hover:bg-white/25 text-white font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 border border-white/20"
-        >
-          <span>Passer à l'Étape 03 : Déposer à ce prix</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#E99856]" />
-        </button>
-
-        <Link
-          to={`/auto/catalog?brand=${encodeURIComponent(brand)}&model=${encodeURIComponent(model)}`}
-          className="w-full py-2.5 bg-transparent hover:bg-white/10 text-[#E0B4B2] hover:text-white font-semibold text-xs rounded-xl transition-colors text-center block"
-        >
-          Voir les {brand} {model} du catalogue
-        </Link>
+            <PlusCircle className="w-4 h-4" />
+            <span>Publier à ce prix</span>
+          </Link>
+          <Link
+            to={`/auto?brand=${encodeURIComponent(brand)}`}
+            className="h-11 px-4 rounded-xl bg-[#111317] hover:bg-[#1D2129] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors"
+          >
+            <Search className="w-4 h-4" />
+            <span>Voir les {brand}</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

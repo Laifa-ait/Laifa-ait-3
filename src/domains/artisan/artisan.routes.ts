@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { artisanPublicRouter } from "./artisan.public.routes";
+import { artisanProfileRouter } from "./artisan.profile.routes";
 import { artisanUserRouter } from "./artisan.user.routes";
 import { artisanAdminRouter } from "./artisan.admin.routes";
 import { artisanBroadcastRouter } from "./artisan.broadcast.routes";
@@ -20,7 +21,10 @@ artisanRouter.use(artisanAdsRouter);
 // Mount broadcasts & job announcement endpoints
 artisanRouter.use(artisanBroadcastRouter);
 
-// Mount authenticated user & artisan endpoints
+// Mount authenticated artisan profile, services & portfolio endpoints
+artisanRouter.use(artisanProfileRouter);
+
+// Mount authenticated user quote & review endpoints
 artisanRouter.use(artisanUserRouter);
 
 // Mount administrator & moderation endpoints

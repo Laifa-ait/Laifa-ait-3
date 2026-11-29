@@ -1,7 +1,8 @@
 import { Response, Router } from "express";
 import { admin, db } from "../../../config/firebase-admin";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { AdminCouponCreateSchema, AdminCouponStatusUpdateSchema } from "../../../validators/adminValidators";
+import { safeLogger } from "../../../utils/logger";
 import { CouponService } from "../../marketing/coupon.service";
 import adminBannerRouter from "./adminBanner.routes";
 
@@ -17,11 +18,12 @@ router.get("/admin/promotions/coupons", authenticateToken, authorizeAdmin, async
     const coupons = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     res.json({ success: true, coupons });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur lecture coupons", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
-router.post("/admin/promotions/coupons", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/promotions/coupons", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const parseResult = AdminCouponCreateSchema.safeParse(req.body);
     if (!parseResult.success) {
@@ -111,11 +113,12 @@ router.post("/admin/promotions/coupons", authenticateToken, authorizeAdmin, asyn
     if (msg.includes("existe déjà")) {
       return res.status(400).json({ error: msg });
     }
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminMarketing] ❌ Erreur création coupon", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
-router.put("/admin/promotions/coupons/:id/status", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/promotions/coupons/:id/status", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const parseResult = AdminCouponStatusUpdateSchema.safeParse(req.body);
@@ -136,11 +139,12 @@ router.put("/admin/promotions/coupons/:id/status", authenticateToken, authorizeA
 
     res.json({ success: true });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur mise à jour statut coupon", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
-router.delete("/admin/promotions/coupons/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/admin/promotions/coupons/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const couponRef = db.collection("coupons").doc(id);
@@ -185,11 +189,12 @@ router.delete("/admin/promotions/coupons/:id", authenticateToken, authorizeAdmin
 
     res.json({ success: true, deleted: true });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur suppression coupon", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
-router.post("/admin/promotions/coupons/:id/click", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/promotions/coupons/:id/click", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     await db.collection("coupons").doc(id).update({
@@ -197,12 +202,13 @@ router.post("/admin/promotions/coupons/:id/click", authenticateToken, authorizeA
     });
     res.json({ success: true });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur incrément clic coupon", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
 // Newsletter & Emails
-router.post("/admin/send-newsletter", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/send-newsletter", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { subject, content, blocks, targetAudience } = req.body;
     const htmlContent =
@@ -268,7 +274,8 @@ router.post("/admin/send-newsletter", authenticateToken, authorizeAdmin, async (
 
     res.json({ success: true, count: emails.length });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur envoi newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -287,7 +294,8 @@ router.get("/admin/newsletter/stats", authenticateToken, authorizeAdmin, async (
       },
     });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur lecture stats newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -297,7 +305,8 @@ router.get("/admin/newsletter/subscribers", authenticateToken, authorizeAdmin, a
     const subscribers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     res.json({ success: true, subscribers });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur lecture abonnés newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -307,11 +316,12 @@ router.get("/admin/newsletter/campaigns", authenticateToken, authorizeAdmin, asy
     const campaigns = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     res.json({ success: true, campaigns });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur lecture campagnes newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
-router.post("/admin/newsletter/campaigns", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/newsletter/campaigns", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { name, subject, body, segment } = req.body;
     if (!name || !subject || !body) {
@@ -329,7 +339,8 @@ router.post("/admin/newsletter/campaigns", authenticateToken, authorizeAdmin, as
     const ref = await db.collection("newsletter_campaigns").add(campaignData);
     res.json({ success: true, campaign: { id: ref.id, ...campaignData } });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur création campagne newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -339,11 +350,12 @@ router.get("/admin/newsletter/settings", authenticateToken, authorizeAdmin, asyn
     const settings = doc.exists ? doc.data() : { senderName: "Olmart", senderEmail: "newsletter@olmart.dz" };
     res.json({ success: true, settings });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur lecture paramètres newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
-router.post("/admin/newsletter/settings", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/newsletter/settings", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { senderName, senderEmail, replyTo, footerText } = req.body;
     await db.collection("system_config").doc("newsletter").set(
@@ -359,7 +371,8 @@ router.post("/admin/newsletter/settings", authenticateToken, authorizeAdmin, asy
     );
     res.json({ success: true });
   } catch (err: unknown) {
-    res.status(500).json({ error: err instanceof Error ? err.message : "Erreur interne" });
+    safeLogger.error("[AdminMarketing] ❌ Erreur mise à jour paramètres newsletter", { err });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

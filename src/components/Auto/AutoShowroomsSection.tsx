@@ -1,121 +1,98 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { Star, MapPin, Car, ArrowRight, ShieldCheck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { MapPin, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { AUTO_STUDIO_IMAGES } from "../../domains/auto/autoAssets";
 
-interface ShowroomItem {
+export interface ShowroomCardItem {
   id: string;
   name: string;
   city: string;
-  rating: number;
-  reviewsCount: number;
+  wilayaId: number;
+  specialty: string;
   vehiclesCount: number;
   imageUrl: string;
 }
 
-const VERIFIED_SHOWROOMS: ShowroomItem[] = [
+const SHOWROOMS: ShowroomCardItem[] = [
   {
-    id: "oran-expert",
-    name: "Auto Expert Oran",
-    city: "Oran",
-    rating: 4.8,
-    reviewsCount: 36,
-    vehiclesCount: 1245,
-    imageUrl: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80",
+    id: "alger-hydra",
+    name: "Auto Prestige Hydra",
+    city: "Hydra, Alger",
+    wilayaId: 16,
+    specialty: "Berlines & Citadines récentes",
+    vehiclesCount: 38,
+    imageUrl: AUTO_STUDIO_IMAGES.heroShowroom,
   },
   {
-    id: "garage-prestige",
-    name: "Garage Prestige",
-    city: "Alger",
-    rating: 4.6,
-    reviewsCount: 52,
-    vehiclesCount: 892,
-    imageUrl: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=600&q=80",
+    id: "oran-motors",
+    name: "Oran Sélection Motors",
+    city: "Bir El Djir, Oran",
+    wilayaId: 31,
+    specialty: "SUV Familiaux & 4x4",
+    vehiclesCount: 29,
+    imageUrl: AUTO_STUDIO_IMAGES.tucson,
   },
   {
-    id: "sahara-motors",
-    name: "Sahara Motors",
-    city: "Constantine",
-    rating: 4.7,
-    reviewsCount: 28,
-    vehiclesCount: 670,
-    imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80",
+    id: "setif-distribution",
+    name: "Sétif Auto Distribution",
+    city: "El Eulma, Sétif",
+    wilayaId: 19,
+    specialty: "Compactes & Garanties Pro",
+    vehiclesCount: 24,
+    imageUrl: AUTO_STUDIO_IMAGES.golf8,
   },
 ];
 
 export const AutoShowroomsSection: React.FC = () => {
-  return (
-    <section className="mb-12">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <span>Showrooms vérifiés</span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              <ShieldCheck className="w-3 h-3 text-emerald-600" />
-              <span>Concessionnaires agréés</span>
-            </span>
-          </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Découvrez les concessionnaires et garages de confiance en Algérie.
-          </p>
-        </div>
+  const navigate = useNavigate();
 
-        <Link
-          to="/auto/catalog?sellerType=pro"
-          className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-[#0B1730] transition-colors"
-        >
-          <span>Voir tous</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div className="flex items-end justify-between gap-4">
+        <div className="space-y-1">
+          <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#C81E2B]">
+            Partenaires Agréés
+          </span>
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#111317]">
+            Showrooms vérifiés en Algérie
+          </h2>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-        {VERIFIED_SHOWROOMS.map((showroom) => (
-          <Link
-            key={showroom.id}
-            to={`/auto/catalog?dealer=${showroom.id}`}
-            className="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#172B4D] hover:shadow-lg transition-all overflow-hidden flex flex-col"
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {SHOWROOMS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => navigate(`/auto?wilayaId=${s.wilayaId}`)}
+            className="group text-left bg-white rounded-2xl border border-[#E2E5EB] hover:border-[#111317]/40 overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg cursor-pointer p-0"
           >
-            <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden">
+            <div className="aspect-16/10 bg-[#111317] relative overflow-hidden">
               <img
-                src={showroom.imageUrl}
-                alt={showroom.name}
-                loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                src={s.imageUrl}
+                alt={s.name}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-              <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-white">
-                <span className="text-xs font-black drop-shadow-sm">{showroom.name}</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Vérifié</span>
+              <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#111317]/80 to-transparent" />
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-bold">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#F87171]" />
+                  <span>{s.city}</span>
                 </span>
+                <span className="tabular-nums">{s.vehiclesCount} véhicules</span>
               </div>
             </div>
-
-            <div className="p-3.5 flex flex-col justify-between flex-1">
-              <div className="flex items-center justify-between text-xs text-slate-600 mb-2">
-                <span className="inline-flex items-center gap-1 font-medium">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{showroom.city}</span>
-                </span>
-                <span className="inline-flex items-center gap-1 font-bold text-amber-500">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <span>{showroom.rating}</span>
-                  <span className="text-slate-400 font-normal text-[11px]">({showroom.reviewsCount} avis)</span>
-                </span>
+            <div className="p-4 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-black text-[#111317] group-hover:text-[#C81E2B] transition-colors flex items-center gap-1.5">
+                  <span>{s.name}</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C81E2B]" />
+                </h3>
+                <p className="text-xs text-[#5B6270] mt-0.5">{s.specialty}</p>
               </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1 font-bold text-slate-800">
-                  <Car className="w-3.5 h-3.5 text-slate-500" />
-                  <span>{showroom.vehiclesCount.toLocaleString("fr-FR")} véhicules</span>
-                </span>
-                <span className="text-[11px] font-bold text-[#172B4D] group-hover:underline">
-                  Visiter le parc
-                </span>
-              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#5B6270] group-hover:text-[#111317] shrink-0" />
             </div>
-          </Link>
+          </button>
         ))}
       </div>
     </section>

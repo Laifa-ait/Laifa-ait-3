@@ -7,6 +7,12 @@ import {
   ArtisanOfferStatus,
 } from "../../../types/artisanOffers";
 import { ArtisanProfileService } from "./artisanProfile.service";
+import { isSafeMediaUrl, sanitizeMediaUrlList } from "../artisanValidation";
+import {
+  normalizeSearchText,
+  scoreOfferMatch,
+  tokenizeSearchQuery,
+} from "../artisanSearchEngine";
 
 const OFFERS_COLLECTION = "artisan_offers";
 const PUBLIC_CACHE_TTL_MS = 3 * 60 * 1000;
@@ -20,14 +26,6 @@ let publicOffersCache: OffersCacheEntry | null = null;
 
 export function invalidateArtisanOffersCache(): void {
   publicOffersCache = null;
-}
-
-function normalizeText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
 }
 
 export class ArtisanOffersService {
@@ -60,26 +58,27 @@ export class ArtisanOffersService {
       let list = [...allActive];
 
       if (filters.tradeId) {
-        const target = normalizeText(filters.tradeId);
+        const target = normalizeSearchText(filters.tradeId);
         list = list.filter(
           (o) =>
-            normalizeText(o.tradeId) === target ||
-            normalizeText(o.tradeId).includes(target) ||
-            normalizeText(o.tradeName).includes(target)
+            normalizeSearchText(o.tradeId) === target ||
+            normalizeSearchText(o.tradeId).includes(target) ||
+            normalizeSearchText(o.tradeName).includes(target)
         );
       }
 
       if (filters.wilaya) {
-        const targetWilaya = normalizeText(filters.wilaya);
-        list = list.filter((o) => normalizeText(o.wilaya).includes(targetWilaya));
+        const targetWilaya = normalizeSearchText(filters.wilaya);
+        list = list.filter((o) => normalizeSearchText(o.wilaya).includes(targetWilaya));
       }
 
       if (filters.commune) {
-        const targetCommune = normalizeText(filters.commune);
+        const targetCommune = normalizeSearchText(filters.commune);
         list = list.filter(
           (o) =>
+            !Array.isArray(o.communes) ||
             o.communes.length === 0 ||
-            o.communes.some((c) => normalizeText(c).includes(targetCommune))
+            o.communes.some((c) => normalizeSearchText(c).includes(targetCommune))
         );
       }
 
@@ -97,16 +96,17 @@ export class ArtisanOffersService {
         list = list.filter((o) => o.isAvailable);
       }
 
-      if (filters.q) {
-        const query = normalizeText(filters.q);
-        list = list.filter(
-          (o) =>
-            normalizeText(o.title).includes(query) ||
-            normalizeText(o.description).includes(query) ||
-            normalizeText(o.tradeName).includes(query) ||
-            normalizeText(o.artisanName).includes(query) ||
-            normalizeText(o.wilaya).includes(query)
-        );
+      const queryTokens = tokenizeSearchQuery(filters.q);
+      const scoreMap = new Map<string, number>();
+      if (queryTokens.length > 0) {
+        list = list.filter((offer) => {
+          const score = scoreOfferMatch(offer, queryTokens);
+          if (score > 0) {
+            scoreMap.set(offer.id, score);
+            return true;
+          }
+          return false;
+        });
       }
 
       switch (filters.sort) {
@@ -124,6 +124,10 @@ export class ArtisanOffersService {
           break;
         default:
           list.sort((a, b) => {
+            if (queryTokens.length > 0) {
+              const scoreDiff = (scoreMap.get(b.id) || 0) - (scoreMap.get(a.id) || 0);
+              if (scoreDiff !== 0) return scoreDiff;
+            }
             const boostDiff = (b.isSponsored ? 1 : 0) - (a.isSponsored ? 1 : 0);
             if (boostDiff !== 0) return boostDiff;
             return b.artisanRating - a.artisanRating || b.createdAt.localeCompare(a.createdAt);
@@ -195,8 +199,10 @@ export class ArtisanOffersService {
       return { success: false, error: "Créez d'abord votre profil artisan pour publier une offre." };
     }
 
-    const cleanImages = (payload.images || []).filter((url) => typeof url === "string" && url.trim().length > 0).slice(0, 6);
-    const coverImageUrl = payload.coverImageUrl?.trim() || cleanImages[0] || "";
+    const cleanImages = sanitizeMediaUrlList(payload.images, 6);
+    const coverImageUrl = isSafeMediaUrl(payload.coverImageUrl)
+      ? payload.coverImageUrl.trim()
+      : cleanImages[0] || "";
     const now = new Date().toISOString();
 
     let resolvedStatus: ArtisanOfferStatus = "pending_review";
@@ -266,8 +272,12 @@ export class ArtisanOffersService {
       patch.includedItems = updates.includedItems.map((i) => i.trim()).filter(Boolean).slice(0, 12);
     }
     if (updates.images !== undefined) {
-      patch.images = updates.images.filter((url) => typeof url === "string" && url.trim().length > 0).slice(0, 6);
-      patch.coverImageUrl = updates.coverImageUrl?.trim() || patch.images[0] || "";
+      patch.images = sanitizeMediaUrlList(updates.images, 6);
+      patch.coverImageUrl = isSafeMediaUrl(updates.coverImageUrl)
+        ? updates.coverImageUrl.trim()
+        : patch.images[0] || "";
+    } else if (updates.coverImageUrl !== undefined) {
+      patch.coverImageUrl = isSafeMediaUrl(updates.coverImageUrl) ? updates.coverImageUrl.trim() : "";
     }
     if (updates.pricingType !== undefined) {
       patch.pricingType = updates.pricingType;

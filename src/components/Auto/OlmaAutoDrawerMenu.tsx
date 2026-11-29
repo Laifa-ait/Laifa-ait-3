@@ -1,206 +1,149 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   X,
-  Heart,
-  CarFront,
-  LogOut,
-  LogIn,
-  LayoutGrid,
-  ChevronRight,
-  Compass,
+  Search,
+  Gauge,
   Wrench,
-  PlusCircle,
-  User,
   Scale,
+  Heart,
+  User,
+  PlusCircle,
+  Store,
+  ChevronRight,
+  Car,
 } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
 
 interface OlmaAutoDrawerMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenSwitcher: () => void;
-  onOpenBrandPicker: () => void;
+  favoritesCount: number;
 }
 
 export const OlmaAutoDrawerMenu: React.FC<OlmaAutoDrawerMenuProps> = ({
   isOpen,
   onClose,
-  onOpenSwitcher,
-  onOpenBrandPicker,
+  favoritesCount,
 }) => {
   const navigate = useNavigate();
-  const { currentUser, userProfile, logout, openAuthModal } = useAuth();
+  const location = useLocation();
 
   if (!isOpen) return null;
 
-  const displayName: string =
-    (typeof userProfile?.displayName === "string" && userProfile.displayName) ||
-    (typeof userProfile?.name === "string" && userProfile.name) ||
-    (typeof currentUser?.displayName === "string" && currentUser.displayName) ||
-    (currentUser?.email ? currentUser.email.split("@")[0] : "Visiteur Olma Auto");
-
-  const handleAuthAction = async () => {
+  const goTo = (path: string) => {
+    navigate(path);
     onClose();
-    if (currentUser) {
-      if (logout) await logout();
-    } else if (openAuthModal) {
-      openAuthModal();
-    } else {
-      navigate("/auth");
-    }
   };
 
-  const navLinks = [
-    {
-      label: "Explorer les véhicules",
-      subtitle: "Toutes les annonces en Algérie",
-      icon: Compass,
-      onClick: () => { onClose(); navigate("/auto"); },
-    },
-    {
-      label: "Rechercher par marque",
-      subtitle: "Volkswagen, Renault, Peugeot, Fiat...",
-      icon: CarFront,
-      onClick: () => { onClose(); onOpenBrandPicker(); },
-    },
-    {
-      label: "Ajouter un véhicule",
-      subtitle: "Publier votre annonce gratuitement",
-      icon: PlusCircle,
-      highlight: true,
-      onClick: () => { onClose(); navigate("/auto/deposer"); },
-    },
-    {
-      label: "Mon Dashboard Utilisateur",
-      subtitle: "Favoris, mes annonces & profil",
-      icon: User,
-      onClick: () => { onClose(); navigate("/auto/dashboard"); },
-    },
-    {
-      label: "Mes Véhicules Favoris",
-      subtitle: "Voitures enregistrées",
-      icon: Heart,
-      onClick: () => { onClose(); navigate("/auto/dashboard?tab=favorites"); },
-    },
-    {
-      label: "Pièces Détachées",
-      subtitle: "Pièces neuves & casse auto",
-      icon: Wrench,
-      onClick: () => { onClose(); navigate("/auto/pieces"); },
-    },
-    {
-      label: "Comparateur",
-      subtitle: "Comparer jusqu'à 3 voitures",
-      icon: Scale,
-      onClick: () => { onClose(); navigate("/auto/comparer"); },
-    },
+  const navItems = [
+    { label: "Explorer les véhicules", path: "/auto", icon: Search },
+    { label: "Cote Argus Algérie", path: "/auto/estimation", icon: Gauge },
+    { label: "Pièces Détachées & Casse", path: "/auto/pieces", icon: Wrench },
+    { label: "Comparateur côte à côte", path: "/auto/comparer", icon: Scale },
+    { label: "Mes favoris", path: "/auto/dashboard?tab=favorites", icon: Heart, badge: favoritesCount },
+    { label: "Mon Garage & Annonces", path: "/auto/dashboard", icon: User },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex">
       <div
-        className="fixed inset-0 bg-slate-900/55 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#111317]/60 backdrop-blur-xs"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      <aside className="relative w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 overflow-y-auto border-l border-slate-200">
-        {/* Header Utilisateur App */}
-        <div className="p-5 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-base shrink-0 shadow-xs">
-              {displayName.charAt(0).toUpperCase()}
+      <aside className="relative z-10 w-[85vw] max-w-[330px] bg-white h-full flex flex-col shadow-2xl">
+        {/* Header */}
+        <div className="px-5 py-4 bg-[#111317] text-white flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#1D2129] border border-white/10 flex items-center justify-center relative overflow-hidden">
+              <Car className="w-4 h-4 text-white" />
+              <span className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#C81E2B]" />
             </div>
-            <div className="min-w-0">
-              <div className="text-sm font-extrabold text-white truncate">{displayName}</div>
-              <Link
-                to="/auto/dashboard"
-                onClick={onClose}
-                className="text-xs text-sky-300 hover:text-white font-semibold mt-0.5 block"
-              >
-                Mon Dashboard →
-              </Link>
+            <div>
+              <span className="text-base font-black tracking-tight block leading-none">
+                OLMA<span className="text-[#C81E2B]">AUTO</span>
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-400 font-semibold">
+                Showroom Algérie
+              </span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer border-none"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-neutral-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer bg-transparent border-none"
             aria-label="Fermer le menu"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Liste des actions d'application */}
-        <div className="flex-1 p-4 space-y-2">
-          <div className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-2 mb-1">
-            Menu Application
+        {/* Navigation Links */}
+        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+          <div className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#5B6270]">
+            Navigation Automobile
           </div>
 
-          {navLinks.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
+            const isActive =
+              item.path === "/auto"
+                ? location.pathname === "/auto"
+                : location.pathname.startsWith(item.path.split("?")[0]);
+
             return (
               <button
-                key={item.label}
+                key={item.path}
                 type="button"
-                onClick={item.onClick}
-                className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all active:scale-[0.99] cursor-pointer border ${
-                  item.highlight
-                    ? "bg-blue-600 text-white border-blue-600 shadow-xs hover:bg-blue-700"
-                    : "bg-slate-50/80 hover:bg-slate-100 text-slate-900 border-slate-200/70"
+                onClick={() => goTo(item.path)}
+                className={`w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer border-none ${
+                  isActive
+                    ? "bg-[#FDF2F3] text-[#C81E2B]"
+                    : "bg-transparent text-[#111317] hover:bg-[#F6F7F9]"
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      item.highlight
-                        ? "bg-white/20 text-white"
-                        : "bg-white text-blue-600 border border-slate-200/80"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold truncate">{item.label}</div>
-                    <div className={`text-[11px] truncate ${item.highlight ? "text-blue-100" : "text-slate-500"}`}>
-                      {item.subtitle}
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight className={`w-4 h-4 shrink-0 ${item.highlight ? "text-white" : "text-slate-400"}`} />
+                <span className="flex items-center gap-3">
+                  <Icon className={`w-4.5 h-4.5 ${isActive ? "text-[#C81E2B]" : "text-[#5B6270]"}`} />
+                  <span>{item.label}</span>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="px-2 py-0.5 rounded-md bg-[#C81E2B] text-white text-[11px] font-extrabold tabular-nums">
+                      {item.badge}
+                    </span>
+                  )}
+                  <ChevronRight className="w-4 h-4 text-[#9AA1AE]" />
+                </span>
               </button>
             );
           })}
 
-          <div className="pt-3 mt-3 border-t border-slate-100">
+          <div className="pt-4 mt-4 border-t border-[#E2E5EB]">
             <button
               type="button"
-              onClick={() => { onClose(); onOpenSwitcher(); }}
-              className="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-100 hover:bg-slate-200/70 text-slate-800 text-xs font-bold transition-colors cursor-pointer border border-slate-200/70"
+              onClick={() => goTo("/auto/deposer")}
+              className="w-full py-3 px-4 rounded-xl bg-[#C81E2B] hover:bg-[#A61722] text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer border-none"
             >
-              <div className="flex items-center gap-2.5">
-                <LayoutGrid className="w-4 h-4 text-blue-600" />
-                <span>Changer d'application (Immo, Market...)</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
+              <PlusCircle className="w-4.5 h-4.5" />
+              <span>Vendre un véhicule</span>
             </button>
           </div>
         </div>
 
-        <div className="p-4 border-t border-slate-200 bg-slate-50">
+        {/* Footer Ecosystem Switch */}
+        <div className="p-4 border-t border-[#E2E5EB] bg-[#F6F7F9]">
           <button
             type="button"
-            onClick={handleAuthAction}
-            className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-extrabold transition-all cursor-pointer ${
-              currentUser
-                ? "text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200"
-                : "bg-slate-900 text-white hover:bg-slate-800 border-none"
-            }`}
+            onClick={() => goTo("/")}
+            className="w-full py-2.5 px-3 rounded-xl bg-white border border-[#E2E5EB] hover:border-[#111317] text-[#111317] text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
           >
-            {currentUser ? <LogOut className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-            <span>{currentUser ? "Se déconnecter" : "Se connecter / S'inscrire"}</span>
+            <span className="flex items-center gap-2">
+              <Store className="w-4 h-4 text-[#5B6270]" />
+              <span>Retour à Olmart Marketplace</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-[#5B6270]" />
           </button>
         </div>
       </aside>

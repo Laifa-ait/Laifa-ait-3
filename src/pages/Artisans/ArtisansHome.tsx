@@ -1,154 +1,84 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Wrench } from "lucide-react";
-import { fetchArtisanTrades } from "../../services/artisan.api";
-import { fetchPublicArtisanOffers } from "../../services/artisanOffers.api";
-import { fetchArtisanSponsoredFeed, trackArtisanAdEvent } from "../../services/artisanAds.api";
-import { fetchWithClientCache } from "../../utils/clientReadCache";
-import { saveSearchHistory } from "../../services/artisanHistory";
-import { ArtisanProfile, ArtisanTrade } from "../../types/artisan";
-import { ArtisanOffer, ArtisanOfferPricingType } from "../../types/artisanOffers";
-import { ArtisanSponsoredFeedResponse } from "../../types/artisanAds";
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { trackArtisanAdEvent } from "../../services/artisanAds.api";
+import { ArtisanProfile } from "../../types/artisan";
 import { OlmaArtisanShell } from "../../components/artisans/shell/OlmaArtisanShell";
 import { OlmaArtisanHero } from "../../components/artisans/hero/OlmaArtisanHero";
 import { ArtisanQuickTradeGrid } from "../../components/artisans/home/ArtisanQuickTradeGrid";
+import { FeaturedArtisansSection } from "../../components/artisans/home/FeaturedArtisansSection";
+import { ArtisanCraftStandards } from "../../components/artisans/home/ArtisanCraftStandards";
+import { ArtisanJoinBanner } from "../../components/artisans/home/ArtisanJoinBanner";
 import { ArtisanActiveFilterPills } from "../../components/artisans/filters/ArtisanActiveFilterPills";
-import { ArtisanFilterOptions } from "../../components/artisans/filters/OlmaArtisanFilterModal";
 import { ArtisanSponsoredLsaBlock } from "../../components/artisans/ads/ArtisanSponsoredLsaBlock";
 import { ArtisanContextualAdSlot } from "../../components/artisans/ads/ArtisanContextualAdSlot";
 import { ArtisanOffersCatalogSection } from "../../components/artisans/offers/ArtisanOffersCatalogSection";
-import {
-  OfferCatalogFilterBar,
-  OfferSortOption,
-} from "../../components/artisans/offers/OfferCatalogFilterBar";
+import { OfferCatalogFilterBar } from "../../components/artisans/offers/OfferCatalogFilterBar";
 import { QuoteRequestModal } from "../../components/artisans/QuoteRequestModal";
-
-const EMPTY_SPONSORED: ArtisanSponsoredFeedResponse = {
-  lsaArtisans: [],
-  contextualAds: [],
-  inFeedBanners: [],
-  boostedArtisanIds: {},
-};
+import { ARTISAN_UI } from "../../components/artisans/design/artisanTheme";
+import { useArtisanSeo } from "../../hooks/useArtisanSeo";
+import { useArtisansHomeData } from "../../hooks/useArtisansHomeData";
+import { localizeTradeName } from "../../utils/artisanI18n";
 
 export const ArtisansHome: React.FC = () => {
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [trades, setTrades] = useState<ArtisanTrade[]>([]);
-  const tradesRef = useRef<ArtisanTrade[]>([]);
-  const [offers, setOffers] = useState<ArtisanOffer[]>([]);
-  const [sponsoredFeed, setSponsoredFeed] =
-    useState<ArtisanSponsoredFeedResponse>(EMPTY_SPONSORED);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [pricingFilter, setPricingFilter] = useState<ArtisanOfferPricingType | "">("");
-  const [offerSort, setOfferSort] = useState<OfferSortOption>("relevance");
+  const { t, i18n } = useTranslation();
+  const [selectedArtisanForQuote, setSelectedArtisanForQuote] = useState<ArtisanProfile | null>(null);
+  const {
+    trades,
+    offers,
+    featuredArtisans,
+    sponsoredFeed,
+    loading,
+    isUpdating,
+    loadError,
+    filters,
+    setFilters,
+    pricingFilter,
+    setPricingFilter,
+    offerSort,
+    setOfferSort,
+    loadCatalogData,
+    handleTradeFilter,
+    handleRemoveFilter,
+    handleResetAllFilters,
+  } = useArtisansHomeData();
 
-  const [filters, setFilters] = useState<ArtisanFilterOptions>({
-    q: searchParams.get("q") || undefined,
-    tradeId: searchParams.get("tradeId") || searchParams.get("trade") || undefined,
-    wilaya: searchParams.get("wilaya") || undefined,
-    commune: searchParams.get("commune") || undefined,
-    availableOnly:
-      searchParams.get("available") === "true" || searchParams.get("urgency") === "true",
-    minRating: searchParams.get("rating") ? Number(searchParams.get("rating")) : undefined,
-    sort: "rating",
+  const activeTradeObj = trades.find((tr) => tr.id === filters.tradeId);
+  const activeTradeLabel = activeTradeObj
+    ? localizeTradeName(activeTradeObj.id, activeTradeObj.name, i18n.language)
+    : undefined;
+  const catalogHeading = filters.q
+    ? `${t("oa.home.results_for", "Résultats pour")} « ${filters.q} »${filters.wilaya ? ` · ${filters.wilaya}` : ""}`
+    : activeTradeLabel
+    ? `${activeTradeLabel}${filters.wilaya ? ` · ${filters.wilaya}` : ""}`
+    : filters.wilaya
+    ? `${t("oa.home.services_in", "Prestations ·")} ${filters.wilaya}`
+    : t("oa.home.services_available", "Prestations disponibles");
+
+  useArtisanSeo({
+    title: activeTradeLabel
+      ? `${activeTradeLabel}${filters.wilaya ? ` · ${filters.wilaya}` : ""} | Olma Artisans`
+      : t("oa.home.seo_title", "Olma Artisans — Artisans vérifiés & devis travaux sur 69 wilayas"),
+    description: t(
+      "oa.home.seo_desc",
+      "Trouvez un artisan vérifié en Algérie (plomberie, électricité, climatisation, menuiserie, peinture). Devis chiffrés gratuits et suivi en direct sur 69 wilayas."
+    ),
+    canonicalPath: "/artisans",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: catalogHeading,
+      description: t(
+        "oa.home.seo_desc",
+        "Catalogue d'offres de prestations d'artisans vérifiés en Algérie sur Olma Artisans."
+      ),
+      provider: { "@type": "Organization", name: "Olma Artisans", areaServed: "DZ" },
+    },
   });
 
-  const [selectedArtisanForQuote, setSelectedArtisanForQuote] = useState<ArtisanProfile | null>(null);
-
-  useEffect(() => {
-    fetchWithClientCache("artisans:trades:v1", fetchArtisanTrades, 10 * 60 * 1000)
-      .then((data) => {
-        tradesRef.current = data;
-        setTrades(data);
-      })
-      .catch(() => {});
-  }, []);
-
-  const loadOffersAndAds = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const cacheKey = `artisans:offers:${filters.tradeId || ""}:${filters.wilaya || ""}:${filters.commune || ""}:${filters.q || ""}:${pricingFilter}:${offerSort}:${filters.availableOnly ? "1" : "0"}`;
-      const [offersData, adsData] = await Promise.all([
-        fetchWithClientCache(
-          cacheKey,
-          () =>
-            fetchPublicArtisanOffers({
-              q: filters.q,
-              tradeId: filters.tradeId,
-              wilaya: filters.wilaya,
-              commune: filters.commune,
-              pricingType: pricingFilter || undefined,
-              availableOnly: filters.availableOnly,
-              sort: offerSort,
-              limit: 40,
-            }),
-          3 * 60 * 1000
-        ),
-        fetchArtisanSponsoredFeed({
-          tradeId: filters.tradeId,
-          wilaya: filters.wilaya,
-          urgencyOnly: filters.availableOnly,
-        }),
-      ]);
-
-      const filteredByRating = filters.minRating
-        ? offersData.filter((o) => (o.artisanRating || 5) >= filters.minRating!)
-        : offersData;
-
-      setOffers(filteredByRating);
-      setSponsoredFeed(adsData);
-
-      if (filters.q || filters.tradeId || filters.wilaya) {
-        const tradeObj = tradesRef.current.find((t) => t.id === filters.tradeId);
-        saveSearchHistory({
-          term: filters.q,
-          tradeId: filters.tradeId,
-          tradeName: tradeObj?.name,
-          wilaya: filters.wilaya,
-          commune: filters.commune,
-        });
-      }
-    } catch {
-      setLoadError("Impossible de charger le catalogue des offres pour le moment.");
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, pricingFilter, offerSort]);
-
-  useEffect(() => {
-    loadOffersAndAds();
-  }, [loadOffersAndAds]);
-
-  const handleTradeFilter = (tradeKey: string) => {
-    const matched = trades.find(
-      (t) =>
-        t.id === tradeKey ||
-        t.slug === tradeKey ||
-        t.name.toLowerCase().includes(tradeKey.toLowerCase())
-    );
-    const resolvedId = tradeKey ? matched?.id || tradeKey : undefined;
-    setFilters((prev) => ({ ...prev, tradeId: resolvedId }));
-    if (resolvedId) searchParams.set("tradeId", resolvedId);
-    else searchParams.delete("tradeId");
-    setSearchParams(searchParams);
-  };
-
-  const handleRemoveFilter = (key: keyof ArtisanFilterOptions) => {
-    setFilters((prev) => ({ ...prev, [key]: undefined }));
-    searchParams.delete(key as string);
-    setSearchParams(searchParams);
-  };
-
-  const handleResetAllFilters = () => {
-    setFilters({ sort: "rating" });
-    setPricingFilter("");
-    setOfferSort("relevance");
-    setSearchParams({});
-  };
-
-  const activeTradeLabel = trades.find((t) => t.id === filters.tradeId)?.name;
+  const serviceCountLabel =
+    offers.length === 1
+      ? `1 ${t("oa.home.service_one", "prestation")}`
+      : `${offers.length} ${t("oa.home.service_other", "prestations")}`;
 
   return (
     <OlmaArtisanShell fullWidth activeTab="explorer" showBottomNav={!selectedArtisanForQuote}>
@@ -156,38 +86,14 @@ export const ArtisansHome: React.FC = () => {
         trades={trades}
         filters={filters}
         onFilterChange={setFilters}
-        onSearchSubmit={loadOffersAndAds}
+        onSearchSubmit={loadCatalogData}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4 pb-16 space-y-5">
+      <div className={`${ARTISAN_UI.container} py-10 sm:py-14 space-y-12 sm:space-y-16`}>
         <ArtisanQuickTradeGrid
+          trades={trades}
           activeTradeId={filters.tradeId}
           onSelectTradeFilter={handleTradeFilter}
-        />
-
-        <OfferCatalogFilterBar
-          availableOnly={filters.availableOnly}
-          minRating={filters.minRating}
-          pricingFilter={pricingFilter}
-          offerSort={offerSort}
-          onToggleAvailable={() =>
-            setFilters((prev) => ({ ...prev, availableOnly: !prev.availableOnly }))
-          }
-          onToggleTopRated={() =>
-            setFilters((prev) => ({
-              ...prev,
-              minRating: prev.minRating && prev.minRating >= 4.5 ? undefined : 4.5,
-            }))
-          }
-          onPricingChange={setPricingFilter}
-          onSortChange={setOfferSort}
-        />
-
-        <ArtisanActiveFilterPills
-          filters={filters}
-          trades={trades}
-          onRemoveFilter={handleRemoveFilter}
-          onResetAll={handleResetAllFilters}
         />
 
         <ArtisanSponsoredLsaBlock
@@ -198,44 +104,73 @@ export const ArtisansHome: React.FC = () => {
           }}
         />
 
-        <ArtisanOffersCatalogSection
+        <div id="catalogue-offres" className="space-y-5 scroll-mt-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <h2 className={ARTISAN_UI.sectionHeading}>{catalogHeading}</h2>
+              <p className={ARTISAN_UI.sectionSubtitle}>
+                {t("oa.home.catalog_subtitle", "Tarifs indicatifs transparents et demande de devis gratuite en direct.")}
+              </p>
+            </div>
+            {!loading && (
+              <span className="text-xs font-medium text-[var(--oa-ink-muted)] tabular-nums">
+                {isUpdating ? t("oa.home.refreshing", "Actualisation...") : serviceCountLabel}
+              </span>
+            )}
+          </div>
+
+          <OfferCatalogFilterBar
+            availableOnly={filters.availableOnly}
+            minRating={filters.minRating}
+            pricingFilter={pricingFilter}
+            offerSort={offerSort}
+            onToggleAvailable={() => setFilters((prev) => ({ ...prev, availableOnly: !prev.availableOnly }))}
+            onToggleTopRated={() =>
+              setFilters((prev) => ({
+                ...prev,
+                minRating: prev.minRating && prev.minRating >= 4.5 ? undefined : 4.5,
+              }))
+            }
+            onPricingChange={setPricingFilter}
+            onSortChange={setOfferSort}
+          />
+
+          <ArtisanActiveFilterPills
+            filters={filters}
+            trades={trades}
+            onRemoveFilter={handleRemoveFilter}
+            onResetAll={handleResetAllFilters}
+          />
+
+          <ArtisanOffersCatalogSection
+            hideHeader
+            loading={loading}
+            isUpdating={isUpdating}
+            error={loadError}
+            offers={offers}
+            wilaya={filters.wilaya}
+            activeTradeName={activeTradeLabel}
+            boostedArtisanIds={sponsoredFeed.boostedArtisanIds}
+            nativeBanner={sponsoredFeed.inFeedBanners[0] || null}
+            onResetFilters={handleResetAllFilters}
+            onRetry={loadCatalogData}
+          />
+        </div>
+
+        <FeaturedArtisansSection
+          artisans={featuredArtisans}
           loading={loading}
-          error={loadError}
-          offers={offers}
-          wilaya={filters.wilaya}
-          activeTradeName={activeTradeLabel}
-          boostedArtisanIds={sponsoredFeed.boostedArtisanIds}
-          nativeBanner={sponsoredFeed.inFeedBanners[0] || null}
-          onResetFilters={handleResetAllFilters}
-          onRetry={loadOffersAndAds}
+          onRequestQuote={setSelectedArtisanForQuote}
         />
+
+        <ArtisanCraftStandards />
+
+        <ArtisanJoinBanner />
 
         <ArtisanContextualAdSlot
           ads={sponsoredFeed.contextualAds}
           activeTradeLabel={activeTradeLabel}
         />
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#1E3A8A] flex items-center justify-center shrink-0">
-              <Wrench className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-[#0F172A]">Vous êtes artisan indépendant ?</p>
-              <p className="text-xs text-slate-500">
-                Publiez vos offres de travaux depuis votre espace dédié — inscription gratuite pour particuliers, sans entreprise requise.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/artisans/dashboard")}
-            className="h-9 px-4 rounded-xl border border-slate-300 hover:border-[#1E3A8A] text-slate-800 hover:text-[#1E3A8A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
-          >
-            <span>Accéder à l&apos;Espace Artisan</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
       </div>
 
       <QuoteRequestModal

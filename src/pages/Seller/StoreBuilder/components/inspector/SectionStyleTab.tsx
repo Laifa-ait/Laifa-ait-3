@@ -175,8 +175,8 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
           <EditorialTypographyControlBox
             letterSpacing={styles.letterSpacing ?? theme?.letterSpacing ?? 0}
             lineHeight={styles.lineHeight ?? theme?.lineHeight ?? 1.15}
-            headingAccentStyle={styles.headingAccentStyle || theme?.headingAccentStyle || "metallic-gold"}
-            headingUnderlineStyle={styles.headingUnderlineStyle || theme?.headingUnderlineStyle || "brush-stroke"}
+            headingAccentStyle={styles.headingAccentStyle || theme?.headingAccentStyle || "accent-color"}
+            headingUnderlineStyle={styles.headingUnderlineStyle || theme?.headingUnderlineStyle || "hairline"}
             accentColor={styles.kickerColor || theme?.accentColor || theme?.primaryColor}
             onChange={(patch) => onStylesChange(patch)}
           />

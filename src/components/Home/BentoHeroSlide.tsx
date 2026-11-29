@@ -17,8 +17,8 @@ const SHADOW_MAP: Record<string, string> = {
   none: "",
   soft: "shadow-md",
   medium: "shadow-xl",
-  strong: "shadow-[0_20px_50px_rgba(15,27,29,0.7)]",
-  glow: "shadow-[0_0_40px_rgba(229,154,66,0.45)] ring-1 ring-[#E59A42]/40",
+  strong: "shadow-[0_20px_50px_rgba(20,20,20,0.7)]",
+  glow: "shadow-[0_0_40px_rgba(159,18,57,0.4)] ring-1 ring-[#9F1239]/40",
 };
 
 export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
@@ -66,11 +66,11 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
   const hasContent = Boolean(title || subtitle || buttonText || banner.badge || banner.discount_label);
 
   const marginPx = banner.image_margin ?? 0;
-  const bgColor = banner.bg_color || "#0F1B1D";
+  const bgColor = banner.bg_color || "#141414";
   const imageFit = banner.image_fit || "cover";
   const imagePosition = banner.image_position || "center";
-  const overlayOpacity = banner.overlay_opacity ?? 70;
-  const overlayColor = banner.overlay_color || "#0F1B1D";
+  const overlayOpacity = banner.overlay_opacity ?? 72;
+  const overlayColor = banner.overlay_color || "#141414";
   const shadowClass = SHADOW_MAP[banner.shadow_intensity || "none"] || "";
 
   const alignClass =
@@ -127,21 +127,21 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: `linear-gradient(100deg, ${overlayColor}E6 0%, ${overlayColor}99 42%, transparent 82%), linear-gradient(to top, ${overlayColor}CC 0%, transparent 55%)`,
+              background: `linear-gradient(100deg, ${overlayColor}E8 0%, ${overlayColor}99 42%, transparent 82%), linear-gradient(to top, ${overlayColor}CC 0%, transparent 55%)`,
               opacity: overlayOpacity / 100,
             }}
           />
         )}
 
         {banner.discount_label && (
-          <div className="absolute top-4 end-4 z-20 px-3 py-1 rounded-lg bg-[#C83E4D] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md">
+          <div className="absolute top-4 end-4 z-20 px-3 py-1 rounded-lg bg-[#9F1239] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md">
             {t(banner.discount_label, banner.discount_label)}
           </div>
         )}
 
         {banner.show_countdown && (
-          <div className="absolute top-4 start-4 z-20 px-3 py-1.5 rounded-lg bg-[#0F1B1D]/85 backdrop-blur-md border border-white/15 text-white text-[11px] font-mono tabular-nums font-semibold flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#E59A42]" />
+          <div className="absolute top-4 start-4 z-20 px-3 py-1.5 rounded-lg bg-[#141414]/85 backdrop-blur-md border border-white/15 text-white text-[11px] font-mono tabular-nums font-semibold flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#FDA4AF]" />
             <span>{t("home.flash.badge")}</span>
           </div>
         )}
@@ -152,7 +152,7 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
           >
             {banner.badge && (
               <div
-                style={{ color: banner.badge_color || "#E59A42" }}
+                style={{ color: banner.badge_color || "#FDA4AF" }}
                 className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase mb-2.5"
               >
                 <span>{t("home.hero.prestige_tag")}</span>
@@ -172,7 +172,7 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
 
             {subtitle && (
               <p
-                className="text-sm sm:text-[15px] font-normal mb-5 sm:mb-6 max-w-lg leading-relaxed text-[#E2ECE9]"
+                className="text-sm sm:text-[15px] font-normal mb-5 sm:mb-6 max-w-lg leading-relaxed text-[#E7E5E4]"
                 style={{ color: banner.subtitle_color || undefined }}
               >
                 {subtitle}
@@ -196,7 +196,7 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
                 }
                 className={`group relative inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm tracking-tight transition-all duration-200 cursor-pointer border-none shadow-md active:scale-[0.98] whitespace-nowrap ${
                   !hasCustomButtonColor
-                    ? "bg-[#E59A42] hover:bg-[#ECA856] text-[#0F1B1D]"
+                    ? "bg-[#9F1239] hover:bg-[#BE123C] text-white"
                     : "hover:brightness-105"
                 }`}
               >

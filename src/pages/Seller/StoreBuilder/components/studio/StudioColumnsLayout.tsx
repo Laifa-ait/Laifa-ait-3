@@ -111,42 +111,47 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
   const [mobileSplitPreviewOpen, setMobileSplitPreviewOpen] = React.useState<boolean>(true);
   const isMobileSplitActive = mobileColumn === "inspector" && mobileSplitPreviewOpen;
 
+  const shouldRenderLeft = showLeftSidebar || mobileColumn === "tree";
+  const shouldRenderRight = showRightSidebar || mobileColumn === "inspector";
+
   return (
     <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-w-0 min-h-0">
-      <div
-        className={`h-full min-w-0 ${
-          mobileColumn === "tree" ? "block w-full flex-1 md:flex-none" : "hidden"
-        } ${showLeftSidebar ? "md:block md:w-[272px] lg:w-[280px] md:shrink-0" : "md:hidden"}`}
-      >
-        <SectionTreePanel
-          sections={sections}
-          selectedSectionId={selectedSectionId}
-          products={products}
-          activeSector={currentTheme.sector}
-          storeConfig={storeConfig}
-          navMode={navMode}
-          onSelectNavMode={onSelectNavMode}
-          onSelectSection={(id) => {
-            setSelectedSectionId(id);
-            setNavMode("sections");
-            setShowRightSidebar(true);
-            setMobileColumn("inspector");
-          }}
-          onUpdateSection={updateSection}
-          onReorder={reorderSections}
-          onToggleVisibility={toggleVisibility}
-          onDeleteSection={deleteSection}
-          onDuplicateSection={duplicateSection}
-          onAddSection={addSection}
-          onSaveDraft={onSaveDraft}
-          lastSaveError={lastSaveError}
-        />
-      </div>
+      {shouldRenderLeft && (
+        <div
+          className={`h-full min-w-0 ${
+            mobileColumn === "tree" ? "block w-full flex-1 md:flex-none" : "hidden"
+          } ${showLeftSidebar ? "md:block md:w-[272px] lg:w-[280px] md:shrink-0" : "md:hidden"}`}
+        >
+          <SectionTreePanel
+            sections={sections}
+            selectedSectionId={selectedSectionId}
+            products={products}
+            activeSector={currentTheme.sector}
+            storeConfig={storeConfig}
+            navMode={navMode}
+            onSelectNavMode={onSelectNavMode}
+            onSelectSection={(id) => {
+              setSelectedSectionId(id);
+              setNavMode("sections");
+              setShowRightSidebar(true);
+              setMobileColumn("inspector");
+            }}
+            onUpdateSection={updateSection}
+            onReorder={reorderSections}
+            onToggleVisibility={toggleVisibility}
+            onDeleteSection={deleteSection}
+            onDuplicateSection={duplicateSection}
+            onAddSection={addSection}
+            onSaveDraft={onSaveDraft}
+            lastSaveError={lastSaveError}
+          />
+        </div>
+      )}
 
       <div
         data-testid="studio-canvas-column"
         data-mobile-split-active={isMobileSplitActive ? "true" : "false"}
-        className={`min-w-0 overflow-hidden transition-all duration-200 ${
+        className={`min-w-0 overflow-hidden transition-[height] duration-200 ${
           mobileColumn === "canvas"
             ? "block w-full flex-1 h-full"
             : isMobileSplitActive
@@ -179,49 +184,51 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
         />
       </div>
 
-      <div
-        className={`min-w-0 min-h-0 ${
-          mobileColumn === "inspector" ? "flex flex-col w-full flex-1 md:h-full md:flex-none" : "hidden"
-        } ${showRightSidebar ? "md:block md:h-full md:w-[356px] lg:w-[372px] md:shrink-0" : "md:hidden"}`}
-      >
-        <PropertiesInspector
-          navMode={navMode}
-          onSelectNavMode={onSelectNavMode}
-          onReturnToCanvas={() => setMobileColumn("canvas")}
-          mobileSplitPreviewOpen={mobileSplitPreviewOpen}
-          onToggleMobileSplitPreview={() => setMobileSplitPreviewOpen((prev) => !prev)}
-          onSelectSection={(id) => {
-            setSelectedSectionId(id);
-            setNavMode("sections");
-          }}
-          selectedSection={selectedSection}
-          sections={sections}
-          products={products}
-          catalogStatus={catalogStatus}
-          catalogError={catalogError}
-          catalogTruncated={catalogTruncated}
-          onReloadCatalog={onReloadCatalog}
-          storeConfig={storeConfig}
-          currentTheme={currentTheme}
-          mediaGallery={mediaGallery}
-          onSelectMediaUrl={handleSelectMediaUrl}
-          onReplaceMediaUrl={onReplaceMediaUrl}
-          onUploadMedia={onUploadMedia}
-          onDeleteMedia={onDeleteMedia}
-          isMediaUploading={isMediaUploading}
-          mediaUploadProgress={mediaUploadProgress}
-          mediaUploadError={mediaUploadError}
-          onUpdateSection={updateSection}
-          onAddSection={addSection}
-          onSaveTheme={handleSaveTheme}
-          onThemeChangeLive={(newTheme) => setLiveThemeOverride(newTheme)}
-          onLiveStorePatch={onLiveStorePatch}
-          onSaveConfig={saveStoreConfig}
-          onApplyFullArchetype={handleApplyFullArchetype}
-          onReplaceSections={onReplaceSections}
-          onSaveDraft={onSaveDraft}
-        />
-      </div>
+      {shouldRenderRight && (
+        <div
+          className={`min-w-0 min-h-0 ${
+            mobileColumn === "inspector" ? "flex flex-col w-full flex-1 md:h-full md:flex-none" : "hidden"
+          } ${showRightSidebar ? "md:block md:h-full md:w-[356px] lg:w-[372px] md:shrink-0" : "md:hidden"}`}
+        >
+          <PropertiesInspector
+            navMode={navMode}
+            onSelectNavMode={onSelectNavMode}
+            onReturnToCanvas={() => setMobileColumn("canvas")}
+            mobileSplitPreviewOpen={mobileSplitPreviewOpen}
+            onToggleMobileSplitPreview={() => setMobileSplitPreviewOpen((prev) => !prev)}
+            onSelectSection={(id) => {
+              setSelectedSectionId(id);
+              setNavMode("sections");
+            }}
+            selectedSection={selectedSection}
+            sections={sections}
+            products={products}
+            catalogStatus={catalogStatus}
+            catalogError={catalogError}
+            catalogTruncated={catalogTruncated}
+            onReloadCatalog={onReloadCatalog}
+            storeConfig={storeConfig}
+            currentTheme={currentTheme}
+            mediaGallery={mediaGallery}
+            onSelectMediaUrl={handleSelectMediaUrl}
+            onReplaceMediaUrl={onReplaceMediaUrl}
+            onUploadMedia={onUploadMedia}
+            onDeleteMedia={onDeleteMedia}
+            isMediaUploading={isMediaUploading}
+            mediaUploadProgress={mediaUploadProgress}
+            mediaUploadError={mediaUploadError}
+            onUpdateSection={updateSection}
+            onAddSection={addSection}
+            onSaveTheme={handleSaveTheme}
+            onThemeChangeLive={(newTheme) => setLiveThemeOverride(newTheme)}
+            onLiveStorePatch={onLiveStorePatch}
+            onSaveConfig={saveStoreConfig}
+            onApplyFullArchetype={handleApplyFullArchetype}
+            onReplaceSections={onReplaceSections}
+            onSaveDraft={onSaveDraft}
+          />
+        </div>
+      )}
     </div>
   );
 };

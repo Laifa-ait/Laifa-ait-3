@@ -1,4 +1,5 @@
 import { AppTimestamp } from "../../utils/date";
+import { SiblingParcelSummary } from "../../types/splitOrder";
 
 export interface Address {
   id: string;
@@ -74,24 +75,34 @@ export interface ReturnRequest {
 }
 
 export interface OrderItem {
+  id?: string;
   productId: string;
   variantName?: string;
   quantity: number;
   price: number;
   sellerId: string;
+  sellerName?: string;
   productName: string;
   name?: string;
   productImage: string;
+  image?: string;
   selectedVariant?: string;
 }
 
 export interface Order {
   id: string;
+  parentOrderId?: string;
+  parcelIndex?: number;
+  parcelCount?: number;
   userId: string;
   buyerId?: string;
+  sellerId?: string;
+  sellerName?: string;
   sellerIds: string[];
+  itemsCount?: number;
   deliveryBoyId?: string;
   deliveryBoyName?: string;
+  deliveryMethod?: string;
 
   // Break down items per seller for multi-seller orders
   items: OrderItem[];
@@ -104,6 +115,7 @@ export interface Order {
   unreadBuyerMessages?: number;
   shippingCost: number;
   total: number;
+  codAmount?: number;
 
   status: OrderStatus;
   returnStatus?: string;
@@ -133,6 +145,9 @@ export interface Order {
   carrier_tracking_events?: CarrierTrackingEvent[];
   deliveryProvider?: 'Livraison Directe' | 'Maystro' | 'KaziTour' | 'Autre';
   shippingLabelUrl?: string;
+
+  // Buyer/Admin-only sibling parcels from the same multi-vendor checkout
+  siblingParcels?: SiblingParcelSummary[];
 
   createdAt?: AppTimestamp;
   updatedAt?: AppTimestamp;

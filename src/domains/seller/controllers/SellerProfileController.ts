@@ -18,8 +18,8 @@ router.post("/api/v1/seller/ocr", authenticateToken, authorizeSeller, async (req
     const result = await SellerService.extractOcr(type || "ID", undefined, imageBase64, mimeType || "image/jpeg");
     return res.json(result);
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProfile] ❌ Erreur OCR", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -78,8 +78,8 @@ router.put(
 
       return res.json({ success: true, message: "Verification submitted" });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Internal error";
-      return res.status(500).json({ error: msg });
+      safeLogger.error("[SellerProfile] ❌ Erreur soumission vérification", { err: error });
+      return res.status(500).json({ error: "Erreur interne du serveur." });
     }
   }
 );
@@ -139,8 +139,8 @@ router.put(
 
       return res.json({ success: true });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Internal error";
-      return res.status(500).json({ error: msg });
+      safeLogger.error("[SellerProfile] ❌ Erreur mise à jour paramètres boutique", { err: error });
+      return res.status(500).json({ error: "Erreur interne du serveur." });
     }
   }
 );
@@ -164,8 +164,8 @@ router.put(
 
       return res.json({ success: true });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Internal error";
-      return res.status(500).json({ error: msg });
+      safeLogger.error("[SellerProfile] ❌ Erreur mise à jour tarifs livraison", { err: error });
+      return res.status(500).json({ error: "Erreur interne du serveur." });
     }
   }
 );

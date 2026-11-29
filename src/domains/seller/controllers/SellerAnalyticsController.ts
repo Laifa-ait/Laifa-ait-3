@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../../middlewares/auth";
 import { SellerService } from "../../../services/SellerService";
 import { SellerAnalyticsService } from "../services/sellerAnalytics.service";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -14,8 +15,8 @@ router.get("/api/v1/seller/overview-stats", authenticateToken, authorizeSeller, 
     const data = await SellerService.getOverviewStats(req.user.uid);
     return res.json(data);
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerAnalytics] ❌ Erreur stats overview", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -57,7 +58,11 @@ router.get("/api/v1/seller/analytics", authenticateToken, authorizeSeller, async
     });
   } catch (error: unknown) {
     const statusCode = (error as { statusCode?: number }).statusCode || 500;
-    const msg = error instanceof Error ? error.message : "Internal error";
+    if (statusCode >= 500) {
+      safeLogger.error("[SellerAnalytics] ❌ Erreur analytics vendeur", { err: error });
+      return res.status(500).json({ success: false, error: "Erreur interne du serveur." });
+    }
+    const msg = error instanceof Error ? error.message : "Requête invalide";
     return res.status(statusCode).json({ success: false, error: msg });
   }
 });

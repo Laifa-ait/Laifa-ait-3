@@ -3,6 +3,8 @@ import { z } from "zod";
 import { db, admin } from "../../config/firebase-admin";
 import { getFirestore } from "firebase-admin/firestore";
 import { safeLogger } from "../../utils/logger";
+import { authenticateToken } from "../../middlewares/auth";
+import { sponsorshipTrackLimiter } from "../../middlewares/rateLimiters";
 
 export const analyticsRouter = Router();
 
@@ -63,7 +65,11 @@ export const isBillingOrQuotaError = (err: unknown): boolean => {
 export const getTargetDb = () => {
   if (db) return db;
   if (admin.apps.length > 0) {
-    const dbId = process.env.FIREBASE_DATABASE_ID || process.env.VITE_FIREBASE_DATABASE_ID;
+    const isTestEnv = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+    const dbId =
+      process.env.FIREBASE_DATABASE_ID ||
+      process.env.VITE_FIREBASE_DATABASE_ID ||
+      (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
     return dbId && dbId !== "(default)" ? getFirestore(admin.app(), dbId) : admin.app().firestore();
   }
   return undefined;
@@ -165,19 +171,21 @@ export function getSponsorshipDedupCacheSizeForTests(): number {
   return sponsorshipDedupCache.size;
 }
 
-function extractClientIp(req: Request): string {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim().length > 0) {
-    return forwarded.split(",")[0].trim() || "anon";
-  }
-  if (Array.isArray(forwarded) && forwarded.length > 0) {
-    return String(forwarded[0]).split(",")[0].trim() || "anon";
-  }
-  return (req.ip || req.socket?.remoteAddress || "anon").trim() || "anon";
+/**
+ * Extracts client IP exclusively from Express `req.ip` (which honors `trust proxy`)
+ * or socket remote address. Never trusts raw `x-forwarded-for.split(",")[0]`.
+ */
+export function extractClientIp(req: Request): string {
+  const candidate = req.ip || req.socket?.remoteAddress || "anon";
+  return candidate.trim() || "anon";
 }
 
 // POST sponsorship analytics track
-analyticsRouter.post("/api/v1/sponsorship/analytics/track", async (req: Request, res: Response) => {
+analyticsRouter.post(
+  "/api/v1/sponsorship/analytics/track",
+  sponsorshipTrackLimiter,
+  authenticateToken,
+  async (req: Request, res: Response) => {
   try {
     const parsed = SponsorshipTrackSchema.safeParse(req.body);
     if (!parsed.success) {

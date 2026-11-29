@@ -1,147 +1,21 @@
 import { Router, Response } from "express";
 import { ArtisanServiceLayer } from "./artisan.service";
-import {
-  authenticateToken,
-  optionalAuthenticateToken,
-  AuthenticatedRequest,
-} from "../../middlewares/auth";
+import { authenticateToken, AuthenticatedRequest } from "../../middlewares/auth";
 import { safeLogger } from "../../utils/logger";
 
 export const artisanUserRouter = Router();
 
 /**
- * POST /api/v1/artisans/apply
- */
-artisanUserRouter.post(
-  "/artisans/apply",
-  authenticateToken,
-  async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const uid = req.user?.uid;
-      const email = req.user?.email || "";
-
-      if (!uid) {
-        return res.status(401).json({ error: "Utilisateur non authentifié" });
-      }
-
-      const {
-        fullName,
-        professionalName,
-        phone,
-        whatsapp,
-        bio,
-        tradeId,
-        tradeName,
-        specialties,
-        yearsOfExperience,
-        wilaya,
-        wilayaCode,
-        commune,
-        serviceArea,
-        address,
-        documents,
-      } = req.body;
-
-      if (!fullName || !phone || !tradeId || !tradeName || !wilaya || !commune) {
-        return res.status(400).json({
-          error: "Veuillez remplir tous les champs obligatoires (nom, téléphone, métier, wilaya, commune).",
-        });
-      }
-
-      const result = await ArtisanServiceLayer.applyArtisan(uid, email, {
-        fullName,
-        professionalName,
-        phone,
-        whatsapp,
-        bio: bio || "",
-        tradeId,
-        tradeName,
-        specialties: Array.isArray(specialties) ? specialties : [],
-        yearsOfExperience: parseInt(String(yearsOfExperience || 1), 10),
-        wilaya,
-        wilayaCode: String(wilayaCode || "16"),
-        commune,
-        serviceArea: Array.isArray(serviceArea) ? serviceArea : [commune],
-        address: address || "",
-        documents: Array.isArray(documents) ? documents : [],
-      });
-
-      return res.status(201).json({
-        success: true,
-        data: result,
-        message: "Votre candidature d'artisan a été soumise avec succès.",
-      });
-    } catch (error) {
-      safeLogger.error("[artisanUserRouter] POST /artisans/apply failed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return res.status(500).json({
-        error: error instanceof Error ? error.message : "Erreur lors de la soumission de la candidature",
-      });
-    }
-  }
-);
-
-/**
- * GET /api/v1/artisans/me
- */
-artisanUserRouter.get(
-  "/artisans/me",
-  authenticateToken,
-  async (req: AuthenticatedRequest, res: Response) => {
-    try {
-      const uid = req.user?.uid;
-      if (!uid) return res.status(401).json({ error: "Utilisateur non authentifié" });
-
-      const profile = await ArtisanServiceLayer.getArtisanByUserId(uid);
-      return res.json({ success: true, data: profile });
-    } catch (error) {
-      safeLogger.error("[artisanUserRouter] GET /artisans/me failed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return res.status(500).json({ error: "Erreur lors du chargement de votre profil artisan" });
-    }
-  }
-);
-
-/**
- * PUT /api/v1/artisans/me & PUT /api/v1/artisans/profile
- */
-const handleUpdateProfile = async (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const uid = req.user?.uid;
-    if (!uid) return res.status(401).json({ error: "Utilisateur non authentifié" });
-
-    const profile = await ArtisanServiceLayer.getArtisanByUserId(uid);
-    if (!profile) {
-      return res.status(404).json({ error: "Aucun profil artisan associé à ce compte." });
-    }
-
-    await ArtisanServiceLayer.updateArtisanProfile(profile.id, uid, req.body);
-    const updated = await ArtisanServiceLayer.getArtisanById(profile.id);
-
-    return res.json({
-      success: true,
-      data: updated,
-      message: "Profil mis à jour avec succès",
-    });
-  } catch (error) {
-    safeLogger.error("[artisanUserRouter] PUT /artisans/me failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return res.status(500).json({ error: "Erreur lors de la mise à jour du profil" });
-  }
-};
-
-artisanUserRouter.put("/artisans/me", authenticateToken, handleUpdateProfile);
-artisanUserRouter.put("/artisans/profile", authenticateToken, handleUpdateProfile);
-
-/**
- * POST /api/v1/artisans/quote-request & /api/v1/artisans/requests (Client submits quote request)
+ * POST /api/v1/artisans/quote-request & /api/v1/artisans/requests
+ * Requires authentication so every order/quote is reliably linked to a verified account & conversation.
  */
 const handleQuoteRequest = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const clientId = req.user?.uid || "";
+    const clientId = req.user?.uid;
+    if (!clientId) {
+      return res.status(401).json({ error: "Connexion requise pour demander un devis." });
+    }
+
     const clientEmail = req.user?.email || req.body.clientEmail || "";
     const {
       artisanId,
@@ -169,25 +43,25 @@ const handleQuoteRequest = async (req: AuthenticatedRequest, res: Response) => {
     }
 
     const result = await ArtisanServiceLayer.submitQuoteRequest(clientId, clientEmail, {
-      artisanId,
-      offerId,
-      offerTitle,
-      offerImageUrl,
-      clientName,
-      clientPhone,
-      tradeId: tradeId || "",
-      serviceTitle,
-      title: title || `Demande pour ${offerTitle || serviceTitle || "Prestation"}`,
-      description,
-      wilaya,
-      commune,
-      address,
-      urgency: urgency || "standard",
-      preferredDate,
+      artisanId: String(artisanId),
+      offerId: offerId ? String(offerId) : undefined,
+      offerTitle: offerTitle ? String(offerTitle) : undefined,
+      offerImageUrl: offerImageUrl ? String(offerImageUrl) : undefined,
+      clientName: String(clientName),
+      clientPhone: clientPhone ? String(clientPhone) : undefined,
+      tradeId: tradeId ? String(tradeId) : "",
+      serviceTitle: serviceTitle ? String(serviceTitle) : undefined,
+      title: title ? String(title) : `Demande pour ${offerTitle || serviceTitle || "Prestation"}`,
+      description: String(description),
+      wilaya: String(wilaya),
+      commune: String(commune),
+      address: address ? String(address) : undefined,
+      urgency: urgency === "urgent" || urgency === "flexible" ? urgency : "standard",
+      preferredDate: preferredDate ? String(preferredDate) : undefined,
       estimatedBudget: estimatedBudget ? Number(estimatedBudget) : undefined,
     });
 
-    if (!result.success) {
+    if (!result.success || !result.request) {
       return res.status(400).json({ error: result.error || "Impossible d'enregistrer la demande" });
     }
 
@@ -204,11 +78,11 @@ const handleQuoteRequest = async (req: AuthenticatedRequest, res: Response) => {
   }
 };
 
-artisanUserRouter.post("/artisans/quote-request", optionalAuthenticateToken, handleQuoteRequest);
-artisanUserRouter.post("/artisans/requests", optionalAuthenticateToken, handleQuoteRequest);
+artisanUserRouter.post("/artisans/quote-request", authenticateToken, handleQuoteRequest);
+artisanUserRouter.post("/artisans/requests", authenticateToken, handleQuoteRequest);
 
 /**
- * GET /api/v1/artisans/my-requests (Client lists their submitted quote requests)
+ * GET /api/v1/artisans/my-requests
  */
 artisanUserRouter.get(
   "/artisans/my-requests",
@@ -230,7 +104,7 @@ artisanUserRouter.get(
 );
 
 /**
- * GET /api/v1/artisans/me/requests & /api/v1/artisans/quotes/my-quotes (Artisan lists received requests)
+ * GET /api/v1/artisans/me/requests & /api/v1/artisans/quotes/my-quotes
  */
 const handleGetArtisanRequests = async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -257,7 +131,15 @@ const handleUpdateRequestStatus = async (req: AuthenticatedRequest, res: Respons
   try {
     const uid = req.user?.uid;
     const { id } = req.params;
-    const { status, artisanResponse, artisanNotes, proposedPriceDzd, estimatedPrice, proposedDelay } = req.body;
+    const {
+      status,
+      artisanResponse,
+      artisanNotes,
+      proposedPriceDzd,
+      estimatedPrice,
+      proposedDelay,
+      declineReason,
+    } = req.body;
 
     if (!uid) return res.status(401).json({ error: "Utilisateur non authentifié" });
 
@@ -265,12 +147,17 @@ const handleUpdateRequestStatus = async (req: AuthenticatedRequest, res: Respons
       artisanResponse: artisanResponse ?? artisanNotes,
       proposedPriceDzd: proposedPriceDzd ?? estimatedPrice,
       proposedDelay,
+      declineReason,
     });
     if (!result.success) {
       return res.status(400).json({ error: result.error || "Impossible de mettre à jour la demande" });
     }
 
-    return res.json({ success: true, message: "Demande mise à jour avec succès" });
+    return res.json({
+      success: true,
+      data: result.request,
+      message: "Demande mise à jour avec succès",
+    });
   } catch (error) {
     safeLogger.error("[artisanUserRouter] update quote status failed", {
       error: error instanceof Error ? error.message : String(error),
@@ -292,24 +179,30 @@ artisanUserRouter.post(
     try {
       const uid = req.user?.uid;
       const { id } = req.params;
-      const { rating, comment, userName } = req.body;
+      const { rating, comment, userName, serviceTitle, wilaya } = req.body;
 
       if (!uid) return res.status(401).json({ error: "Utilisateur non authentifié" });
-      if (!rating || rating < 1 || rating > 5) {
+      if (!rating || Number(rating) < 1 || Number(rating) > 5) {
         return res.status(400).json({ error: "La note doit être comprise entre 1 et 5." });
       }
 
-      const review = await ArtisanServiceLayer.addReview({
+      const result = await ArtisanServiceLayer.addReview({
         artisanId: id,
         userId: uid,
         userName: userName || req.user?.name || "Client vérifié",
         rating: Number(rating),
-        comment: comment || "",
+        comment: comment ? String(comment) : "",
+        serviceTitle: serviceTitle ? String(serviceTitle) : undefined,
+        wilaya: wilaya ? String(wilaya) : undefined,
       });
+
+      if (!result.success || !result.review) {
+        return res.status(400).json({ error: result.error || "Impossible de publier l'avis" });
+      }
 
       return res.status(201).json({
         success: true,
-        data: review,
+        data: result.review,
         message: "Votre avis a été publié avec succès.",
       });
     } catch (error) {

@@ -1,29 +1,18 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
-  LayoutDashboard,
-  Briefcase,
-  PlusCircle,
-  FileText,
-  MessageSquare,
-  Megaphone,
-  Settings,
-  ExternalLink,
-  Menu,
-  X,
-  CheckCircle2,
-  Clock,
+  LayoutDashboard, Briefcase, PlusCircle, FileText, MessageSquare,
+  Camera, Megaphone, Settings, ExternalLink, Menu, X, CheckCircle2, Clock, Compass,
 } from "lucide-react";
 import { ArtisanProfile } from "../../../types/artisan";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { OlmaArtisanBrandMark } from "../shell/OlmaArtisanBrandMark";
+import { OlmaLanguageSelector } from "../../common/OlmaLanguageSelector";
+import { isArtisanRtl, localizeTradeName } from "../../../utils/artisanI18n";
 
 export type ArtisanDashboardTab =
-  | "overview"
-  | "offers"
-  | "publish"
-  | "quotes"
-  | "messages"
-  | "ads"
-  | "settings";
+  | "overview" | "offers" | "publish" | "quotes" | "messages" | "portfolio" | "ads" | "settings";
 
 interface ArtisanDashboardLayoutProps {
   profile: ArtisanProfile;
@@ -36,28 +25,26 @@ interface ArtisanDashboardLayoutProps {
   children: React.ReactNode;
 }
 
-const TAB_LABELS: Record<ArtisanDashboardTab, string> = {
-  overview: "Vue d'ensemble",
-  offers: "Mes Offres de Travaux",
-  publish: "Publier une Offre",
-  quotes: "Demandes & Devis",
-  messages: "Messagerie Clients",
-  ads: "Publicité & Boost (Olma Ads)",
-  settings: "Mon Profil & Disponibilité",
+const TAB_LABEL_KEYS: Record<ArtisanDashboardTab, string> = {
+  overview: "oa.dash.tab_overview",
+  offers: "oa.dash.tab_offers_long",
+  publish: "oa.dash.tab_publish",
+  quotes: "oa.dash.tab_quotes_long",
+  messages: "oa.dash.tab_messages_long",
+  portfolio: "oa.dash.tab_portfolio_long",
+  ads: "oa.dash.tab_ads_long",
+  settings: "oa.dash.tab_settings_long",
 };
 
 export const ArtisanDashboardLayout: React.FC<ArtisanDashboardLayoutProps> = ({
-  profile,
-  activeTab,
-  onSelectTab,
-  offersCount,
-  pendingQuotesCount,
-  updatingAvailability,
-  onToggleAvailability,
-  children,
+  profile, activeTab, onSelectTab, offersCount, pendingQuotesCount,
+  updatingAvailability, onToggleAvailability, children,
 }) => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const rtl = isArtisanRtl(i18n.language);
+  const tradeLabel = localizeTradeName(profile.tradeId, profile.tradeName, i18n.language);
 
   const navItems: Array<{
     id: ArtisanDashboardTab;
@@ -65,13 +52,14 @@ export const ArtisanDashboardLayout: React.FC<ArtisanDashboardLayoutProps> = ({
     icon: React.FC<{ className?: string }>;
     badge?: number;
   }> = [
-    { id: "overview", label: "Vue d'ensemble", icon: LayoutDashboard },
-    { id: "offers", label: "Mes Offres", icon: Briefcase, badge: offersCount },
-    { id: "publish", label: "Publier une offre", icon: PlusCircle },
-    { id: "quotes", label: "Demandes & Devis", icon: FileText, badge: pendingQuotesCount },
-    { id: "messages", label: "Messagerie Clients", icon: MessageSquare },
-    { id: "ads", label: "Publicité & Boost", icon: Megaphone },
-    { id: "settings", label: "Profil & Zone", icon: Settings },
+    { id: "overview", label: t("oa.dash.tab_overview"), icon: LayoutDashboard },
+    { id: "offers", label: t("oa.dash.tab_offers_long"), icon: Briefcase, badge: offersCount },
+    { id: "publish", label: t("oa.dash.tab_publish"), icon: PlusCircle },
+    { id: "quotes", label: t("oa.dash.tab_quotes_long"), icon: FileText, badge: pendingQuotesCount },
+    { id: "messages", label: t("oa.dash.tab_messages"), icon: MessageSquare },
+    { id: "portfolio", label: t("oa.dash.tab_portfolio"), icon: Camera, badge: profile.portfolio?.length || 0 },
+    { id: "ads", label: t("oa.dash.tab_ads_long"), icon: Megaphone },
+    { id: "settings", label: t("oa.dash.tab_settings_short"), icon: Settings },
   ];
 
   const handleSelect = (tab: ArtisanDashboardTab) => {
@@ -80,56 +68,40 @@ export const ArtisanDashboardLayout: React.FC<ArtisanDashboardLayoutProps> = ({
   };
 
   const renderNavContent = () => (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-slate-200 space-y-2.5">
+    <div className="flex flex-col h-full bg-[var(--oa-surface-dark)] text-white">
+      <div className="p-5 border-b border-white/10 space-y-3.5">
         <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => navigate("/artisans")}
-            className="text-left cursor-pointer"
-          >
-            <span className="text-lg font-extrabold text-[#0F172A] font-['Playfair_Display',serif]">
-              OLMA
-            </span>
-            <span className="ml-1.5 text-[10px] font-bold tracking-widest uppercase text-[#1E3A8A]">
-              ESPACE ARTISAN
-            </span>
-          </button>
+          <OlmaArtisanBrandMark tone="dark" />
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+            className="lg:hidden p-1.5 rounded-lg text-white/70 hover:bg-white/10 cursor-pointer"
+            aria-label={t("oa.dash.close_menu")}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-          <p className="text-xs font-bold text-[#0F172A] truncate">
+        <div className="p-3 rounded-lg bg-white/[0.06] border border-white/10 space-y-1">
+          <p className="text-xs font-semibold text-white truncate">
             {profile.professionalName || profile.fullName}
           </p>
-          <p className="text-[11px] text-slate-500 truncate">
-            {profile.tradeName} · {profile.wilaya}
+          <p className="text-[11px] text-white/60 truncate">
+            {tradeLabel} · {profile.wilaya}
           </p>
-          <span
-            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md ${
-              profile.status === "approved"
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-amber-50 text-amber-800 border border-amber-200"
-            }`}
-          >
+          <p className="pt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#7dd3bc]">
             {profile.status === "approved" ? (
               <>
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Profil vérifié</span>
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{t("oa.dash.status_approved")}</span>
               </>
             ) : (
               <>
-                <Clock className="w-3 h-3" />
-                <span>En cours de vérification</span>
+                <Clock className="w-3.5 h-3.5 text-[#d8a156]" />
+                <span className="text-[#d8a156]">{t("oa.dash.status_verifying")}</span>
               </>
             )}
-          </span>
+          </p>
         </div>
       </div>
 
@@ -142,10 +114,10 @@ export const ArtisanDashboardLayout: React.FC<ArtisanDashboardLayoutProps> = ({
               key={item.id}
               type="button"
               onClick={() => handleSelect(item.id)}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 active
-                  ? "bg-[#1E3A8A] text-white"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-[#0F172A]"
+                  ? "bg-[var(--oa-accent)] text-white font-semibold"
+                  : "text-white/70 hover:bg-white/[0.07] hover:text-white"
               }`}
             >
               <span className="flex items-center gap-2.5 truncate">
@@ -154,8 +126,8 @@ export const ArtisanDashboardLayout: React.FC<ArtisanDashboardLayoutProps> = ({
               </span>
               {typeof item.badge === "number" && item.badge > 0 && (
                 <span
-                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
-                    active ? "bg-white/20 text-white" : "bg-slate-200 text-slate-800"
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums ${
+                    active ? "bg-white/20 text-white" : "bg-white/10 text-white/80"
                   }`}
                 >
                   {item.badge}
@@ -166,90 +138,88 @@ export const ArtisanDashboardLayout: React.FC<ArtisanDashboardLayoutProps> = ({
         })}
       </nav>
 
-      <div className="p-3 border-t border-slate-200">
+      <div className="p-3 border-t border-white/10 space-y-2">
+        <button
+          type="button"
+          onClick={() => navigate("/artisans/annonces")}
+          className="w-full h-9 px-3 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Compass className="w-3.5 h-3.5" />
+          <span>{t("oa.dash.nav_broadcasts")}</span>
+        </button>
         <button
           type="button"
           onClick={() => navigate("/artisans")}
-          className="w-full h-9 px-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-slate-700 hover:text-[#0F172A] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full h-9 px-3 rounded-lg border border-white/15 hover:bg-white/[0.07] text-white/75 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <ExternalLink className="w-3.5 h-3.5" />
-          <span>Voir la vitrine clients</span>
+          <span>{t("oa.dash.nav_public_showcase")}</span>
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans">
-      {/* Desktop 260px Sidebar */}
-      <aside className="hidden lg:block w-[260px] shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
+    <div dir={rtl ? "rtl" : "ltr"} className="min-h-screen bg-[var(--oa-canvas)] flex font-sans">
+      <aside className="hidden lg:block w-[264px] shrink-0 sticky top-0 h-screen">
         {renderNavContent()}
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-slate-900/50"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full shadow-xl z-10">
+          <div className="fixed inset-0 bg-black/55" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="relative w-72 max-w-[85vw] h-full shadow-xl z-10">
             {renderNavContent()}
           </aside>
         </div>
       )}
 
-      {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 bg-[#faf9f6]/95 backdrop-blur-md border-b border-[var(--oa-border)] px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center cursor-pointer"
-              aria-label="Ouvrir la navigation"
+              className="lg:hidden w-9 h-9 rounded-lg border border-[var(--oa-border-strong)] bg-[var(--oa-surface)] text-[var(--oa-ink)] flex items-center justify-center cursor-pointer"
+              aria-label={t("oa.dash.open_nav")}
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-slate-500">Espace Artisan Indépendant</p>
-              <h1 className="text-sm sm:text-base font-bold text-[#0F172A] truncate">
-                {TAB_LABELS[activeTab]}
+              <p className="text-[11px] font-medium text-[var(--oa-ink-muted)]">{t("oa.dash.workspace_badge")}</p>
+              <h1 className="font-display text-base sm:text-lg font-semibold text-[var(--oa-ink)] truncate">
+                {t(TAB_LABEL_KEYS[activeTab])}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <OlmaLanguageSelector variant="compact" />
             <button
               type="button"
               disabled={updatingAvailability}
               onClick={onToggleAvailability}
-              className={`h-9 px-3 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                 profile.isAvailable
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
-                  : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+                  ? "bg-[var(--oa-accent-tint)] text-[var(--oa-accent)] border-[var(--oa-accent)]/25 hover:bg-[#dcece7]"
+                  : "bg-[var(--oa-surface-subtle)] text-[var(--oa-ink-secondary)] border-[var(--oa-border-strong)]"
               }`}
             >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  profile.isAvailable ? "bg-emerald-500" : "bg-slate-400"
-                }`}
-              />
-              <span>{profile.isAvailable ? "Disponible" : "Indisponible"}</span>
+              {profile.isAvailable ? t("oa.dash.available") : t("oa.dash.unavailable")}
             </button>
 
             <button
               type="button"
               onClick={() => onSelectTab("publish")}
-              className="hidden sm:inline-flex h-9 px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold items-center gap-1.5 cursor-pointer"
+              className={`${ARTISAN_UI.primaryBtn} hidden sm:inline-flex h-9 px-4 text-xs`}
             >
               <PlusCircle className="w-3.5 h-3.5" />
-              <span>Nouvelle offre</span>
+              <span>{t("oa.dash.offers_new")}</span>
             </button>
           </div>
         </header>
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {children}
         </main>
       </div>

@@ -25,28 +25,26 @@ export const BroadcastLocationSection: React.FC<BroadcastLocationSectionProps> =
   const { t } = useTranslation();
   return (
     <div className="space-y-3">
-      {/* Degré d'urgence */}
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-          <Clock className="w-3.5 h-3.5 text-amber-600" />
+        <label className="text-xs font-semibold text-[var(--oa-ink)] flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 text-[var(--oa-accent)]" />
           <span>{t('artisan_broadcast_urgency_label', "Degré d'urgence")}</span>
         </label>
         <select
           value={urgency}
           onChange={(e) => setUrgency(e.target.value as 'urgent' | 'standard' | 'flexible')}
-          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
+          className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)] cursor-pointer"
         >
-          <option value="urgent">{t('artisan_broadcast_urgency_urgent', '🔴 Urgent (Dans la journée / 24h)')}</option>
-          <option value="standard">{t('artisan_broadcast_urgency_standard', '🟡 Sous 48h')}</option>
-          <option value="flexible">{t('artisan_broadcast_urgency_flexible', '🟢 Projet planifié / Flexible')}</option>
+          <option value="urgent">{t('artisan_broadcast_urgency_urgent', 'Urgent (Dans la journée / 24h)')}</option>
+          <option value="standard">{t('artisan_broadcast_urgency_standard', 'Standard (Sous 48h)')}</option>
+          <option value="flexible">{t('artisan_broadcast_urgency_flexible', 'Projet planifié / Flexible')}</option>
         </select>
       </div>
 
-      {/* Wilaya & Commune */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-amber-600" />
+          <label className="text-xs font-semibold text-[var(--oa-ink)] flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[var(--oa-accent)]" />
             <span>{t('artisan_broadcast_wilaya_label', "Wilaya d'intervention *")}</span>
           </label>
           <select
@@ -55,7 +53,7 @@ export const BroadcastLocationSection: React.FC<BroadcastLocationSectionProps> =
               setWilaya(e.target.value);
               setCommune('');
             }}
-            className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
+            className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)] cursor-pointer"
           >
             {ALGERIA_WILAYAS_69.map((w) => (
               <option key={w.code} value={w.fullName}>
@@ -66,12 +64,14 @@ export const BroadcastLocationSection: React.FC<BroadcastLocationSectionProps> =
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t('artisan_broadcast_commune_label', 'Commune / Quartier *')}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink)]">
+            {t('artisan_broadcast_commune_label', 'Commune / Quartier *')}
+          </label>
           {communes.length > 0 ? (
             <select
               value={commune}
               onChange={(e) => setCommune(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)] cursor-pointer"
             >
               <option value="">{t('artisan_broadcast_select_commune', 'Sélectionnez la commune...')}</option>
               {communes.map((c) => (
@@ -86,7 +86,7 @@ export const BroadcastLocationSection: React.FC<BroadcastLocationSectionProps> =
               value={commune}
               onChange={(e) => setCommune(e.target.value)}
               placeholder={t('artisan_broadcast_commune_placeholder', 'Nom de votre commune')}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500"
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]"
             />
           )}
         </div>

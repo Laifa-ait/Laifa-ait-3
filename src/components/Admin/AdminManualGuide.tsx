@@ -20,7 +20,6 @@ const exportManualToPDF = async (t: TFunction) => {
       import("html2canvas"),
     ]);
 
-    // Save original styles/classes
     const originalStyle = element.getAttribute("style") || "";
     element.classList.remove("hidden");
     element.setAttribute(
@@ -28,17 +27,15 @@ const exportManualToPDF = async (t: TFunction) => {
       "position: absolute; top: -10000px; left: -10000px; width: 800px; display: block; background: #ffffff; color: #000000;"
     );
 
-    // Wait for the browser to compute the layout
     await new Promise((resolve) => setTimeout(resolve, 150));
 
     const canvas = await html2canvas(element, {
-      scale: 2, // High resolution crispness
+      scale: 2,
       useCORS: true,
       backgroundColor: "#ffffff",
       logging: false,
     });
 
-    // Restore original display state
     element.classList.add("hidden");
     if (originalStyle) {
       element.setAttribute("style", originalStyle);
@@ -47,8 +44,6 @@ const exportManualToPDF = async (t: TFunction) => {
     }
 
     const imgData = canvas.toDataURL("image/jpeg", 0.95);
-    
-    // A4 Portrait standard proportions: 210mm x 297mm
     const pdf = new jsPDF("p", "mm", "a4");
     const imgWidth = 210;
     const pageHeight = 295;
@@ -60,8 +55,7 @@ const exportManualToPDF = async (t: TFunction) => {
     heightLeft -= pageHeight;
 
     let pageCount = 0;
-    const MAX_PDF_PAGES = 30; // Strict boundary to prevent runaway loops
-
+    const MAX_PDF_PAGES = 30;
     while (heightLeft >= 0 && pageCount < MAX_PDF_PAGES) {
       pageCount++;
       position = heightLeft - imgHeight;
@@ -85,124 +79,113 @@ export const AdminManualGuide: React.FC = () => {
   const sections = getGuideSections(t);
 
   return (
-    <div className="bg-white rounded-[2.5rem] border border-zinc-200 p-8 shadow-sm relative overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center shrink-0">
-            <BookOpen className="w-6 h-6" />
+    <section className="bg-white rounded-xl border border-[#E3E9E5] p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 bg-[#E9F4F1] text-[#0D5C4B] rounded-lg flex items-center justify-center shrink-0">
+            <BookOpen className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-xl font-sans font-bold text-zinc-950 tracking-tight rtl:tracking-normal">
-              {t("📖 Manuel de Gestion & Guide d'Utilisation OLMART")}
+            <h3 className="text-sm sm:text-base font-bold text-[#0F1B1D]">
+              {t("Manuel de gestion & procédures OLMART")}
             </h3>
-            <p className="text-zinc-500 text-xs font-semibold">
-              {t("Le document technique complet pour piloter et comprendre l'intégralité du site OLMART.")}
+            <p className="text-xs text-[#5F7073]">
+              {t("Référentiel interne de modération, sécurité DevSecOps et pilotage marketplace.")}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => setIsGuideOpen(!isGuideOpen)}
-            className="flex items-center gap-2 px-5 py-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-2xl font-sans font-bold text-xs uppercase tracking-widest rtl:tracking-normal transition-all cursor-pointer border-none"
+            className="h-9 px-3.5 bg-[#F7F8F6] hover:bg-[#EFF3F1] text-[#0F1B1D] border border-[#D4DFD9] rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             {isGuideOpen ? (
               <>
-                {t("Masquer le manuel")}
-                <ChevronUp className="w-4 h-4" />
+                <span>{t("Masquer le manuel")}</span>
+                <ChevronUp className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
-                {t("Lire en ligne")}
-                <ChevronDown className="w-4 h-4" />
+                <span>{t("Consulter en ligne")}</span>
+                <ChevronDown className="w-3.5 h-3.5" />
               </>
             )}
           </button>
           <button
-            onClick={() => exportManualToPDF(t)}
-            className="flex items-center gap-2 px-5 py-3 bg-[#ea580c] hover:bg-orange-600 text-white rounded-2xl font-sans font-bold text-xs uppercase tracking-widest rtl:tracking-normal transition-all cursor-pointer shadow-md shadow-orange-500/10 border-none"
+            type="button"
+            onClick={() => void exportManualToPDF(t)}
+            className="h-9 px-3.5 bg-[#0D5C4B] hover:bg-[#084236] text-white rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border-none whitespace-nowrap"
           >
-            <Download className="w-4 h-4" /> {t("Exporter PDF officiel")}
+            <Download className="w-3.5 h-3.5" />
+            <span>{t("Exporter PDF")}</span>
           </button>
         </div>
       </div>
 
       {isGuideOpen && (
-        <div className="mt-8 border-t border-zinc-100 pt-8 space-y-6">
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex gap-3 text-amber-800 text-xs font-bold items-start">
-            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
+        <div className="mt-5 border-t border-[#E3E9E5] pt-5 space-y-4">
+          <div className="p-3.5 bg-[#FDF6EC] border border-[#E59A42]/40 rounded-lg flex gap-2.5 text-[#7A4A10] text-xs items-start">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#E59A42] mt-0.5" />
             <div>
-              <p className="uppercase tracking-wider rtl:tracking-normal font-sans font-bold text-xs mb-1 text-amber-900">
-                {t("Règle de Sécurité Interne (DevSecOps)")}
+              <p className="font-bold text-[#0F1B1D] mb-0.5">
+                {t("Règle de sécurité interne (DevSecOps)")}
               </p>
-              {t(
-                "Ce manuel est confidentiel et réservé à l'équipe de modération agréée OLMART. Ne l'imprimez ou ne le diffusez pas en dehors de vos canaux sécurisés."
-              )}
+              <p>
+                {t(
+                  "Ce manuel est confidentiel et réservé à l'équipe de modération agréée OLMART. Ne le diffusez pas hors des canaux sécurisés."
+                )}
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {sections.map((sec, idx) => (
               <div
                 key={idx}
-                className="bg-zinc-50 border border-zinc-100 p-6 rounded-[2rem] flex flex-col justify-between"
+                className="bg-[#F7F8F6] border border-[#E3E9E5] p-4 rounded-lg"
               >
-                <div>
-                  <h4 className="text-xs font-sans font-bold text-[#ea580c] mb-3 uppercase tracking-wider rtl:tracking-normal">
-                    {sec.title}
-                  </h4>
-                  <p className="text-zinc-600 text-xs font-medium leading-relaxed whitespace-pre-line">{sec.content}</p>
-                </div>
+                <h4 className="text-xs font-bold text-[#0D5C4B] mb-2">{sec.title}</h4>
+                <p className="text-[#2E4144] text-xs leading-relaxed whitespace-pre-line">
+                  {sec.content}
+                </p>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Printable structure exclusively rendered for browser's Print operation */}
+      {/* Printable structure exclusively rendered for PDF export */}
       <div id="olmart-printable-manual" className="hidden">
-        <div style={{ fontFamily: 'system-ui, sans-serif', padding: '40px', color: '#000000', backgroundColor: '#ffffff' }}>
-          <div style={{ borderBottom: '2px solid #ea580c', paddingBottom: '20px', marginBottom: '30px', textAlign: 'center' }}>
-            <h1 style={{ fontSize: '32px', fontWeight: 'bold', margin: '0 0 10px 0', color: '#18181b', letterSpacing: '-0.02em' }}>OLMART</h1>
-            <p style={{ fontSize: '13px', color: '#ea580c', fontWeight: 'bold', margin: 0, letterSpacing: '0.1em' }}>
-              {t("MARKETPLACE MULTI-VENDEURS • ALGÉRIE")}
+        <div style={{ fontFamily: "system-ui, sans-serif", padding: "40px", color: "#0F1B1D", backgroundColor: "#ffffff" }}>
+          <div style={{ borderBottom: "2px solid #0D5C4B", paddingBottom: "20px", marginBottom: "30px", textAlign: "center" }}>
+            <h1 style={{ fontSize: "30px", fontWeight: "bold", margin: "0 0 8px 0", color: "#0F1B1D" }}>OLMART</h1>
+            <p style={{ fontSize: "12px", color: "#0D5C4B", fontWeight: "bold", margin: 0, letterSpacing: "0.08em" }}>
+              {t("MARKETPLACE MULTI-VENDEURS • 69 WILAYAS")}
             </p>
           </div>
-          
-          <div style={{ marginBottom: '40px' }}>
-            <h2 style={{ fontSize: '22px', fontWeight: 'bold', color: '#18181b', marginBottom: '15px' }}>
+          <div style={{ marginBottom: "30px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "bold", color: "#0F1B1D", marginBottom: "10px" }}>
               {t("MANUEL DE GESTION & GUIDE D'UTILISATION")}
             </h2>
-            <p style={{ fontSize: '12px', color: '#52525b', margin: '6px 0' }}>
-              <strong>{t("Auteur :")}</strong> {t("Equipe de Developpement Full-Stack Senior & DevSecOps")}
-            </p>
-            <p style={{ fontSize: '12px', color: '#52525b', margin: '6px 0' }}>
-              <strong>{t("Date de Generation :")}</strong> {new Date().toLocaleDateString("fr-FR")}
+            <p style={{ fontSize: "12px", color: "#5F7073", margin: "4px 0" }}>
+              <strong>{t("Date de génération :")}</strong> {new Date().toLocaleDateString("fr-FR")}
             </p>
           </div>
-          
-          <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fef3c7', padding: '20px', borderRadius: '12px', marginBottom: '40px', color: '#b45309', fontSize: '12px', lineHeight: '1.5' }}>
-            <strong>{t("RECOMMANDATION SECURITE IMPORTANTE :")}</strong><br />
-            {t("Ne partagez jamais vos identifiants d'administration supreme. Toute action est enregistree de maniere immuable dans les Audit Logs systeme et imputee a votre adresse email de session.")}
-          </div>
-
-          <div style={{ marginTop: '30px' }}>
+          <div>
             {sections.map((sec, idx) => (
-              <div key={idx} style={{ pageBreakInside: 'avoid', marginBottom: '35px', borderTop: '1px solid #e4e4e7', paddingTop: '20px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#ea580c', marginBottom: '12px' }}>
+              <div key={idx} style={{ pageBreakInside: "avoid", marginBottom: "24px", borderTop: "1px solid #E3E9E5", paddingTop: "16px" }}>
+                <h3 style={{ fontSize: "15px", fontWeight: "bold", color: "#0D5C4B", marginBottom: "8px" }}>
                   {sec.title}
                 </h3>
-                <p style={{ fontSize: '13px', color: '#27272a', lineHeight: '1.6', whiteSpace: 'pre-line' }}>
+                <p style={{ fontSize: "12px", color: "#2E4144", lineHeight: "1.6", whiteSpace: "pre-line" }}>
                   {sec.content}
                 </p>
               </div>
             ))}
           </div>
-          
-          <div style={{ borderTop: '1px solid #e4e4e7', marginTop: '50px', paddingTop: '15px', fontSize: '10px', color: '#a1a1aa', textAlign: 'center' }}>
-            {t("CONFIDENTIEL • RÉSERVÉ À L'ADMINISTRATION OLMART • © OLMART CO.")}
-          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

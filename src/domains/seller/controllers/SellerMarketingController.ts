@@ -1,6 +1,7 @@
 import { Router, Response } from "express";
 import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../../middlewares/auth";
 import { SellerMarketingService } from "../services/sellerMarketing.service";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -15,8 +16,8 @@ router.get(
       const data = await SellerMarketingService.getSellerMarketingOverview(sellerId);
       return res.json({ success: true, data });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur chargement marketing";
-      return res.status(500).json({ error: msg });
+      safeLogger.error("[SellerMarketing] ❌ Erreur chargement marketing", { err });
+      return res.status(500).json({ error: "Erreur interne lors du chargement marketing." });
     }
   }
 );
@@ -32,8 +33,8 @@ router.get(
       const promos = await SellerMarketingService.listPromoCampaigns(sellerId);
       return res.json({ success: true, promos });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur récupération promotions";
-      return res.status(500).json({ error: msg });
+      safeLogger.error("[SellerMarketing] ❌ Erreur récupération promotions", { err });
+      return res.status(500).json({ error: "Erreur interne lors de la récupération des promotions." });
     }
   }
 );

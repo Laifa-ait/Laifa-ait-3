@@ -7,6 +7,7 @@ import {
 import { getStorage, FirebaseStorage } from "firebase/storage";
 import { initializeFirestore, getFirestore, Firestore, setLogLevel } from "firebase/firestore";
 import { safeLogger } from "../utils/logger";
+import { initializeClientAppCheck } from "./appCheck";
 
 // Safely resolve optional firebase-applet-config.json via eager glob (prevents build failure if absent)
 const configModules = import.meta.glob<{ default: Record<string, string> }>("../../firebase-applet-config.json", {
@@ -107,6 +108,7 @@ try {
   app = getApps().length === 0 ? initializeApp(clientConfig) : getApp();
   auth = getAuth(app);
   storage = getStorage(app);
+  initializeClientAppCheck(app, isTestEnv);
 
   if (!isTestEnv) {
     try {
@@ -120,7 +122,7 @@ try {
     import.meta.env?.VITE_FIREBASE_DATABASE_ID ||
     firebaseAppletConfig?.firestoreDatabaseId ||
     (typeof process !== "undefined" ? process.env?.FIREBASE_DATABASE_ID : undefined) ||
-    "ai-studio-217f6d79-c758-4e14-845d-737228cd3915";
+    (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
 
   const effectiveDbId = customDbId;
   try {
@@ -142,7 +144,8 @@ try {
     storage = getStorage(app);
     const customDbId =
       import.meta.env?.VITE_FIREBASE_DATABASE_ID ||
-      firebaseAppletConfig?.firestoreDatabaseId;
+      firebaseAppletConfig?.firestoreDatabaseId ||
+      (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
     db = customDbId && customDbId !== "(default)" ? getFirestore(app, customDbId) : getFirestore(app);
   } else {
     const errorMsg = errorObj?.message || String(err);

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Calculator, ArrowRight, Car } from "lucide-react";
+import { Gauge, ShieldCheck } from "lucide-react";
+import { CAR_BRANDS, getModelsForBrand } from "../../domains/auto/auto.brands";
+import { calculateArgusEstimate } from "../../domains/auto/auto.argus";
 import {
   VehicleFuel,
   VehicleTransmission,
@@ -13,232 +14,237 @@ import {
   PAPER_STATUS_LABELS,
   BODY_CONDITION_LABELS,
 } from "../../domains/auto/auto.utils";
-import { getModelsForBrand } from "../../domains/auto/auto.brands";
-import { POPULAR_AUTO_BRAND_NAMES } from "../../domains/auto/data/brandLogosMap";
-import { calculateArgusEstimate } from "../../domains/auto/auto.argus";
+import { OlmaAutoFooter } from "../../components/Auto/OlmaAutoFooter";
 import { ArgusResultCard } from "../../components/Auto/ArgusResultCard";
-import { AutoJourneyStepperBar } from "../../components/Auto/AutoJourneyStepperBar";
-import { useEphemeralAutoStudio } from "../../hooks/useEphemeralAutoStudio";
-import toast from "react-hot-toast";
 
 export const AutoEstimationPage: React.FC = () => {
-  const navigate = useNavigate();
-  const currentYear = new Date().getFullYear();
-  const { customConfig, updateCustomConfig } = useEphemeralAutoStudio();
+  const [brand, setBrand] = useState("Renault");
+  const models = useMemo(() => getModelsForBrand(brand), [brand]);
+  const [model, setModel] = useState("Clio 5");
+  const [year, setYear] = useState(2023);
+  const [mileage, setMileage] = useState(35000);
+  const [fuel, setFuel] = useState<VehicleFuel>("essence");
+  const [transmission, setTransmission] = useState<VehicleTransmission>("automatique");
+  const [paperStatus, setPaperStatus] = useState<VehiclePaperStatus>("safia");
+  const [bodyCondition, setBodyCondition] = useState<VehicleBodyCondition>("origine");
 
-  const [brand, setBrand] = useState(customConfig.brand || "Renault");
-  const [model, setModel] = useState(customConfig.model || "Clio 5");
-  const [year, setYear] = useState(customConfig.year || 2023);
-  const [mileage, setMileage] = useState(customConfig.mileage || 34000);
-  const [fuel, setFuel] = useState<VehicleFuel>(customConfig.fuel || "essence");
-  const [transmission, setTransmission] = useState<VehicleTransmission>(customConfig.transmission || "automatique");
-  const [paperStatus, setPaperStatus] = useState<VehiclePaperStatus>(customConfig.paperStatus || "safia");
-  const [bodyCondition, setBodyCondition] = useState<VehicleBodyCondition>(customConfig.bodyCondition || "origine");
-
-  const availableModels = useMemo(() => {
-    return brand ? getModelsForBrand(brand) : [];
-  }, [brand]);
-
-  const handleBrandChange = (newBrand: string) => {
-    setBrand(newBrand);
-    const models = getModelsForBrand(newBrand);
-    setModel(models[0] || "");
+  const handleBrandChange = (nextBrand: string) => {
+    setBrand(nextBrand);
+    const nextModels = getModelsForBrand(nextBrand);
+    setModel(nextModels[0] || "");
   };
 
-  const estimate = useMemo(() => {
-    if (!brand || !model) return null;
-    return calculateArgusEstimate({
-      brand,
-      model,
-      year,
-      mileage,
-      fuel,
-      transmission,
-      paperStatus,
-      bodyCondition,
-    });
-  }, [brand, model, year, mileage, fuel, transmission, paperStatus, bodyCondition]);
+  const result = useMemo(
+    () =>
+      calculateArgusEstimate({
+        brand,
+        model,
+        year,
+        mileage,
+        fuel,
+        transmission,
+        paperStatus,
+        bodyCondition,
+      }),
+    [brand, model, year, mileage, fuel, transmission, paperStatus, bodyCondition]
+  );
 
-  const handleApplyToEphemeral = () => {
-    if (!estimate) return;
-    updateCustomConfig({
-      brand,
-      model,
-      year,
-      mileage,
-      fuel,
-      transmission,
-      paperStatus,
-      bodyCondition,
-      price: estimate.estimatedPrice,
-      title: `${brand} ${model} ${year}`,
-    });
-    toast.success("Estimation appliquée au Modèle Éphémère !");
-    navigate("/auto/vehicules/ephemeral-custom");
-  };
+  const years = Array.from({ length: 22 }, (_, i) => new Date().getFullYear() - i);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F8] pb-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        <AutoJourneyStepperBar />
-
-        <div>
-          <div className="flex items-center gap-2 text-xs text-zinc-500 mb-1">
-            <Link to="/auto" className="hover:text-[#1A1836] transition-colors">Showroom</Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#1A1836] font-bold">02. Cote &amp; Argus Automobile</span>
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111317] flex flex-col">
+      {/* Editorial Dark Header */}
+      <section className="bg-[#111317] text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-3">
+          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F87171]">
+            <Gauge className="w-4 h-4" />
+            <span>Simulateur Cote Argus Algérie</span>
           </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1A1836] tracking-tight flex items-center gap-2.5">
-                <Calculator className="w-7 h-7 text-[#A54055]" />
-                <span>Cote Argus Automobile en Algérie</span>
-              </h1>
-              <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-                Étape 02 : Estimez la valeur marchande de votre véhicule et appliquez-la en 1 clic au Modèle Éphémère.
-              </p>
-            </div>
-            <Link
-              to="/auto/deposer"
-              className="self-start sm:self-auto px-4 py-2.5 bg-gradient-to-r from-[#E99856] to-[#d8823e] text-[#1A1836] text-xs font-extrabold rounded-xl shadow-xs hover:brightness-105 transition-all flex items-center gap-1.5"
-            >
-              <span>Étape 03 : Déposer l'annonce</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white max-w-3xl">
+            Estimez la valeur réelle de votre voiture sur le marché algérien.
+          </h1>
+          <p className="text-sm text-neutral-300 max-w-2xl leading-relaxed">
+            Calculez instantanément une fourchette de prix fiable tenant compte de l&apos;année, du
+            kilométrage, des papiers (Safia, Moudjahid, Wekala) et de la tôlerie (Sbigha 00).
+          </p>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E0B4B2]/50 p-6 shadow-2xs space-y-4">
-            <h2 className="text-sm font-extrabold text-[#1A1836] uppercase tracking-wider flex items-center gap-2 border-b border-[#FAF7F8] pb-3">
-              <Car className="w-4 h-4 text-[#A54055]" />
-              <span>Caractéristiques techniques à évaluer</span>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Clean Parameter Form */}
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E2E5EB] p-6 sm:p-7 space-y-6">
+            <h2 className="text-base font-black text-[#111317] tracking-tight">
+              Caractéristiques du véhicule
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Marque</label>
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-1.5">
+                  Marque
+                </label>
                 <select
                   value={brand}
                   onChange={(e) => handleBrandChange(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-bold text-[#1A1836] outline-none cursor-pointer"
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F9] border border-[#E2E5EB] text-sm font-bold text-[#111317] focus:outline-none focus:border-[#111317]"
                 >
-                  {POPULAR_AUTO_BRAND_NAMES.map((b) => (
-                    <option key={b} value={b}>{b}</option>
+                  {CAR_BRANDS.map((b) => (
+                    <option key={b.brandId} value={b.brandName}>
+                      {b.brandName}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Modèle</label>
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-1.5">
+                  Modèle
+                </label>
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-bold text-[#1A1836] outline-none cursor-pointer"
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F9] border border-[#E2E5EB] text-sm font-bold text-[#111317] focus:outline-none focus:border-[#111317]"
                 >
-                  {availableModels.map((m) => (
-                    <option key={m} value={m}>{m}</option>
+                  {models.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Année</label>
-                <input
-                  type="number"
-                  min={1990}
-                  max={currentYear + 1}
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-1.5">
+                  Année de mise en circulation
+                </label>
+                <select
                   value={year}
-                  onChange={(e) => setYear(Number(e.target.value) || currentYear)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-bold text-[#1A1836] outline-none"
-                />
+                  onChange={(e) => setYear(Number(e.target.value))}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F9] border border-[#E2E5EB] text-sm font-bold text-[#111317] tabular-nums focus:outline-none focus:border-[#111317]"
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Kilométrage (km)</label>
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-1.5">
+                  Kilométrage (km)
+                </label>
                 <input
                   type="number"
                   min={0}
+                  max={600000}
                   step={5000}
                   value={mileage}
-                  onChange={(e) => setMileage(Number(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-bold text-[#1A1836] outline-none"
+                  onChange={(e) => setMileage(Math.max(0, Number(e.target.value)))}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F9] border border-[#E2E5EB] text-sm font-bold text-[#111317] tabular-nums focus:outline-none focus:border-[#111317]"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Carburant</label>
-                <select
-                  value={fuel}
-                  onChange={(e) => setFuel(e.target.value as VehicleFuel)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-semibold text-[#1A1836] outline-none cursor-pointer"
-                >
-                  {(Object.keys(FUEL_LABELS) as VehicleFuel[]).map((f) => (
-                    <option key={f} value={f}>{FUEL_LABELS[f]}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Boîte de vitesse</label>
-                <select
-                  value={transmission}
-                  onChange={(e) => setTransmission(e.target.value as VehicleTransmission)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-semibold text-[#1A1836] outline-none cursor-pointer"
-                >
-                  {(Object.keys(TRANSMISSION_LABELS) as VehicleTransmission[]).map((t) => (
-                    <option key={t} value={t}>{TRANSMISSION_LABELS[t]}</option>
-                  ))}
-                </select>
+            {/* Énergie */}
+            <div>
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-2">
+                Motorisation
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(FUEL_LABELS) as VehicleFuel[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setFuel(f)}
+                    className={`h-10 px-4 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      fuel === f
+                        ? "bg-[#111317] text-white border-[#111317]"
+                        : "bg-white text-[#5B6270] border-[#E2E5EB] hover:border-[#111317] hover:text-[#111317]"
+                    }`}
+                  >
+                    {FUEL_LABELS[f]}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Boîte */}
+            <div>
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-2">
+                Boîte de vitesses
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                {(Object.keys(TRANSMISSION_LABELS) as VehicleTransmission[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTransmission(t)}
+                    className={`h-11 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      transmission === t
+                        ? "bg-[#111317] text-white border-[#111317]"
+                        : "bg-white text-[#5B6270] border-[#E2E5EB] hover:border-[#111317] hover:text-[#111317]"
+                    }`}
+                  >
+                    {TRANSMISSION_LABELS[t]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Papiers & Tôle */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">Statut des Papiers</label>
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-1.5">
+                  Statut des papiers
+                </label>
                 <select
                   value={paperStatus}
                   onChange={(e) => setPaperStatus(e.target.value as VehiclePaperStatus)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-semibold text-[#1A1836] outline-none cursor-pointer"
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F9] border border-[#E2E5EB] text-sm font-bold text-[#111317] focus:outline-none focus:border-[#111317]"
                 >
                   {(Object.keys(PAPER_STATUS_LABELS) as VehiclePaperStatus[]).map((p) => (
-                    <option key={p} value={p}>{PAPER_STATUS_LABELS[p].label}</option>
+                    <option key={p} value={p}>
+                      {PAPER_STATUS_LABELS[p].label}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1A1836] mb-1">État de la carrosserie (Tôle)</label>
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#5B6270] mb-1.5">
+                  État de la carrosserie (Sbigha)
+                </label>
                 <select
                   value={bodyCondition}
                   onChange={(e) => setBodyCondition(e.target.value as VehicleBodyCondition)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF7F8] border border-[#E0B4B2]/60 rounded-xl text-xs font-semibold text-[#1A1836] outline-none cursor-pointer"
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F9] border border-[#E2E5EB] text-sm font-bold text-[#111317] focus:outline-none focus:border-[#111317]"
                 >
                   {(Object.keys(BODY_CONDITION_LABELS) as VehicleBodyCondition[]).map((b) => (
-                    <option key={b} value={b}>{BODY_CONDITION_LABELS[b].label}</option>
+                    <option key={b} value={b}>
+                      {BODY_CONDITION_LABELS[b].label}
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
+
+            <div className="pt-3 border-t border-[#E2E5EB] flex items-center gap-2 text-xs text-[#5B6270]">
+              <ShieldCheck className="w-4 h-4 text-[#C81E2B] shrink-0" />
+              <span>Calcul instantané mis à jour automatiquement à chaque critère modifié.</span>
+            </div>
           </div>
 
-          <div className="lg:col-span-5">
-            {estimate && (
-              <ArgusResultCard
-                estimate={estimate}
-                brand={brand}
-                model={model}
-                year={year}
-                onApplyToEphemeral={handleApplyToEphemeral}
-              />
-            )}
+          {/* Right: Live Argus Valuation */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20">
+            <ArgusResultCard brand={brand} model={model} year={year} result={result} />
           </div>
         </div>
-      </div>
+      </main>
+
+      <OlmaAutoFooter />
     </div>
   );
 };
+
+export default AutoEstimationPage;

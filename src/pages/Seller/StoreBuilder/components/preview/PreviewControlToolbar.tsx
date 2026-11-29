@@ -1,8 +1,8 @@
 import React from "react";
 import {
   Smartphone, Tablet, RotateCw, ZoomIn, ZoomOut, Maximize2, QrCode,
-  ShieldCheck, Play, Edit3, Grid, PanelLeftClose, PanelLeftOpen,
-  PanelRightClose, PanelRightOpen, Monitor,
+  ShieldCheck, Eye, Edit3, Grid, PanelLeftClose, PanelLeftOpen,
+  PanelRightClose, PanelRightOpen, Monitor, Moon, Sun,
 } from "lucide-react";
 
 export type PreviewDevice = "mobile" | "tablet" | "desktop";
@@ -41,7 +41,7 @@ const ZOOM_PRESETS = [
 
 export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
   device, setDevice, orientation, toggleOrientation, zoom, setZoom,
-  isInteractiveMode, setIsInteractiveMode, showGrid, setShowGrid,
+  isInteractiveMode, setIsInteractiveMode, isDarkMode, setIsDarkMode, showGrid, setShowGrid,
   isFullscreen, toggleFullscreen, onOpenQrModal, onOpenAuditModal,
   showLeftSidebar = true, onToggleLeftSidebar, showRightSidebar = true, onToggleRightSidebar,
   pageSwitcherSlot,
@@ -121,8 +121,8 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
             isInteractiveMode ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
           }`}
         >
-          {isInteractiveMode ? <Edit3 className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-          <span>{isInteractiveMode ? "Éditer" : "Tester"}</span>
+          {isInteractiveMode ? <Edit3 className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+          <span>{isInteractiveMode ? "Édition" : "Aperçu"}</span>
         </button>
       </div>
 
@@ -133,7 +133,7 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
         </div>
       )}
 
-      {/* Right: Canvas Zoom, Grid, QR, Fullscreen & Right Panel Toggle */}
+      {/* Right: Canvas Zoom, Dark Preview, Grid, QR, Fullscreen & Right Panel Toggle */}
       <div className="flex items-center gap-1 shrink-0">
         <div className="hidden md:flex items-center bg-slate-100/90 px-1 py-0.5 rounded-md">
           <button
@@ -172,6 +172,19 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
             <ZoomIn className="w-3 h-3" />
           </button>
         </div>
+
+        <button
+          type="button"
+          data-testid="canvas-dark-mode-toggle"
+          onClick={() => setIsDarkMode(!isDarkMode)}
+          className={`h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+            isDarkMode ? "bg-slate-900 text-amber-300" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          }`}
+          title={isDarkMode ? "Revenir au rendu clair" : "Simuler le rendu sombre"}
+          aria-label={isDarkMode ? "Revenir au rendu clair" : "Simuler le rendu sombre"}
+        >
+          {isDarkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+        </button>
 
         <button
           type="button"

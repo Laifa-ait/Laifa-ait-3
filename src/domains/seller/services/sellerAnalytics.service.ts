@@ -261,22 +261,29 @@ export class SellerAnalyticsService {
    */
   static async trackStoreEvent(sellerId: string, event: { eventType: string; productId?: string; source?: string }): Promise<void> {
     try {
+      const { admin } = await import("../../../config/firebase-admin");
       const today = new Date().toISOString().split("T")[0];
       const analyticsDocRef = db.collection("seller_analytics").doc(sellerId);
       const fieldToIncrement =
         event.eventType === "store_view"
           ? "storeViews"
+          : event.eventType === "directory_search_click"
+          ? "searchClicks"
           : event.eventType === "product_view"
           ? "productViews"
-          : event.eventType === "cart_add"
+          : event.eventType === "cart_add" || event.eventType === "add_to_cart"
           ? "cartAdds"
           : "otherEvents";
+
+      const incrementVal = admin?.firestore?.FieldValue?.increment
+        ? admin.firestore.FieldValue.increment(1)
+        : 1;
 
       await analyticsDocRef.set(
         {
           lastUpdated: new Date().toISOString(),
           lastDate: today,
-          [fieldToIncrement]: db.constructor ? (db as unknown as { FieldValue: { increment: (n: number) => unknown } }).FieldValue?.increment(1) ?? 1 : 1,
+          [fieldToIncrement]: incrementVal,
         },
         { merge: true }
       );

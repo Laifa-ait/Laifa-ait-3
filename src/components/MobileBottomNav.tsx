@@ -25,6 +25,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
   const location = useLocation();
   const navigate = useNavigate();
 
+  const cartCount = useMemo(
+    () => cart.reduce((acc, item) => acc + (item.quantity || 1), 0),
+    [cart]
+  );
+
   const isHidden =
     isCartOpen ||
     isWishlistOpen ||
@@ -37,7 +42,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
         (route.length > 1 && location.pathname.startsWith(route))
     );
 
-  // Détermination de l'identifiant d'onglet actif
   const activeId = useMemo(() => {
     if (isCartOpen || location.pathname === "/cart") return "cart";
     if (isWishlistOpen || location.pathname === "/wishlist") return "wishlist";
@@ -108,8 +112,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     {
       id: "cart",
       icon: ShoppingBag,
-      ariaLabel: cart.length > 0 ? `Panier (${cart.length})` : "Panier",
-      badge: cart.length > 0 ? (cart.length > 99 ? "99+" : cart.length) : undefined,
+      ariaLabel: cartCount > 0 ? `Panier (${cartCount})` : "Panier",
+      badge: cartCount > 0 ? (cartCount > 99 ? "99+" : cartCount) : undefined,
       onClick: () => {
         setIsWishlistOpen(false);
         setIsAccountMenuOpen(false);

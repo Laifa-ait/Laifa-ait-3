@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Menu, ShoppingBag, Store, ArrowLeft } from "lucide-react";
+import { Menu, ShoppingBag, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
@@ -33,7 +33,7 @@ export const OlmaLogo: React.FC<OlmaLogoProps> = ({ className = "w-8 h-8" }) => 
       />
       <path d="M132 153 L132 196 L202 196 L202 153" strokeWidth="2.8" />
       <path d="M143 196 L143 162 L161 162 L161 196" strokeWidth="2.8" />
-      <circle cx="155" cy="180" r="1.7" fill="#E99856" stroke="none" />
+      <circle cx="155" cy="180" r="1.9" fill="#F43F5E" stroke="none" />
       <rect x="171" y="162" width="21" height="21" strokeWidth="2.8" />
     </g>
   </svg>
@@ -53,7 +53,7 @@ export const Navbar: React.FC = () => {
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const cartCount = React.useMemo(
-    () => cart.reduce((acc, i) => acc + i.quantity, 0),
+    () => cart.reduce((acc, i) => acc + (i.quantity || 1), 0),
     [cart]
   );
 
@@ -90,15 +90,14 @@ export const Navbar: React.FC = () => {
       <nav
         className={`${
           isProductPage
-            ? "sticky top-0 left-0 right-0 z-40 bg-white/95 text-[#0F1B1D] backdrop-blur-xl border-b border-[#E3E9E5] shadow-xs"
-            : `sticky top-0 z-[100] bg-white/95 text-[#0F1B1D] backdrop-blur-xl border-b border-[#E3E9E5] transition-shadow duration-200 ${
+            ? "sticky top-0 left-0 right-0 z-40 bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] shadow-xs"
+            : `sticky top-0 z-[100] bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] transition-shadow duration-200 ${
                 isScrolled
-                  ? "shadow-[0_8px_28px_rgba(15,27,29,0.08)]"
+                  ? "shadow-[0_8px_28px_rgba(20,20,20,0.08)]"
                   : "shadow-2xs"
               }`
         } py-2 sm:py-2.5`}
       >
-        {/* On mobile for Product Details: Dedicated sticky search bar with back button */}
         {isProductPage && (
           <div className="flex lg:hidden items-center justify-between w-full gap-2.5 h-11 px-3 pointer-events-auto">
             <button
@@ -110,7 +109,7 @@ export const Navbar: React.FC = () => {
                   navigate("/shop");
                 }
               }}
-              className="w-9 h-9 rounded-full bg-[#F7F8F6] hover:bg-[#EFF3F1] text-[#0F1B1D] flex items-center justify-center shrink-0 cursor-pointer border border-[#D4DFD9] shadow-2xs transition-colors active:scale-95"
+              className="w-9 h-9 rounded-full bg-[#F7F6F4] hover:bg-[#EFECE6] text-[#141414] flex items-center justify-center shrink-0 cursor-pointer border border-[#E5E2DC] shadow-2xs transition-colors active:scale-95"
               aria-label={t("nav.back", "Retour")}
             >
               <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
@@ -128,7 +127,7 @@ export const Navbar: React.FC = () => {
           } flex-col lg:flex-row lg:items-center px-4 sm:px-6 md:px-8 mx-auto w-full max-w-[90rem] justify-between relative gap-2 sm:gap-3 lg:gap-0`}
         >
           <div className="flex items-center justify-between w-full lg:w-auto h-11 sm:h-12">
-            {/* Brand Wordmark & Emblem */}
+            {/* Unified Brand Wordmark & Emblem */}
             <div className="flex shrink-0 items-center justify-start lg:w-1/4">
               <button
                 type="button"
@@ -136,11 +135,17 @@ export const Navbar: React.FC = () => {
                 className="flex items-center gap-2.5 shrink-0 select-none cursor-pointer group bg-transparent border-none p-0 whitespace-nowrap"
                 aria-label={t("nav.home_aria", "Accueil Olmart")}
               >
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0D5C4B] to-[#084236] flex items-center justify-center shrink-0 border border-[#0D5C4B]/20 shadow-xs group-hover:scale-105 transition-transform duration-200">
-                  <Store className="w-4.5 h-4.5 text-[#E59A42]" />
+                <div className="w-9 h-9 rounded-xl bg-[#141414] flex items-center justify-center shrink-0 border border-[#262626] shadow-xs group-hover:bg-[#9F1239] group-hover:border-[#9F1239] transition-colors duration-200">
+                  <OlmaLogo className="w-5.5 h-5.5 text-white" />
                 </div>
-                <span className="text-2xl sm:text-3xl font-display font-bold tracking-wider text-[#0F1B1D]">
-                  {t("nav.brand_name", isArabic ? "أولمارت" : "OLMART")}
+                <span className="text-2xl sm:text-3xl font-display font-bold tracking-wider text-[#141414] flex items-center">
+                  {isArabic ? (
+                    t("nav.brand_name", "أولمارت")
+                  ) : (
+                    <>
+                      OLMA<span className="text-[#9F1239]">RT</span>
+                    </>
+                  )}
                 </span>
               </button>
             </div>
@@ -151,11 +156,11 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label={t("nav.my_cart", "Mon Panier")}
-                className="flex items-center justify-center text-[#0F1B1D] hover:text-[#0D5C4B] hover:bg-[#F7F8F6] transition-colors duration-200 cursor-pointer relative bg-transparent border-none w-10 h-10 rounded-full active:scale-95"
+                className="flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] transition-colors duration-200 cursor-pointer relative bg-transparent border-none w-10 h-10 rounded-full active:scale-95"
               >
                 <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0D5C4B] text-white flex items-center justify-center text-[10px] font-black shadow-xs border border-white tabular-nums">
+                  <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9F1239] text-white flex items-center justify-center text-[10px] font-bold shadow-xs border border-white tabular-nums">
                     {cartCount}
                   </span>
                 )}
@@ -165,7 +170,7 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
                 aria-label={t("nav.menu", "Menu")}
-                className="flex items-center justify-center text-[#0F1B1D] hover:text-[#0D5C4B] hover:bg-[#F7F8F6] transition-colors duration-200 cursor-pointer bg-transparent border-none w-10 h-10 rounded-full active:scale-95"
+                className="flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] transition-colors duration-200 cursor-pointer bg-transparent border-none w-10 h-10 rounded-full active:scale-95"
               >
                 <Menu className="w-5 h-5 stroke-[1.8]" />
               </button>
@@ -188,7 +193,6 @@ export const Navbar: React.FC = () => {
         </div>
       </nav>
 
-      {/* Super-App Switcher Modal */}
       <SuperAppSwitcherModal
         isOpen={isSwitcherOpen}
         onClose={() => setIsSwitcherOpen(false)}

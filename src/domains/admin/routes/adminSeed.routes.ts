@@ -1,6 +1,6 @@
 import { Response, Router } from "express";
 import { admin, db } from "../../../config/firebase-admin";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
@@ -99,14 +99,14 @@ router.get("/admin/seed/status", authenticateToken, authorizeAdmin, async (_req:
       count: uniqueDocIds.size,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Erreur serveur";
+    const message = error instanceof Error ? error.message : String(error);
     safeLogger.error("[AdminSeed] ❌ Erreur comptage seed:", { error: message });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Erreur serveur lors du comptage des produits de démonstration" });
   }
 });
 
 // POST /api/v1/admin/seed/generate - Générer les produits de démonstration
-router.post("/admin/seed/generate", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/seed/generate", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const batch = db.batch();
     const insertedIds: string[] = [];
@@ -153,14 +153,14 @@ router.post("/admin/seed/generate", authenticateToken, authorizeAdmin, async (re
       message: `${insertedIds.length} produits de démonstration insérés avec succès.`,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Erreur serveur";
+    const message = error instanceof Error ? error.message : String(error);
     safeLogger.error("[AdminSeed] ❌ Erreur génération seed:", { error: message });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Erreur serveur lors de la génération des produits de démonstration" });
   }
 });
 
 // POST /api/v1/admin/seed/clear - Nettoyer TOUS les produits injectés / seed
-router.post("/admin/seed/clear", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/seed/clear", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const docIdsToDelete = new Set<string>();
 
@@ -223,9 +223,9 @@ router.post("/admin/seed/clear", authenticateToken, authorizeAdmin, async (req: 
       message: `${deletedCount} produit(s) de démonstration supprimé(s) avec succès.`,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Erreur serveur";
+    const message = error instanceof Error ? error.message : String(error);
     safeLogger.error("[AdminSeed] ❌ Erreur nettoyage seed:", { error: message });
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Erreur serveur lors du nettoyage des produits de démonstration" });
   }
 });
 

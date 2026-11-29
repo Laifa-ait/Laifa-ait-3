@@ -1,56 +1,58 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Scale, X, ArrowRight } from "lucide-react";
 import { useVehicleComparison } from "../../hooks/useVehicleComparison";
 
 export const AutoCompareBar: React.FC = () => {
-  const { comparedVehicles, clearComparison } = useVehicleComparison();
+  const navigate = useNavigate();
+  const { comparedVehicles, count, removeFromCompare, clearComparison } = useVehicleComparison();
 
-  if (comparedVehicles.length === 0) return null;
+  if (count === 0) return null;
 
   return (
-    <div className="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0B1730]/95 backdrop-blur-md text-white border border-[#23416A] shadow-2xl rounded-2xl px-3 sm:px-4 py-2 flex items-center gap-3 max-w-md w-[92%] sm:w-auto">
-      <div className="flex items-center gap-1.5 shrink-0">
-        <Scale className="w-4 h-4 text-[#D9F66F]" />
-        <span className="text-xs font-black text-white">
-          Comparateur ({comparedVehicles.length}/3)
-        </span>
-      </div>
-
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
-        {comparedVehicles.map((v) => (
-          <div
-            key={v.id}
-            className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 overflow-hidden shrink-0 relative"
-            title={`${v.brand} ${v.model}`}
-          >
-            {v.primaryImageUrl ? (
-              <img src={v.primaryImageUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <span className="text-[9px] font-bold flex items-center justify-center h-full text-slate-300">
-                {v.brand.slice(0, 2)}
-              </span>
-            )}
+    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 z-40 pointer-events-none">
+      <div className="max-w-3xl mx-auto pointer-events-auto bg-[#111317] text-white rounded-2xl border border-white/15 shadow-2xl px-4 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#C81E2B] text-white flex items-center justify-center shrink-0">
+            <Scale className="w-4.5 h-4.5" />
           </div>
-        ))}
-      </div>
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide min-w-0">
+            {comparedVehicles.map((v) => (
+              <div
+                key={v.id}
+                className="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-[#1D2129] border border-white/10 text-xs font-bold shrink-0"
+              >
+                <span className="truncate max-w-[115px]">{v.brand} {v.model}</span>
+                <button
+                  type="button"
+                  onClick={() => removeFromCompare(v.id)}
+                  className="p-0.5 rounded hover:bg-white/10 text-neutral-400 hover:text-white cursor-pointer bg-transparent border-none"
+                  aria-label={`Retirer ${v.title}`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex items-center gap-1.5 ml-auto shrink-0">
-        <Link
-          to="/auto/comparer"
-          className="px-3 py-1 bg-gradient-to-r from-[#D9F66F] to-[#C5E94F] hover:brightness-105 text-[#0B1730] font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
-        >
-          <span>Comparer</span>
-          <ArrowRight className="w-3 h-3" />
-        </Link>
-        <button
-          type="button"
-          onClick={clearComparison}
-          aria-label="Vider la sélection"
-          className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
+        <div className="flex items-center justify-end gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={clearComparison}
+            className="h-9 px-3 rounded-xl text-xs font-bold text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer bg-transparent border-none"
+          >
+            Vider
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/auto/comparer")}
+            className="h-9 px-4 rounded-xl bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer border-none"
+          >
+            <span>Comparer ({count})</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

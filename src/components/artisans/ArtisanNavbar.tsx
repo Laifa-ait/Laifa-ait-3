@@ -1,21 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import {
-  LayoutGrid,
-  Menu,
-  FileText,
-  LayoutDashboard,
-  MessageSquare,
-  Compass,
-  Wrench,
-} from "lucide-react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Menu } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
-import { fetchMyArtisanProfile, fetchClientMyRequests } from "../../services/artisan.api";
-import { ArtisanProfile } from "../../types/artisan";
+import { useArtisanSessionSummary } from "../../hooks/useArtisanSessionSummary";
 import { ArtisanSideDrawer } from "./ArtisanSideDrawer";
-import { SuperAppSwitcherModal } from "../common/SuperAppSwitcherModal";
 import { OlmaArtisanUserMenu } from "./shell/OlmaArtisanUserMenu";
+import { OlmaArtisanBrandMark } from "./shell/OlmaArtisanBrandMark";
 import { OlmaLanguageSelector } from "../common/OlmaLanguageSelector";
+import { ARTISAN_UI } from "./design/artisanTheme";
+import { buildArtisanAuthUrl } from "../../utils/authRedirect";
 
 interface ArtisanNavbarProps {
   activeTab?: string;
@@ -24,91 +18,59 @@ interface ArtisanNavbarProps {
 export const ArtisanNavbar: React.FC<ArtisanNavbarProps> = ({
   activeTab = "explorer",
 }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const [myArtisanProfile, setMyArtisanProfile] = useState<ArtisanProfile | null>(null);
-  const [loadingProfile, setLoadingProfile] = useState(false);
+  const { myArtisanProfile, clientQuotesCount, loadingProfile } = useArtisanSessionSummary();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
-  const [clientQuotesCount, setClientQuotesCount] = useState(0);
 
-  useEffect(() => {
-    if (currentUser) {
-      setLoadingProfile(true);
-      fetchMyArtisanProfile()
-        .then((profile) => setMyArtisanProfile(profile))
-        .finally(() => setLoadingProfile(false));
-
-      fetchClientMyRequests()
-        .then((quotes) => setClientQuotesCount(quotes.length))
-        .catch(() => setClientQuotesCount(0));
-    } else {
-      setMyArtisanProfile(null);
-      setClientQuotesCount(0);
-    }
-  }, [currentUser]);
+  const navLinkClass = (isActive: boolean) =>
+    `relative py-5 text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+      isActive
+        ? "text-[#F5F6F7] font-semibold after:content-[''] after:absolute after:bottom-0 after:inset-x-0 after:h-[2px] after:bg-[#F2A900]"
+        : "text-[#F5F6F7]/75 hover:text-[#F5F6F7]"
+    }`;
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* Left: Brand + SuperApp Switcher */}
-          <div className="flex items-center gap-3">
-            <Link to="/artisans" className="flex items-center gap-1.5">
-              <span className="text-2xl font-extrabold tracking-tight text-[#0F172A] font-['Playfair_Display',serif] select-none">
-                OLMA
-              </span>
-              <span className="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
-                ARTISANS
-              </span>
-            </Link>
+      <header className="sticky top-0 z-40 bg-[#1E242B]/96 backdrop-blur-md border-b border-white/10">
+        <div className={`${ARTISAN_UI.container} h-14 md:h-16 flex items-center justify-between gap-4 sm:gap-8`}>
+          <OlmaArtisanBrandMark tone="dark" />
 
-            <button
-              type="button"
-              onClick={() => setIsSwitcherOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:text-[#0F172A] hover:bg-slate-200/80 border border-slate-200 transition-colors cursor-pointer"
-              title="Changer d'univers Olmart"
-            >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#1E3A8A]" />
-              <span>Applications</span>
-            </button>
-          </div>
-
-          {/* Center: 100% Demandeur de Travaux Navigation */}
           <nav
-            aria-label="Navigation Demandeur"
-            className="hidden md:flex items-center gap-1 bg-slate-100 rounded-xl border border-slate-200/70 p-1"
+            aria-label={t("oa.nav.aria", "Navigation Olma Artisans")}
+            className="hidden md:flex items-center gap-7"
           >
             <button
               type="button"
               onClick={() => navigate("/artisans")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                activeTab === "explorer"
-                  ? "bg-white text-[#0F172A] shadow-2xs"
-                  : "text-slate-600 hover:text-[#0F172A]"
-              }`}
+              className={navLinkClass(activeTab === "explorer")}
             >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Offres de travaux</span>
+              {t("oa.nav.offers", "Offres")}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/artisans/annonces")}
+              className={navLinkClass(activeTab === "broadcasts")}
+            >
+              {t("oa.nav.broadcasts", "Annonces")}
             </button>
 
             <button
               type="button"
               onClick={() =>
-                currentUser
-                  ? navigate("/artisans/mes-demandes")
-                  : navigate("/auth?redirect=/artisans/mes-demandes")
+                navigate(
+                  currentUser
+                    ? "/artisans/mes-demandes"
+                    : buildArtisanAuthUrl("/artisans/mes-demandes")
+                )
               }
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                activeTab === "quotes"
-                  ? "bg-white text-[#0F172A] shadow-2xs"
-                  : "text-slate-600 hover:text-[#0F172A]"
-              }`}
+              className={navLinkClass(activeTab === "quotes")}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Mes devis</span>
+              {t("oa.nav.my_quotes", "Mes devis")}
               {clientQuotesCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[#1E3A8A] text-white text-[10px] font-bold tabular-nums">
+                <span className="ms-1.5 text-[11px] font-semibold text-[#F2A900] tabular-nums">
                   {clientQuotesCount}
                 </span>
               )}
@@ -117,52 +79,20 @@ export const ArtisanNavbar: React.FC<ArtisanNavbarProps> = ({
             <button
               type="button"
               onClick={() =>
-                currentUser
-                  ? navigate("/artisans/messages")
-                  : navigate("/auth?redirect=/artisans/messages")
+                navigate(
+                  currentUser
+                    ? "/artisans/messages"
+                    : buildArtisanAuthUrl("/artisans/messages")
+                )
               }
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                activeTab === "messages"
-                  ? "bg-white text-[#0F172A] shadow-2xs"
-                  : "text-slate-600 hover:text-[#0F172A]"
-              }`}
+              className={navLinkClass(activeTab === "messages")}
             >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>Messagerie</span>
+              {t("oa.nav.messages", "Messagerie")}
             </button>
           </nav>
 
-          {/* Right: Discreet Artisan Portal Link + User Menu */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <OlmaLanguageSelector variant="compact" />
-
-            {loadingProfile ? (
-              <div className="h-9 w-28 bg-slate-100 animate-pulse rounded-xl" />
-            ) : myArtisanProfile ? (
-              <button
-                type="button"
-                onClick={() => navigate("/artisans/dashboard")}
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A8A] hover:bg-blue-50 px-3.5 py-2 rounded-xl border border-blue-200 bg-white transition-colors cursor-pointer"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Espace Artisan</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(
-                    currentUser
-                      ? "/artisans/devenir-artisan"
-                      : "/auth?redirect=/artisans/devenir-artisan"
-                  )
-                }
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#0F172A] px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-colors cursor-pointer"
-              >
-                <Wrench className="w-3.5 h-3.5 text-slate-500" />
-                <span>Espace Artisan</span>
-              </button>
-            )}
 
             <OlmaArtisanUserMenu
               artisanProfile={myArtisanProfile}
@@ -172,8 +102,8 @@ export const ArtisanNavbar: React.FC<ArtisanNavbarProps> = ({
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Ouvrir le menu complet"
+              className="md:hidden w-9 h-9 rounded-lg border border-white/15 bg-white/8 hover:bg-white/15 hover:border-[#F2A900]/70 text-[#F5F6F7] flex items-center justify-center transition-colors cursor-pointer"
+              aria-label={t("oa.nav.open_menu", "Ouvrir le menu")}
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -186,11 +116,6 @@ export const ArtisanNavbar: React.FC<ArtisanNavbarProps> = ({
         onClose={() => setIsDrawerOpen(false)}
         artisanProfile={myArtisanProfile}
         loadingProfile={loadingProfile}
-      />
-
-      <SuperAppSwitcherModal
-        isOpen={isSwitcherOpen}
-        onClose={() => setIsSwitcherOpen(false)}
       />
     </>
   );

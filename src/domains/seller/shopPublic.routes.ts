@@ -1,12 +1,12 @@
 import { Router, Request, Response } from "express";
 import { admin, db } from "../../config/firebase-admin";
 import { safeLogger } from "../../utils/logger";
-import { PublicShopDTO } from "./shop.types";
 import { buildWhitelistedShopDTO } from "./shopPublic.projection";
 import { StorePublicService } from "./services/storePublic.service";
-import { USER_STATUSES } from "../user/user.status";
+import { fetchRankedActiveSellerDirectory } from "./services/shopDirectory.service";
 import { redactStoreConfigForPublic, verifyStorePrelaunchPassword, sanitizeTrackEventPayload } from "../../security/studioCyberSecurity";
 import { checkAndRecordVipAttempt, isPubliclyVisibleProductStatus, issueStoreVipAccessToken, resetVipAttempts } from "../../security/storeVipAccessGuard";
+import { publicCouponsLimiter } from "../../middlewares/rateLimiters";
 import type { StoreConfig } from "./customPage.types";
 
 export { buildWhitelistedShopDTO };
@@ -21,28 +21,9 @@ function extractRequestVipToken(req: Request): string | undefined {
   return undefined;
 }
 
-async function fetchActiveSellerDirectory(limitCount: number): Promise<PublicShopDTO[]> {
-  const [usersSnap, publicProfilesSnap] = await Promise.all([
-    db.collection("users").where("role", "==", "seller").limit(limitCount).get(),
-    db.collection("publicProfiles").limit(limitCount).get(),
-  ]);
-  const pubProfilesMap = new Map<string, Record<string, unknown>>();
-  publicProfilesSnap.docs.forEach((d) => { pubProfilesMap.set(d.id, d.data() || {}); });
-
-  const shops: PublicShopDTO[] = [];
-  for (const userDoc of usersSnap.docs) {
-    if (!userDoc.exists) continue;
-    const userData = userDoc.data() || {};
-    if ((typeof userData.role === "string" ? userData.role.trim() : "") !== "seller") continue;
-    if ((typeof userData.status === "string" ? userData.status.trim().toLowerCase() : "") !== USER_STATUSES.ACTIVE) continue;
-    shops.push(buildWhitelistedShopDTO(userDoc.id, userData, pubProfilesMap.get(userDoc.id) || {}));
-  }
-  return shops;
-}
-
 router.get("/api/v1/explore/sellers", async (_req: Request, res: Response) => {
   try {
-    return res.json({ success: true, sellers: await fetchActiveSellerDirectory(100) });
+    return res.json({ success: true, sellers: await fetchRankedActiveSellerDirectory(100) });
   } catch (error: unknown) {
     safeLogger.error("Error fetching explore sellers", { err: error instanceof Error ? error.message : String(error) });
     return res.status(500).json({ success: false, error: "Erreur lors de la récupération des vendeurs" });
@@ -51,7 +32,7 @@ router.get("/api/v1/explore/sellers", async (_req: Request, res: Response) => {
 
 router.get("/api/v1/public/shops", async (_req: Request, res: Response) => {
   try {
-    const shops = await fetchActiveSellerDirectory(200);
+    const shops = await fetchRankedActiveSellerDirectory(200);
     safeLogger.info("/api/v1/public/shops fetched public shop profiles", { count: shops.length });
     return res.json({ success: true, shops });
   } catch (error: unknown) {
@@ -131,11 +112,11 @@ router.get(["/api/v1/public/shops/:sellerId/products", "/api/v1/public/stores/:s
   }
 });
 
-router.get("/api/v1/public/shops/:sellerId/coupons", async (req: Request, res: Response) => {
+router.get("/api/v1/public/shops/:sellerId/coupons", publicCouponsLimiter, async (req: Request, res: Response) => {
   const { sellerId } = req.params;
   try {
-    if (!sellerId) return res.status(400).json({ success: false, error: "Missing sellerId parameter" });
-    const snap = await db.collection("coupons").where("sellerId", "==", sellerId).where("isActive", "==", true).get();
+    if (!sellerId || sellerId.length > 128) return res.status(400).json({ success: false, error: "Missing sellerId parameter" });
+    const snap = await db.collection("coupons").where("sellerId", "==", sellerId).where("isActive", "==", true).limit(20).get();
     const now = new Date();
     const activeCoupons = snap.docs
       .map((doc) => {
@@ -154,6 +135,7 @@ router.get("/api/v1/public/shops/:sellerId/coupons", async (req: Request, res: R
       })
       .filter((c): c is NonNullable<typeof c> => c !== null)
       .sort((a, b) => (b.createdAtMs !== a.createdAtMs ? b.createdAtMs - a.createdAtMs : a.id.localeCompare(b.id)))
+      .slice(0, 10)
       .map(({ createdAtMs: _ignored, ...dto }) => dto);
     return res.json({ success: true, coupons: activeCoupons });
   } catch (error: unknown) {
@@ -183,7 +165,7 @@ router.post(
     try {
       if (!slugOrId || !candidatePassword.trim()) return res.status(400).json({ success: false, error: "Code d'accès requis." });
       const { targetSellerId } = await StorePublicService.resolveSellerIdentity(slugOrId);
-      const clientKey = String(req.headers["x-forwarded-for"] || req.ip || "anon").split(",")[0].trim();
+      const clientKey = req.ip || req.socket?.remoteAddress || "anon";
       const rateLimit = checkAndRecordVipAttempt(clientKey, targetSellerId);
       if (!rateLimit.allowed) {
         return res.status(429).json({ success: false, error: `Trop de tentatives. Réessayez dans ${rateLimit.retryAfterSec} secondes.` });

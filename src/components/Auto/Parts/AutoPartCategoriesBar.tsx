@@ -10,7 +10,7 @@ interface AutoPartCategoriesBarProps {
 }
 
 const CATEGORIES: { id: AutoPartCategory | "all"; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "all", label: "Toutes les Pièces", icon: Layers },
+  { id: "all", label: "Toutes les pièces", icon: Layers },
   { id: "moteur", label: "Moteur & Boîte", icon: Flame },
   { id: "optique", label: "Optiques & Phares", icon: Lightbulb },
   { id: "carrosserie", label: "Carrosserie", icon: Shield },
@@ -27,9 +27,8 @@ export const AutoPartCategoriesBar: React.FC<AutoPartCategoriesBarProps> = ({
   onToggleJunkYard,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
-      {/* Scrollable categories */}
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-1">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white border border-[#E2E5EB] rounded-2xl p-2.5">
+      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5">
         {CATEGORIES.map((cat) => {
           const Icon = cat.icon;
           const isSelected = (!selectedCategory && cat.id === "all") || selectedCategory === cat.id;
@@ -39,30 +38,29 @@ export const AutoPartCategoriesBar: React.FC<AutoPartCategoriesBarProps> = ({
               key={cat.id}
               type="button"
               onClick={() => onSelectCategory(cat.id === "all" ? undefined : (cat.id as AutoPartCategory))}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+              className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer border ${
                 isSelected
-                  ? "bg-orange-600 text-white border-orange-500 shadow-sm shadow-orange-600/30"
-                  : "bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                  ? "bg-[#111317] text-white border-[#111317]"
+                  : "bg-[#F6F7F9] text-[#5B6270] border-transparent hover:border-[#E2E5EB] hover:text-[#111317]"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-[#F87171]" : ""}`} />
               <span>{cat.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Casse auto toggle */}
-      <div className="shrink-0 flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800 pl-2">
+      <div className="shrink-0 flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E5EB] sm:pl-3">
         <label className="flex items-center gap-2 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={isJunkYardOnly}
             onChange={(e) => onToggleJunkYard(e.target.checked)}
-            className="w-4 h-4 rounded text-orange-600 bg-slate-950 border-slate-700 focus:ring-orange-500 focus:ring-offset-slate-900 cursor-pointer"
+            className="w-4 h-4 rounded accent-[#C81E2B] cursor-pointer"
           />
-          <span className="text-xs font-bold text-slate-300">
-            Casse Auto / Dépeçage DZ
+          <span className="text-xs font-extrabold text-[#111317]">
+            Casse Auto uniquement
           </span>
         </label>
       </div>

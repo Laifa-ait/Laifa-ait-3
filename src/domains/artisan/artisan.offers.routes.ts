@@ -11,6 +11,8 @@ import {
 } from "../../types/artisanOffers";
 import { ArtisanOffersService } from "./services/artisanOffers.service";
 import { ArtisanOffersAdminService } from "./services/artisanOffersAdmin.service";
+import { isValidArtisanDocId } from "./artisanValidation";
+import { sanitizeQueryParam } from "./artisanSearchEngine";
 
 export const artisanOffersRouter = Router();
 
@@ -21,19 +23,21 @@ artisanOffersRouter.get("/artisans/offers", async (req: Request, res: Response) 
   try {
     const { q, tradeId, wilaya, commune, pricingType, maxPrice, availableOnly, sort, limit } =
       req.query;
+    const parsedLimit = limit ? parseInt(String(limit), 10) : 40;
+    const parsedMaxPrice = maxPrice ? Number(maxPrice) : undefined;
 
     const offers = await ArtisanOffersService.listPublicOffers({
-      q: q ? String(q) : undefined,
-      tradeId: tradeId ? String(tradeId) : undefined,
-      wilaya: wilaya ? String(wilaya) : undefined,
-      commune: commune ? String(commune) : undefined,
+      q: sanitizeQueryParam(q),
+      tradeId: sanitizeQueryParam(tradeId, 80),
+      wilaya: sanitizeQueryParam(wilaya, 80),
+      commune: sanitizeQueryParam(commune, 80),
       pricingType: pricingType ? (String(pricingType) as ArtisanOfferPricingType) : undefined,
-      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      maxPrice: parsedMaxPrice && Number.isFinite(parsedMaxPrice) ? parsedMaxPrice : undefined,
       availableOnly: availableOnly === "true",
       sort: sort
         ? (String(sort) as "relevance" | "rating" | "price_asc" | "price_desc" | "recent")
         : "relevance",
-      limit: limit ? parseInt(String(limit), 10) : 40,
+      limit: Number.isFinite(parsedLimit) ? parsedLimit : 40,
     });
 
     return res.json({ success: true, data: offers });
@@ -50,6 +54,9 @@ artisanOffersRouter.get("/artisans/offers", async (req: Request, res: Response) 
  */
 artisanOffersRouter.get("/artisans/offers/:id", async (req: Request, res: Response) => {
   try {
+    if (!isValidArtisanDocId(req.params.id)) {
+      return res.status(400).json({ error: "Identifiant d'offre invalide." });
+    }
     const offer = await ArtisanOffersService.getOfferById(req.params.id, true);
     if (!offer || offer.status !== "active") {
       return res.status(404).json({ error: "Offre de travaux introuvable ou indisponible." });
@@ -127,6 +134,9 @@ artisanOffersRouter.put(
     try {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Authentification requise" });
+      if (!isValidArtisanDocId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant d'offre invalide." });
+      }
 
       const result = await ArtisanOffersService.updateOffer(uid, req.params.id, req.body);
       if (!result.success) {
@@ -153,6 +163,9 @@ artisanOffersRouter.delete(
     try {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Authentification requise" });
+      if (!isValidArtisanDocId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant d'offre invalide." });
+      }
 
       const result = await ArtisanOffersService.deleteOffer(uid, req.params.id);
       if (!result.success) {
@@ -204,6 +217,9 @@ artisanOffersRouter.put(
   authorizeAdmin,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
+      if (!isValidArtisanDocId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant d'offre invalide." });
+      }
       const { status, reason } = req.body;
       if (!status || !["active", "paused", "rejected", "pending_review"].includes(status)) {
         return res.status(400).json({ error: "Statut de modération invalide." });

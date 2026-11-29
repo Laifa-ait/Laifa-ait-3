@@ -1,5 +1,5 @@
 import { Response, Router } from "express";
-import { AuthenticatedRequest, authenticateToken, authorizeAdmin } from "../../../middlewares/auth";
+import { AuthenticatedRequest, authenticateToken, authorizeAdmin, require2FA } from "../../../middlewares/auth";
 import { CleanupCategoryId } from "../../../types/firebaseCleanup";
 import { safeLogger } from "../../../utils/logger";
 import {
@@ -22,9 +22,9 @@ router.get(
       const report = await FirebaseCleanupService.auditJunkData();
       return res.json({ success: true, data: report });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Erreur lors de l'audit Firebase";
+      const message = err instanceof Error ? err.message : String(err);
       safeLogger.error("[FirebaseCleanup] ❌ Erreur audit Firestore", { err: message });
-      return res.status(500).json({ error: message });
+      return res.status(500).json({ error: "Erreur serveur lors de l'audit Firestore" });
     }
   }
 );
@@ -37,6 +37,7 @@ router.post(
   "/admin/firebase-cleanup/purge",
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const body = req.body as { categories?: unknown };
@@ -60,9 +61,9 @@ router.post(
       const result = await FirebaseCleanupService.purgeJunkData(validCategories, adminUid);
       return res.json({ success: true, data: result });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Erreur lors de la purge Firebase";
+      const message = err instanceof Error ? err.message : String(err);
       safeLogger.error("[FirebaseCleanup] ❌ Erreur purge Firestore", { err: message });
-      return res.status(500).json({ error: message });
+      return res.status(500).json({ error: "Erreur serveur lors de la purge Firestore" });
     }
   }
 );

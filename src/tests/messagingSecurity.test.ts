@@ -175,6 +175,28 @@ describe("OLM-04.1 Unified Messaging & Negotiation Security Test Suite", () => {
       expect(result.violationDetected).toBe(false);
       expect(result.cleanText).toBe(raw);
     });
+
+    it("2.6 Does NOT falsely censor French words containing 'insta' or 'fb' (e.g. Installation)", () => {
+      const raw =
+        "Prestation : Installation bâtiment à Alger Centre. Je souhaite installer un climatiseur avec une réponse instantanée.";
+      const result = MessageModerationService.moderateText(raw);
+
+      expect(result.violationDetected).toBe(false);
+      expect(result.cleanText).toBe(raw);
+      expect(result.cleanText).toContain("Installation bâtiment");
+      expect(result.cleanText).not.toContain("[MOT INTERDIT]");
+    });
+
+    it("2.7 Still masks standalone social abbreviations and call-me phrases", () => {
+      const raw = "Contactez-moi sur mon insta, mon fb ou appelle-moi ce soir !";
+      const result = MessageModerationService.moderateText(raw);
+
+      expect(result.violationDetected).toBe(true);
+      expect(result.violationReasons).toContain("SOCIAL_MEDIA_KEYWORD");
+      expect(result.cleanText).not.toMatch(/\binsta\b/i);
+      expect(result.cleanText).not.toMatch(/\bfb\b/i);
+      expect(result.cleanText).not.toMatch(/appelle-moi/i);
+    });
   });
 
   describe("3. Negotiation State Machine & ACID Authority (NegotiationService)", () => {

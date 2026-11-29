@@ -78,7 +78,7 @@ authOnboardingRouter.post("/onboard", loginLimiter, authenticateToken, async (re
     return res.json({ success: true, message: "Onboarding completed successfully" });
   } catch (error: unknown) {
     safeLogger.error("Onboarding error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    return res.status(500).json({ error: "Erreur interne lors de l'inscription." });
   }
 });
 
@@ -157,7 +157,7 @@ authOnboardingRouter.post("/seller-onboard", loginLimiter, authenticateToken, as
     });
   } catch (error: unknown) {
     safeLogger.error("Seller onboarding error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    return res.status(500).json({ error: "Erreur interne lors de la soumission du dossier vendeur." });
   }
 });
 

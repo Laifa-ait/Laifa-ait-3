@@ -1,10 +1,7 @@
 # check=skip=SecretsUsedInArgOrEnv
 # Stage 1: Build stage
-FROM node:22-alpine AS builder
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS builder
 WORKDIR /app
-
-# Upgrade OS packages
-RUN apk upgrade --no-cache
 
 # Client build arguments and environment variables (with public Firebase web app defaults)
 ARG VITE_FIREBASE_PROJECT_ID=original-micron-7sjh2
@@ -27,9 +24,9 @@ ENV VITE_FIREBASE_MEASUREMENT_ID=$VITE_FIREBASE_MEASUREMENT_ID
 ENV VITE_FIREBASE_DATABASE_ID=$VITE_FIREBASE_DATABASE_ID
 ENV FIREBASE_DATABASE_ID=$FIREBASE_DATABASE_ID
 
-# Copy package files and install all dependencies
+# Copy package files and install all dependencies deterministically from package-lock.json
 COPY package*.json ./
-RUN npm ci || npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 
 # Copy the rest of the application files
 COPY . .
@@ -38,20 +35,18 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Production stage
-FROM node:22-alpine AS runner
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
 WORKDIR /app
-
-# Upgrade OS packages to eliminate base image vulnerabilities
-RUN apk upgrade --no-cache
 
 ENV NODE_ENV=production
 ENV PORT=8080
+ARG FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915
 ENV FIREBASE_PROJECT_ID=original-micron-7sjh2
-ENV FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915
+ENV FIREBASE_DATABASE_ID=$FIREBASE_DATABASE_ID
 
-# Copy package files and install only production dependencies
+# Copy package files and install only production dependencies deterministically
 COPY package*.json ./
-RUN npm ci --omit=dev || npm install --omit=dev --no-audit --no-fund
+RUN npm ci --omit=dev --no-audit --no-fund
 
 # Copy built assets and assets required at runtime from builder with node ownership
 COPY --from=builder --chown=node:node /app/dist ./dist

@@ -1,10 +1,27 @@
-import { db } from "../../../config/firebase-admin";
+import { admin, db } from "../../../config/firebase-admin";
 import { safeLogger } from "../../../utils/logger";
 import { ArtisanProfile, ArtisanTrade } from "../../../types/artisan";
 import { DEFAULT_ARTISAN_TRADES } from "../../../data/artisanTrades";
+import {
+  normalizeSearchText,
+  scoreArtisanMatch,
+  tokenizeSearchQuery,
+} from "../artisanSearchEngine";
 
 const ARTISANS_COLLECTION = "artisan_profiles";
 const ARTISAN_TRADES_COLLECTION = "artisan_trades";
+const APPROVED_CACHE_TTL_MS = 60 * 1000;
+
+interface ApprovedArtisansCacheEntry {
+  expiresAt: number;
+  artisans: ArtisanProfile[];
+}
+
+let approvedArtisansCache: ApprovedArtisansCacheEntry | null = null;
+
+export function invalidateApprovedArtisansCache(): void {
+  approvedArtisansCache = null;
+}
 
 function sanitizePublicProfile(profile: ArtisanProfile): ArtisanProfile {
   // Strip sensitive PII, internal verification info and KYC documents
@@ -15,6 +32,7 @@ function sanitizePublicProfile(profile: ArtisanProfile): ArtisanProfile {
     rejectionReason: _d,
     email: _e,
     phone: _f,
+    whatsapp: _w,
     address: _g,
     ...publicProfile
   } = profile as ArtisanProfile & {
@@ -24,13 +42,39 @@ function sanitizePublicProfile(profile: ArtisanProfile): ArtisanProfile {
     rejectionReason?: unknown;
     email?: unknown;
     phone?: unknown;
+    whatsapp?: unknown;
     address?: unknown;
   };
-  void _a; void _b; void _c; void _d; void _e; void _f; void _g;
+  void _a; void _b; void _c; void _d; void _e; void _f; void _w; void _g;
   return publicProfile as ArtisanProfile;
 }
 
 export class ArtisanPublicService {
+  private static async loadApprovedArtisansCached(): Promise<ArtisanProfile[]> {
+    if (!db) return [];
+    const now = Date.now();
+    if (approvedArtisansCache && approvedArtisansCache.expiresAt > now) {
+      return approvedArtisansCache.artisans;
+    }
+
+    const snapshot = await db
+      .collection(ARTISANS_COLLECTION)
+      .where("status", "==", "approved")
+      .limit(200)
+      .get();
+
+    const artisans: ArtisanProfile[] = snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...(doc.data() as Omit<ArtisanProfile, "id">),
+    }));
+
+    approvedArtisansCache = {
+      expiresAt: now + APPROVED_CACHE_TTL_MS,
+      artisans,
+    };
+    return artisans;
+  }
+
   static async listApprovedArtisans(filters: {
     tradeId?: string;
     wilaya?: string;
@@ -42,50 +86,61 @@ export class ArtisanPublicService {
     if (!db) return [];
 
     try {
-      let query: FirebaseFirestore.Query = db
-        .collection(ARTISANS_COLLECTION)
-        .where("status", "==", "approved");
+      const allApproved = await this.loadApprovedArtisansCached();
+      let results = [...allApproved];
 
       if (filters.tradeId) {
-        query = query.where("tradeId", "==", filters.tradeId);
-      }
-
-      if (filters.wilaya) {
-        query = query.where("wilaya", "==", filters.wilaya);
-      }
-
-      if (filters.commune) {
-        query = query.where("commune", "==", filters.commune);
-      }
-
-      if (filters.isAvailable !== undefined) {
-        query = query.where("isAvailable", "==", filters.isAvailable);
-      }
-
-      const limit = Math.min(filters.limit || 50, 100);
-      query = query.limit(limit);
-
-      const snapshot = await query.get();
-      let results: ArtisanProfile[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...(doc.data() as Omit<ArtisanProfile, "id">),
-      }));
-
-      if (filters.search && filters.search.trim().length > 0) {
-        const term = filters.search.toLowerCase().trim();
+        const targetTrade = normalizeSearchText(filters.tradeId);
         results = results.filter(
           (a) =>
-            a.fullName.toLowerCase().includes(term) ||
-            (a.professionalName && a.professionalName.toLowerCase().includes(term)) ||
-            a.tradeName.toLowerCase().includes(term) ||
-            a.bio.toLowerCase().includes(term) ||
-            a.specialties.some((s) => s.toLowerCase().includes(term)) ||
-            a.commune.toLowerCase().includes(term) ||
-            a.wilaya.toLowerCase().includes(term)
+            normalizeSearchText(a.tradeId) === targetTrade ||
+            normalizeSearchText(a.tradeId).includes(targetTrade) ||
+            normalizeSearchText(a.tradeName).includes(targetTrade)
         );
       }
 
-      return results.map(sanitizePublicProfile);
+      if (filters.wilaya) {
+        const targetWilaya = normalizeSearchText(filters.wilaya);
+        results = results.filter((a) => normalizeSearchText(a.wilaya).includes(targetWilaya));
+      }
+
+      if (filters.commune) {
+        const targetCommune = normalizeSearchText(filters.commune);
+        results = results.filter(
+          (a) =>
+            normalizeSearchText(a.commune).includes(targetCommune) ||
+            (Array.isArray(a.serviceArea) &&
+              a.serviceArea.some((area) => normalizeSearchText(area).includes(targetCommune)))
+        );
+      }
+
+      if (filters.isAvailable !== undefined) {
+        results = results.filter((a) => Boolean(a.isAvailable) === filters.isAvailable);
+      }
+
+      const queryTokens = tokenizeSearchQuery(filters.search);
+      const scoreMap = new Map<string, number>();
+      if (queryTokens.length > 0) {
+        results = results.filter((artisan) => {
+          const score = scoreArtisanMatch(artisan, queryTokens);
+          if (score > 0) {
+            scoreMap.set(artisan.id, score);
+            return true;
+          }
+          return false;
+        });
+      }
+
+      results.sort((a, b) => {
+        if (queryTokens.length > 0) {
+          const scoreDiff = (scoreMap.get(b.id) || 0) - (scoreMap.get(a.id) || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+        }
+        return (b.rating || 0) - (a.rating || 0) || (b.reviewCount || 0) - (a.reviewCount || 0);
+      });
+
+      const limit = Math.min(Math.max(1, filters.limit || 50), 100);
+      return results.slice(0, limit).map(sanitizePublicProfile);
     } catch (error) {
       safeLogger.error("[ArtisanPublicService] listApprovedArtisans error", {
         error: error instanceof Error ? error.message : String(error),
@@ -110,12 +165,14 @@ export class ArtisanPublicService {
       }
 
       if (incrementView) {
-        docRef.update({ viewsCount: (profile.viewsCount || 0) + 1 }).catch((err) => {
-          safeLogger.warn("[ArtisanPublicService] Failed to increment viewsCount asynchronously", {
-            artisanId: id,
-            error: err instanceof Error ? err.message : String(err)
+        docRef
+          .update({ viewsCount: admin.firestore.FieldValue.increment(1) })
+          .catch((err) => {
+            safeLogger.warn("[ArtisanPublicService] Failed to increment viewsCount asynchronously", {
+              artisanId: id,
+              error: err instanceof Error ? err.message : String(err),
+            });
           });
-        });
       }
 
       return sanitizePublicProfile(profile);

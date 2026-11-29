@@ -7,7 +7,6 @@ export interface CategoryCardConfig {
   title: string;
   subtitle: string;
   image: string;
-  gradient: string;
   subcategoriesPreview?: string[];
   featuredProductIds?: string[];
   withExploreButton?: boolean;
@@ -18,11 +17,8 @@ interface CustomCategoryItem {
   title?: string;
   subtitle?: string;
   image?: string;
-  gradient?: string;
   featuredProductIds?: string[];
 }
-
-const DEFAULT_GRADIENT = "from-[#1A1836]/90 via-[#1A1836]/35 to-transparent";
 
 export const useHomeCategoryConfig = (
   customCategories: CustomCategoryItem[] = [],
@@ -38,93 +34,93 @@ export const useHomeCategoryConfig = (
         key: "Maison & Déco",
         title: t("cat_maison_deco"),
         subtitle: t("cat_home_desc"),
-        image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Électronique",
         title: t("cat_electronic_title"),
         subtitle: t("cat_electronic_desc"),
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Électroménager",
         title: t("cat_appliance_title"),
         subtitle: t("cat_appliance_desc"),
-        image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Mode",
         title: t("cat_fashion_title"),
         subtitle: t("cat_fashion_desc"),
-        image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Artisanat & Tradition",
         title: t("cat_craft_title"),
         subtitle: t("cat_craft_desc"),
-        image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Beauté & Santé",
         title: t("cat_beauty_title"),
         subtitle: t("cat_beauty_desc"),
-        image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Auto & Moto",
         title: t("cat_auto"),
         subtitle: t("cat_auto_desc"),
-        image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Sport & Loisirs",
         title: t("cat_sport"),
         subtitle: t("cat_sport_desc"),
-        image: "https://images.unsplash.com/photo-1517649763962-0c6232662000?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1517649763962-0c6232662000?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Bébé & Puériculture",
         title: t("cat_bebe"),
         subtitle: t("cat_bebe_desc"),
-        image: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Bricolage & Outillage",
         title: t("cat_bricolage"),
         subtitle: t("cat_bricolage_desc"),
-        image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Jeux & Jouets",
         title: t("cat_jeux"),
         subtitle: t("cat_jouets_desc"),
-        image: "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80&w=800",
       },
       {
         key: "Supermarché",
         title: t("cat_supermarche"),
         subtitle: t("cat_supermarche_desc"),
-        image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800",
         withExploreButton: true,
       },
       {
         key: "Scolaire & Bureau",
         title: t("cat_scolaire_title"),
         subtitle: t("cat_scolaire_desc"),
-        image: "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&q=80&w=800",
-        gradient: DEFAULT_GRADIENT,
+        image:
+          "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&q=80&w=800",
       },
     ],
     [t]
@@ -135,7 +131,7 @@ export const useHomeCategoryConfig = (
     const seenCanonicalKeys = new Set<string>();
     const deduplicatedItems: CategoryCardConfig[] = [];
 
-    Object.keys(safeHierarchy).forEach((rawKey) => {
+    const pushCanonicalCategory = (rawKey: string) => {
       const canonicalKey = resolveCanonicalCategoryKey(rawKey);
       if (!canonicalKey || seenCanonicalKeys.has(canonicalKey)) return;
       seenCanonicalKeys.add(canonicalKey);
@@ -151,14 +147,16 @@ export const useHomeCategoryConfig = (
             title: t(`categories.${canonicalKey}`, canonicalKey),
             subtitle:
               subcategoriesPreview.length > 0
-                ? subcategoriesPreview.join(" • ")
+                ? subcategoriesPreview.join(" · ")
                 : t("home.discover_category_articles", { category: canonicalKey }),
-            image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800",
-            gradient: DEFAULT_GRADIENT,
+            image:
+              "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800",
             subcategoriesPreview,
           };
 
-      const custom = customCategories.find((cc) => resolveCanonicalCategoryKey(cc.id) === canonicalKey);
+      const custom = customCategories.find(
+        (cc) => resolveCanonicalCategoryKey(cc.id) === canonicalKey
+      );
       if (custom) {
         const hasValidImage =
           custom.image && !custom.image.includes("placeholder") && custom.image.trim().length > 0;
@@ -168,7 +166,6 @@ export const useHomeCategoryConfig = (
           title: custom.title ? t(custom.title, custom.title) : baseCard.title,
           subtitle: custom.subtitle ? t(custom.subtitle, custom.subtitle) : baseCard.subtitle,
           image: hasValidImage ? (custom.image as string) : baseCard.image,
-          gradient: custom.gradient || baseCard.gradient,
           featuredProductIds: custom.featuredProductIds || [],
         });
       } else {
@@ -177,13 +174,20 @@ export const useHomeCategoryConfig = (
           featuredProductIds: [],
         });
       }
-    });
+    };
+
+    Object.keys(safeHierarchy).forEach(pushCanonicalCategory);
+    // Keep canonical departments (including Supermarché) consistent with the lateral menu
+    defaultCategoryMapping.forEach((dm) => pushCanonicalCategory(dm.key));
 
     return deduplicatedItems;
   }, [customCategories, defaultCategoryMapping, categoryHierarchy, t]);
 
   const sortedCategoryCards = useMemo<CategoryCardConfig[]>(() => {
-    const canonicalOrder = Object.keys(categoryHierarchy || {}).map((k) => resolveCanonicalCategoryKey(k));
+    const canonicalOrder = [
+      ...Object.keys(categoryHierarchy || {}).map((k) => resolveCanonicalCategoryKey(k)),
+      ...defaultCategoryMapping.map((d) => d.key),
+    ];
     return [...activeCategoriesConfig].sort((a, b) => {
       const aCount = categoriesVisiteesCount?.[a.key] || 0;
       const bCount = categoriesVisiteesCount?.[b.key] || 0;
@@ -192,7 +196,13 @@ export const useHomeCategoryConfig = (
       if (favoriteCategory === b.key) return 1;
       return canonicalOrder.indexOf(a.key) - canonicalOrder.indexOf(b.key);
     });
-  }, [activeCategoriesConfig, categoriesVisiteesCount, favoriteCategory, categoryHierarchy]);
+  }, [
+    activeCategoriesConfig,
+    categoriesVisiteesCount,
+    favoriteCategory,
+    categoryHierarchy,
+    defaultCategoryMapping,
+  ]);
 
   return { sortedCategoryCards };
 };

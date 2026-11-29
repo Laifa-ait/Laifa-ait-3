@@ -1,59 +1,49 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import {
-  Filter,
-  Sparkles,
-  RefreshCw,
-  PlusCircle,
-  Briefcase,
-  AlertCircle,
-} from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { ArtisanNavbar } from '../../components/artisans/ArtisanNavbar';
-import { ArtisanMobileBottomNav } from '../../components/artisans/ArtisanMobileBottomNav';
-import { ArtisanBroadcastItemCard } from '../../components/artisans/broadcast/ArtisanBroadcastItemCard';
-import { ArtisanJobBroadcastModal } from '../../components/artisans/broadcast/ArtisanJobBroadcastModal';
+import React, { useEffect, useState, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Filter, RefreshCw, PlusCircle, Briefcase, AlertCircle, Megaphone } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { OlmaArtisanShell } from "../../components/artisans/shell/OlmaArtisanShell";
+import { ArtisanBroadcastItemCard } from "../../components/artisans/broadcast/ArtisanBroadcastItemCard";
+import { ArtisanJobBroadcastModal } from "../../components/artisans/broadcast/ArtisanJobBroadcastModal";
 import {
   BOOKING_CATEGORIES,
   BookingCategoryCard,
-} from '../../components/artisans/home/ArtisanCategoryBookingGrid';
-import { ALGERIA_WILAYAS_69 } from '../../data/artisanGeo';
-import {
-  fetchArtisanJobBroadcasts,
-  fetchMyArtisanProfile,
-} from '../../services/artisan.api';
-import { fetchArtisanSponsoredFeed } from '../../services/artisanAds.api';
-import { ArtisanNativeBannerAd } from '../../components/artisans/ads/ArtisanNativeBannerAd';
-import { ArtisanJobBroadcast, ArtisanProfile } from '../../types/artisan';
-import { ArtisanAdCampaign } from '../../types/artisanAds';
+} from "../../components/artisans/data/artisanBookingCategories";
+import { ALGERIA_WILAYAS_69 } from "../../data/artisanGeo";
+import { fetchArtisanJobBroadcasts, fetchMyArtisanProfile } from "../../services/artisan.api";
+import { fetchArtisanSponsoredFeed } from "../../services/artisanAds.api";
+import { ArtisanNativeBannerAd } from "../../components/artisans/ads/ArtisanNativeBannerAd";
+import { ArtisanJobBroadcast, ArtisanProfile } from "../../types/artisan";
+import { ArtisanAdCampaign } from "../../types/artisanAds";
+import { ARTISAN_UI } from "../../components/artisans/design/artisanTheme";
+import { useArtisanSeo } from "../../hooks/useArtisanSeo";
+import { localizeTradeName } from "../../utils/artisanI18n";
 
 export const ArtisanBroadcastsPage: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
-  const initialTrade = searchParams.get('tradeId') || '';
+  const initialTrade = searchParams.get("tradeId") || "";
 
   const [broadcasts, setBroadcasts] = useState<ArtisanJobBroadcast[]>([]);
   const [nativeBanner, setNativeBanner] = useState<ArtisanAdCampaign | null>(null);
   const [myProfile, setMyProfile] = useState<ArtisanProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [selectedTrade, setSelectedTrade] = useState<string>(initialTrade);
-  const [selectedWilaya, setSelectedWilaya] = useState<string>('');
-  const [selectedUrgency, setSelectedUrgency] = useState<string>('');
+  const [selectedWilaya, setSelectedWilaya] = useState<string>("");
+  const [selectedUrgency, setSelectedUrgency] = useState<string>("");
 
-  // Modal
   const [modalCategory, setModalCategory] = useState<BookingCategoryCard | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Load artisan profile if user is logged in
   useEffect(() => {
     let isMounted = true;
     if (user) {
       fetchMyArtisanProfile().then((prof) => {
         if (isMounted && prof) {
           setMyProfile(prof);
-          // If no trade was passed via URL, automatically default to artisan's registered trade!
           if (!initialTrade && prof.tradeId) {
             setSelectedTrade(prof.tradeId);
           }
@@ -81,8 +71,6 @@ export const ArtisanBroadcastsPage: React.FC = () => {
       ]);
       setBroadcasts(data);
       setNativeBanner(ads.inFeedBanners[0] || null);
-    } catch (err) {
-      console.error('Error fetching broadcasts', err);
     } finally {
       setLoading(false);
     }
@@ -92,126 +80,121 @@ export const ArtisanBroadcastsPage: React.FC = () => {
     loadBroadcasts();
   }, [loadBroadcasts]);
 
+  useArtisanSeo({
+    title: t("oa.broadcasts.seo_title"),
+    description: t("oa.broadcasts.seo_desc"),
+    canonicalPath: "/artisans/annonces",
+  });
+
   const handleOpenPublish = (category?: BookingCategoryCard) => {
     setModalCategory(category || BOOKING_CATEGORIES[0]);
     setIsModalOpen(true);
   };
 
-  return (
-    <div id="artisan-broadcasts-page" className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      <ArtisanNavbar activeTab="broadcasts" />
+  const myTradeLabel = myProfile
+    ? localizeTradeName(myProfile.tradeId, myProfile.tradeName, i18n.language)
+    : "";
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 pb-24 md:pb-12">
-        {/* Banner for Registered Artisans */}
+  return (
+    <OlmaArtisanShell activeTab="broadcasts" showBottomNav={!isModalOpen}>
+      <div id="artisan-broadcasts-page" className="py-6 sm:py-8 space-y-6">
         {myProfile && (
-          <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-amber-500/30">
+          <div className="p-5 rounded-xl bg-[var(--oa-accent-tint)] border border-[var(--oa-accent)]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-amber-500 text-slate-950">
-                  <Briefcase className="w-4 h-4" />
-                </span>
-                <span className="text-xs font-black uppercase tracking-wider text-amber-400">
-                  Espace Artisan Vérifié • {myProfile.fullName}
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--oa-accent)]">
+                <Briefcase className="w-4 h-4" />
+                <span>
+                  {t("oa.broadcasts.pro_banner_badge")} · {myProfile.professionalName || myProfile.fullName}
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-black">
-                Opportunités de chantiers en {myProfile.tradeName}
+              <h2 className="font-display text-lg font-semibold text-[var(--oa-ink)]">
+                {t("oa.broadcasts.pro_banner_title", { trade: myTradeLabel })}
               </h2>
-              <p className="text-xs text-slate-300">
-                Consultez ci-dessous les demandes publiées par les particuliers et professionnels dans votre catégorie d&apos;inscription.
+              <p className="text-xs text-[var(--oa-ink-muted)]">
+                {t("oa.broadcasts.pro_banner_desc")}
               </p>
             </div>
-
             <button
               type="button"
               onClick={() => setSelectedTrade(myProfile.tradeId)}
-              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs shrink-0 cursor-pointer shadow-sm transition-all"
+              className={`${ARTISAN_UI.primaryBtn} h-9 px-4 text-xs`}
             >
-              Filtrer par mon métier ({myProfile.tradeName})
+              {t("oa.broadcasts.pro_banner_btn", { trade: myTradeLabel })}
             </button>
           </div>
         )}
 
-        {/* Header & Quick Action */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--oa-border)]">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
-              Annonces & Recherches d&apos;Artisans
+            <h1 className="font-display text-2xl sm:text-[28px] font-semibold text-[var(--oa-ink)] tracking-[-0.02em] leading-[1.15] flex items-center gap-2.5">
+              <Megaphone className="w-5 h-5 text-[var(--oa-accent)] shrink-0" />
+              <span>{t("oa.broadcasts.heading")}</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-              Chantiers et interventions publiés en direct par les clients dans les 69 Wilayas d&apos;Algérie.
+            <p className="text-xs sm:text-[13.5px] text-[var(--oa-ink-muted)] mt-1">
+              {t("oa.broadcasts.subheading")}
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => handleOpenPublish()}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs flex items-center gap-2 shadow-xs cursor-pointer transition-all self-start sm:self-auto"
+            className={`${ARTISAN_UI.primaryBtn} h-10 px-5 text-xs self-start sm:self-auto`}
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Lancer une recherche d&apos;artisan</span>
+            <span>{t("oa.broadcasts.publish_need")}</span>
           </button>
         </div>
 
-        {/* Filters Bar */}
-        <div className="p-3.5 sm:p-4 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-black text-slate-800 uppercase tracking-wider">
-            <Filter className="w-3.5 h-3.5 text-amber-500" />
-            <span>Filtrer les annonces par catégorie et wilaya</span>
+        <div className="p-4 rounded-xl bg-[var(--oa-surface)] border border-[var(--oa-border)] shadow-[var(--oa-shadow-card)] space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--oa-ink)]">
+            <Filter className="w-3.5 h-3.5 text-[var(--oa-accent)]" />
+            <span>{t("oa.broadcasts.filter_bar_title")}</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {/* Trade Filter */}
             <select
               value={selectedTrade}
               onChange={(e) => setSelectedTrade(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)] cursor-pointer"
             >
-              <option value="">Tous les corps d&apos;état</option>
+              <option value="">{t("oa.broadcasts.filter_trade")}</option>
               {BOOKING_CATEGORIES.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                  {localizeTradeName(cat.id, cat.name, i18n.language)}
                 </option>
               ))}
             </select>
 
-            {/* Wilaya Filter */}
             <select
               value={selectedWilaya}
               onChange={(e) => setSelectedWilaya(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)] cursor-pointer"
             >
-              <option value="">Toutes les 69 Wilayas</option>
+              <option value="">{t("oa.broadcasts.all_wilayas_69")}</option>
               {ALGERIA_WILAYAS_69.map((w) => (
-                <option key={w.code} value={w.fullName}>
-                  {w.fullName}
-                </option>
+                <option key={w.code} value={w.fullName}>{w.fullName}</option>
               ))}
             </select>
 
-            {/* Urgency Filter */}
             <select
               value={selectedUrgency}
               onChange={(e) => setSelectedUrgency(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)] cursor-pointer"
             >
-              <option value="">Toutes les urgences</option>
-              <option value="urgent">🔴 Urgent (24h)</option>
-              <option value="standard">🟡 Standard (48h)</option>
-              <option value="flexible">🟢 Flexible</option>
+              <option value="">{t("oa.broadcasts.filter_urgency")}</option>
+              <option value="urgent">{t("oa.broadcasts.urgency_urgent")}</option>
+              <option value="standard">{t("oa.broadcasts.urgency_standard")}</option>
+              <option value="flexible">{t("oa.broadcasts.urgency_flexible")}</option>
             </select>
           </div>
         </div>
 
-        {/* Google Native In-Feed Ad Slot on Broadcasts Page */}
         {nativeBanner && <ArtisanNativeBannerAd banner={nativeBanner} />}
 
-        {/* Broadcasts List */}
         {loading ? (
           <div className="py-16 text-center">
-            <RefreshCw className="w-8 h-8 animate-spin text-amber-500 mx-auto mb-2" />
-            <p className="text-xs text-slate-500 font-semibold">Chargement des annonces en direct...</p>
+            <RefreshCw className="w-6 h-6 animate-spin text-[var(--oa-accent)] mx-auto mb-2" />
+            <p className="text-xs text-[var(--oa-ink-muted)] font-medium">{t("oa.broadcasts.loading")}</p>
           </div>
         ) : broadcasts.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -224,31 +207,30 @@ export const ArtisanBroadcastsPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="py-16 px-4 text-center rounded-3xl bg-white border border-slate-200 space-y-4">
-            <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-6 h-6" />
+          <div className="py-14 px-4 text-center rounded-xl bg-[var(--oa-surface)] border border-[var(--oa-border)] space-y-4">
+            <div className="w-11 h-11 rounded-lg bg-[var(--oa-accent-tint)] text-[var(--oa-accent)] flex items-center justify-center mx-auto">
+              <AlertCircle className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-black text-slate-900">Aucune annonce trouvée</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Il n&apos;y a actuellement aucune recherche d&apos;artisan active correspondant à vos critères de recherche.
+              <h3 className="font-display text-lg font-semibold text-[var(--oa-ink)]">
+                {t("oa.broadcasts.empty_title")}
+              </h3>
+              <p className="text-xs text-[var(--oa-ink-muted)] max-w-sm mx-auto">
+                {t("oa.broadcasts.empty_desc")}
               </p>
             </div>
             <button
               type="button"
               onClick={() => handleOpenPublish()}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs hover:from-amber-600 hover:to-amber-700 cursor-pointer shadow-xs transition-all inline-flex items-center gap-1.5"
+              className={`${ARTISAN_UI.primaryBtn} h-10 px-5 text-xs`}
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Publier la première annonce</span>
+              <span>{t("oa.broadcasts.publish_first")}</span>
             </button>
           </div>
         )}
-      </main>
+      </div>
 
-      {!isModalOpen && <ArtisanMobileBottomNav />}
-
-      {/* Broadcast Modal */}
       <ArtisanJobBroadcastModal
         category={modalCategory}
         isOpen={isModalOpen}
@@ -257,6 +239,6 @@ export const ArtisanBroadcastsPage: React.FC = () => {
           loadBroadcasts();
         }}
       />
-    </div>
+    </OlmaArtisanShell>
   );
 };

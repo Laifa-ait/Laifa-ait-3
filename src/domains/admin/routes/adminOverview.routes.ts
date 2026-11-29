@@ -1,6 +1,6 @@
 import { Response, Router } from "express";
 import { admin, db } from "../../../config/firebase-admin";
-import { AuthenticatedRequest } from "../../../middlewares/auth";
+import { AuthenticatedRequest, require2FA } from "../../../middlewares/auth";
 import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
@@ -245,7 +245,7 @@ router.get("/admin/overview", async (req: AuthenticatedRequest, res: Response) =
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Erreur agrégation overview";
     safeLogger.error(`[AdminOverview] ❌ ${message}`);
-    return res.status(500).json({ error: message });
+    return res.status(500).json({ error: "Erreur lors de l'agrégation du tableau de bord." });
   }
 });
 
@@ -277,12 +277,12 @@ router.get("/admin/site-errors", async (_req: AuthenticatedRequest, res: Respons
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Erreur lecture site_errors";
     safeLogger.error(`[AdminOverview] ❌ ${message}`);
-    return res.status(500).json({ error: message });
+    return res.status(500).json({ error: "Erreur lors du chargement des journaux d'erreurs." });
   }
 });
 
 // PATCH /api/v1/admin/site-errors/:id/resolve - Basculer l'état résolu d'une erreur
-router.patch("/admin/site-errors/:id/resolve", async (req: AuthenticatedRequest, res: Response) => {
+router.patch("/admin/site-errors/:id/resolve", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { resolved } = req.body as { resolved?: boolean };
@@ -304,12 +304,16 @@ router.patch("/admin/site-errors/:id/resolve", async (req: AuthenticatedRequest,
     return res.json({ success: true, data: { id, resolved: Boolean(resolved) } });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Erreur mise à jour site_errors";
-    return res.status(500).json({ error: message });
+    if (message.includes("introuvable")) {
+      return res.status(404).json({ error: message });
+    }
+    safeLogger.error(`[AdminOverview] ❌ ${message}`);
+    return res.status(500).json({ error: "Erreur lors de la mise à jour du journal d'erreur." });
   }
 });
 
 // POST /api/v1/admin/site-errors/clear-resolved - Purger toutes les erreurs résolues
-router.post("/admin/site-errors/clear-resolved", async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/site-errors/clear-resolved", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const snap = await db.collection("site_errors").where("resolved", "==", true).limit(300).get();
     if (snap.empty) {
@@ -323,7 +327,8 @@ router.post("/admin/site-errors/clear-resolved", async (req: AuthenticatedReques
     return res.json({ success: true, data: { deletedCount: snap.size } });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Erreur purge site_errors";
-    return res.status(500).json({ error: message });
+    safeLogger.error(`[AdminOverview] ❌ ${message}`);
+    return res.status(500).json({ error: "Erreur lors de la purge des erreurs résolues." });
   }
 });
 

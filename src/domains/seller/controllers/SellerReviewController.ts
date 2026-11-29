@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import { db } from "../../../config/firebase-admin";
 import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../../middlewares/auth";
 import type { ReviewDocument } from "../../review/review.types";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -96,8 +97,8 @@ router.get("/api/v1/seller/reviews", authenticateToken, authorizeSeller, async (
 
     return res.json({ reviews, averageRating });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerReview] ❌ Erreur lecture avis vendeur", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

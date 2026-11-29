@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import toast from "react-hot-toast";
 import { RefreshCw } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -19,11 +21,17 @@ import { ArtisanOverviewTab } from "../../components/artisans/dashboard/ArtisanO
 import { ArtisanOffersTab } from "../../components/artisans/dashboard/ArtisanOffersTab";
 import { ArtisanOfferForm } from "../../components/artisans/dashboard/ArtisanOfferForm";
 import { ArtisanQuotesTab } from "../../components/artisans/dashboard/ArtisanQuotesTab";
+import { ArtisanPortfolioTab } from "../../components/artisans/dashboard/ArtisanPortfolioTab";
 import { ArtisanAdsCampaignTab } from "../../components/artisans/dashboard/ArtisanAdsCampaignTab";
 import { ArtisanSettingsTab } from "../../components/artisans/dashboard/ArtisanSettingsTab";
 import { ArtisanIntegratedInbox } from "../../components/artisans/messaging/ArtisanIntegratedInbox";
+import { buildArtisanAuthUrl } from "../../utils/authRedirect";
+import { invalidateArtisanSessionSummary } from "../../hooks/useArtisanSessionSummary";
+import { useArtisanSeo } from "../../hooks/useArtisanSeo";
+import { localizeArtisanError } from "../../utils/artisanI18n";
 
 export const ArtisanDashboardPage: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { currentUser, loading: authLoading } = useAuth();
   const [profile, setProfile] = useState<ArtisanProfile | null>(null);
@@ -35,6 +43,13 @@ export const ArtisanDashboardPage: React.FC = () => {
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [updatingAvailability, setUpdatingAvailability] = useState(false);
+
+  useArtisanSeo({
+    title: t("oa.dash.seo_title"),
+    description: t("oa.dash.seo_desc"),
+    canonicalPath: "/artisans/dashboard",
+    noIndex: true,
+  });
 
   const loadData = useCallback(async () => {
     if (!currentUser) return;
@@ -63,7 +78,7 @@ export const ArtisanDashboardPage: React.FC = () => {
   useEffect(() => {
     if (authLoading) return;
     if (!currentUser) {
-      navigate("/auth?redirect=/artisans/dashboard");
+      navigate(buildArtisanAuthUrl("/artisans/dashboard", "login"), { replace: true });
       return;
     }
     loadData();
@@ -74,8 +89,16 @@ export const ArtisanDashboardPage: React.FC = () => {
     setUpdatingAvailability(true);
     try {
       const nextVal = !profile.isAvailable;
-      await updateArtisanMyProfile({ isAvailable: nextVal });
-      setProfile({ ...profile, isAvailable: nextVal });
+      const res = await updateArtisanMyProfile({ isAvailable: nextVal });
+      if (!res.success) {
+        toast.error(localizeArtisanError(res.error, i18n.language) || t("oa.dash.err_availability"));
+        return;
+      }
+      setProfile(res.data || { ...profile, isAvailable: nextVal });
+      invalidateArtisanSessionSummary();
+      toast.success(nextVal ? t("oa.dash.toast_available") : t("oa.dash.toast_unavailable"));
+    } catch {
+      toast.error(t("oa.dash.err_availability"));
     } finally {
       setUpdatingAvailability(false);
     }
@@ -83,8 +106,8 @@ export const ArtisanDashboardPage: React.FC = () => {
 
   if ((loading || authLoading) && !profile) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <RefreshCw className="w-6 h-6 animate-spin text-[#1E3A8A]" />
+      <div className="min-h-screen bg-[var(--oa-canvas)] flex items-center justify-center">
+        <RefreshCw className="w-6 h-6 animate-spin text-[var(--oa-accent)]" />
       </div>
     );
   }
@@ -166,8 +189,12 @@ export const ArtisanDashboardPage: React.FC = () => {
       {activeTab === "messages" && (
         <ArtisanIntegratedInbox
           initialConversationId={selectedConversationId}
-          emptySubtitle="Les discussions avec vos clients suite aux demandes de devis s'affichent ici."
+          emptySubtitle={t("oa.dash.inbox_empty_pro")}
         />
+      )}
+
+      {activeTab === "portfolio" && (
+        <ArtisanPortfolioTab profile={profile} onProfileUpdated={loadData} />
       )}
 
       {activeTab === "ads" && <ArtisanAdsCampaignTab profile={profile} />}

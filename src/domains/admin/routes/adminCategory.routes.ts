@@ -1,10 +1,11 @@
 import { Response, Router } from "express";
 import { admin, db } from "../../../config/firebase-admin";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { AdminCategoryService } from "../services/adminCategory.service";
 import { PRODUCT_HIERARCHY } from "../../../constants";
 import { SettingsService } from "../../home/services/settings.service";
 import { clearHomepageCache } from "./adminHomepageCache";
+import { safeLogger } from "../../../utils/logger";
 import type { SubcategoryMap } from "../../../types/category.types";
 
 const router = Router();
@@ -18,8 +19,8 @@ router.get("/admin/categories/list", authenticateToken, authorizeAdmin, async (_
       categories: categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug })),
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    res.status(500).json({ error: message });
+    safeLogger.error("Error listing admin categories", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la récupération des catégories" });
   }
 });
 
@@ -29,19 +30,22 @@ router.get("/admin/categories", authenticateToken, authorizeAdmin, async (_req: 
     const categories = await AdminCategoryService.listCategoriesFull();
     res.json({ success: true, categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    res.status(500).json({ error: message });
+    safeLogger.error("Error fetching admin categories", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la récupération des catégories" });
   }
 });
 
 // POST /api/v1/admin/categories (Create a new category or upsert full category)
-router.post("/admin/categories", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/categories", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { id, name, commissionRate, isActive, order, subcategories, title, subtitle, image, translations } = req.body || {};
 
     if (!name || typeof name !== "string" || !name.trim()) {
       return res.status(400).json({ error: "Le nom de la catégorie est requis" });
+    }
+    if (commissionRate !== undefined && (typeof commissionRate !== "number" || !Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100)) {
+      return res.status(400).json({ error: "Commission rate valide requis (0 à 100%)" });
     }
 
     const categories = await AdminCategoryService.upsertCategory(
@@ -62,13 +66,13 @@ router.post("/admin/categories", authenticateToken, authorizeAdmin, async (req: 
 
     return res.json({ success: true, categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur lors de la création de la catégorie";
-    return res.status(500).json({ error: message });
+    safeLogger.error("Error creating admin category", { err: err instanceof Error ? err.message : String(err) });
+    return res.status(500).json({ error: "Erreur lors de la création de la catégorie" });
   }
 });
 
 // PUT /api/v1/admin/categories/hierarchy (Must be registered BEFORE /admin/categories/:id)
-router.put("/admin/categories/hierarchy", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/categories/hierarchy", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { hierarchy } = req.body || {};
     if (!Array.isArray(hierarchy)) {
@@ -109,13 +113,13 @@ router.put("/admin/categories/hierarchy", authenticateToken, authorizeAdmin, asy
     const categories = await AdminCategoryService.listCategoriesFull();
     return res.json({ success: true, categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur lors de la sauvegarde de l'ordre";
-    return res.status(500).json({ error: message });
+    safeLogger.error("Error updating category hierarchy", { err: err instanceof Error ? err.message : String(err) });
+    return res.status(500).json({ error: "Erreur lors de la sauvegarde de l'ordre" });
   }
 });
 
 // POST /api/v1/admin/categories/harmonize (Synchronize / Restore canonical 13-category hierarchy & purge duplicates)
-router.post("/admin/categories/harmonize", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/categories/harmonize", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminId = req.user?.uid || "admin";
     const { deduplicateCategoryHierarchy, resolveCanonicalCategoryKey } = await import(
@@ -183,19 +187,19 @@ router.post("/admin/categories/harmonize", authenticateToken, authorizeAdmin, as
     const categories = await AdminCategoryService.listCategoriesFull();
     return res.json({ success: true, categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur lors de l'harmonisation";
-    return res.status(500).json({ error: message });
+    safeLogger.error("Error harmonizing categories", { err: err instanceof Error ? err.message : String(err) });
+    return res.status(500).json({ error: "Erreur lors de l'harmonisation" });
   }
 });
 
 // PUT /api/v1/admin/categories/:id
-router.put("/admin/categories/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/categories/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = decodeURIComponent(req.params.id);
     const adminId = req.user?.uid || "admin";
     const { name, commissionRate, isActive, order, subcategories, title, subtitle, image, translations } = req.body || {};
 
-    if (commissionRate !== undefined && (typeof commissionRate !== "number" || commissionRate < 0 || commissionRate > 100)) {
+    if (commissionRate !== undefined && (typeof commissionRate !== "number" || !Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100)) {
       return res.status(400).json({ error: "Commission rate valide requis (0 à 100%)" });
     }
 
@@ -217,21 +221,21 @@ router.put("/admin/categories/:id", authenticateToken, authorizeAdmin, async (re
 
     return res.json({ success: true, categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    return res.status(500).json({ error: message });
+    safeLogger.error("Error updating admin category", { err: err instanceof Error ? err.message : String(err) });
+    return res.status(500).json({ error: "Erreur serveur lors de la mise à jour de la catégorie" });
   }
 });
 
 // DELETE /api/v1/admin/categories/:id
-router.delete("/admin/categories/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/admin/categories/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = decodeURIComponent(req.params.id);
     const adminId = req.user?.uid || "admin";
     const categories = await AdminCategoryService.deleteCategory(id, adminId);
     return res.json({ success: true, categories });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur lors de la suppression";
-    return res.status(500).json({ error: message });
+    safeLogger.error("Error deleting admin category", { err: err instanceof Error ? err.message : String(err) });
+    return res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
 

@@ -1,212 +1,209 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { Save, Info, ShieldCheck, Mail, Scale } from "lucide-react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { Save, RotateCcw, Info, Settings2, Scale, SlidersHorizontal, CheckCircle2, AlertCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { AdminPageHeader } from "../../components/ui/Admin/AdminPageHeader";
-import { Button } from "../../components/ui/Button";
 import { apiGet, apiPost } from "../../lib/api";
-
-interface GlobalSettingsPayload {
-  aboutText?: string;
-  registrationRules?: string;
-  privacyPolicy?: string;
-  refundPolicy?: string;
-  supportEmail?: string;
-}
+import { DEFAULT_GLOBAL_SETTINGS, GlobalSettingsData, SettingsTabId } from "../../types/adminSettings";
+import { normalizeGlobalSettings, validateGlobalSettings, hasValidationErrors } from "../../utils/adminSettingsValidation";
+import { SettingsGeneralTab } from "./components/SettingsGeneralTab";
+import { SettingsOperationsTab } from "./components/SettingsOperationsTab";
+import { SettingsLegalTab } from "./components/SettingsLegalTab";
+import { SettingsWorkspaceTab } from "./components/SettingsWorkspaceTab";
 
 export const SettingsAdmin: React.FC = () => {
   const { t } = useTranslation();
-  const [aboutText, setAboutText] = useState("");
-  const [registrationRules, setRegistrationRules] = useState("");
-  const [privacyPolicy, setPrivacyPolicy] = useState("");
-  const [refundPolicy, setRefundPolicy] = useState("");
-  const [supportEmail, setSupportEmail] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
+  const [settings, setSettings] = useState<GlobalSettingsData>(DEFAULT_GLOBAL_SETTINGS);
+  const [savedSnapshot, setSavedSnapshot] = useState<GlobalSettingsData>(DEFAULT_GLOBAL_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const fetchSettings = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await apiGet<{ success?: boolean; data?: GlobalSettingsPayload }>("/api/v1/settings/global");
-      const data = res?.data || (res as GlobalSettingsPayload);
-      if (data) {
-        if (data.aboutText) setAboutText(data.aboutText);
-        if (data.registrationRules) setRegistrationRules(data.registrationRules);
-        if (data.privacyPolicy) setPrivacyPolicy(data.privacyPolicy);
-        if (data.refundPolicy) setRefundPolicy(data.refundPolicy);
-        if (data.supportEmail) setSupportEmail(data.supportEmail);
-      }
+      const res = await apiGet<{ success?: boolean; data?: Record<string, unknown> }>("/api/v1/settings/global");
+      const normalized = normalizeGlobalSettings(res?.data || (res as Record<string, unknown>));
+      setSettings(normalized);
+      setSavedSnapshot(normalized);
     } catch (error) {
       console.error("Error fetching settings:", error);
-      toast.error("Impossible de charger les paramètres globaux.");
+      toast.error(t("Impossible de charger les paramètres globaux."));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
-    fetchSettings();
+    void fetchSettings();
   }, [fetchSettings]);
 
+  const handleFieldChange = useCallback(
+    <K extends keyof GlobalSettingsData>(key: K, value: GlobalSettingsData[K]) => {
+      setSettings((prev) => ({ ...prev, [key]: value }));
+    },
+    []
+  );
+
+  const validationErrors = useMemo(() => validateGlobalSettings(settings), [settings]);
+
+  const isDirty = useMemo(() => {
+    const stripMeta = (s: GlobalSettingsData) => {
+      const { updatedAt: _u, updatedBy: _b, ...rest } = s;
+      return JSON.stringify(rest);
+    };
+    return stripMeta(settings) !== stripMeta(savedSnapshot);
+  }, [settings, savedSnapshot]);
+
+  const handleDiscard = () => {
+    setSettings(savedSnapshot);
+    toast.success(t("Modifications annulées."));
+  };
+
   const handleSave = async () => {
-    if (!aboutText.trim()) {
-      toast.error("Le texte À propos ne peut pas être vide.");
+    if (hasValidationErrors(validationErrors)) {
+      toast.error(Object.values(validationErrors)[0] || t("Veuillez corriger les champs invalides."));
+      const isGeneralErr = Boolean(
+        validationErrors.aboutText || validationErrors.supportEmail || validationErrors.supportPhone || validationErrors.announcementBannerText
+      );
+      setActiveTab(isGeneralErr ? "general" : "operations");
       return;
     }
 
     setIsSaving(true);
     try {
-      await apiPost("/api/v1/settings/global", {
-        aboutText,
-        registrationRules,
-        privacyPolicy,
-        refundPolicy,
-        supportEmail,
-      });
-      toast.success("Paramètres globaux enregistrés avec succès.");
+      const res = await apiPost<{ success: boolean; data?: Record<string, unknown> }>("/api/v1/settings/global", settings);
+      const nextSaved = res?.data ? normalizeGlobalSettings(res.data) : { ...settings, updatedAt: new Date().toISOString() };
+      setSettings(nextSaved);
+      setSavedSnapshot(nextSaved);
+      toast.success(t("Paramètres enregistrés sur Firestore."));
     } catch (error) {
       console.error("Error saving settings:", error);
-      toast.error("Erreur lors de l'enregistrement des paramètres.");
+      toast.error(t("Erreur lors de l'enregistrement des paramètres."));
     } finally {
       setIsSaving(false);
     }
   };
 
+  const tabHasError: Record<SettingsTabId, boolean> = {
+    general: Boolean(validationErrors.aboutText || validationErrors.supportEmail || validationErrors.supportPhone || validationErrors.announcementBannerText),
+    operations: Boolean(validationErrors.minOrderAmountDzd || validationErrors.defaultCommissionRatePercent || validationErrors.autoConfirmDeliveryDays || validationErrors.maintenanceMessage),
+    legal: false,
+    workspace: false,
+  };
+
+  const tabs: { id: SettingsTabId; label: string; desc: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: "general", label: t("Identité & Contact"), desc: t("À propos, SAV, bannière"), icon: Info },
+    { id: "operations", label: t("Opérations & Seuils"), desc: t("Commissions, COD, maintenance"), icon: Settings2 },
+    { id: "legal", label: t("Gouvernance Légale"), desc: t("Confidentialité, retours, CGU"), icon: Scale },
+    { id: "workspace", label: t("Interface Admin 2.0"), desc: t("Densité, rail, auto-refresh"), icon: SlidersHorizontal },
+  ];
+
+  const lastSavedFormatted = savedSnapshot.updatedAt
+    ? new Date(savedSnapshot.updatedAt).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    : null;
+
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto pb-20">
       <AdminPageHeader
-        title={t("Paramètres Généraux & Gouvernance Légale")}
-        subtitle={t("Configurez les chartes légales, coordonnées de support et règles de la marketplace Olmart.")}
+        eyebrow={t("Gouvernance & Configuration Plateforme")}
+        title={t("Centre de Paramètres 2.0")}
+        subtitle={t("Pilotez l'identité publique, les seuils commerciaux, les chartes légales et l'ergonomie de la console administrateur.")}
         actions={
-          <Button onClick={handleSave} disabled={isSaving} isLoading={isSaving} icon={Save}>
-            {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
-          </Button>
+          <div className="flex items-center gap-2.5">
+            {lastSavedFormatted && (
+              <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-[#5F7073] font-mono tabular-nums px-2.5 py-1.5 rounded-lg bg-white border border-[#E3E9E5]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#0D5C4B]" />
+                <span>{lastSavedFormatted}</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={isSaving || isLoading || (!isDirty && activeTab !== "workspace")}
+              className="h-9 px-4 rounded-lg bg-[#0D5C4B] hover:bg-[#084236] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer border-none disabled:opacity-45 whitespace-nowrap"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? t("Enregistrement...") : t("Enregistrer")}</span>
+            </button>
+          </div>
         }
       />
 
       {isLoading ? (
-        <div className="animate-pulse space-y-4">
-          <div className="h-40 bg-zinc-100 rounded-2xl w-full" />
-          <div className="h-40 bg-zinc-100 rounded-2xl w-full" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse">
+          <div className="lg:col-span-3 space-y-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-14 rounded-xl bg-white border border-[#E3E9E5]" />
+            ))}
+          </div>
+          <div className="lg:col-span-9 space-y-4">
+            <div className="h-44 rounded-xl bg-white border border-[#E3E9E5]" />
+            <div className="h-44 rounded-xl bg-white border border-[#E3E9E5]" />
+          </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#A54055]/10 flex items-center justify-center text-[#A54055]">
-                <Info className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="font-sans font-bold text-base text-[#1A1836]">{t("À propos d'Olmart")}</h2>
-                <p className="text-xs font-medium text-zinc-500">
-                  {t("Présentation officielle affichée sur les pages d'information et le menu mobile.")}
-                </p>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <nav aria-label={t("Sections de paramètres")} className="lg:col-span-3 flex lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0 lg:sticky lg:top-20">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border text-left transition-colors cursor-pointer shrink-0 lg:w-full ${
+                    isActive ? "bg-[#0F1B1D] border-[#0F1B1D] text-white" : "bg-white border-[#E3E9E5] text-[#2E4144] hover:border-[#C3D3CB]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#E59A42]" : "text-[#0D5C4B]"}`} />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold truncate">{tab.label}</p>
+                      <p className={`text-[11px] truncate hidden lg:block ${isActive ? "text-[#C3D3CB]" : "text-[#5F7073]"}`}>{tab.desc}</p>
+                    </div>
+                  </div>
+                  {tabHasError[tab.id] && <AlertCircle className="w-4 h-4 text-[#C83E4D] shrink-0" />}
+                </button>
+              );
+            })}
+          </nav>
 
-            <textarea
-              value={aboutText}
-              onChange={(e) => setAboutText(e.target.value)}
-              placeholder={t("Texte 'À propos d'Olmart'...")}
-              className="w-full px-4 py-3 rounded-xl border border-zinc-200 focus:outline-none focus:border-[#A54055] font-medium text-sm min-h-[150px]"
-            />
+          <div className="lg:col-span-9">
+            {activeTab === "general" && <SettingsGeneralTab settings={settings} errors={validationErrors} onChange={handleFieldChange} />}
+            {activeTab === "operations" && <SettingsOperationsTab settings={settings} errors={validationErrors} onChange={handleFieldChange} />}
+            {activeTab === "legal" && <SettingsLegalTab settings={settings} onChange={handleFieldChange} />}
+            {activeTab === "workspace" && <SettingsWorkspaceTab />}
           </div>
+        </div>
+      )}
 
-          <div className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#E99856]/15 flex items-center justify-center text-[#A54055]">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="font-sans font-bold text-base text-[#1A1836]">{t("Email de Support & Contact")}</h2>
-                <p className="text-xs font-medium text-zinc-500">
-                  {t("Adresse officielle de contact affichée dans le pied de page et les notifications.")}
-                </p>
-              </div>
-            </div>
-
-            <input
-              type="email"
-              value={supportEmail}
-              onChange={(e) => setSupportEmail(e.target.value)}
-              placeholder="Ex: support@olmart.dz"
-              className="w-full px-4 py-3 rounded-xl border border-zinc-200 focus:outline-none focus:border-[#A54055] font-medium text-sm"
-            />
+      {isDirty && !isLoading && (
+        <div className="fixed bottom-16 lg:bottom-6 inset-x-4 lg:inset-x-auto lg:end-8 lg:w-[520px] z-40 bg-[#0F1B1D] text-white rounded-xl border border-white/15 shadow-2xl px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-[#E59A42] shrink-0" />
+            <p className="text-xs font-semibold truncate">{t("Modifications non enregistrées dans les réglages globaux")}</p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="font-sans font-bold text-base text-[#1A1836]">{t("Politique de Confidentialité")}</h2>
-                  <p className="text-xs font-medium text-zinc-500">{t("Protection des données personnelles.")}</p>
-                </div>
-              </div>
-
-              <textarea
-                value={privacyPolicy}
-                onChange={(e) => setPrivacyPolicy(e.target.value)}
-                placeholder={t("Texte de la politique de confidentialité...")}
-                className="w-full px-4 py-3 rounded-xl border border-zinc-200 focus:outline-none focus:border-[#A54055] font-medium text-sm min-h-[180px]"
-              />
-            </div>
-
-            <div className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
-                  <Scale className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="font-sans font-bold text-base text-[#1A1836]">{t("Politique de Retour & Litiges")}</h2>
-                  <p className="text-xs font-medium text-zinc-500">{t("Conditions de médiation et remboursement.")}</p>
-                </div>
-              </div>
-
-              <textarea
-                value={refundPolicy}
-                onChange={(e) => setRefundPolicy(e.target.value)}
-                placeholder={t("Texte de la politique de remboursement...")}
-                className="w-full px-4 py-3 rounded-xl border border-zinc-200 focus:outline-none focus:border-[#A54055] font-medium text-sm min-h-[180px]"
-              />
-            </div>
-          </div>
-
-          <div className="bg-white border border-zinc-200/80 rounded-3xl p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#42164B]/10 flex items-center justify-center text-[#42164B]">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="font-sans font-bold text-base text-[#1A1836]">{t("Conditions Générales d'Utilisation (CGU)")}</h2>
-                <p className="text-xs font-medium text-zinc-500">
-                  {t("Règles d'inscription acceptées par les acheteurs et marchands indépendants.")}
-                </p>
-              </div>
-            </div>
-
-            <textarea
-              value={registrationRules}
-              onChange={(e) => setRegistrationRules(e.target.value)}
-              placeholder={t("Texte des conditions d'utilisation...")}
-              className="w-full px-4 py-3 rounded-xl border border-zinc-200 focus:outline-none focus:border-[#A54055] font-medium text-sm min-h-[160px]"
-            />
-          </div>
-
-          <div className="bg-[#1A1836] text-white rounded-3xl p-6 shadow-sm flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#E99856] shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white mb-1">
-                {t("Modèle de Responsabilité Marketplace Direct Vendeur")}
-              </h3>
-              <p className="text-xs text-[#E0B4B2]/90 leading-relaxed">
-                Olmart agit exclusivement comme tiers technologique de mise en relation sur les 69 Wilayas. Chaque marchand indépendant assume la gestion de ses stocks, ses tarifs et ses expéditions.
-              </p>
-            </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDiscard}
+              disabled={isSaving}
+              className="h-8 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white inline-flex items-center gap-1.5 border-none cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{t("Annuler")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={isSaving}
+              className="h-8 px-3.5 rounded-lg bg-[#0D5C4B] hover:bg-[#084236] text-xs font-semibold text-white inline-flex items-center gap-1.5 border-none cursor-pointer whitespace-nowrap"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? t("Sauvegarde...") : t("Publier")}</span>
+            </button>
           </div>
         </div>
       )}

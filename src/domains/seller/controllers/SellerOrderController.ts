@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import { db } from "../../../config/firebase-admin";
 import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../../middlewares/auth";
 import { OrderStatusService, BusinessError } from "../../order/services/orderStatus.service";
+import { safeLogger } from "../../../utils/logger";
 
 interface TimedDocument {
   createdAt?: { toDate?: () => Date } | string | number | Date;
@@ -17,6 +18,50 @@ const getTimestamp = (doc: TimedDocument): number => {
 
 const router = Router();
 
+const sanitizeOrderForSeller = (
+  docId: string,
+  rawData: Record<string, unknown>,
+  sellerUid: string,
+  isAdmin: boolean
+): TimedDocument => {
+  if (isAdmin) {
+    return { id: docId, ...rawData };
+  }
+  const {
+    parentOrderId: _parentOrderId,
+    parcelIndex: _parcelIndex,
+    parcelCount: _parcelCount,
+    siblingParcels: _siblingParcels,
+    discountBreakdown,
+    shippingBreakdown,
+    items,
+    ...rest
+  } = rawData;
+
+  const rawItems = Array.isArray(items) ? (items as Array<{ sellerId?: string; [key: string]: unknown }>) : [];
+  const scopedItems = rawItems.filter((item) => !item.sellerId || item.sellerId === sellerUid);
+
+  const rawDiscountMap =
+    discountBreakdown && typeof discountBreakdown === "object"
+      ? (discountBreakdown as Record<string, unknown>)
+      : {};
+  const rawShippingMap =
+    shippingBreakdown && typeof shippingBreakdown === "object"
+      ? (shippingBreakdown as Record<string, unknown>)
+      : {};
+
+  return {
+    id: docId,
+    ...rest,
+    sellerIds: [sellerUid],
+    items: scopedItems,
+    shippingBreakdown:
+      rawShippingMap[sellerUid] !== undefined ? { [sellerUid]: rawShippingMap[sellerUid] } : {},
+    discountBreakdown:
+      rawDiscountMap[sellerUid] !== undefined ? { [sellerUid]: rawDiscountMap[sellerUid] } : {},
+  };
+};
+
 // GET seller orders
 router.get("/api/v1/seller/orders", authenticateToken, authorizeSeller, async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -24,15 +69,16 @@ router.get("/api/v1/seller/orders", authenticateToken, authorizeSeller, async (r
       return res.status(401).json({ error: "Authentification requise" });
     }
     const uid = req.user.uid;
+    const isAdmin = req.user.role === "admin" || req.user.role === "superadmin";
     const requestedLimit = typeof req.query.limit === "string" ? parseInt(req.query.limit, 10) : 250;
     const safeLimit = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 250) : 250;
     const snap = await db.collection("orders").where("sellerIds", "array-contains", uid).limit(safeLimit).get();
-    const orders = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const orders = snap.docs.map((doc) => sanitizeOrderForSeller(doc.id, doc.data(), uid, isAdmin));
     orders.sort((a: TimedDocument, b: TimedDocument) => getTimestamp(b) - getTimestamp(a));
     return res.json({ orders });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerOrder] ❌ Erreur lecture commandes vendeur", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -43,18 +89,19 @@ router.get("/api/v1/seller/orders/:id", authenticateToken, authorizeSeller, asyn
       return res.status(401).json({ error: "Authentification requise" });
     }
     const uid = req.user.uid;
+    const isAdmin = req.user.role === "admin" || req.user.role === "superadmin";
     const { id } = req.params;
     const docSnap = await db.collection("orders").doc(id).get();
     if (docSnap.exists) {
       const data = docSnap.data();
-      if (data?.sellerIds?.includes(uid) || req.user.role === "admin") {
-        return res.json({ order: { id: docSnap.id, ...data } });
+      if (data?.sellerIds?.includes(uid) || isAdmin) {
+        return res.json({ order: sanitizeOrderForSeller(docSnap.id, data || {}, uid, isAdmin) });
       }
     }
     return res.status(404).json({ error: "Commande introuvable ou accès non autorisé" });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerOrder] ❌ Erreur lecture commande vendeur", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -111,8 +158,8 @@ router.patch("/api/v1/seller/orders/:id/status", authenticateToken, authorizeSel
     return res.json({ success: true, message: "Commande mise à jour avec succès", orderId: id, ...(statusToApply ? { status: statusToApply } : {}), ...updatePayload });
   } catch (error: unknown) {
     if (error instanceof BusinessError) return res.status(error.statusCode).json({ error: error.message });
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerOrder] ❌ Erreur mise à jour statut commande vendeur", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

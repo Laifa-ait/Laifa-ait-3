@@ -1,5 +1,7 @@
 import { apiDelete, apiGet, apiPost, apiPut } from "../lib/api";
 import {
+  ArtisanInstantSearchParams,
+  ArtisanInstantSearchResult,
   ArtisanOffer,
   ArtisanOfferFilters,
   ArtisanOfferPayload,
@@ -9,6 +11,37 @@ import {
 import { ArtisanQuoteRequest } from "../types/artisan";
 import { messagingApi } from "./messagingApi";
 import { invalidateClientReadCache } from "../utils/clientReadCache";
+import { buildOfferQuoteInitialMessage } from "../utils/artisanQuoteMessage";
+
+export async function fetchArtisanInstantSearch(
+  filters: ArtisanInstantSearchParams,
+  signal?: AbortSignal
+): Promise<ArtisanInstantSearchResult> {
+  const params = new URLSearchParams();
+  if (filters.q?.trim()) params.set("q", filters.q.trim());
+  if (filters.wilaya?.trim()) params.set("wilaya", filters.wilaya.trim());
+  if (filters.commune?.trim()) params.set("commune", filters.commune.trim());
+  if (filters.tradeId?.trim()) params.set("tradeId", filters.tradeId.trim());
+  if (filters.limit) params.set("limit", String(filters.limit));
+
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  const res = await apiGet<{ success: boolean; data: ArtisanInstantSearchResult }>(
+    `/api/v1/artisans/search/instant${qs}`,
+    1,
+    signal
+  );
+
+  return (
+    res?.data || {
+      query: filters.q || "",
+      trades: [],
+      offers: [],
+      artisans: [],
+      totalOffers: 0,
+      totalArtisans: 0,
+    }
+  );
+}
 
 export async function fetchPublicArtisanOffers(
   filters?: ArtisanOfferFilters
@@ -96,6 +129,7 @@ export async function submitOfferQuoteAndOpenChat(
   success: boolean;
   quote?: ArtisanQuoteRequest;
   conversationId?: string;
+  chatWarning?: string;
   error?: string;
 }> {
   const quoteRes = await apiPost<{
@@ -124,26 +158,49 @@ export async function submitOfferQuoteAndOpenChat(
     return { success: false, error: quoteRes.error || "Impossible d'envoyer la demande de devis." };
   }
 
-  let conversationId: string | undefined;
-  try {
-    const convRes = await messagingApi.initiateConversation({
-      type: "BRICOLAGE_QUOTE",
-      recipientId: quoteRes.data.artisanUserId || payload.artisanId,
-      context: {
-        quoteRequestId: quoteRes.data.id,
-      },
-      initialMessage: `Bonjour, je souhaite un devis pour « ${payload.offerTitle} » à ${payload.commune} (${payload.wilaya}).\n\nBesoin : ${payload.description}`,
+  const initialMessage =
+    payload.initialMessage?.trim() ||
+    buildOfferQuoteInitialMessage({
+      offerTitle: payload.offerTitle,
+      description: payload.description,
+      wilaya: payload.wilaya,
+      commune: payload.commune,
+      urgency: payload.urgency,
+      preferredDate: payload.preferredDate,
+      estimatedBudget: payload.estimatedBudget,
     });
-    const convPayload = convRes?.data as unknown as {
-      conversation?: { id?: string };
-      id?: string;
-    };
-    conversationId = convPayload?.conversation?.id || convPayload?.id;
-  } catch {
-    // Conversation can also be opened later from Mes Demandes
+
+  let conversationId: string | undefined;
+  let chatWarning: string | undefined;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const convRes = await messagingApi.initiateConversation({
+        type: "BRICOLAGE_QUOTE",
+        recipientId: quoteRes.data.artisanUserId || payload.artisanId,
+        context: {
+          quoteRequestId: quoteRes.data.id,
+        },
+        initialMessage,
+      });
+      const convPayload = convRes?.data as unknown as {
+        conversation?: { id?: string };
+        id?: string;
+      };
+      conversationId = convPayload?.conversation?.id || convPayload?.id;
+      if (conversationId) {
+        chatWarning = undefined;
+        break;
+      }
+    } catch {
+      if (attempt === 1) {
+        chatWarning =
+          "Votre demande de devis est bien enregistrée, mais la messagerie n'a pas encore pu être ouverte. Vous pouvez la lancer depuis « Mes demandes ».";
+      }
+    }
   }
 
-  return { success: true, quote: quoteRes.data, conversationId };
+  return { success: true, quote: quoteRes.data, conversationId, chatWarning };
 }
 
 export async function adminFetchArtisanOffers(filters?: {

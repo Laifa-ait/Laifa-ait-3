@@ -28,7 +28,8 @@ function sendErrorResponse(res: Response, error: unknown, defaultMessage = "Erre
     const errObj = error as { statusCode: number; message: string };
     return res.status(errObj.statusCode).json({ error: errObj.message });
   }
-  return res.status(500).json({ error: error instanceof Error ? error.message : defaultMessage });
+  safeLogger.error("[Support] ❌ Erreur interne", { err: error instanceof Error ? error.message : String(error) });
+  return res.status(500).json({ error: defaultMessage });
 }
 
 export {
@@ -138,7 +139,7 @@ router.get("/api/v1/support/tickets/:ticketId/attachments/:attachmentId", authen
       return sendErrorResponse(res, error);
     }
     safeLogger.error("Attachment retrieval error", { ticketId, attachmentId, err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -173,7 +174,7 @@ router.post("/api/v1/admin/support/tickets/:ticketId/messages", authenticateToke
       return sendErrorResponse(res, error);
     }
     safeLogger.error("Error adding admin support message", { ticketId: req.params.ticketId, err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -187,7 +188,7 @@ router.put("/api/v1/admin/support/tickets/:ticketId/status", authenticateToken, 
       return sendErrorResponse(res, error);
     }
     safeLogger.error("Error updating support status", { ticketId: req.params.ticketId, newStatus: req.body.status, err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -201,7 +202,7 @@ router.put("/api/v1/admin/support/tickets/:ticketId/priority", authenticateToken
       return sendErrorResponse(res, error);
     }
     safeLogger.error("Error updating support priority", { ticketId: req.params.ticketId, newPriority: req.body.priority, err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur serveur" });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

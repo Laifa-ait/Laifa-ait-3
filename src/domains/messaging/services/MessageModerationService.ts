@@ -8,11 +8,15 @@ export interface ModerationResult {
 }
 
 export class MessageModerationService {
-  private static readonly PHONE_TEST = /(0[5672349][0-9]{8}|(\+213|00213)[5672349][0-9]{8})/;
-  private static readonly PHONE_REPLACE = /(0[5672349][0-9]{8}|(\+213|00213)[5672349][0-9]{8})/g;
+  private static readonly PHONE_TEST =
+    /(?<![\d])(0[5672349][0-9]{8}|(\+213|00213)[5672349][0-9]{8})(?![\d])/;
+  private static readonly PHONE_REPLACE =
+    /(?<![\d])(0[5672349][0-9]{8}|(\+213|00213)[5672349][0-9]{8})(?![\d])/g;
 
-  private static readonly SOCIAL_TEST = /(whatsapp|viber|telegram|instagram|insta|facebook|fb|appel[e]?\s*moi)/i;
-  private static readonly SOCIAL_REPLACE = /(whatsapp|viber|telegram|instagram|insta|facebook|fb|appel[e]?\s*moi)/gi;
+  private static readonly SOCIAL_TEST =
+    /(?<![\p{L}\p{N}_])(whatsapp|viber|telegram|instagram|insta|facebook|fb|appel(?:le|ez|e)?[\s'-]*moi)(?![\p{L}\p{N}_])/iu;
+  private static readonly SOCIAL_REPLACE =
+    /(?<![\p{L}\p{N}_])(whatsapp|viber|telegram|instagram|insta|facebook|fb|appel(?:le|ez|e)?[\s'-]*moi)(?![\p{L}\p{N}_])/giu;
 
   private static readonly URL_TEST = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/i;
   private static readonly URL_REPLACE = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/gi;

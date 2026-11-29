@@ -1,4 +1,5 @@
 import { auth } from "./firebase";
+import { getAppCheckTokenHeader } from "./appCheck";
 
 let cachedCsrfToken: string | null = null;
 let cachedCsrfUid: string | null = null;
@@ -40,6 +41,8 @@ export async function getCsrfToken(authToken?: string): Promise<string | null> {
     const reqHeaders: Record<string, string> = {};
     if (authToken) attachTokenHeader(reqHeaders, authToken);
     else if (auth.currentUser) attachTokenHeader(reqHeaders, await auth.currentUser.getIdToken());
+    const appCheckToken = await getAppCheckTokenHeader();
+    if (appCheckToken) reqHeaders["X-Firebase-AppCheck"] = appCheckToken;
 
     let res = await fetch("/api/v1/csrf-token", { headers: reqHeaders, credentials: "same-origin" });
     if (shouldSwitchToProxySafeAuth(res, reqHeaders)) {
@@ -76,6 +79,8 @@ export async function getAuthHeaders(includeCsrf = false, forceRefresh = false):
       // ignore
     }
   }
+  const appCheckToken = await getAppCheckTokenHeader(forceRefresh);
+  if (appCheckToken) headers["X-Firebase-AppCheck"] = appCheckToken;
   if (includeCsrf) {
     const csrfToken = await getCsrfToken(token);
     if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
@@ -157,11 +162,16 @@ function isRetryableApiError(err: ApiError): boolean {
 const backoffDelay = (attempt: number) =>
   new Promise((resolve) => setTimeout(resolve, 350 * Math.pow(2, attempt) + Math.random() * 150));
 
-export async function apiGet<T>(path: string, retries = 3): Promise<T> {
+export async function apiGet<T>(path: string, retries = 3, signal?: AbortSignal): Promise<T> {
   for (let i = 0; i < retries; i++) {
+    if (signal?.aborted) {
+      const abortErr = new Error("Aborted");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
     try {
       const headers = await getAuthHeaders(false, i > 0);
-      const res = await fetch(path, { headers, credentials: "same-origin" });
+      const res = await fetch(path, { headers, credentials: "same-origin", signal });
       if (!res.ok) {
         if (res.status === 401 && i === 0 && auth.currentUser) continue;
         if (shouldSwitchToProxySafeAuth(res, headers)) continue;
@@ -170,6 +180,9 @@ export async function apiGet<T>(path: string, retries = 3): Promise<T> {
       return parseJsonResponse<T>(res, path);
     } catch (error: unknown) {
       const err = error as ApiError;
+      if (signal?.aborted || err?.name === "AbortError") {
+        throw error;
+      }
       if (i === retries - 1) {
         if (err?.status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:unauthorized"));
         throw error;

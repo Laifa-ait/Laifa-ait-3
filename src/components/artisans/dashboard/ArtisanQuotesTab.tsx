@@ -1,15 +1,25 @@
 import React, { useState } from "react";
-import {
-  FileText,
-  Calendar,
-  MapPin,
-  MessageSquare,
-  CheckCircle2,
-  Send,
-} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import toast from "react-hot-toast";
+import { FileText } from "lucide-react";
 import { ArtisanQuoteRequest } from "../../../types/artisan";
 import { updateArtisanQuoteStatus } from "../../../services/artisan.api";
 import { messagingApi } from "../../../services/messagingApi";
+import { buildArtisanReplyInitialMessage } from "../../../utils/artisanQuoteMessage";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { ArtisanDashboardQuoteCard } from "./ArtisanDashboardQuoteCard";
+import { getArtisanCurrency, localizeArtisanError } from "../../../utils/artisanI18n";
+
+type ArtisanQuoteFilter = "all" | "pending" | "responded" | "accepted" | "completed" | "closed";
+
+const FILTER_TABS: Array<{ id: ArtisanQuoteFilter; labelKey: string }> = [
+  { id: "all", labelKey: "oa.dash.qtab_all" },
+  { id: "pending", labelKey: "oa.dash.qtab_pending" },
+  { id: "responded", labelKey: "oa.dash.qtab_responded" },
+  { id: "accepted", labelKey: "oa.dash.qtab_accepted" },
+  { id: "completed", labelKey: "oa.dash.qtab_completed" },
+  { id: "closed", labelKey: "oa.dash.qtab_closed" },
+];
 
 interface ArtisanQuotesTabProps {
   quotes: ArtisanQuoteRequest[];
@@ -22,24 +32,56 @@ export const ArtisanQuotesTab: React.FC<ArtisanQuotesTabProps> = ({
   onRefreshQuotes,
   onOpenChat,
 }) => {
+  const { t, i18n } = useTranslation();
+  const [filter, setFilter] = useState<ArtisanQuoteFilter>("all");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [replyingId, setReplyingId] = useState<string | null>(null);
-  const [proposedPrice, setProposedPrice] = useState<string>("");
-  const [proposedDelay, setProposedDelay] = useState<string>("Sous 48h");
-  const [artisanNote, setArtisanNote] = useState<string>("");
+  const currency = getArtisanCurrency(i18n.language);
+
+  const countBy = (key: ArtisanQuoteFilter) =>
+    key === "all"
+      ? quotes.length
+      : key === "closed"
+      ? quotes.filter((q) => q.status === "declined" || q.status === "cancelled").length
+      : quotes.filter((q) => q.status === key).length;
+
+  const filteredQuotes = quotes.filter((q) =>
+    filter === "all"
+      ? true
+      : filter === "closed"
+      ? q.status === "declined" || q.status === "cancelled"
+      : q.status === filter
+  );
 
   const handleStatusChange = async (
     quoteId: string,
     status: ArtisanQuoteRequest["status"],
     extra?: { estimatedPrice?: number; artisanNotes?: string; proposedDelay?: string }
   ) => {
+    if (status === "responded" && extra?.estimatedPrice !== undefined && extra.estimatedPrice <= 0) {
+      toast.error(t("oa.dash.err_price_invalid", { currency }));
+      return;
+    }
     setUpdatingId(quoteId);
     try {
-      await updateArtisanQuoteStatus(quoteId, status, extra);
-      setReplyingId(null);
-      setProposedPrice("");
-      setArtisanNote("");
+      const res = await updateArtisanQuoteStatus(quoteId, status, extra);
+      if (!res.success) {
+        toast.error(localizeArtisanError(res.error, i18n.language) || t("oa.dash.err_quote_update"));
+        return;
+      }
+      toast.success(
+        status === "responded"
+          ? t("oa.dash.toast_quote_sent")
+          : status === "completed"
+          ? t("oa.dash.toast_quote_done")
+          : t("oa.dash.toast_status_updated")
+      );
       await onRefreshQuotes();
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? localizeArtisanError(err.message, i18n.language)
+          : t("oa.dash.err_quote_update")
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -56,12 +98,9 @@ export const ArtisanQuotesTab: React.FC<ArtisanQuotesTabProps> = ({
         type: "BRICOLAGE_QUOTE",
         recipientId: quote.clientId,
         context: { quoteRequestId: quote.id },
-        initialMessage: `Bonjour ${quote.clientName}, j'ai bien reçu votre demande pour « ${quote.offerTitle || quote.title} ».`,
+        initialMessage: buildArtisanReplyInitialMessage({ ...quote, language: i18n.language }),
       });
-      const convPayload = res?.data as unknown as {
-        conversation?: { id?: string };
-        id?: string;
-      };
+      const convPayload = res?.data as unknown as { conversation?: { id?: string }; id?: string };
       onOpenChat?.(convPayload?.conversation?.id || convPayload?.id);
     } catch {
       onOpenChat?.();
@@ -72,190 +111,56 @@ export const ArtisanQuotesTab: React.FC<ArtisanQuotesTabProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-[#0F172A]">Demandes de devis reçues</h2>
-          <p className="text-xs text-slate-500">
-            Chiffrez chaque demande et poursuivez la discussion dans la messagerie intégrée.
+          <h2 className="font-display text-xl font-semibold text-[var(--oa-ink)]">
+            {t("oa.dash.quotes_heading")}
+          </h2>
+          <p className="text-xs text-[var(--oa-ink-muted)] mt-0.5">
+            {t("oa.dash.quotes_sub")}
           </p>
         </div>
-        <span className="text-xs font-semibold text-slate-500 tabular-nums">
-          {quotes.length} demande{quotes.length > 1 ? "s" : ""}
+        <span className="text-xs font-semibold text-[var(--oa-ink-muted)] tabular-nums">
+          {t("oa.dash.quotes_count", { count: quotes.length })}
         </span>
       </div>
 
-      {quotes.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 space-y-2">
-          <FileText className="w-8 h-8 mx-auto text-slate-300" />
-          <p className="text-sm font-bold text-[#0F172A]">Aucune demande de devis reçue</p>
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {FILTER_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilter(tab.id)}
+            className={`${ARTISAN_UI.filterControl} ${
+              filter === tab.id ? ARTISAN_UI.filterActive : ARTISAN_UI.filterIdle
+            }`}
+          >
+            {t(tab.labelKey)} ({countBy(tab.id)})
+          </button>
+        ))}
+      </div>
+
+      {filteredQuotes.length === 0 ? (
+        <div className="p-12 text-center bg-[var(--oa-surface)] rounded-xl border border-[var(--oa-border)] text-[var(--oa-ink-muted)] space-y-2">
+          <FileText className="w-8 h-8 mx-auto text-[var(--oa-ink-muted)]/50" />
+          <p className="font-display text-lg font-semibold text-[var(--oa-ink)]">
+            {t("oa.dash.quotes_tab_empty_title")}
+          </p>
           <p className="text-xs max-w-md mx-auto">
-            Dès qu&apos;un demandeur soumet un devis depuis l&apos;une de vos offres, il apparaît ici.
+            {t("oa.dash.quotes_tab_empty_desc")}
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          {quotes.map((q) => {
-            const isReplying = replyingId === q.id;
-            const busy = updatingId === q.id;
-            return (
-              <div
-                key={q.id}
-                className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-slate-100 pb-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-[#0F172A]">
-                        {q.offerTitle || q.title}
-                      </span>
-                      {q.urgency === "urgent" && (
-                        <span className="px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">
-                          Urgent
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500 flex flex-wrap items-center gap-3">
-                      <span className="font-semibold text-slate-700">{q.clientName}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                        {q.commune}, {q.wilaya}
-                      </span>
-                      {q.preferredDate && (
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                          {q.preferredDate}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 self-start">
-                    {q.status === "pending"
-                      ? "En attente"
-                      : q.status === "responded"
-                      ? "Devis envoyé"
-                      : q.status === "accepted"
-                      ? "Accepté"
-                      : q.status === "completed"
-                      ? "Terminé"
-                      : "Décliné"}
-                  </span>
-                </div>
-
-                <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                  {q.description}
-                </p>
-
-                {q.proposedPriceDzd && (
-                  <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-[#1E3A8A] tabular-nums">
-                      Votre estimation : {q.proposedPriceDzd.toLocaleString("fr-DZ")} DA
-                    </span>
-                    {q.proposedDelay && <span className="text-slate-600">{q.proposedDelay}</span>}
-                  </div>
-                )}
-
-                {isReplying && (
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <p className="text-xs font-bold text-[#0F172A]">Envoyer votre estimation chiffrée</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="number"
-                        min={100}
-                        placeholder="Montant proposé (DA)"
-                        value={proposedPrice}
-                        onChange={(e) => setProposedPrice(e.target.value)}
-                        className="h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs tabular-nums"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Délai proposé (ex: Sous 48h)"
-                        value={proposedDelay}
-                        onChange={(e) => setProposedDelay(e.target.value)}
-                        className="h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs"
-                      />
-                    </div>
-                    <textarea
-                      rows={2}
-                      placeholder="Précisions sur votre devis (matériel, durée, conditions)..."
-                      value={artisanNote}
-                      onChange={(e) => setArtisanNote(e.target.value)}
-                      className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs"
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setReplyingId(null)}
-                        className="h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold cursor-pointer"
-                      >
-                        Annuler
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          handleStatusChange(q.id, "responded", {
-                            estimatedPrice: proposedPrice ? Number(proposedPrice) : undefined,
-                            artisanNotes: artisanNote,
-                            proposedDelay,
-                          })
-                        }
-                        className="h-8 px-3.5 rounded-lg bg-[#1E3A8A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Envoyer le devis</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleOpenChat(q)}
-                    className="h-9 px-3.5 rounded-xl border border-slate-200 hover:border-[#1E3A8A] text-slate-800 hover:text-[#1E3A8A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Ouvrir la messagerie</span>
-                  </button>
-
-                  {q.status === "pending" && !isReplying && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => handleStatusChange(q.id, "declined")}
-                        className="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 text-xs font-semibold cursor-pointer"
-                      >
-                        Décliner
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => setReplyingId(q.id)}
-                        className="h-9 px-4 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold cursor-pointer"
-                      >
-                        Proposer un devis
-                      </button>
-                    </>
-                  )}
-
-                  {q.status === "accepted" && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handleStatusChange(q.id, "completed")}
-                      className="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Marquer comme terminé</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {filteredQuotes.map((q) => (
+            <ArtisanDashboardQuoteCard
+              key={q.id}
+              quote={q}
+              busy={updatingId === q.id}
+              onStatusChange={handleStatusChange}
+              onOpenChat={handleOpenChat}
+            />
+          ))}
         </div>
       )}
     </div>

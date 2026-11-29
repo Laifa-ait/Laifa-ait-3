@@ -34,7 +34,10 @@ export function resolveCardMaterialClasses(
   return "";
 }
 
-export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = ({
+const FILM_GRAIN_TILE_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%230f172a' fill-opacity='0.18'%3E%3Crect x='3' y='5' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='41' y='7' width='1' height='1'/%3E%3Crect x='57' y='19' width='1' height='1'/%3E%3Crect x='11' y='27' width='1' height='1'/%3E%3Crect x='31' y='23' width='1' height='1'/%3E%3Crect x='49' y='35' width='1' height='1'/%3E%3Crect x='7' y='47' width='1' height='1'/%3E%3Crect x='25' y='53' width='1' height='1'/%3E%3Crect x='45' y='59' width='1' height='1'/%3E%3Crect x='61' y='43' width='1' height='1'/%3E%3Crect x='15' y='61' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E\")";
+
+export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = React.memo(({
   theme,
   sectionStyles,
   isDarkMode = false,
@@ -98,13 +101,13 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = (
       )}
 
       {surfaceTexture === "film-grain" && (
-        <svg className="absolute inset-0 w-full h-full opacity-[0.04] mix-blend-multiply">
-          <filter id={`film-grain-${uid}`}>
-            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves={3} stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter={`url(#film-grain-${uid})`} />
-        </svg>
+        <div
+          className="absolute inset-0 opacity-35"
+          style={{
+            backgroundImage: FILM_GRAIN_TILE_URI,
+            backgroundSize: "64px 64px",
+          }}
+        />
       )}
 
       {surfaceTexture === "cotton-paper" && (
@@ -143,4 +146,4 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = (
       )}
     </div>
   );
-};
+});

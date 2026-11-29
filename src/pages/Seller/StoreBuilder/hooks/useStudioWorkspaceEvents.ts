@@ -28,6 +28,7 @@ interface UseStudioWorkspaceEventsProps {
   setNavMode: (mode: StudioNavMode) => void;
   setMobileColumn: (col: MobileStudioColumn) => void;
   setIsCommandPaletteOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onSelectSection?: (id: string | null) => void;
 }
 
 export function useStudioWorkspaceEvents({
@@ -43,6 +44,7 @@ export function useStudioWorkspaceEvents({
   setNavMode,
   setMobileColumn,
   setIsCommandPaletteOpen,
+  onSelectSection,
 }: UseStudioWorkspaceEventsProps) {
   const selectedSectionId = useStudioStore((s) => s.selectedSectionId);
   const selectedSubElement = useStudioStore((s) => s.selectedSubElement);
@@ -117,6 +119,7 @@ export function useStudioWorkspaceEvents({
     setNavMode,
     setMobileColumn,
     setIsCommandPaletteOpen,
+    onSelectSection,
   });
   latestRef.current = {
     sections,
@@ -126,6 +129,7 @@ export function useStudioWorkspaceEvents({
     setNavMode,
     setMobileColumn,
     setIsCommandPaletteOpen,
+    onSelectSection,
   };
 
   useEffect(() => {
@@ -202,6 +206,7 @@ export function useStudioWorkspaceEvents({
       }>;
       if (custom.detail?.sectionId) {
         useStudioStore.getState().selectSection(custom.detail.sectionId, null);
+        latestRef.current.onSelectSection?.(custom.detail.sectionId);
       }
       if (custom.detail?.tab) {
         useStudioStore.getState().setActiveInspectorTab(custom.detail.tab);

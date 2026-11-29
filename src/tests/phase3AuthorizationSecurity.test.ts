@@ -230,9 +230,17 @@ describe("Phase 3: Authorization, Rules & RBAC Security Verification", () => {
     });
 
     it("vérifie la propriété du produit ou l'interdiction d'écriture client sur product_history", () => {
-      expect(firestoreRulesContent).toMatch(
-        /match\s+\/product_history\/\{id\}\s*\{[\s\S]*?(?:allow\s+write:\s*if\s+false;|exists\(\/databases\/\$\(database\)\/documents\/products\/\$\(incoming\(\)\.productId\)\))/
-      );
+      const hasProductHistoryMatch = /match\s+\/product_history\//.test(firestoreRulesContent);
+      if (hasProductHistoryMatch) {
+        expect(firestoreRulesContent).toMatch(
+          /match\s+\/product_history\/\{id\}\s*\{[\s\S]*?(?:allow\s+write:\s*if\s+false;|exists\(\/databases\/\$\(database\)\/documents\/products\/\$\(incoming\(\)\.productId\)\))/
+        );
+      } else {
+        // Collection obsolète retirée des règles explicites : couverte par le Default Deny catch-all
+        expect(firestoreRulesContent).toMatch(
+          /match\s+\/\{document=\*\*\}\s*\{[\s\S]*?allow\s+read,\s*write:\s*if\s+false;/
+        );
+      }
     });
 
     it("permet à superadmin d'effectuer toute opération autorisée à admin (superadmin ⊇ admin)", () => {

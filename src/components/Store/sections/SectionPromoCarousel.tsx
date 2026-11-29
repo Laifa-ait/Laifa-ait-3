@@ -47,14 +47,12 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
+  const activeSubElement = useStudioStore((s) =>
+    isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
+  );
   const selectSection = useStudioStore((s) => s.selectSection);
-  const selectedSectionId = useStudioStore((s) => s.selectedSectionId);
-  const selectedSubElement = useStudioStore((s) => s.selectedSubElement);
 
-  const isStudioSlideFocused =
-    isEditable &&
-    selectedSectionId === section.id &&
-    Boolean(selectedSubElement?.startsWith("slide-"));
+  const isStudioSlideFocused = Boolean(isEditable && activeSubElement?.startsWith("slide-"));
 
   useEffect(() => {
     if (!settings.autoplay || slides.length <= 1 || isStudioSlideFocused || isPaused || prefersReducedMotion) return;
@@ -66,13 +64,13 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
 
   // Synchronize live canvas carousel with slide selected in Inspector or Structure Tree
   useEffect(() => {
-    if (selectedSectionId === section.id && selectedSubElement?.startsWith("slide-")) {
-      const idx = parseInt(selectedSubElement.replace("slide-", ""), 10);
+    if (activeSubElement?.startsWith("slide-")) {
+      const idx = parseInt(activeSubElement.replace("slide-", ""), 10);
       if (!Number.isNaN(idx) && idx >= 0 && idx < slides.length) {
         setCurrentIndex(idx);
       }
     }
-  }, [selectedSectionId, selectedSubElement, section.id, slides.length]);
+  }, [activeSubElement, slides.length]);
 
   const safeIdx = currentIndex < slides.length ? currentIndex : 0;
   const currentSlide = slides[safeIdx];

@@ -11,6 +11,7 @@ import { csrfProtection, getCsrfTokenHandler } from "./src/middlewares/csrf";
 import { optionalAuthenticateToken, authenticateToken, authorizeAdmin } from "./src/middlewares/auth";
 import { deprecationMiddleware } from "./src/middlewares/deprecation";
 import { requestIdMiddleware } from "./src/middlewares/requestId";
+import { appCheckMiddleware } from "./src/middlewares/appCheck";
 import { generateOpenApiSpec } from "./src/swagger/openapi";
 import { safeLogger } from "./src/utils/logger";
 import { getCurrentRequestId } from "./src/utils/requestContext";
@@ -125,8 +126,9 @@ app.use(cookieParser());
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ limit: "2mb", extended: true }));
 
-// CSRF & Versioning Deprecation Tracking
+// CSRF, App Check & Versioning Deprecation Tracking
 app.use(deprecationMiddleware);
+app.use("/api/v1", appCheckMiddleware);
 app.use(optionalAuthenticateToken);
 app.get("/api/v1/csrf-token", getCsrfTokenHandler);
 app.use("/api", csrfProtection);

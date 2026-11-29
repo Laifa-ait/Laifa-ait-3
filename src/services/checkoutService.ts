@@ -2,6 +2,7 @@ import { auth } from '../lib/firebase';
 import { getAuthHeaders, clearCsrfTokenCache } from '../lib/api';
 import { CartItem } from '../domains/product/product.types';
 import { safeLogger } from '../utils/logger';
+import { PlacedSubOrderSummary } from '../types/splitOrder';
 
 const parsedMinOrder = import.meta.env.VITE_MIN_ORDER_AMOUNT ? parseInt(import.meta.env.VITE_MIN_ORDER_AMOUNT, 10) : 100;
 const MIN_ORDER_AMOUNT = Number.isInteger(parsedMinOrder) && parsedMinOrder >= 0 ? parsedMinOrder : 100;
@@ -17,6 +18,9 @@ export interface CheckoutPayload {
 
 export interface CheckoutResponse {
   orderId: string;
+  parentOrderId: string;
+  parcelCount: number;
+  subOrders: PlacedSubOrderSummary[];
   total: number;
   codAmount: number;
   guestUserId?: string;
@@ -73,7 +77,11 @@ export const processCheckout = async (payload: CheckoutPayload, timeoutMs = 2500
     const data = (await response.json()) as {
       error?: string;
       orderId?: string;
+      parentOrderId?: string;
+      parcelCount?: number;
+      subOrders?: PlacedSubOrderSummary[];
       grandTotal?: number;
+      codAmount?: number;
       guestUserId?: string;
       guestRecoveryToken?: string;
     };
@@ -83,14 +91,21 @@ export const processCheckout = async (payload: CheckoutPayload, timeoutMs = 2500
     }
     
     const grandTotal = typeof data.grandTotal === 'number' ? data.grandTotal : 0;
+    const codAmount = typeof data.codAmount === 'number' ? data.codAmount : grandTotal;
     const orderId = typeof data.orderId === 'string' ? data.orderId : '';
+    const parentOrderId = typeof data.parentOrderId === 'string' ? data.parentOrderId : orderId;
+    const subOrders = Array.isArray(data.subOrders) ? data.subOrders : [];
+    const parcelCount = typeof data.parcelCount === 'number' ? data.parcelCount : Math.max(1, subOrders.length);
     const guestUserId = typeof data.guestUserId === 'string' ? data.guestUserId : undefined;
     const guestRecoveryToken = typeof data.guestRecoveryToken === 'string' ? data.guestRecoveryToken : undefined;
 
     return {
       orderId,
+      parentOrderId,
+      parcelCount,
+      subOrders,
       total: grandTotal,
-      codAmount: grandTotal,
+      codAmount,
       guestUserId,
       guestRecoveryToken,
     }; 

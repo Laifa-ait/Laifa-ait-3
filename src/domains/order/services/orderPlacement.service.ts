@@ -7,8 +7,10 @@ import { CouponService, ProductItemForCoupon } from "../../marketing/coupon.serv
 import { OrderEmailSubOrder } from "./orderEmailNotifier";
 
 import { traceTransactionExecution } from "../../../utils/transactionTrace";
+import { calculateCommissionBreakdown, resolveCommissionHierarchy } from "../../../utils/money";
 import { isSellerSellable, SellerSellableCheckInput } from "../../user/user.status";
 import { ConversationDocument } from "../../../types/messaging";
+import { PlacedSubOrderItem, PlacedSubOrderSummary } from "../../../types/splitOrder";
 
 export interface PlaceOrderInput {
   cart: Array<{
@@ -44,6 +46,9 @@ export interface PlaceOrderInput {
 export interface PlaceOrderResult {
   alreadyProcessed: boolean;
   orderId: string;
+  parentOrderId: string;
+  parcelCount: number;
+  subOrders: PlacedSubOrderSummary[];
   total: number;
   codAmount: number;
   userId: string;
@@ -97,6 +102,39 @@ async function getCachedShippingSettings() {
   return cachedSettings;
 }
 
+interface CachedCategoryCommissions {
+  commissions: Record<string, number>;
+  cachedAt: number;
+}
+
+let cachedCategoryCommissions: CachedCategoryCommissions | null = null;
+
+async function getCachedCategoryCommissions(): Promise<Record<string, number>> {
+  const now = Date.now();
+  if (cachedCategoryCommissions && (now - cachedCategoryCommissions.cachedAt) < SETTINGS_CACHE_TTL_MS) {
+    return cachedCategoryCommissions.commissions;
+  }
+
+  const commissions: Record<string, number> = {};
+  try {
+    const categoriesDoc = await db.collection("settings").doc("categories").get();
+    if (categoriesDoc && categoriesDoc.exists) {
+      const raw = (categoriesDoc.data()?.commissions || {}) as Record<string, unknown>;
+      for (const [key, val] of Object.entries(raw)) {
+        if (typeof val === "number" && Number.isFinite(val) && val > 0) {
+          commissions[key] = val;
+          commissions[key.trim().toLowerCase()] = val;
+        }
+      }
+    }
+  } catch {
+    // Fallback to empty category commission overrides
+  }
+
+  cachedCategoryCommissions = { commissions, cachedAt: now };
+  return commissions;
+}
+
 export class OrderPlacementService {
   static async executeOrderPlacement(input: PlaceOrderInput): Promise<PlaceOrderResult> {
     const {
@@ -115,8 +153,10 @@ export class OrderPlacementService {
     } = input;
 
     const sellerIdsSet = new Set<string>();
-    const { dynWilayaFees, matrixFees, globalBaseFee } =
-      await getCachedShippingSettings();
+    const [{ dynWilayaFees, matrixFees, globalBaseFee }, categoryCommissions] = await Promise.all([
+      getCachedShippingSettings(),
+      getCachedCategoryCommissions(),
+    ]);
 
     const uniqueProductIds: string[] = Array.from(new Set(cart.map((item) => item.id)));
     if (uniqueProductIds.length === 0) throw new Error("Panier vide.");
@@ -137,14 +177,8 @@ export class OrderPlacementService {
       if (sId) sellerIdsSet.add(sId);
     });
 
-    if (sellerIdsSet.size > 1) {
-      const multiVendorError = new Error(
-        "Votre panier contient des articles de plusieurs vendeurs différents. Olmart exige des commandes mono-vendeur pour garantir la livraison directe COD."
-      ) as Error & { code?: string };
-      multiVendorError.code = "MULTI_VENDOR_CART_FORBIDDEN";
-      throw multiVendorError;
-    }
-
+    // Multi-vendor split-order: each seller receives an independent parcel/order
+    // atomically within the same Firestore ACID transaction so each merchant ships separately.
     sellerIdsArray = Array.from(sellerIdsSet);
     const sellerRefs = sellerIdsArray.map((sId) => db.collection("users").doc(sId));
 
@@ -178,11 +212,17 @@ export class OrderPlacementService {
               if (!isOwner) {
                 throw new Error("Conflit d'idempotence: cette clé appartient à un autre utilisateur.");
               }
+              const cachedSubOrders = Array.isArray(keyData?.subOrders)
+                ? (keyData.subOrders as PlacedSubOrderSummary[])
+                : [];
               return {
                 alreadyProcessed: true,
                 orderId: keyData?.orderId || "",
+                parentOrderId: keyData?.parentOrderId || keyData?.orderId || "",
+                parcelCount: typeof keyData?.parcelCount === "number" ? keyData.parcelCount : Math.max(1, cachedSubOrders.length),
+                subOrders: cachedSubOrders,
                 total: keyData?.total || 0,
-                codAmount: keyData?.codAmount || 0,
+                codAmount: keyData?.codAmount || keyData?.total || 0,
                 userId: keyData?.userId || userId,
                 subOrdersForEmail: [],
               };
@@ -657,12 +697,21 @@ export class OrderPlacementService {
             discountBreakdownMap[sId] = Math.max(0, sDisc);
           }
 
-          for (const sellerId of sellerIdsArray) {
+          const parcelCount = sellerIdsArray.length;
+          const placedSubOrdersSummary: PlacedSubOrderSummary[] = [];
+
+          for (let sellerIdx = 0; sellerIdx < sellerIdsArray.length; sellerIdx++) {
+            const sellerId = sellerIdsArray[sellerIdx];
+            const parcelIndex = sellerIdx + 1;
             const groupItems = sellerGroups.get(sellerId) || [];
             const shop = shopSnapshots.get(sellerId) as unknown as Record<string, unknown> | undefined;
+            const resolvedSellerName = String(
+              shop?.shopName || shop?.name || shop?.displayName || "Boutique Partenaire"
+            );
 
             let sellerSubtotal = 0;
-            const sellerOrderItems: Record<string, unknown>[] = [];
+            let sellerItemsCount = 0;
+            const sellerOrderItems: PlacedSubOrderItem[] = [];
 
             for (const { cartIndex, cartItem, productSnap } of groupItems) {
               const productData = productSnap.data() || {};
@@ -671,14 +720,15 @@ export class OrderPlacementService {
                 negotiatedP !== undefined ? negotiatedP : resolveProductPrice(productData, cartItem.selectedVariant);
 
               sellerSubtotal += targetPrice * cartItem.quantity;
+              sellerItemsCount += cartItem.quantity;
               sellerOrderItems.push({
                 id: productSnap.id,
-                name: productData.name,
+                name: String(productData.name || "Article"),
                 price: targetPrice,
                 image: typeof productData.image === "string" ? productData.image : "",
                 quantity: cartItem.quantity,
                 sellerId: sellerId,
-                sellerName: shop ? shop.name || shop.shopName || "Boutique" : "Boutique",
+                sellerName: resolvedSellerName,
                 selectedVariant: cartItem.selectedVariant || null,
               });
             }
@@ -686,7 +736,9 @@ export class OrderPlacementService {
             let sellerShippingCost: number;
             const tariffs = shop?.shippingTariffs as Record<string, number> | undefined;
             if (shop && tariffs && tariffs[userWilaya] != null) {
-              sellerShippingCost = Number(tariffs[userWilaya]);
+              const rawTariff = Number(tariffs[userWilaya]);
+              sellerShippingCost =
+                deliveryMethod === "stopdesk" ? Math.max(400, rawTariff - 200) : rawTariff;
             } else {
               const shopAddress = shop?.address as { wilaya?: string } | undefined;
               const sellerWilaya = shopAddress?.wilaya || "DEFAULT_ORIGIN";
@@ -722,21 +774,41 @@ export class OrderPlacementService {
             const netMerchandise = Math.max(0, sellerSubtotal - sellerDiscount - sellerCashbackApp);
             const sellerGrandTotal = netMerchandise + sellerShippingCost;
 
-            const commissionRate =
-              typeof shop?.commissionRate === "number" && shop.commissionRate > 0 ? shop.commissionRate : 0.10;
-            const commissionAmount = Math.round(netMerchandise * commissionRate);
-            const sellerEarned = Math.max(0, netMerchandise - commissionAmount);
+            const primaryCategory = groupItems
+              .map(({ productSnap }) => String(productSnap.data()?.category || "").trim())
+              .find((c) => c.length > 0);
+            const categoryRate = primaryCategory
+              ? (categoryCommissions[primaryCategory] ?? categoryCommissions[primaryCategory.toLowerCase()])
+              : undefined;
+            const effectiveCommissionRate = resolveCommissionHierarchy({
+              sellerRate: shop?.commissionRate,
+              categoryRate,
+            });
+
+            const {
+              rate: commissionRate,
+              commissionAmount,
+              sellerEarned,
+            } = calculateCommissionBreakdown(netMerchandise, effectiveCommissionRate);
 
             const subOrderRef = db.collection("orders").doc();
+            const resolvedDeliveryMethod = deliveryMethod || "domicile";
             const subOrderData = {
               parentOrderId,
+              parcelIndex,
+              parcelCount,
               userId,
+              sellerId,
+              sellerName: resolvedSellerName,
               items: sellerOrderItems,
+              itemsCount: sellerItemsCount,
               subtotal: sellerSubtotal,
               shippingTotal: sellerShippingCost,
+              shippingCost: sellerShippingCost,
+              deliveryMethod: resolvedDeliveryMethod,
               discountAmount: sellerDiscount,
               cashbackApplied: sellerCashbackApp,
-              couponCode: appliedCouponData ? (appliedCouponData.code as string) : null,
+              couponCode: appliedCouponData && sellerDiscount > 0 ? (appliedCouponData.code as string) : null,
               total: sellerGrandTotal,
               commissionRateApplied: commissionRate,
               commissionAmount: commissionAmount,
@@ -747,13 +819,30 @@ export class OrderPlacementService {
               billingAddress: billingAddress || shippingAddress,
               sellerIds: [sellerId],
               shippingBreakdown: { [sellerId]: sellerShippingCost },
-              discountBreakdown: discountBreakdownMap,
+              // Strictly scoped to this seller to prevent cross-vendor data leakage
+              discountBreakdown: { [sellerId]: sellerDiscount },
               idempotencyKey: idempotencyKey || null,
               createdAt: admin.firestore.FieldValue.serverTimestamp(),
               updatedAt: admin.firestore.FieldValue.serverTimestamp(),
             };
 
             subOrdersToCreate.push({ ref: subOrderRef, data: subOrderData });
+            placedSubOrdersSummary.push({
+              orderId: subOrderRef.id,
+              parentOrderId,
+              parcelIndex,
+              parcelCount,
+              sellerId,
+              sellerName: resolvedSellerName,
+              itemsCount: sellerItemsCount,
+              subtotal: sellerSubtotal,
+              shippingTotal: sellerShippingCost,
+              discountAmount: sellerDiscount,
+              total: sellerGrandTotal,
+              codAmount: sellerGrandTotal,
+              deliveryMethod: resolvedDeliveryMethod,
+              items: sellerOrderItems,
+            });
           }
 
           const grandTotal = Math.max(0, subtotal - discountAmount - cashbackApplied) + totalShipping;
@@ -771,6 +860,7 @@ export class OrderPlacementService {
             userId,
             isGuest: !!isGuest,
             guestTokenHash: isGuest ? guestTokenHash : null,
+            parcelCount,
             subtotal,
             shippingTotal: totalShipping,
             discountAmount,
@@ -845,7 +935,11 @@ export class OrderPlacementService {
           if (idempotencyDocRef) {
             t.set(idempotencyDocRef, {
               orderId: subOrdersToCreate[0].ref.id,
+              parentOrderId,
+              parcelCount,
+              subOrders: placedSubOrdersSummary,
               total: grandTotal,
+              codAmount,
               userId,
               isGuest: !!isGuest,
               guestFingerprint: isGuest ? guestFingerprint || null : null,
@@ -857,14 +951,21 @@ export class OrderPlacementService {
           return {
             alreadyProcessed: false,
             orderId: subOrdersToCreate[0].ref.id,
+            parentOrderId,
+            parcelCount,
+            subOrders: placedSubOrdersSummary,
             total: grandTotal,
             codAmount,
             userId,
-            subOrdersForEmail: subOrdersToCreate.map((so) => ({
-              sellerId: (so.data.sellerIds as string[])[0],
-              subOrderId: so.ref.id,
-              items: (so.data.items as OrderEmailSubOrder["items"]) || [],
-              total: so.data.total as number,
+            subOrdersForEmail: placedSubOrdersSummary.map((so) => ({
+              sellerId: so.sellerId,
+              sellerName: so.sellerName,
+              subOrderId: so.orderId,
+              parcelIndex: so.parcelIndex,
+              parcelCount: so.parcelCount,
+              shippingTotal: so.shippingTotal,
+              items: so.items,
+              total: so.total,
             })),
           };
         })),

@@ -367,8 +367,13 @@ export class AdminProductService {
     commissionRate: number;
     adminId: string;
   }) {
+    if (typeof commissionRate !== "number" || !Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100) {
+      throw new Error("Taux de commission invalide : doit être un nombre entre 0 et 100.");
+    }
+    const validatedRate = Math.round(commissionRate * 100) / 100;
+
     await db.collection("categories").doc(categoryId).update({
-      commissionRate,
+      commissionRate: validatedRate,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
@@ -377,7 +382,7 @@ export class AdminProductService {
       action: "UPDATE_COMMISSION",
       categoryId,
       adminId,
-      details: { commissionRate },
+      details: { commissionRate: validatedRate },
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
     });
 

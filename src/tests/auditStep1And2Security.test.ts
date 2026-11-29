@@ -6,12 +6,20 @@ import { assertAdminCanMutateTargetRole } from "../domains/admin/routes/adminSys
 const ROOT_DIR = path.resolve(__dirname, "../..");
 const FIRESTORE_RULES_PATH = path.join(ROOT_DIR, "firestore.rules");
 const STORAGE_RULES_PATH = path.join(ROOT_DIR, "storage.rules");
-const ADMIN_SYSTEM_ROUTES_PATH = path.join(ROOT_DIR, "src/domains/admin/routes/adminSystem.routes.ts");
+const ADMIN_SYSTEM_ROUTE_FILES = [
+  "src/domains/admin/routes/adminSystem.routes.ts",
+  "src/domains/admin/routes/adminSystemTelemetryAndTranslations.routes.ts",
+  "src/domains/admin/routes/adminSystemUsers.routes.ts",
+  "src/domains/admin/routes/adminSystemUsersBulkAndDelete.routes.ts",
+  "src/domains/admin/routes/adminSystemAuditAndSearch.routes.ts",
+];
 
 describe("Audit Étapes 1 & 2 — Sécurité Critique (C-02, C-03, C-04, M-02, M-06)", () => {
   const firestoreRules = fs.readFileSync(FIRESTORE_RULES_PATH, "utf-8");
   const storageRules = fs.readFileSync(STORAGE_RULES_PATH, "utf-8");
-  const adminSystemSource = fs.readFileSync(ADMIN_SYSTEM_ROUTES_PATH, "utf-8");
+  const adminSystemSource = ADMIN_SYSTEM_ROUTE_FILES.map((relPath) =>
+    fs.readFileSync(path.join(ROOT_DIR, relPath), "utf-8")
+  ).join("\n");
 
   it("C-02: bloque l'auto-activation et l'auto-sponsoring produit par le vendeur dans firestore.rules", () => {
     const productMatchStart = firestoreRules.indexOf("match /products/{productId}");

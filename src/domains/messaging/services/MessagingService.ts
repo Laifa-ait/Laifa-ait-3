@@ -3,6 +3,7 @@ import {
   ChatMessageDocument,
   ConversationDocument,
   ConversationParticipant,
+  ConversationType,
   InitiateConversationDTO,
   SendMessageDTO
 } from "../../../types/messaging";
@@ -14,6 +15,7 @@ export interface PaginationOptions {
   limit?: number;
   before?: string;
   isArchived?: boolean;
+  type?: ConversationType;
 }
 
 export class MessagingService {
@@ -38,25 +40,59 @@ export class MessagingService {
 
     let query = db
       .collection("conversations")
-      .where("participants", "array-contains", callerUid)
-      .orderBy("updatedAt", "desc")
-      .limit(pageSize + 1);
+      .where("participants", "array-contains", callerUid);
+
+    if (options.type) {
+      query = query.where("type", "==", options.type);
+    }
+
+    query = query.orderBy("updatedAt", "desc").limit(pageSize + 1);
 
     if (options.before) {
       query = query.startAfter(options.before);
     }
 
-    const snapshot = await query.get();
-    const docs = snapshot.docs;
-    const hasMore = docs.length > pageSize;
-    const resultDocs = hasMore ? docs.slice(0, pageSize) : docs;
+    try {
+      const snapshot = await query.get();
+      const docs = snapshot.docs;
+      const hasMore = docs.length > pageSize;
+      const resultDocs = hasMore ? docs.slice(0, pageSize) : docs;
 
-    const conversations: ConversationDocument[] = resultDocs.map((doc) => ({
-      id: doc.id,
-      ...(doc.data() as Omit<ConversationDocument, "id">)
-    }));
+      const conversations: ConversationDocument[] = resultDocs.map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as Omit<ConversationDocument, "id">)
+      }));
 
-    return { conversations, hasMore };
+      return { conversations, hasMore };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isMissingIndex =
+        Boolean(options.type) &&
+        (msg.includes("FAILED_PRECONDITION") || msg.includes("index") || msg.includes("requires an index"));
+
+      if (!isMissingIndex) {
+        throw err;
+      }
+
+      // Graceful server-side fallback if composite index (participants, type, updatedAt) is still building
+      const fallbackSnap = await db
+        .collection("conversations")
+        .where("participants", "array-contains", callerUid)
+        .orderBy("updatedAt", "desc")
+        .limit(200)
+        .get();
+
+      const filtered = fallbackSnap.docs
+        .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<ConversationDocument, "id">) }))
+        .filter((conv) => conv.type === options.type)
+        .filter((conv) => (!options.before ? true : conv.updatedAt < options.before));
+
+      const hasMore = filtered.length > pageSize;
+      return {
+        conversations: hasMore ? filtered.slice(0, pageSize) : filtered,
+        hasMore
+      };
+    }
   }
 
   /**
@@ -104,6 +140,7 @@ export class MessagingService {
     let verifiedRecipientId = payload.recipientId;
     let referenceTitle = "Conversation";
     let referenceImageUrl: string | undefined = undefined;
+    let linkedConversationId: string | undefined = undefined;
 
     // 1. Context validation against real Firestore records
     if (type === "REAL_ESTATE_INQUIRY") {
@@ -193,6 +230,9 @@ export class MessagingService {
       verifiedRecipientId = callerUid === customerId ? artisanUid : customerId;
       referenceTitle = quoteData.offerTitle || quoteData.title || quoteData.categoryTitle || "Demande de devis";
       referenceImageUrl = quoteData.offerImageUrl || undefined;
+      if (typeof quoteData.conversationId === "string" && quoteData.conversationId.trim()) {
+        linkedConversationId = quoteData.conversationId.trim();
+      }
     }
 
     if (callerUid === verifiedRecipientId) {
@@ -201,37 +241,128 @@ export class MessagingService {
 
     const participants = [callerUid, verifiedRecipientId].sort();
 
-    // 2. Check if a matching conversation already exists to prevent duplicate spam
-    const existingSnap = await db
-      .collection("conversations")
-      .where("participants", "==", participants)
-      .where("type", "==", type)
-      .limit(5)
-      .get();
+    // 2. Check if a matching conversation already exists to prevent duplicate threads
+    let matchedConversation: ConversationDocument | null = null;
+    if (linkedConversationId) {
+      const linkedSnap = await db.collection("conversations").doc(linkedConversationId).get();
+      if (linkedSnap.exists) {
+        const linkedData = linkedSnap.data() as Omit<ConversationDocument, "id">;
+        if (Array.isArray(linkedData.participants) && linkedData.participants.includes(callerUid)) {
+          matchedConversation = { id: linkedSnap.id, ...linkedData };
+        }
+      }
+    }
 
-    const matchedDoc = existingSnap.docs.find((doc) => {
-      const c = (doc.data() as ConversationDocument).context;
-      return (
-        c.propertyId === context.propertyId &&
-        c.orderId === context.orderId &&
-        c.productId === context.productId &&
-        c.quoteRequestId === context.quoteRequestId
-      );
-    });
+    if (!matchedConversation) {
+      const existingSnap = await db
+        .collection("conversations")
+        .where("participants", "==", participants)
+        .where("type", "==", type)
+        .limit(50)
+        .get();
+
+      const matchedDoc = existingSnap.docs.find((doc) => {
+        const c = (doc.data() as ConversationDocument).context;
+        return (
+          c.propertyId === context.propertyId &&
+          c.orderId === context.orderId &&
+          c.productId === context.productId &&
+          c.quoteRequestId === context.quoteRequestId
+        );
+      });
+
+      if (matchedDoc) {
+        matchedConversation = {
+          id: matchedDoc.id,
+          ...(matchedDoc.data() as Omit<ConversationDocument, "id">)
+        };
+      }
+    }
 
     const nowIso = new Date().toISOString();
 
+    // 3. Moderate initial message before persisting
+    const moderation = MessageModerationService.moderateText(initialMessage);
+    if (moderation.violationDetected) {
+      await MessageModerationService.recordDlpAlert(
+        callerUid,
+        matchedConversation?.id || "pending_conversation",
+        initialMessage,
+        moderation.violationReasons
+      );
+    }
+
+    // Idempotency guard: if the conversation already exists and the exact same message was just sent by caller, avoid duplicating it
+    if (
+      matchedConversation &&
+      matchedConversation.lastMessage &&
+      matchedConversation.lastMessage.senderId === callerUid &&
+      matchedConversation.lastMessage.text === moderation.cleanText
+    ) {
+      const existingMsg: ChatMessageDocument = {
+        id: `existing_${matchedConversation.id}`,
+        conversationId: matchedConversation.id,
+        senderId: callerUid,
+        recipientId: verifiedRecipientId,
+        text: moderation.cleanText,
+        violation: moderation.violationDetected,
+        isSystem: false,
+        readBy: [callerUid],
+        createdAt: matchedConversation.lastMessage.sentAt || nowIso
+      };
+      return {
+        conversation: matchedConversation,
+        initialMessage: existingMsg
+      };
+    }
+
     let conversationDoc: ConversationDocument;
     let conversationId: string;
+    let initialMsgData: ChatMessageDocument;
 
-    if (matchedDoc) {
-      conversationId = matchedDoc.id;
+    if (matchedConversation) {
+      conversationId = matchedConversation.id;
+      const convRef = db.collection("conversations").doc(conversationId);
+      const messageRef = convRef.collection("messages").doc();
+
+      initialMsgData = {
+        id: messageRef.id,
+        conversationId,
+        senderId: callerUid,
+        recipientId: verifiedRecipientId,
+        text: moderation.cleanText,
+        violation: moderation.violationDetected,
+        isSystem: false,
+        readBy: [callerUid],
+        createdAt: nowIso
+      };
+
+      const lastMessagePayload = {
+        text: moderation.cleanText,
+        senderId: callerUid,
+        sentAt: nowIso,
+        isSystem: false
+      };
+
+      await db.runTransaction(async (tx) => {
+        tx.set(messageRef, initialMsgData);
+        tx.update(convRef, {
+          lastMessage: lastMessagePayload,
+          [`participantDetails.${verifiedRecipientId}.unreadCount`]: admin.firestore.FieldValue.increment(1),
+          updatedAt: nowIso
+        });
+        if (type === "BRICOLAGE_QUOTE" && context.quoteRequestId) {
+          const quoteRef = db.collection("artisan_quote_requests").doc(context.quoteRequestId);
+          tx.update(quoteRef, { conversationId, updatedAt: nowIso });
+        }
+      });
+
       conversationDoc = {
-        id: conversationId,
-        ...(matchedDoc.data() as Omit<ConversationDocument, "id">)
+        ...matchedConversation,
+        lastMessage: lastMessagePayload,
+        updatedAt: nowIso
       };
     } else {
-      // Create user details
       const [callerDoc, recipientDoc] = await Promise.all([
         db.collection("users").doc(callerUid).get(),
         db.collection("users").doc(verifiedRecipientId).get()
@@ -260,6 +391,19 @@ export class MessagingService {
 
       const newConvRef = db.collection("conversations").doc();
       conversationId = newConvRef.id;
+      const messageRef = newConvRef.collection("messages").doc();
+
+      initialMsgData = {
+        id: messageRef.id,
+        conversationId,
+        senderId: callerUid,
+        recipientId: verifiedRecipientId,
+        text: moderation.cleanText,
+        violation: moderation.violationDetected,
+        isSystem: false,
+        readBy: [callerUid],
+        createdAt: nowIso
+      };
 
       const newConvData: Omit<ConversationDocument, "id"> = {
         type,
@@ -270,64 +414,32 @@ export class MessagingService {
           referenceTitle,
           referenceImageUrl
         },
+        lastMessage: {
+          text: moderation.cleanText,
+          senderId: callerUid,
+          sentAt: nowIso,
+          isSystem: false
+        },
         isArchived: false,
         isBlocked: false,
         createdAt: nowIso,
         updatedAt: nowIso
       };
 
-      await newConvRef.set(newConvData);
+      await db.runTransaction(async (tx) => {
+        tx.set(newConvRef, newConvData);
+        tx.set(messageRef, initialMsgData);
+        if (type === "BRICOLAGE_QUOTE" && context.quoteRequestId) {
+          const quoteRef = db.collection("artisan_quote_requests").doc(context.quoteRequestId);
+          tx.update(quoteRef, { conversationId, updatedAt: nowIso });
+        }
+      });
 
       conversationDoc = {
         id: conversationId,
         ...newConvData
       };
     }
-
-    if (type === "BRICOLAGE_QUOTE" && context.quoteRequestId) {
-      db.collection("artisan_quote_requests")
-        .doc(context.quoteRequestId)
-        .update({ conversationId, updatedAt: nowIso })
-        .catch(() => {});
-    }
-
-    // 3. Moderate and send initial message
-    const moderation = MessageModerationService.moderateText(initialMessage);
-    if (moderation.violationDetected) {
-      await MessageModerationService.recordDlpAlert(
-        callerUid,
-        conversationId,
-        initialMessage,
-        moderation.violationReasons
-      );
-    }
-
-    const messageRef = db.collection("conversations").doc(conversationId).collection("messages").doc();
-    const initialMsgData: ChatMessageDocument = {
-      id: messageRef.id,
-      conversationId,
-      senderId: callerUid,
-      recipientId: verifiedRecipientId,
-      text: moderation.cleanText,
-      violation: moderation.violationDetected,
-      isSystem: false,
-      readBy: [callerUid],
-      createdAt: nowIso
-    };
-
-    await messageRef.set(initialMsgData);
-
-    // Update conversation lastMessage
-    await db.collection("conversations").doc(conversationId).update({
-      lastMessage: {
-        text: moderation.cleanText,
-        senderId: callerUid,
-        sentAt: nowIso,
-        isSystem: false
-      },
-      [`participantDetails.${verifiedRecipientId}.unreadCount`]: admin.firestore.FieldValue.increment(1),
-      updatedAt: nowIso
-    });
 
     // Fire push notification asynchronously
     PushNotificationService.sendMessagingPush(conversationId, callerUid, verifiedRecipientId, {
@@ -441,7 +553,8 @@ export class MessagingService {
     }
 
     const nowIso = new Date().toISOString();
-    const msgRef = db.collection("conversations").doc(conversationId).collection("messages").doc();
+    const convRef = db.collection("conversations").doc(conversationId);
+    const msgRef = convRef.collection("messages").doc();
 
     const messageDoc: ChatMessageDocument = {
       id: msgRef.id,
@@ -456,18 +569,21 @@ export class MessagingService {
       createdAt: nowIso
     };
 
-    await msgRef.set(messageDoc);
-
-    // Update conversation metadata
-    await db.collection("conversations").doc(conversationId).update({
-      lastMessage: {
-        text: payload.attachments && payload.attachments.length > 0 ? `[Pièce jointe] ${moderation.cleanText}` : moderation.cleanText,
-        senderId: callerUid,
-        sentAt: nowIso,
-        isSystem: false
-      },
-      [`participantDetails.${recipientId}.unreadCount`]: admin.firestore.FieldValue.increment(1),
-      updatedAt: nowIso
+    await db.runTransaction(async (tx) => {
+      tx.set(msgRef, messageDoc);
+      tx.update(convRef, {
+        lastMessage: {
+          text:
+            payload.attachments && payload.attachments.length > 0
+              ? `[Pièce jointe] ${moderation.cleanText}`
+              : moderation.cleanText,
+          senderId: callerUid,
+          sentAt: nowIso,
+          isSystem: false
+        },
+        [`participantDetails.${recipientId}.unreadCount`]: admin.firestore.FieldValue.increment(1),
+        updatedAt: nowIso
+      });
     });
 
     // Fire push notification asynchronously

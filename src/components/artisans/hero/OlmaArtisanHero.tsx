@@ -1,11 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
-import toast from 'react-hot-toast';
-import { ArtisanTrade } from '../../../types/artisan';
-import { OlmaArtisanSearchBar } from './OlmaArtisanSearchBar';
-import { OlmaArtisanFilterModal, ArtisanFilterOptions } from '../filters/OlmaArtisanFilterModal';
-import { LocationSuggestionsPopup } from '../../OlmaImmo/LocationSuggestionsPopup';
-import { searchAlgerianLocations, LocationSearchResult } from '../../../data/algerianCommunesDatabase';
-import { requestUserAlgerianWilaya } from '../../../utils/realEstateGeolocation';
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ArtisanTrade } from "../../../types/artisan";
+import { OlmaArtisanSearchBar } from "./OlmaArtisanSearchBar";
+import { OlmaArtisanHeroVisual } from "./OlmaArtisanHeroVisual";
+import { HeroCraftGuaranteesBar } from "./OlmaArtisanHeroLedger";
+import { ArtisanInstantSearchPopup } from "./ArtisanInstantSearchPopup";
+import { OlmaArtisanFilterModal, ArtisanFilterOptions } from "../filters/OlmaArtisanFilterModal";
+import { LocationSuggestionsPopup } from "../../OlmaImmo/LocationSuggestionsPopup";
+import { useOlmaArtisanHeroSearch } from "../../../hooks/useOlmaArtisanHeroSearch";
+import { ARTISAN_UI } from "../design/artisanTheme";
 
 interface OlmaArtisanHeroProps {
   trades: ArtisanTrade[];
@@ -20,110 +23,13 @@ export const OlmaArtisanHero: React.FC<OlmaArtisanHeroProps> = ({
   onFilterChange,
   onSearchSubmit,
 }) => {
+  const { t } = useTranslation();
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-  const [isLocating, setIsLocating] = useState(false);
-  const [whereTerm, setWhereTerm] = useState(
-    filters.commune
-      ? `${filters.commune} (${filters.wilaya || ''})`
-      : filters.wilaya || ''
-  );
-  const [whatTerm, setWhatTerm] = useState(filters.q || '');
-  const [suggestions, setSuggestions] = useState<LocationSearchResult[]>([]);
-  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Sync internal terms when external filters change
-  useEffect(() => {
-    setWhatTerm(filters.q || '');
-  }, [filters.q]);
-
-  useEffect(() => {
-    setWhereTerm(
-      filters.commune
-        ? `${filters.commune} (${filters.wilaya || ''})`
-        : filters.wilaya || ''
-    );
-  }, [filters.wilaya, filters.commune]);
-
-  // Click outside to close location suggestions
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsSuggestionsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleWhatChange = (val: string) => {
-    setWhatTerm(val);
-    onFilterChange({ ...filters, q: val.trim() || undefined });
-  };
-
-  const handleWhereChange = (val: string) => {
-    setWhereTerm(val);
-    if (val.trim().length >= 2) {
-      const results = searchAlgerianLocations(val.trim(), 8);
-      setSuggestions(results);
-      setIsSuggestionsOpen(results.length > 0);
-    } else {
-      setSuggestions([]);
-      setIsSuggestionsOpen(false);
-    }
-  };
-
-  const handleSelectSuggestion = (item: LocationSearchResult) => {
-    const label = item.label;
-    setWhereTerm(label);
-    setIsSuggestionsOpen(false);
-    onFilterChange({
-      ...filters,
-      wilaya: typeof item.wilaya === 'string' ? item.wilaya : (item.wilaya as { name?: string })?.name || '',
-      commune: item.commune || undefined,
-    });
-    setTimeout(() => onSearchSubmit(), 50);
-  };
-
-  const handleQuickLocate = () => {
-    setIsLocating(true);
-    requestUserAlgerianWilaya(
-      (result) => {
-        setIsLocating(false);
-        const label = result.commune
-          ? `${result.commune} (${result.wilaya.name})`
-          : result.wilaya.name;
-        setWhereTerm(label);
-        onFilterChange({
-          ...filters,
-          wilaya: result.wilaya.name,
-          commune: result.commune || undefined,
-        });
-        toast.success(`Position détectée : ${label}`);
-        setTimeout(() => onSearchSubmit(), 50);
-      },
-      (errMsg) => {
-        setIsLocating(false);
-        toast.error(errMsg);
-      },
-      () => setIsLocating(false)
-    );
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      setIsSuggestionsOpen(false);
-      if (whereTerm.trim().length >= 2) {
-        const matches = searchAlgerianLocations(whereTerm.trim(), 1);
-        if (matches.length > 0) {
-          handleSelectSuggestion(matches[0]);
-          return;
-        }
-      }
-      onSearchSubmit();
-    }
-  };
+  const heroSearch = useOlmaArtisanHeroSearch({
+    filters,
+    onFilterChange,
+    onSearchSubmit,
+  });
 
   const activeFiltersCount = [
     filters.tradeId,
@@ -133,43 +39,98 @@ export const OlmaArtisanHero: React.FC<OlmaArtisanHeroProps> = ({
   ].filter(Boolean).length;
 
   return (
-    <div className="w-full bg-white pt-2.5 sm:pt-3.5 pb-3 sm:pb-4 relative z-30 border-b border-slate-200/70">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 relative" ref={containerRef}>
-        <OlmaArtisanSearchBar
-          whatTerm={whatTerm}
-          whereTerm={whereTerm}
-          isLocating={isLocating}
-          activeFiltersCount={activeFiltersCount}
-          onWhatChange={handleWhatChange}
-          onWhatClear={() => {
-            setWhatTerm("");
-            onFilterChange({ ...filters, q: undefined });
-          }}
-          onWhereChange={handleWhereChange}
-          onWhereClear={() => {
-            setWhereTerm("");
-            setSuggestions([]);
-            setIsSuggestionsOpen(false);
-            onFilterChange({ ...filters, wilaya: undefined, commune: undefined });
-          }}
-          onQuickLocate={handleQuickLocate}
-          onOpenFilters={() => setIsFilterModalOpen(true)}
-          onKeyDown={handleKeyDown}
-          onWhereFocus={(results) => {
-            setSuggestions(results);
-            setIsSuggestionsOpen(results.length > 0);
-          }}
-        />
+    <section className="relative w-full bg-[#1E242B] text-[#F5F6F7] pt-8 pb-7 sm:pt-11 sm:pb-9 lg:pt-14 lg:pb-11 border-b border-white/10 z-30">
+      <div className={ARTISAN_UI.container}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
+            <div className="space-y-3.5">
+              <p className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#F5F6F7]/85">
+                <span aria-hidden="true" className="w-6 h-[2.5px] bg-[#F2A900] shrink-0" />
+                <span>{t("oa.hero.eyebrow", "Artisans vérifiés · 69 wilayas d'Algérie")}</span>
+              </p>
 
-        {/* Dynamic Location Auto-Suggestions Popup */}
-        {isSuggestionsOpen && (
-          <LocationSuggestionsPopup
-            suggestions={suggestions}
-            onSelect={handleSelectSuggestion}
-          />
-        )}
+              <h1 className="font-display text-[clamp(2rem,4vw,3.35rem)] font-bold text-[#F5F6F7] tracking-[-0.03em] leading-[1.06] text-balance max-w-2xl">
+                {t("oa.hero.title_start", "Trouvez ")}
+                <span className="text-[#F2A900]">{t("oa.hero.title_highlight", "le bon artisan")}</span>
+                {t("oa.hero.title_end", " près de chez vous.")}
+              </h1>
 
-        {/* Filter Modal */}
+              <p className="text-[14.5px] sm:text-[15.5px] text-[#F5F6F7]/75 leading-relaxed max-w-xl">
+                {t(
+                  "oa.hero.subtitle",
+                  "Plomberie, électricité, climatisation, menuiserie ou rénovation : explorez les prestations disponibles dans votre wilaya et recevez un devis chiffré en direct."
+                )}
+              </p>
+            </div>
+
+            <div className="relative max-w-2xl" ref={heroSearch.containerRef}>
+              <OlmaArtisanSearchBar
+                whatTerm={heroSearch.whatTerm}
+                whereTerm={heroSearch.whereTerm}
+                isLocating={heroSearch.isLocating}
+                isSearching={heroSearch.isSearching}
+                isInstantOpen={heroSearch.isInstantOpen && heroSearch.whatTerm.trim().length >= 1}
+                activeFiltersCount={activeFiltersCount}
+                onWhatChange={heroSearch.handleWhatChange}
+                onWhatFocus={() => {
+                  heroSearch.setIsSuggestionsOpen(false);
+                  if (heroSearch.whatTerm.trim().length >= 1) heroSearch.setIsInstantOpen(true);
+                }}
+                onWhatClear={() => {
+                  heroSearch.setWhatTerm("");
+                  heroSearch.setIsInstantOpen(false);
+                  onFilterChange({ ...filters, q: undefined });
+                }}
+                onWhereChange={heroSearch.handleWhereChange}
+                onWhereClear={() => {
+                  heroSearch.setWhereTerm("");
+                  heroSearch.setSuggestions([]);
+                  heroSearch.setIsSuggestionsOpen(false);
+                  onFilterChange({ ...filters, wilaya: undefined, commune: undefined });
+                }}
+                onQuickLocate={heroSearch.handleQuickLocate}
+                onOpenFilters={() => setIsFilterModalOpen(true)}
+                onSubmit={heroSearch.handleSubmitSearch}
+                onWhatKeyDown={heroSearch.handleWhatKeyDown}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") heroSearch.handleSubmitSearch();
+                }}
+                onWhereFocus={(results) => {
+                  heroSearch.setIsInstantOpen(false);
+                  heroSearch.setSuggestions(results);
+                  heroSearch.setIsSuggestionsOpen(results.length > 0);
+                }}
+              />
+
+              {heroSearch.isInstantOpen && heroSearch.whatTerm.trim().length >= 1 && (
+                <ArtisanInstantSearchPopup
+                  query={heroSearch.whatTerm}
+                  result={heroSearch.instantResult}
+                  isLoading={heroSearch.isSearching}
+                  activeIndex={heroSearch.activeIndex}
+                  wilaya={filters.wilaya}
+                  onHoverIndex={heroSearch.setActiveIndex}
+                  onSelectTrade={heroSearch.handleSelectTrade}
+                  onSelectOffer={heroSearch.handleSelectOffer}
+                  onSelectArtisan={heroSearch.handleSelectArtisan}
+                  onViewAll={heroSearch.handleSubmitSearch}
+                />
+              )}
+
+              {heroSearch.isSuggestionsOpen && (
+                <LocationSuggestionsPopup
+                  suggestions={heroSearch.suggestions}
+                  onSelect={heroSearch.handleSelectSuggestion}
+                />
+              )}
+            </div>
+          </div>
+
+          <OlmaArtisanHeroVisual />
+        </div>
+
+        <HeroCraftGuaranteesBar />
+
         <OlmaArtisanFilterModal
           isOpen={isFilterModalOpen}
           onClose={() => setIsFilterModalOpen(false)}
@@ -181,12 +142,11 @@ export const OlmaArtisanHero: React.FC<OlmaArtisanHeroProps> = ({
           }}
           onResetFilters={() => {
             onFilterChange({});
-            setWhatTerm('');
-            setWhereTerm('');
+            heroSearch.resetInputs();
             setTimeout(() => onSearchSubmit(), 50);
           }}
         />
       </div>
-    </div>
+    </section>
   );
 };

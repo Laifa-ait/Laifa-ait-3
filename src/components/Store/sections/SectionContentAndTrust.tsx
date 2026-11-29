@@ -34,21 +34,21 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   section, theme, products = [], isEditable, isSelected, onSelect,
 }) => {
   const [failedVideoUrl, setFailedVideoUrl] = React.useState<string | null>(null);
-  const selectSection = useStudioStore((s) => s.selectSection);
-  const setActiveInspectorTab = useStudioStore((s) => s.setActiveInspectorTab);
-  const selectedSectionId = useStudioStore((s) => s.selectedSectionId);
-  const selectedSubElement = useStudioStore((s) => s.selectedSubElement);
+  const activeSubElement = useStudioStore((s) =>
+    isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
+  );
 
   const handleSubElementClick = (subElement: string, e: React.MouseEvent) => {
     if (!isEditable) return;
     e.stopPropagation();
     onSelect?.();
-    setActiveInspectorTab("content");
-    selectSection(section.id, subElement);
+    const store = useStudioStore.getState();
+    store.setActiveInspectorTab("content");
+    store.selectSection(section.id, subElement);
   };
 
   const isSubActive = (subElement: string): boolean =>
-    Boolean(isEditable && selectedSectionId === section.id && selectedSubElement === subElement);
+    Boolean(isEditable && activeSubElement === subElement);
 
   const styles = section.styles || {};
   const rawSettings = (section.settings || {}) as Record<string, unknown>;

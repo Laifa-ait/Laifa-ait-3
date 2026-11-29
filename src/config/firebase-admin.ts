@@ -118,11 +118,23 @@ const setupFirestore = () => {
 
   try {
     const adminApp = admin.app();
+    const isProduction = process.env.NODE_ENV === "production" && !process.env.VITEST;
+    const explicitDatabaseId = process.env.FIREBASE_DATABASE_ID?.trim() || process.env.VITE_FIREBASE_DATABASE_ID?.trim();
+
+    if (isProduction && !explicitDatabaseId) {
+      const errMsg =
+        "FIREBASE_DATABASE_ID must be explicitly configured in production to prevent silent database mismatch.";
+      safeLogger.error(`[Firestore Core] ❌ ${errMsg}`);
+      firebaseInitState = FirebaseInitState.FAILED;
+      firebaseInitError = errMsg;
+      process.exit(1);
+    }
+
+    const isTestEnv = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
     const configDatabaseId =
-      process.env.FIREBASE_DATABASE_ID ||
-      process.env.VITE_FIREBASE_DATABASE_ID ||
+      explicitDatabaseId ||
       (typeof firebaseConfig.firestoreDatabaseId === "string" ? firebaseConfig.firestoreDatabaseId : undefined) ||
-      "ai-studio-217f6d79-c758-4e14-845d-737228cd3915";
+      (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
 
     const effectiveDatabaseId = configDatabaseId;
 
@@ -137,6 +149,15 @@ const setupFirestore = () => {
         safeLogger.info(`[Firestore Core] 🟢 Connected and mapped Named Database: [${effectiveDatabaseId}]`);
       } catch (dbErr: unknown) {
         const dbMsg = dbErr instanceof Error ? dbErr.message : String(dbErr);
+        if (isProduction) {
+          safeLogger.error("[Firestore Core] ❌ Named DB mapping failed in production (fail-closed)", {
+            databaseId: effectiveDatabaseId,
+            err: dbMsg,
+          });
+          firebaseInitState = FirebaseInitState.FAILED;
+          firebaseInitError = dbMsg;
+          process.exit(1);
+        }
         safeLogger.warn("[Firestore Core] ⚠️ Named DB mapping failed, falling back to default", { err: dbMsg });
         db = adminApp.firestore();
       }

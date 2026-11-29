@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { HomepageSection } from "../../domains/home/homepage.types";
 import { useSectionProducts } from "../../hooks/useSectionProducts";
@@ -8,11 +8,9 @@ import { CarouselLayout, StandardGridLayout, BentoHeroLayout } from "./SectionLa
 interface DynamicSectionProps {
   section: HomepageSection;
   isFramed?: boolean;
+  onProductsLoaded?: (sectionId: string, productIds: string[]) => void;
 }
 
-/**
- * Checks if hex color is visually dark for contrast calculation
- */
 function isColorDark(hexColor?: string): boolean {
   if (!hexColor || !hexColor.startsWith("#") || hexColor.length < 7) return false;
   const r = parseInt(hexColor.slice(1, 3), 16);
@@ -22,37 +20,49 @@ function isColorDark(hexColor?: string): boolean {
   return brightness < 128;
 }
 
-export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFramed = false }) => {
+export const DynamicSection: React.FC<DynamicSectionProps> = ({
+  section,
+  isFramed = false,
+  onProductsLoaded,
+}) => {
   const { t } = useTranslation();
   const { products, isLoading, hasMore, loadMore } = useSectionProducts(section);
+
+  useEffect(() => {
+    if (onProductsLoaded && !isLoading) {
+      onProductsLoaded(
+        section.id || section.title || "section",
+        products.map((p) => p.id)
+      );
+    }
+  }, [onProductsLoaded, isLoading, products, section.id, section.title]);
 
   if (section.isActive === false || section.is_active === false) return null;
 
   const styleVariant = section.style || "clean";
 
-  // Section card accent classes
   const getCardStyle = () => {
     switch (styleVariant) {
       case "premium":
-        return "border-[#0D5C4B]/70";
+        return "border-[#9F1239]/50";
       case "immersive":
-        return "border-[#0F1B1D]";
+        return "border-[#141414]";
       case "glass":
         return "border-white/70";
       case "elevated":
-        return "border-[#E3E9E5] shadow-md";
+        return "border-[#E5E2DC] shadow-md";
       case "dark":
-        return "border-[#1B3A3D] bg-[#0F1B1D]";
+        return "border-[#262626] bg-[#141414]";
       case "clean":
       default:
-        return "border-[#E3E9E5]";
+        return "border-[#E5E2DC]";
     }
   };
 
-  const isDarkBg = styleVariant === "dark" || isColorDark(section.backgroundColor);
-  const customBgStyle = section.backgroundColor
-    ? { backgroundColor: section.backgroundColor }
-    : undefined;
+  const hasCustomBg = Boolean(section.backgroundColor && section.backgroundColor.trim().length > 0);
+  const isDarkBg = hasCustomBg ? isColorDark(section.backgroundColor) : styleVariant === "dark";
+  const effectiveStyleVariant = styleVariant === "dark" && !isDarkBg ? "clean" : styleVariant;
+  const customBgStyle = hasCustomBg ? { backgroundColor: section.backgroundColor } : undefined;
 
   const renderContentByLayout = () => {
     const layout = section.layout || "compact";
@@ -66,7 +76,7 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFrame
             hasMore={hasMore}
             loadMore={loadMore}
             cardStyle={getCardStyle()}
-            styleVariant={styleVariant}
+            styleVariant={effectiveStyleVariant}
             limit={section.limit || 8}
           />
         );
@@ -78,7 +88,7 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFrame
             hasMore={hasMore}
             loadMore={loadMore}
             cardStyle={getCardStyle()}
-            styleVariant={styleVariant}
+            styleVariant={effectiveStyleVariant}
             limit={section.limit || 6}
           />
         );
@@ -90,7 +100,7 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFrame
             hasMore={hasMore}
             loadMore={loadMore}
             cardStyle={getCardStyle()}
-            styleVariant={styleVariant}
+            styleVariant={effectiveStyleVariant}
             limit={6}
           />
         );
@@ -103,7 +113,7 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFrame
             hasMore={hasMore}
             loadMore={loadMore}
             cardStyle={getCardStyle()}
-            styleVariant={styleVariant}
+            styleVariant={effectiveStyleVariant}
             limit={section.limit || 8}
           />
         );
@@ -115,7 +125,7 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFrame
       <div className="w-full relative z-10 animate-fade-in" style={customBgStyle}>
         <SectionHeader section={section} isDarkBg={isDarkBg} />
         {products.length === 0 && !isLoading ? (
-          <p className="text-[#839497] font-medium text-center py-8 text-xs">
+          <p className="text-[#78716C] font-medium text-center py-6 text-xs">
             {t("home.sections.empty")}
           </p>
         ) : (
@@ -125,18 +135,28 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({ section, isFrame
     );
   }
 
-  const containerClasses = section.backgroundColor
-    ? "rounded-3xl p-5 sm:p-7 shadow-xs border border-[#E3E9E5] relative animate-fade-in transition-all duration-300"
-    : "bg-white rounded-3xl p-5 sm:p-7 shadow-[0_2px_12px_rgba(15,27,29,0.04)] border border-[#E3E9E5] relative animate-fade-in transition-all duration-300";
+  const baseBgClass = hasCustomBg
+    ? isDarkBg
+      ? "border-white/15"
+      : "border-[#E5E2DC]"
+    : isDarkBg
+    ? "bg-[#141414] border-[#262626]"
+    : "bg-white border-[#E5E2DC]";
+
+  const containerClasses = `rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6 shadow-[0_2px_12px_rgba(20,20,20,0.04)] border relative animate-fade-in transition-all duration-300 ${baseBgClass}`;
 
   return (
-    <section className="py-3 sm:py-5 relative mb-4 sm:mb-6">
-      <div className="w-full max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
+    <section className="py-2 sm:py-3.5 relative mb-3 sm:mb-5">
+      <div className="w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 relative z-10">
         <div className={containerClasses} style={customBgStyle}>
           <SectionHeader section={section} isDarkBg={isDarkBg} />
 
           {products.length === 0 && !isLoading ? (
-            <p className={`font-medium text-center py-8 text-xs ${isDarkBg ? "text-[#B8C8C4]" : "text-[#839497]"}`}>
+            <p
+              className={`font-medium text-center py-6 text-xs ${
+                isDarkBg ? "text-[#D6D3D1]" : "text-[#78716C]"
+              }`}
+            >
               {t("home.sections.empty")}
             </p>
           ) : (

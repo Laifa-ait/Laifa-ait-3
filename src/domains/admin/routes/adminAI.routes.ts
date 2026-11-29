@@ -1,5 +1,5 @@
 import { Response, Router } from "express";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { admin, db } from "../../../config/firebase-admin";
 import { safeLogger } from "../../../utils/logger";
 import { AdminAIService } from "../services/adminAI.service";
@@ -12,13 +12,13 @@ router.get("/admin/ai-agents", authenticateToken, authorizeAdmin, async (req: Au
     const configs = await AdminAIService.getAgentsConfigFromDb();
     res.json({ success: true, configs });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur lecture agents IA", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
 // Toggle agent status
-router.post("/admin/ai-agents/:key/toggle", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/ai-agents/:key/toggle", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { key } = req.params;
     const { isActive } = req.body;
@@ -27,13 +27,13 @@ router.post("/admin/ai-agents/:key/toggle", authenticateToken, authorizeAdmin, a
     await AdminAIService.toggleAgentStatus(key, isActive);
     res.json({ success: true, key, isActive });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur bascule statut agent IA", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
 // Update configuration
-router.post("/admin/ai-agents/:key/configure", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/ai-agents/:key/configure", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { key } = req.params;
     const configData = req.body;
@@ -41,36 +41,35 @@ router.post("/admin/ai-agents/:key/configure", authenticateToken, authorizeAdmin
     await AdminAIService.configureAgent(key, configData);
     res.json({ success: true, key, config: configData });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur configuration agent IA", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
 // Run Growth Analyst
-router.post("/admin/ai-agents/growth/run", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/ai-agents/growth/run", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const reportDoc = await AdminAIService.runGrowthAgent();
     res.json({ success: true, report: reportDoc });
   } catch (error: unknown) {
-    safeLogger.error("Growth Agent execution error", { err: error instanceof Error ? error.message : String(error) });
-    const msg = error instanceof Error ? error.message : String(error);
-    res.status(500).json({ error: "Une erreur est survenue lors de l'exécution de l'analyse : " + msg });
+    safeLogger.error("[AdminAI] ❌ Growth Agent execution error", { err: error });
+    res.status(500).json({ error: "Une erreur interne est survenue lors de l'exécution de l'analyse." });
   }
 });
 
 // Run Cart Recovery Simulation
-router.post("/admin/ai-agents/cart/run-simulation", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/ai-agents/cart/run-simulation", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await AdminAIService.runCartSimulation();
     res.json({ success: true, ...result });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur simulation panier", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
 // Run Content Moderator Test
-router.post("/admin/ai-agents/moderator/test", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/ai-agents/moderator/test", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { title, description } = req.body;
     if (!title || !description) return res.status(400).json({ error: "Titre et description requis." });
@@ -78,26 +77,25 @@ router.post("/admin/ai-agents/moderator/test", authenticateToken, authorizeAdmin
     const result = await AdminAIService.moderateProduct(title, description);
     res.json({ success: true, result });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur test modérateur", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
 // Run Sentinel System Diagnostics & AI Error Detection
-router.post("/admin/ai-agents/sentinel/diagnose", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/ai-agents/sentinel/diagnose", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const adminEmail = req.user?.email || "admin@olmart.dz";
     const diagDoc = await AdminAIService.runSentinelDiagnostic(adminEmail);
     res.json({ success: true, report: diagDoc });
   } catch (error: unknown) {
-    safeLogger.error("Sentinel Agent execution error", { err: error instanceof Error ? error.message : String(error) });
-    const msg = error instanceof Error ? error.message : String(error);
-    res.status(500).json({ error: "Échec du diagnostic de l'Agent Sentinel : " + msg });
+    safeLogger.error("[AdminAI] ❌ Sentinel Agent execution error", { err: error });
+    res.status(500).json({ error: "Échec interne du diagnostic de l'Agent Sentinel." });
   }
 });
 
 // Save Checkout UX Audit via Admin SDK
-router.post("/admin/checkout-audits", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/checkout-audits", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { overallScore, scores, checksPassed, checksFailed, authorEmail } = req.body;
 
@@ -119,8 +117,8 @@ router.post("/admin/checkout-audits", authenticateToken, authorizeAdmin, async (
 
     res.json({ success: true, id: docRef.id });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur enregistrement audit checkout", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -135,8 +133,8 @@ router.get("/admin/checkout-audits", authenticateToken, authorizeAdmin, async (r
     }));
     res.json({ success: true, reports });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[AdminAI] ❌ Erreur lecture audits checkout", { err: error });
+    res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

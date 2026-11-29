@@ -206,6 +206,23 @@ export const Cart: React.FC = () => {
              </div>
           </div>
 
+          {/* Multi-Vendor Separate Parcels Notice */}
+          {Object.keys(groupedItems).length > 1 && (
+            <div className="bg-amber-50 border border-amber-200/80 rounded-[2rem] p-5 sm:p-6 mb-8 flex items-start gap-4 shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <Truck className="w-5 h-5" />
+              </div>
+              <div className="flex-1 space-y-1">
+                <h4 className="text-sm font-bold text-amber-950">
+                  {Object.keys(groupedItems).length} vendeurs différents = {Object.keys(groupedItems).length} colis séparés
+                </h4>
+                <p className="text-xs text-amber-800/90 font-medium leading-relaxed">
+                  Chaque vendeur reçoit uniquement sa propre demande et gère sa propre livraison. Vos articles seront livrés dans {Object.keys(groupedItems).length} colis indépendants (vous pouvez tout valider en une seule étape ou régler un colis à la fois).
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Urgent Virtual Stock Reservation Warn Alert */}
           <div className="bg-orange-50 border border-orange-200/60 rounded-[2rem] p-6 mb-12 flex items-start gap-4 shadow-sm relative overflow-hidden">
              <div className="absolute top-0 right-0 w-20 h-20 bg-orange-100/30 rounded-full blur-2xl" />
@@ -241,9 +258,13 @@ export const Cart: React.FC = () => {
                                <div>
                                   <p className="text-[9px] font-sans font-bold uppercase tracking-[0.2em] text-orange-500 mb-0.5">
                                     {t("cart_info.package") || "Colis"} {packageIdx + 1}
+                                    {Object.keys(groupedItems).length > 1 ? `/${Object.keys(groupedItems).length}` : ""}
+                                    {" • "}
+                                    {items.reduce((acc, it) => acc + (it.quantity || 1), 0)} article
+                                    {items.reduce((acc, it) => acc + (it.quantity || 1), 0) > 1 ? "s" : ""}
                                   </p>
                                   <h3 className="text-lg font-sans font-bold text-[var(--color-slate-900, #0f172a)] tracking-tight rtl:tracking-normal">
-                                     {shop?.shopName || "Atelier Olma"}
+                                     {shop?.shopName || items[0]?.sellerName || "Boutique Partenaire"}
                                   </h3>
                                </div>
                             </div>

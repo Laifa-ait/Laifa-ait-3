@@ -1,5 +1,5 @@
 import React from "react";
-import { Package, Clock, ChevronRight, ShoppingBag } from "lucide-react";
+import { Package, Clock, ChevronRight, ShoppingBag, Store, Truck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { formatPrice } from "../../utils/format";
@@ -14,13 +14,21 @@ export interface BuyerOrderItem {
   price: number;
   image?: string;
   imageUrl?: string;
+  sellerName?: string;
 }
 
 export interface BuyerOrder {
   id: string;
   orderNumber?: string;
+  parentOrderId?: string;
+  parcelIndex?: number;
+  parcelCount?: number;
+  sellerId?: string;
+  sellerName?: string;
   userId: string;
   total: number;
+  shippingTotal?: number;
+  itemsCount?: number;
   status: string;
   createdAt: AppTimestamp;
   items: BuyerOrderItem[];
@@ -88,7 +96,7 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
             {t("Commandes et suivi")}
           </h2>
           <p className="text-zinc-500 text-xs sm:text-sm mt-0.5">
-            {t("Consultez vos reçus, suivez l'acheminement et échangez avec les vendeurs.")}
+            {t("Chaque vendeur expédie son propre colis séparément. Suivez l'acheminement de chaque colis ici.")}
           </p>
         </div>
         <button
@@ -129,25 +137,54 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
         <div className="space-y-4">
           {orders.map((order) => {
             const badge = getStatusBadge(order.status);
+            const sellerLabel =
+              order.sellerName ||
+              order.items?.[0]?.sellerName ||
+              t("Boutique Partenaire");
+            const isMultiParcel = (order.parcelCount || 1) > 1;
+            const totalUnits =
+              order.itemsCount ??
+              (order.items || []).reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
+            const itemsPreview = (order.items || [])
+              .slice(0, 2)
+              .map((it) => `${it.quantity || 1}x ${it.name || it.title || "Article"}`)
+              .join(" • ");
+
             return (
               <div
                 key={order.id}
                 onClick={() => navigate(`/dashboard/buyer/order/${order.id}`)}
-                className="bg-white rounded-3xl border border-[#E0B4B2]/40 p-5 sm:p-6 hover:shadow-md hover:border-[#A54055]/40 transition-all cursor-pointer shadow-2xs space-y-4"
+                className="bg-white rounded-3xl border border-[#E0B4B2]/40 p-5 sm:p-6 hover:shadow-md hover:border-[#A54055]/40 transition-all cursor-pointer shadow-2xs space-y-3.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F8] pb-4">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F8] pb-3.5">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#A54055]/10 text-[#A54055] flex items-center justify-center shrink-0">
                       <Package className="w-5 h-5" />
                     </div>
-                    <div>
-                      <p className="text-xs sm:text-sm font-bold text-[#1A1836]">
-                        {t("Commande")} #{order.id.slice(0, 8).toUpperCase()}
-                      </p>
-                      <p className="text-[11px] text-zinc-500 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {formatOrderDate(order.createdAt)}
-                      </p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs sm:text-sm font-bold text-[#1A1836]">
+                          {isMultiParcel
+                            ? `Colis ${order.parcelIndex || 1}/${order.parcelCount}`
+                            : t("Colis")}{" "}
+                          #{order.id.slice(0, 8).toUpperCase()}
+                        </p>
+                        {isMultiParcel && order.parentOrderId && (
+                          <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">
+                            Achat #{order.parentOrderId.slice(0, 6).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500 mt-0.5">
+                        <span className="inline-flex items-center gap-1 font-semibold text-zinc-700">
+                          <Store className="w-3 h-3 text-[#A54055]" />
+                          {t("Expédié par")} {sellerLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {formatOrderDate(order.createdAt)}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -161,13 +198,27 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <div>
-                    {order.items?.length || 0} article{(order.items?.length || 0) > 1 ? "s" : ""} •{" "}
-                    {order.shippingAddress?.wilaya || "Algérie"}
+                {itemsPreview && (
+                  <p className="text-xs text-zinc-600 font-medium truncate">
+                    {itemsPreview}
+                    {(order.items?.length || 0) > 2 ? ` (+${(order.items?.length || 0) - 2} autres)` : ""}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+                  <div className="flex items-center gap-2">
+                    <span>
+                      {totalUnits} article{totalUnits > 1 ? "s" : ""} • {order.shippingAddress?.wilaya || "Algérie"}
+                    </span>
+                    {typeof order.shippingTotal === "number" && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                        <Truck className="w-3 h-3" />
+                        {formatPrice(order.shippingTotal)}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-1 text-[#A54055] font-bold">
-                    <span>{t("Détails & Facture")}</span>
+                    <span>{t("Suivre ce colis")}</span>
                     <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                   </div>
                 </div>

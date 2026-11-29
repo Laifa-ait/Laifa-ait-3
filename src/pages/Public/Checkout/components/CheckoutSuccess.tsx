@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { formatPrice } from "../../../../utils/format";
 import { User } from "firebase/auth";
 import { CheckoutOrderSummary } from "../hooks/useCheckout";
+import { CheckoutSuccessParcelsList } from "./CheckoutSuccessParcelsList";
 
 interface CheckoutSuccessProps {
   orderSummary: CheckoutOrderSummary | null;
@@ -40,7 +41,12 @@ export const CheckoutSuccess: React.FC<CheckoutSuccessProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const referenceCode = orderSummary?.id ? orderSummary.id.substring(0, 8).toUpperCase() : "OLMA-DZ";
+  const subOrders = orderSummary?.subOrders || [];
+  const parcelCount = orderSummary?.parcelCount || Math.max(1, subOrders.length);
+  const isMultiParcel = parcelCount > 1;
+  const referenceCode = (orderSummary?.parentOrderId || orderSummary?.id)
+    ? (orderSummary.parentOrderId || orderSummary.id).substring(0, 8).toUpperCase()
+    : "OLMA-DZ";
 
   return (
     <div className="max-w-3xl mx-auto text-center space-y-10 py-6 sm:py-10 px-4" id="checkout-success-view">
@@ -57,16 +63,31 @@ export const CheckoutSuccess: React.FC<CheckoutSuccessProps> = ({
 
         <div className="space-y-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-wider">
-            {t("checkout.order_received", "Commande validée avec succès")}
+            {isMultiParcel
+              ? `${parcelCount} colis séparés transmis aux vendeurs`
+              : t("checkout.order_received", "Commande validée avec succès")}
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-sans font-black text-zinc-950 tracking-tight">
-            {t("checkout.thank_you_title", "Merci pour votre commande !")}
+            {isMultiParcel
+              ? `Vos ${parcelCount} colis sont confirmés !`
+              : t("checkout.thank_you_title", "Merci pour votre commande !")}
           </h2>
-          <p className="text-zinc-600 text-sm sm:text-base font-medium max-w-md mx-auto">
-            {t("Référence de suivi :")}{" "}
-            <span className="font-mono font-bold text-zinc-950 px-2 py-0.5 bg-zinc-100 rounded-md border border-zinc-200 text-xs sm:text-sm">
-              #{referenceCode}
-            </span>
+          <p className="text-zinc-600 text-sm sm:text-base font-medium max-w-lg mx-auto">
+            {isMultiParcel ? (
+              <>
+                Chaque vendeur a reçu uniquement sa propre demande et expédiera son colis séparément. Référence d'achat :{" "}
+                <span className="font-mono font-bold text-zinc-950 px-2 py-0.5 bg-zinc-100 rounded-md border border-zinc-200 text-xs sm:text-sm">
+                  #{referenceCode}
+                </span>
+              </>
+            ) : (
+              <>
+                {t("Référence de suivi :")}{" "}
+                <span className="font-mono font-bold text-zinc-950 px-2 py-0.5 bg-zinc-100 rounded-md border border-zinc-200 text-xs sm:text-sm">
+                  #{referenceCode}
+                </span>
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -92,6 +113,8 @@ export const CheckoutSuccess: React.FC<CheckoutSuccessProps> = ({
             </p>
           </div>
         </div>
+
+        {isMultiParcel && <CheckoutSuccessParcelsList subOrders={subOrders} />}
 
         {/* 3-Step COD Process Roadmap */}
         <div className="pt-2">

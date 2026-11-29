@@ -1,20 +1,25 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Megaphone, Plus } from "lucide-react";
 import toast from "react-hot-toast";
 import { ArtisanTrade } from "../../../types/artisan";
 import { ArtisanAdBillingModel } from "../../../types/artisanAds";
 import { adminCreateArtisanSponsorAd } from "../../../services/artisanAds.api";
 import { ALGERIA_WILAYAS } from "../../../constants/wilayas";
+import {
+  getArtisanCurrency,
+  localizeArtisanError,
+  localizeTradeName,
+} from "../../../utils/artisanI18n";
 
 interface AdminSponsorAdFormProps {
   trades: ArtisanTrade[];
   onCreated: () => Promise<void>;
 }
 
-export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
-  trades,
-  onCreated,
-}) => {
+export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({ trades, onCreated }) => {
+  const { t, i18n } = useTranslation();
+  const currency = getArtisanCurrency(i18n.language);
   const [creating, setCreating] = useState(false);
   const [advertiserName, setAdvertiserName] = useState("");
   const [format, setFormat] = useState<"contextual_material_ad" | "in_feed_native_banner">(
@@ -23,7 +28,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
   const [billingModel, setBillingModel] = useState<ArtisanAdBillingModel>("flat_pack");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [ctaLabel, setCtaLabel] = useState("Découvrir l'offre");
+  const [ctaLabel, setCtaLabel] = useState("");
   const [targetUrl, setTargetUrl] = useState("/shop");
   const [imageUrl, setImageUrl] = useState("");
   const [targetTrade, setTargetTrade] = useState("all");
@@ -35,7 +40,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
   const handleCreateSponsor = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!advertiserName.trim() || !title.trim() || !targetUrl.trim()) {
-      toast.error("Veuillez remplir l'annonceur, le titre et le lien");
+      toast.error(t("oa.adm.sp_err_fields"));
       return;
     }
 
@@ -48,7 +53,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
         billingModel,
         title: title.trim(),
         description: description.trim(),
-        ctaLabel: ctaLabel.trim() || "Découvrir",
+        ctaLabel: ctaLabel.trim() || t("oa.adm.sp_fallback_cta"),
         targetUrl: targetUrl.trim(),
         imageUrl: imageUrl.trim() || undefined,
         targetTrades: [targetTrade],
@@ -59,14 +64,14 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
       });
 
       if (res.success) {
-        toast.success("Annonce sponsorisée publiée immédiatement !");
+        toast.success(t("oa.adm.sp_ok"));
         setAdvertiserName("");
         setTitle("");
         setDescription("");
         setImageUrl("");
         await onCreated();
       } else {
-        toast.error(res.error || "Erreur lors de la publication");
+        toast.error(res.error ? localizeArtisanError(res.error, i18n.language) : t("oa.adm.sp_err_pub"));
       }
     } finally {
       setCreating(false);
@@ -74,22 +79,17 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
   };
 
   return (
-    <form
-      onSubmit={handleCreateSponsor}
-      className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4"
-    >
+    <form onSubmit={handleCreateSponsor} className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
       <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
         <Megaphone className="w-4 h-4 text-amber-600" />
-        <h2 className="text-sm font-black text-slate-900">
-          Publier une Annonce Sponsorisée (Fournisseurs, Quincailleries, Marques BTP ou Olmart)
-        </h2>
+        <h2 className="text-sm font-black text-slate-900">{t("oa.adm.sp_title")}</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <input
           type="text"
           required
-          placeholder="Annonceur (ex: Peintures Atlas, Quincaillerie...)"
+          placeholder={t("oa.adm.sp_adv_ph")}
           value={advertiserName}
           onChange={(e) => setAdvertiserName(e.target.value)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
@@ -101,18 +101,18 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
           }
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold"
         >
-          <option value="contextual_material_ad">Matériel Contextuel (Shopping)</option>
-          <option value="in_feed_native_banner">Bannière Native In-Feed</option>
+          <option value="contextual_material_ad">{t("oa.adm.ads_fmt_contextual")}</option>
+          <option value="in_feed_native_banner">{t("oa.adm.ads_fmt_native")}</option>
         </select>
         <select
           value={targetTrade}
           onChange={(e) => setTargetTrade(e.target.value)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold"
         >
-          <option value="all">Tous les métiers</option>
-          {trades.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+          <option value="all">{t("oa.adm.all_trades")}</option>
+          {trades.map((tr) => (
+            <option key={tr.id} value={tr.id}>
+              {localizeTradeName(tr.id, tr.name, i18n.language)}
             </option>
           ))}
         </select>
@@ -121,7 +121,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
           onChange={(e) => setTargetWilaya(e.target.value)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold"
         >
-          <option value="all">Toutes les wilayas</option>
+          <option value="all">{t("oa.adm.sp_all_wilayas")}</option>
           {ALGERIA_WILAYAS.map((w) => (
             <option key={w.code} value={w.name}>
               {w.code} - {w.name}
@@ -134,7 +134,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
         <input
           type="text"
           required
-          placeholder="Titre court de l'annonce (ex: Chauffe-bains & outillage -15%)"
+          placeholder={t("oa.adm.sp_title_ph")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
@@ -142,7 +142,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
         <input
           type="text"
           required
-          placeholder="Lien de destination (ex: /shop ou https://...)"
+          placeholder={t("oa.adm.sp_url_ph")}
           value={targetUrl}
           onChange={(e) => setTargetUrl(e.target.value)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
@@ -152,14 +152,14 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <input
           type="text"
-          placeholder="Description courte (1 phrase)"
+          placeholder={t("oa.adm.sp_desc_ph")}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="sm:col-span-2 h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
         />
         <input
           type="text"
-          placeholder="URL image (facultatif)"
+          placeholder={t("oa.adm.sp_img_ph")}
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
@@ -169,34 +169,35 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
           onChange={(e) => setBillingModel(e.target.value as ArtisanAdBillingModel)}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold"
         >
-          <option value="flat_pack">Forfait fixe (DA)</option>
-          <option value="cpc">Coût par Clic (CPC)</option>
-          <option value="cpm">Coût / 1000 Vues (CPM)</option>
+          <option value="flat_pack">{t("oa.adm.sp_bill_flat", { currency })}</option>
+          <option value="cpc">{t("oa.adm.sp_bill_cpc")}</option>
+          <option value="cpm">{t("oa.adm.sp_bill_cpm")}</option>
         </select>
         <input
           type="number"
           min={0}
           value={budgetDzd}
           onChange={(e) => setBudgetDzd(Number(e.target.value))}
-          placeholder="Budget (DA)"
+          placeholder={t("oa.adm.sp_budget_ph", { currency })}
           className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-3 text-xs text-slate-500">
+        <div className="flex items-center flex-wrap gap-3 text-xs text-slate-500">
           <label className="flex items-center gap-1.5">
-            <span>Bouton :</span>
+            <span>{t("oa.adm.sp_btn_lbl")}</span>
             <input
               type="text"
               value={ctaLabel}
+              placeholder={t("oa.adm.sp_default_cta")}
               onChange={(e) => setCtaLabel(e.target.value)}
               className="h-8 w-36 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
             />
           </label>
           {billingModel !== "flat_pack" && (
             <label className="flex items-center gap-1.5">
-              <span>Prix unitaire (DA) :</span>
+              <span>{t("oa.adm.sp_unit_lbl", { currency })}</span>
               <input
                 type="number"
                 min={1}
@@ -207,7 +208,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
             </label>
           )}
           <label className="flex items-center gap-1.5">
-            <span>Durée (j) :</span>
+            <span>{t("oa.adm.sp_dur_lbl")}</span>
             <input
               type="number"
               min={1}
@@ -225,7 +226,7 @@ export const AdminSponsorAdForm: React.FC<AdminSponsorAdFormProps> = ({
           className="h-10 px-5 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>{creating ? "Publication..." : "Publier la publicité"}</span>
+          <span>{creating ? t("oa.adm.sp_publishing") : t("oa.adm.sp_publish_btn")}</span>
         </button>
       </div>
     </form>

@@ -1,6 +1,6 @@
 import { Router, Response } from "express";
 import { z } from "zod";
-import { authenticateToken, authorizeSeller, authorizeAdmin, AuthenticatedRequest } from "../../middlewares/auth";
+import { authenticateToken, authorizeSeller, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../middlewares/auth";
 import { ai, DEFAULT_GEMINI_MODEL } from "../../config/gemini";
 import { AiService } from "../../services/AiService";
 import { safeLogger } from "../../utils/logger";
@@ -89,14 +89,15 @@ router.post(
   "/admin/translate-fictive",
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   aiLimiter,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const count = await AiService.fixFictiveTranslations(req.user?.uid);
       res.json({ message: "Success", count });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur serveur";
-      res.status(500).json({ error: msg });
+      safeLogger.error("[AI] ❌ Erreur translate-fictive", { err });
+      res.status(500).json({ error: "Erreur interne du serveur." });
     }
   }
 );
@@ -105,6 +106,7 @@ router.post(
   "/admin/translate-ui",
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   aiLimiter,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -249,7 +251,7 @@ router.post(
         safeLogger.error("Translate UI Error", { err: error instanceof Error ? error.message : String(error) });
       }
 
-      let finalMessage = error instanceof Error ? error.message : String(error);
+      let finalMessage = "Une erreur interne est survenue lors de la traduction de l'interface.";
       if (errString.includes("expired")) {
         finalMessage =
           "La clé d'API Gemini a expiré. Veuillez obtenir une nouvelle clé gratuite sur Google AI Studio et la mettre à jour dans les paramètres.";
@@ -353,9 +355,8 @@ router.post(
 
       res.json({ translations: result });
     } catch (error: unknown) {
-      safeLogger.error("Translate Preview Error", { err: error instanceof Error ? error.message : String(error) });
-      const msg = error instanceof Error ? error.message : String(error);
-      res.status(500).json({ error: msg });
+      safeLogger.error("[AI] ❌ Translate Preview Error", { err: error });
+      res.status(500).json({ error: "Erreur interne du serveur." });
     }
   }
 );
@@ -364,6 +365,7 @@ router.post(
   "/admin/translate-commit",
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { translations } = req.body;
@@ -395,9 +397,8 @@ router.post(
 
       res.json({ message: "Traductions appliquées et enregistrées avec succès !" });
     } catch (error: unknown) {
-      safeLogger.error("Translate Commit Error", { err: error instanceof Error ? error.message : String(error) });
-      const msg = error instanceof Error ? error.message : String(error);
-      res.status(500).json({ error: msg });
+      safeLogger.error("[AI] ❌ Translate Commit Error", { err: error });
+      res.status(500).json({ error: "Erreur interne du serveur." });
     }
   }
 );

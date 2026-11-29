@@ -1,29 +1,26 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Megaphone, CheckCircle2, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
 import { ArtisanProfile } from "../../../types/artisan";
 import {
-  ArtisanAdCampaign,
-  ArtisanAdPack,
-  ArtisanQualityBreakdown,
-  INDIVIDUAL_ARTISAN_AD_PACKS,
+  ArtisanAdCampaign, ArtisanAdPack, ArtisanQualityBreakdown, INDIVIDUAL_ARTISAN_AD_PACKS,
 } from "../../../types/artisanAds";
 import {
-  createMyArtisanBoost,
-  fetchMyArtisanAdDashboard,
-  toggleMyArtisanBoost,
+  createMyArtisanBoost, fetchMyArtisanAdDashboard, toggleMyArtisanBoost,
 } from "../../../services/artisanAds.api";
 import { ALGERIA_WILAYAS } from "../../../constants/wilayas";
-import {
-  ArtisanCampaignsHistoryList,
-  ArtisanQualityScoreCard,
-} from "./ArtisanQualityScoreCard";
+import { ArtisanCampaignsHistoryList, ArtisanQualityScoreCard } from "./ArtisanQualityScoreCard";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { formatArtisanAmount, localizeArtisanError } from "../../../utils/artisanI18n";
+import { localizeAdPack } from "../../../locales/artisan/dashboardAds";
 
 interface ArtisanAdsCampaignTabProps {
   profile: ArtisanProfile;
 }
 
 export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ profile }) => {
+  const { t, i18n } = useTranslation();
   const [campaigns, setCampaigns] = useState<ArtisanAdCampaign[]>([]);
   const [quality, setQuality] = useState<ArtisanQualityBreakdown>({ score: 50, items: [] });
   const [packs, setPacks] = useState<ArtisanAdPack[]>(INDIVIDUAL_ARTISAN_AD_PACKS);
@@ -57,7 +54,7 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
         return prev.length > 1 ? prev.filter((w) => w !== wilayaName) : prev;
       }
       if (prev.length >= 3) {
-        toast.error("Maximum 3 wilayas par campagne");
+        toast.error(t("oa.ads.err_max_wilayas"));
         return prev;
       }
       return [...prev, wilayaName];
@@ -74,11 +71,11 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
         paymentReference: paymentRef.trim() || undefined,
       });
       if (res.success) {
-        toast.success("Campagne enregistrée ! Elle sera activée dès validation du règlement.");
+        toast.success(t("oa.ads.toast_created"));
         setPaymentRef("");
         await loadDashboard();
       } else {
-        toast.error(res.error || "Impossible de créer la campagne");
+        toast.error(localizeArtisanError(res.error, i18n.language) || t("oa.ads.err_create"));
       }
     } finally {
       setSubmitting(false);
@@ -89,23 +86,27 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
     const res = await toggleMyArtisanBoost(campaignId);
     if (res.success) {
       toast.success(
-        res.data?.status === "paused" ? "Campagne mise en pause" : "Campagne relancée"
+        res.data?.status === "paused" ? t("oa.ads.toast_paused") : t("oa.ads.toast_resumed")
       );
       await loadDashboard();
     } else {
-      toast.error(res.error || "Action impossible");
+      toast.error(localizeArtisanError(res.error, i18n.language) || t("oa.ads.err_action"));
     }
   };
 
   if (loading) {
     return (
       <div className="py-12 text-center">
-        <RefreshCw className="w-6 h-6 animate-spin text-amber-600 mx-auto" />
+        <RefreshCw className="w-6 h-6 animate-spin text-[var(--oa-accent)] mx-auto" />
       </div>
     );
   }
 
-  const selectedPack = packs.find((p) => p.id === selectedPackId) || packs[0];
+  const localizedPacks = packs.map((p) => localizeAdPack(p, i18n.language));
+  const selectedPack = localizedPacks.find((p) => p.id === selectedPackId) || localizedPacks[0];
+  const formattedSelectedAmount = selectedPack
+    ? formatArtisanAmount(selectedPack.priceDzd, i18n.language)
+    : "";
 
   return (
     <div className="space-y-6">
@@ -113,51 +114,49 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
 
       <form
         onSubmit={handleCreateCampaign}
-        className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-5"
+        className="bg-[var(--oa-surface)] rounded-xl border border-[var(--oa-border)] shadow-[var(--oa-shadow-card)] p-5 sm:p-6 space-y-5"
       >
-        <div className="border-b border-slate-100 pb-3">
-          <h2 className="text-sm sm:text-base font-bold text-[#1E293B] flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-amber-600" />
-            <span>Booster mon profil d&apos;artisan indépendant</span>
+        <div className="border-b border-[var(--oa-border)] pb-3.5">
+          <h2 className="font-display text-xl font-semibold text-[var(--oa-ink)] flex items-center gap-2">
+            <Megaphone className="w-4 h-4 text-[var(--oa-accent)] shrink-0" />
+            <span>{t("oa.ads.heading")}</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Choisissez un petit budget adapté aux particuliers (CCP / BaridiMob) — pause possible à tout moment.
-          </p>
+          <p className="text-xs text-[var(--oa-ink-muted)] mt-1">{t("oa.ads.subheading")}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {packs.map((pack) => {
+          {localizedPacks.map((pack) => {
             const isSelected = pack.id === selectedPackId;
             return (
               <button
                 key={pack.id}
                 type="button"
                 onClick={() => setSelectedPackId(pack.id)}
-                className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                className={`text-start p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                   isSelected
-                    ? "bg-amber-50/70 border-amber-500 shadow-xs"
-                    : "bg-white border-slate-200 hover:border-slate-300"
+                    ? "bg-[var(--oa-accent-tint)] border-[var(--oa-accent)] shadow-xs"
+                    : "bg-[var(--oa-canvas)] border-[var(--oa-border)] hover:border-[var(--oa-border-strong)]"
                 }`}
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-bold text-slate-900">{pack.name}</span>
+                    <span className="text-xs font-semibold text-[var(--oa-ink)]">{pack.name}</span>
                     {pack.popular && (
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">
-                        Populaire
+                      <span className="text-[10px] font-semibold text-[var(--oa-gold)]">
+                        {t("oa.ads.recommended")}
                       </span>
                     )}
                   </div>
-                  <p className="text-xl font-black text-[#1E293B] tabular-nums">
-                    {new Intl.NumberFormat("fr-FR").format(pack.priceDzd)} DA
+                  <p className="font-display text-2xl font-semibold text-[var(--oa-ink)] tabular-nums leading-tight">
+                    {formatArtisanAmount(pack.priceDzd, i18n.language)}
                   </p>
-                  <p className="text-[11px] text-slate-500 leading-snug">{pack.tagline}</p>
+                  <p className="text-[11px] text-[var(--oa-ink-muted)] leading-snug">{pack.tagline}</p>
                 </div>
 
-                <ul className="space-y-1 text-[11px] text-slate-600 border-t border-slate-200/60 pt-2">
+                <ul className="space-y-1 text-[11px] text-[var(--oa-ink-secondary)] border-t border-[var(--oa-border)] pt-2.5">
                   {pack.benefits.map((b) => (
                     <li key={b} className="flex items-start gap-1.5">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3 h-3 text-[var(--oa-accent)] shrink-0 mt-0.5" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -169,18 +168,18 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">
-              Wilayas ciblées ({selectedWilayas.length}/3)
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+              {t("oa.ads.target_wilayas", { count: selectedWilayas.length })}
             </label>
             <select
               onChange={(e) => {
                 if (e.target.value) handleToggleWilaya(e.target.value);
                 e.target.value = "";
               }}
-              className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]"
               defaultValue=""
             >
-              <option value="">+ Ajouter une wilaya voisine...</option>
+              <option value="">{t("oa.ads.add_wilaya_ph")}</option>
               {ALGERIA_WILAYAS.map((w) => (
                 <option key={w.code} value={w.name}>
                   {w.code} — {w.name}
@@ -193,7 +192,7 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
                   key={w}
                   type="button"
                   onClick={() => handleToggleWilaya(w)}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[var(--oa-surface-subtle)] hover:bg-[var(--oa-border)] text-[var(--oa-ink)] text-xs font-medium cursor-pointer"
                 >
                   {w} ×
                 </button>
@@ -202,32 +201,37 @@ export const ArtisanAdsCampaignTab: React.FC<ArtisanAdsCampaignTabProps> = ({ pr
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">
-              Référence CCP / BaridiMob (facultatif lors de la demande)
+            <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+              {t("oa.ads.payment_ref_label")}
             </label>
             <input
               type="text"
               value={paymentRef}
               onChange={(e) => setPaymentRef(e.target.value)}
-              placeholder="Ex: RIP / Reçu BaridiMob ou payer après confirmation"
-              className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800"
+              placeholder={t("oa.ads.payment_ref_ph")}
+              className="w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]"
             />
-            <p className="text-[11px] text-slate-500">
-              Montant sélectionné : <strong>{selectedPack?.priceDzd} DA</strong> pour{" "}
-              <strong>{selectedPack?.durationDays} jour(s)</strong>.
+            <p className="text-[11px] text-[var(--oa-ink-muted)] tabular-nums">
+              {t("oa.ads.selected_summary", {
+                amount: formattedSelectedAmount,
+                days: selectedPack?.durationDays || 0,
+              })}
             </p>
           </div>
         </div>
 
-        <div className="flex justify-end pt-2 border-t border-slate-100">
+        <div className="flex justify-end pt-3 border-t border-[var(--oa-border)]">
           <button
             type="submit"
             disabled={submitting}
-            className="h-10 px-6 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-colors cursor-pointer disabled:opacity-60"
+            className={`${ARTISAN_UI.primaryBtn} h-10 px-6 text-xs disabled:opacity-60`}
           >
             {submitting
-              ? "Enregistrement..."
-              : `Activer « ${selectedPack?.name} » (${selectedPack?.priceDzd} DA)`}
+              ? t("oa.dash.form_saving")
+              : t("oa.ads.activate_cta", {
+                  name: selectedPack?.name || "",
+                  amount: formattedSelectedAmount,
+                })}
           </button>
         </div>
       </form>

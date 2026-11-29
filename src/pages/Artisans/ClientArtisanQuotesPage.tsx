@@ -1,26 +1,40 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FileText,
   Search,
   RefreshCw,
-  Clock,
-  CheckCircle2,
   ChevronLeft,
   Wrench,
-} from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { fetchClientMyRequests } from '../../services/artisan.api';
-import { ArtisanQuoteRequest } from '../../types/artisan';
-import { ArtisanNavbar } from '../../components/artisans/ArtisanNavbar';
-import { ClientQuoteCard } from '../../components/artisans/quotes/ClientQuoteCard';
+  MessageSquare,
+} from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { fetchClientMyRequests } from "../../services/artisan.api";
+import { ArtisanQuoteRequest } from "../../types/artisan";
+import { OlmaArtisanShell } from "../../components/artisans/shell/OlmaArtisanShell";
+import { ClientQuoteCard } from "../../components/artisans/quotes/ClientQuoteCard";
+import { ARTISAN_UI } from "../../components/artisans/design/artisanTheme";
+import { buildArtisanAuthUrl } from "../../utils/authRedirect";
+import { useArtisanSeo } from "../../hooks/useArtisanSeo";
+
+type QuoteFilter = "all" | "pending" | "responded" | "accepted" | "completed" | "closed";
 
 export const ClientArtisanQuotesPage: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { currentUser, loading: authLoading } = useAuth();
   const [quotes, setQuotes] = useState<ArtisanQuoteRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'pending' | 'accepted' | 'completed'>('all');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [filter, setFilter] = useState<QuoteFilter>("all");
+
+  useArtisanSeo({
+    title: t("oa.quotes.seo_title"),
+    description: t("oa.quotes.seo_desc"),
+    canonicalPath: "/artisans/mes-demandes",
+    noIndex: true,
+  });
 
   const loadQuotes = useCallback(async () => {
     if (!currentUser) {
@@ -28,145 +42,174 @@ export const ClientArtisanQuotesPage: React.FC = () => {
       return;
     }
     setLoading(true);
+    setErrorMsg(null);
     try {
       const data = await fetchClientMyRequests();
       setQuotes(data);
-    } catch (err) {
-      console.error('Error fetching client quotes', err);
+    } catch {
+      setErrorMsg(t("oa.quotes.load_error"));
     } finally {
       setLoading(false);
     }
-  }, [currentUser]);
+  }, [currentUser, t]);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!currentUser) {
-        navigate('/auth?redirect=/artisans/mes-demandes');
-      } else {
-        loadQuotes();
-      }
+    if (authLoading) return;
+    if (!currentUser) {
+      navigate(buildArtisanAuthUrl("/artisans/mes-demandes", "login"), { replace: true });
+      return;
     }
+    loadQuotes();
   }, [currentUser, authLoading, loadQuotes, navigate]);
 
+  const countBy = (key: QuoteFilter) => {
+    if (key === "all") return quotes.length;
+    if (key === "closed") return quotes.filter((q) => q.status === "declined" || q.status === "cancelled").length;
+    return quotes.filter((q) => q.status === key).length;
+  };
+
   const filteredQuotes = quotes.filter((q) => {
-    if (filter === 'all') return true;
+    if (filter === "all") return true;
+    if (filter === "closed") return q.status === "declined" || q.status === "cancelled";
     return q.status === filter;
   });
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <ArtisanNavbar activeTab="quotes" />
+  const tabs: Array<{ id: QuoteFilter; label: string }> = [
+    { id: "all", label: t("oa.quotes.tab_all") },
+    { id: "responded", label: t("oa.quotes.tab_responded") },
+    { id: "pending", label: t("oa.quotes.tab_pending") },
+    { id: "accepted", label: t("oa.quotes.tab_active") },
+    { id: "completed", label: t("oa.quotes.tab_completed") },
+    { id: "closed", label: t("oa.quotes.tab_closed") },
+  ];
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+  return (
+    <OlmaArtisanShell activeTab="quotes">
+      <div className="py-6 sm:py-8 max-w-5xl mx-auto space-y-5">
+        <div className="flex items-center gap-2 text-xs text-[var(--oa-ink-muted)]">
           <button
-            onClick={() => navigate('/artisans')}
-            className="hover:text-slate-900 flex items-center gap-1 transition-colors cursor-pointer"
+            type="button"
+            onClick={() => navigate("/artisans")}
+            className="hover:text-[var(--oa-ink)] inline-flex items-center gap-1 transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>Offres de travaux</span>
+            <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+            <span>{t("oa.quotes.breadcrumb_offers")}</span>
           </button>
           <span>/</span>
-          <span className="font-semibold text-slate-900">Mes Demandes de Devis</span>
+          <span className="font-semibold text-[var(--oa-ink)]">{t("oa.quotes.title")}</span>
         </div>
 
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#1E3A8A] flex items-center justify-center font-bold">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--oa-border)]">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-[var(--oa-accent-tint)] text-[var(--oa-accent)] flex items-center justify-center shrink-0 mt-0.5">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-[#0F172A] tracking-tight">
-                Mes Demandes de Devis
+              <h1 className="font-display text-2xl sm:text-[28px] font-semibold text-[var(--oa-ink)] tracking-[-0.02em] leading-[1.15]">
+                {t("oa.quotes.title")}
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Suivez vos demandes et discutez directement avec chaque artisan dans la messagerie intégrée
+              <p className="text-xs sm:text-[13px] text-[var(--oa-ink-muted)] mt-1">
+                {t("oa.quotes.subtitle")}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
             <button
-              onClick={() => navigate('/artisans/messages')}
-              className="px-3.5 py-2 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold cursor-pointer"
+              type="button"
+              onClick={() => navigate("/artisans/messages")}
+              className={`${ARTISAN_UI.primaryBtn} h-9 px-4 text-xs`}
             >
-              Messagerie
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>{t("oa.quotes.messaging_btn")}</span>
             </button>
             <button
+              type="button"
               onClick={loadQuotes}
               disabled={loading}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className={`${ARTISAN_UI.secondaryBtn} h-9 px-3.5 text-xs`}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>Actualiser</span>
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>{t("oa.quotes.refresh_btn")}</span>
             </button>
           </div>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            onClick={() => setFilter('all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              filter === 'all'
-                ? 'bg-[#0F172A] text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            Toutes ({quotes.length})
-          </button>
-          <button
-            onClick={() => setFilter('pending')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-              filter === 'pending'
-                ? 'bg-amber-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5" />
-            <span>En attente ({quotes.filter((q) => q.status === 'pending').length})</span>
-          </button>
-          <button
-            onClick={() => setFilter('accepted')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-              filter === 'accepted'
-                ? 'bg-emerald-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Acceptées ({quotes.filter((q) => q.status === 'accepted').length})</span>
-          </button>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="p-4 rounded-xl bg-[var(--oa-surface)] border border-[var(--oa-border)]">
+            <p className="text-[11px] font-medium text-[var(--oa-ink-muted)]">{t("oa.quotes.kpi_to_validate")}</p>
+            <p className="font-display text-2xl font-semibold text-[var(--oa-accent)] tabular-nums mt-1 leading-none">
+              {countBy("responded")}
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[var(--oa-surface)] border border-[var(--oa-border)]">
+            <p className="text-[11px] font-medium text-[var(--oa-ink-muted)]">{t("oa.quotes.kpi_in_progress")}</p>
+            <p className="font-display text-2xl font-semibold text-[var(--oa-ink)] tabular-nums mt-1 leading-none">
+              {countBy("accepted")}
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[var(--oa-surface)] border border-[var(--oa-border)]">
+            <p className="text-[11px] font-medium text-[var(--oa-ink-muted)]">{t("oa.quotes.kpi_completed")}</p>
+            <p className="font-display text-2xl font-semibold text-[var(--oa-gold)] tabular-nums mt-1 leading-none">
+              {countBy("completed")}
+            </p>
+          </div>
         </div>
 
-        {/* Content list or empty state */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {tabs.map((tab) => {
+            const count = countBy(tab.id);
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`${ARTISAN_UI.filterControl} ${
+                  active ? ARTISAN_UI.filterActive : ARTISAN_UI.filterIdle
+                }`}
+              >
+                {tab.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {errorMsg && (
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3 text-xs text-rose-700">
+            <span className="font-semibold">{errorMsg}</span>
+            <button type="button" onClick={loadQuotes} className="underline font-semibold cursor-pointer">
+              {t("oa.quotes.retry")}
+            </button>
+          </div>
+        )}
+
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-36 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+              <div key={n} className="h-36 bg-[var(--oa-surface)] rounded-xl border border-[var(--oa-border)] animate-pulse" />
             ))}
           </div>
         ) : filteredQuotes.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 text-[#1E3A8A] flex items-center justify-center mx-auto">
-              <Wrench className="w-6 h-6" />
+          <div className="bg-[var(--oa-surface)] rounded-xl border border-[var(--oa-border)] p-10 text-center space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-[var(--oa-accent-tint)] text-[var(--oa-accent)] flex items-center justify-center mx-auto">
+              <Wrench className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                Aucune demande de devis dans cette catégorie
+              <h3 className="font-display text-lg font-semibold text-[var(--oa-ink)]">
+                {t("oa.quotes.empty_cat_title")}
               </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                Parcourez les offres de travaux publiées par nos artisans indépendants et demandez votre devis gratuit.
+              <p className="text-xs text-[var(--oa-ink-muted)] mt-1">
+                {t("oa.quotes.empty_cat_desc")}
               </p>
             </div>
             <button
-              onClick={() => navigate('/artisans')}
-              className="px-5 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white font-semibold text-xs transition-all inline-flex items-center gap-2 cursor-pointer"
+              type="button"
+              onClick={() => navigate("/artisans")}
+              className={`${ARTISAN_UI.primaryBtn} h-9 px-4 text-xs`}
             >
-              <Search className="w-4 h-4" />
-              <span>Parcourir les offres</span>
+              <Search className="w-3.5 h-3.5" />
+              <span>{t("oa.quotes.explore_offers")}</span>
             </button>
           </div>
         ) : (
@@ -176,7 +219,7 @@ export const ClientArtisanQuotesPage: React.FC = () => {
             ))}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </OlmaArtisanShell>
   );
 };

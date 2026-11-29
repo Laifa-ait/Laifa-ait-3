@@ -86,6 +86,11 @@ export interface PublicShopDTO {
   returnPolicy: string;
   legalStatus: string;
   followersCount: number;
+  salesCount?: number;
+  searchCount?: number;
+  viewsCount?: number;
+  popularityScore?: number;
+  rankPosition?: number;
   badge: string;
 }
 

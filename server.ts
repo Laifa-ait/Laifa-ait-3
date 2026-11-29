@@ -24,13 +24,6 @@ const builtClientAssetsDir = path.join(currentDir, "dist", "assets");
 
 const isTestMode = (): boolean => Boolean(process.env.VITEST || process.env.NODE_ENV === "test");
 const isCloudRunEnv = (): boolean => Boolean(process.env.K_SERVICE || process.env.CLOUD_RUN_JOB);
-const isTsxRuntime = (): boolean =>
-  Boolean(
-    process.env.TSX_TSCONFIG_PATH ||
-      process.env.NODE_OPTIONS?.includes("tsx") ||
-      process.execArgv.some((arg) => arg.includes("tsx")) ||
-      process.argv.some((arg) => arg.includes("tsx"))
-  );
 const isProductionRuntime = (): boolean =>
   process.env.NODE_ENV === "production" ||
   (isCloudRunEnv() &&
@@ -128,11 +121,13 @@ async function loadServerCore(): Promise<ServerCoreModule> {
     scheduleNonBlockingClientBuildIfNeeded();
   }
 
-  const useDirectTsxImport =
-    isTestMode() ||
-    (!isProductionRuntime() && isTsxRuntime() && process.env.USE_PREBUILT_DEV_BUNDLE !== "true");
+  // En mode test (Vitest), importer directement server.core.ts pour préserver les mocks et la couverture.
+  if (isTestMode()) {
+    return (await import("./server.core.ts")) as ServerCoreModule;
+  }
 
-  if (!useDirectTsxImport) {
+  // En production, privilégier le bundle précompilé immuable (dist-server/server.cjs ou dist/server.cjs).
+  if (isProductionRuntime()) {
     const bundleToLoad = resolveActiveServerBundlePath();
     if (bundleToLoad) {
       try {
@@ -142,25 +137,28 @@ async function loadServerCore(): Promise<ServerCoreModule> {
         process.stderr.write(`⚠️ [Olmart Gateway] ⚠️ Failed to load prebuilt bundle (${bundleToLoad}): ${msg}\n`);
       }
     }
-    if (fs.existsSync(path.join(currentDir, "server.core.ts")) && !isTsxRuntime()) {
-      try {
-        return compileAndLoadCoreWithEsbuild();
-      } catch (esbuildErr: unknown) {
-        const msg = esbuildErr instanceof Error ? esbuildErr.message : String(esbuildErr);
-        process.stderr.write(`⚠️ [Olmart Gateway] ⚠️ Fast esbuild bundle step skipped: ${msg}\n`);
-      }
+  }
+
+  // En développement (et fallback prod) : compiler server.core.ts via esbuild (~200ms) puis charger
+  // le bundle CJS (~275 Mo RSS au lieu de ~1.8 Go sous tsx ESM) afin d'éviter les OOM et timeouts de démarrage.
+  if (
+    process.env.FORCE_DIRECT_TSX_IMPORT !== "true" &&
+    fs.existsSync(path.join(currentDir, "server.core.ts"))
+  ) {
+    try {
+      return compileAndLoadCoreWithEsbuild();
+    } catch (esbuildErr: unknown) {
+      const msg = esbuildErr instanceof Error ? esbuildErr.message : String(esbuildErr);
+      process.stderr.write(`⚠️ [Olmart Gateway] ⚠️ Fast esbuild bundle step skipped: ${msg}\n`);
     }
   }
 
-  try {
-    return (await import("./server.core.ts")) as ServerCoreModule;
-  } catch (tsImportErr: unknown) {
-    const bundleToLoad = resolveActiveServerBundlePath();
-    if (bundleToLoad) {
-      return requireModule(bundleToLoad) as ServerCoreModule;
-    }
-    throw tsImportErr;
+  const bundleToLoad = resolveActiveServerBundlePath();
+  if (bundleToLoad) {
+    return requireModule(bundleToLoad) as ServerCoreModule;
   }
+
+  return (await import("./server.core.ts")) as ServerCoreModule;
 }
 
 const core = await loadServerCore();

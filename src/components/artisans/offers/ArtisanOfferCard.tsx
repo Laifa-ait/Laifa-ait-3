@@ -1,14 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  MapPin,
-  Star,
-  BadgeCheck,
-  Clock,
-  ArrowRight,
-  Wrench,
-} from "lucide-react";
+import { MapPin, Star, BadgeCheck, ArrowUpRight, Wrench } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ArtisanOffer, formatOfferPriceLabel } from "../../../types/artisanOffers";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { localizeTradeName } from "../../../utils/artisanI18n";
 
 interface ArtisanOfferCardProps {
   offer: ArtisanOffer;
@@ -19,18 +15,20 @@ export const ArtisanOfferCard: React.FC<ArtisanOfferCardProps> = ({
   offer,
   isBoosted = false,
 }) => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const priceLabel = formatOfferPriceLabel(offer);
-  const coverSrc = offer.coverImageUrl || offer.images[0] || "";
+  const [imgFailed, setImgFailed] = useState(false);
+  const priceLabel = formatOfferPriceLabel(offer, i18n.language);
+  const localizedTrade = localizeTradeName(offer.tradeId, offer.tradeName, i18n.language);
+  const coverSrc = !imgFailed ? offer.coverImageUrl || offer.images[0] || "" : "";
   const showSponsored = Boolean(offer.isSponsored || isBoosted);
 
   return (
     <article
       onClick={() => navigate(`/artisans/offres/${offer.id}`)}
-      className="group bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.07)] transition-all duration-200 overflow-hidden flex flex-col cursor-pointer"
+      className={`${ARTISAN_UI.card} group overflow-hidden flex flex-col cursor-pointer hover:-translate-y-0.5`}
     >
-      {/* Clean 16:10 Cover Media */}
-      <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+      <div className="relative w-full aspect-[4/3] bg-[var(--oa-surface-subtle)] overflow-hidden border-b border-[var(--oa-border)]">
         {coverSrc ? (
           <img
             loading="lazy"
@@ -38,99 +36,88 @@ export const ArtisanOfferCard: React.FC<ArtisanOfferCardProps> = ({
             src={coverSrc}
             alt={offer.title}
             referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400 gap-2">
-            <Wrench className="w-8 h-8 stroke-[1.6]" />
-            <span className="text-[11px] font-medium text-slate-500">
-              {offer.tradeName}
-            </span>
-          </div>
-        )}
-
-        {/* Top Badges — Minimal & Functional */}
-        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-          <span className="px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-xs text-[11px] font-semibold text-slate-800 border border-slate-200/80 shadow-2xs truncate max-w-[65%]">
-            {offer.tradeName}
-          </span>
-
-          {showSponsored && (
-            <span className="px-2 py-0.5 rounded-md bg-amber-50/95 text-amber-800 border border-amber-200 text-[10px] font-semibold shrink-0">
-              Sponsorisé
-            </span>
-          )}
-        </div>
-
-        {/* Availability Dot */}
-        {offer.isAvailable && (
-          <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white/95 text-emerald-700 text-[10px] font-semibold inline-flex items-center gap-1.5 border border-emerald-200/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Disponible</span>
+          <div className="w-full h-full flex flex-col items-center justify-center bg-[var(--oa-surface-subtle)] text-[var(--oa-ink-muted)] gap-2 px-4 text-center">
+            <Wrench className="w-6 h-6 stroke-[1.4]" />
+            <span className="text-xs font-medium">{localizedTrade}</span>
           </div>
         )}
       </div>
 
-      {/* Card Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-1.5">
-          <h3 className="text-sm sm:text-[15px] font-bold text-[#0F172A] leading-snug line-clamp-2 group-hover:text-[#1E3A8A] transition-colors">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--oa-ink-muted)] truncate">
+            <span className="font-semibold text-[var(--oa-accent)] truncate">
+              {localizedTrade}
+            </span>
+            {offer.isAvailable && (
+              <>
+                <span aria-hidden="true" className="text-[var(--oa-border-strong)]">·</span>
+                <span className="text-[var(--oa-ink-secondary)] font-medium shrink-0">
+                  {t("oa.home.available", "Disponible")}
+                </span>
+              </>
+            )}
+            {showSponsored && (
+              <>
+                <span aria-hidden="true" className="text-[var(--oa-border-strong)]">·</span>
+                <span className="shrink-0">{t("oa.ads.sponsored", "Sponsorisé")}</span>
+              </>
+            )}
+          </div>
+
+          <h3 className="text-[15.5px] font-semibold text-[var(--oa-ink)] leading-snug line-clamp-2 group-hover:text-[var(--oa-accent)] transition-colors">
             {offer.title}
           </h3>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1 truncate">
-              <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">{offer.wilaya}</span>
-            </span>
-            {offer.interventionDelay && (
-              <span className="inline-flex items-center gap-1 truncate">
-                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="truncate">{offer.interventionDelay}</span>
-              </span>
-            )}
-          </div>
+          <p className="inline-flex items-center gap-1.5 text-xs text-[var(--oa-ink-muted)] truncate max-w-full">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{offer.wilaya}</span>
+          </p>
         </div>
 
-        {/* Artisan Identity Row */}
-        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 overflow-hidden shrink-0">
-              {offer.artisanAvatarUrl ? (
-                <img
-                  src={offer.artisanAvatarUrl}
-                  alt={offer.artisanName}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                offer.artisanName.charAt(0).toUpperCase()
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-800 truncate flex items-center gap-1">
+        <div className="space-y-3 pt-3 border-t border-[var(--oa-border)]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-6 h-6 rounded-md bg-[var(--oa-accent-tint)] border border-[var(--oa-accent)]/15 flex items-center justify-center text-[11px] font-semibold text-[var(--oa-accent)] overflow-hidden shrink-0">
+                {offer.artisanAvatarUrl ? (
+                  <img
+                    src={offer.artisanAvatarUrl}
+                    alt={offer.artisanName}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  offer.artisanName.charAt(0).toUpperCase()
+                )}
+              </div>
+              <p className="text-xs font-medium text-[var(--oa-ink-secondary)] truncate flex items-center gap-1">
                 <span className="truncate">{offer.artisanName}</span>
                 {offer.artisanVerified && (
-                  <BadgeCheck className="w-3.5 h-3.5 text-[#1E3A8A] shrink-0" />
+                  <BadgeCheck className="w-3.5 h-3.5 text-[var(--oa-accent)] shrink-0" />
                 )}
               </p>
-              <div className="flex items-center gap-1 text-[11px] text-slate-500 tabular-nums">
-                <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                <span className="font-semibold text-slate-800">
-                  {(offer.artisanRating || 5).toFixed(1)}
-                </span>
-                <span>({offer.artisanReviewCount || 0})</span>
-              </div>
+            </div>
+
+            <div className="flex items-center gap-1 text-xs text-[var(--oa-ink-muted)] tabular-nums shrink-0">
+              <Star className="w-3.5 h-3.5 fill-[var(--oa-gold)] text-[var(--oa-gold)]" />
+              <span className="font-semibold text-[var(--oa-ink)]">
+                {(offer.artisanRating || 5).toFixed(1)}
+              </span>
+              <span>({offer.artisanReviewCount || 0})</span>
             </div>
           </div>
 
-          <div className="text-right shrink-0">
-            <p className="text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[15px] font-bold text-[var(--oa-ink)] tabular-nums truncate">
               {priceLabel}
             </p>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A8A] group-hover:translate-x-0.5 transition-transform">
-              <span>Voir l&apos;offre</span>
-              <ArrowRight className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--oa-accent)] group-hover:translate-x-0.5 transition-transform shrink-0 whitespace-nowrap">
+              <span>{t("oa.offer.consult", "Consulter")}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </span>
           </div>
         </div>

@@ -49,8 +49,8 @@ router.get("/products", async (req: Request, res: Response) => {
       safeLogger.warn("[SponsoredCampaign] ⚠️ Quota Firestore atteint sur GET /products — retour liste vide.");
       return res.status(200).json({ success: true, data: [], degraded: true });
     }
-    const message = err instanceof Error ? err.message : "Erreur récupération produits sponsorisés.";
-    return res.status(500).json({ error: message });
+    safeLogger.error("[PublicSponsoredCampaign] ❌ Erreur lecture produits sponsorisés", { err });
+    return res.status(500).json({ error: "Erreur interne lors de la récupération des produits sponsorisés." });
   }
 });
 

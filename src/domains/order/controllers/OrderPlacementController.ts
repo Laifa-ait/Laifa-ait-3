@@ -93,7 +93,13 @@ router.post(
           }
 
           return res.json({
+            success: true,
             orderId: keyData?.orderId,
+            parentOrderId: keyData?.parentOrderId || keyData?.orderId,
+            parcelCount: typeof keyData?.parcelCount === "number" ? keyData.parcelCount : 1,
+            subOrders: Array.isArray(keyData?.subOrders) ? keyData.subOrders : [],
+            grandTotal: typeof keyData?.total === "number" ? keyData.total : 0,
+            codAmount: typeof keyData?.codAmount === "number" ? keyData.codAmount : (typeof keyData?.total === "number" ? keyData.total : 0),
             status: "already_processed",
             message: "Commande déjà traitée",
           });
@@ -113,8 +119,13 @@ router.post(
 
       if (!existingOrder.empty) {
         const existingDoc = existingOrder.docs[0];
+        const existingData = existingDoc.data();
         return res.json({
+          success: true,
           orderId: existingDoc.id,
+          parentOrderId: existingData?.parentOrderId || existingDoc.id,
+          parcelCount: typeof existingData?.parcelCount === "number" ? existingData.parcelCount : 1,
+          subOrders: [],
           status: "already_processed",
           message: "Commande déjà traitée",
         });
@@ -140,8 +151,13 @@ router.post(
 
       if (result.alreadyProcessed) {
         return res.json({
+          success: true,
           orderId: result.orderId,
+          parentOrderId: result.parentOrderId,
+          parcelCount: result.parcelCount,
+          subOrders: result.subOrders,
           grandTotal: result.total || 0,
+          codAmount: result.codAmount || result.total || 0,
           status: "already_processed",
           message: "Commande déjà traitée",
         });
@@ -166,6 +182,9 @@ router.post(
       res.json({
         success: true,
         orderId: result.orderId,
+        parentOrderId: result.parentOrderId,
+        parcelCount: result.parcelCount,
+        subOrders: result.subOrders,
         grandTotal: result.total,
         codAmount: result.codAmount,
         guestUserId: isGuest ? userId : undefined,

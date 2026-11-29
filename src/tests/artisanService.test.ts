@@ -13,11 +13,15 @@ vi.mock("../config/firebase-admin", () => {
   };
 });
 
-import { ArtisanPublicService } from "../domains/artisan/services/artisanPublic.service";
+import {
+  ArtisanPublicService,
+  invalidateApprovedArtisansCache,
+} from "../domains/artisan/services/artisanPublic.service";
 
 describe("ArtisanPublicService", () => {
   beforeEach(() => {
     resetFirebaseMocks();
+    invalidateApprovedArtisansCache();
   });
 
   it("should return empty list if db is undefined", async () => {
@@ -41,11 +45,13 @@ describe("ArtisanPublicService", () => {
           data: () => ({
             fullName: "Ahmed Ben",
             professionalName: "Ahmed Custom",
+            tradeId: "carp-1",
             tradeName: "Carpentry",
             bio: "Expert woodwork",
             specialties: ["table", "chair"],
             commune: "Chéraga",
             wilaya: "16 Alger",
+            isAvailable: true,
             status: "approved",
           }),
         },

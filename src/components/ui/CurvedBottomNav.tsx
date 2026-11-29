@@ -26,17 +26,13 @@ const SPRING_TRANSITION = {
   mass: 0.8,
 };
 
-/**
- * CurvedBottomNav - Barre de navigation mobile haut de gamme
- * "Curved Liquid / Jelly Floating Indicator" avec découpe vectorielle dynamique.
- */
 export function CurvedBottomNav<T = string>({
   items,
   activeId,
   onChange,
   className = "",
   barColor = "#ffffff",
-  accentColor = "#0D5C4B",
+  accentColor = "#9F1239",
 }: CurvedBottomNavProps<T>): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState<number>(375);
@@ -69,7 +65,6 @@ export function CurvedBottomNav<T = string>({
     };
   }, [updateWidth]);
 
-  // Répartition équilibrée avec marge latérale pour ne jamais coller aux bordures d'écran
   const count = items.length || 1;
   const paddingX = 8;
   const availableWidth = Math.max(0, containerWidth - paddingX * 2);
@@ -85,10 +80,8 @@ export function CurvedBottomNav<T = string>({
       className={`relative w-full max-w-md mx-auto select-none ${className}`}
       style={{ paddingBottom: "env(safe-area-inset-bottom, 12px)" }}
     >
-      {/* Fond de sécurité pour combler la zone sous les 64px (gestures / home indicator) */}
       <div className="absolute inset-x-0 bottom-0 top-[60px] bg-white pointer-events-none" />
 
-      {/* 1. Structure vectorielle SVG : Barre continue avec masque d'échancrure glissante */}
       <svg
         width={containerWidth}
         height={barHeight + 10}
@@ -97,19 +90,13 @@ export function CurvedBottomNav<T = string>({
       >
         <defs>
           <filter id={filterId} x="-10%" y="-40%" width="120%" height="180%">
-            <feDropShadow dx="0" dy="-3" stdDeviation="6" floodColor="rgba(15, 27, 29, 0.08)" />
-            <feDropShadow dx="0" dy="-1" stdDeviation="2" floodColor="rgba(15, 27, 29, 0.04)" />
+            <feDropShadow dx="0" dy="-3" stdDeviation="6" floodColor="rgba(20, 20, 20, 0.08)" />
+            <feDropShadow dx="0" dy="-1" stdDeviation="2" floodColor="rgba(20, 20, 20, 0.04)" />
           </filter>
 
           <mask id={maskId}>
-            {/* Rectangle blanc opaque de base */}
             <rect x="-100" y="0" width="3000" height="200" fill="white" />
-
-            {/* Découpe noire en vague liquide glissant avec spring physics */}
-            <motion.g
-              animate={{ x: activeCenterX }}
-              transition={SPRING_TRANSITION}
-            >
+            <motion.g animate={{ x: activeCenterX }} transition={SPRING_TRANSITION}>
               <path
                 d="M -46 -4 L -46 0 C -32 0, -22 32, 0 32 C 22 32, 32 0, 46 0 L 46 -4 Z"
                 fill="black"
@@ -118,7 +105,6 @@ export function CurvedBottomNav<T = string>({
           </mask>
         </defs>
 
-        {/* Corps principal de la barre avec échancrure et ombre portée */}
         <rect
           x="0"
           y="0"
@@ -129,38 +115,33 @@ export function CurvedBottomNav<T = string>({
           filter={`url(#${filterId})`}
         />
 
-        {/* Ligne de bordure supérieure délicate qui longe la barre et épouse le creux */}
         <line
           x1="0"
           y1="0"
           x2="100%"
           y2="0"
-          stroke="#D4DFD9"
+          stroke="#E5E2DC"
           strokeWidth="1.2"
           strokeOpacity="0.9"
           mask={`url(#${maskId})`}
         />
 
-        {/* Tracé de l'échancrure fluide glissant avec spring physics */}
-        <motion.g
-          animate={{ x: activeCenterX }}
-          transition={SPRING_TRANSITION}
-        >
+        <motion.g animate={{ x: activeCenterX }} transition={SPRING_TRANSITION}>
           <path
             d="M -46 0 C -32 0, -22 32, 0 32 C 22 32, 32 0, 46 0"
             fill="none"
-            stroke="#D4DFD9"
+            stroke="#E5E2DC"
             strokeWidth="1.2"
             strokeOpacity="0.9"
           />
         </motion.g>
       </svg>
 
-      {/* 2. Bulle flottante circulaire (Indicateur actif liquide) */}
+      {/* Active Floating Bubble (Ruby Crimson) */}
       <motion.div
-        className="absolute -top-5 w-[54px] h-[54px] rounded-full flex items-center justify-center border-[3.5px] border-white pointer-events-none z-20 shadow-[0_8px_20px_rgba(13,92,75,0.34)]"
+        className="absolute -top-5 w-[54px] h-[54px] rounded-full flex items-center justify-center border-[3.5px] border-white pointer-events-none z-20 shadow-[0_8px_20px_rgba(159,18,57,0.34)]"
         style={{
-          background: `linear-gradient(135deg, #1B7A63 0%, ${accentColor} 58%, #084236 100%)`,
+          background: `linear-gradient(135deg, #BE123C 0%, ${accentColor} 58%, #881337 100%)`,
         }}
         animate={{
           x: activeCenterX - 27,
@@ -183,7 +164,6 @@ export function CurvedBottomNav<T = string>({
         </AnimatePresence>
       </motion.div>
 
-      {/* 3. Boutons interactifs (icônes uniquement, sans texte) */}
       <div className="relative z-10 flex items-center justify-around h-[64px] w-full px-2">
         {items.map((item) => {
           const isActive = item.id === activeId;
@@ -192,6 +172,7 @@ export function CurvedBottomNav<T = string>({
           return (
             <button
               key={String(item.id)}
+              type="button"
               onClick={() => {
                 onChange(item.id);
                 item.onClick?.();
@@ -206,13 +187,12 @@ export function CurvedBottomNav<T = string>({
                   y: isActive ? -8 : 0,
                 }}
                 transition={SPRING_TRANSITION}
-                className="relative flex items-center justify-center text-[#5F7073] hover:text-[#0D5C4B] transition-colors"
+                className="relative flex items-center justify-center text-[#57534E] hover:text-[#9F1239] transition-colors"
               >
                 <Icon className="w-5 h-5 stroke-[2]" />
 
-                {/* Badge de notification optionnel */}
                 {item.badge !== undefined && item.badge !== false && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] bg-[#C83E4D] text-white rounded-full text-[9px] font-black flex items-center justify-center px-1 border-2 border-white shadow-xs tabular-nums">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] bg-[#9F1239] text-white rounded-full text-[9px] font-bold flex items-center justify-center px-1 border-2 border-white shadow-xs tabular-nums">
                     {item.badge}
                   </span>
                 )}

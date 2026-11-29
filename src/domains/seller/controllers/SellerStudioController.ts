@@ -26,7 +26,7 @@ router.get("/api/v1/seller/studio", authenticateToken, authorizeSeller, async (r
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Erreur interne lors du chargement du Studio";
     safeLogger.error("[SellerStudioController] GET /studio error", { error: msg });
-    return res.status(500).json({ error: msg });
+    return res.status(500).json({ error: "Erreur interne lors du chargement du Studio." });
   }
 });
 

@@ -97,6 +97,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   useStudioWorkspaceEvents({
     sections, currentTheme, reorderSections, updateSection, duplicateSection, toggleVisibility,
     deleteSection, addSection, setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen,
+    onSelectSection: handleSelectSection,
   });
 
   const pendingStorePatch = useMemo(() => buildPendingStoreConfigPatch(liveStorePatch, liveThemeOverride), [liveStorePatch, liveThemeOverride]);

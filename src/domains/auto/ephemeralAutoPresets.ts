@@ -1,39 +1,63 @@
 import { EphemeralVehicleConfig } from "../../types/ephemeralAuto.types";
 import { VehiclePublicDetailDto } from "./auto.types";
+import { VehicleBodyType } from "./auto.utils";
+import { getVehicleGalleryImages, resolveVehiclePhoto } from "./autoAssets";
 
 export function buildVehicleStudioSvgDataUri(
   brand: string,
   model: string,
   year: number,
-  accentHex = "#2563EB"
+  accentHex = "#C81E2B"
 ): string {
   const safeTitle = `${brand} ${model} · ${year}`.replace(/[<>&"']/g, "");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
     <defs>
       <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0F172A"/>
-        <stop offset="55%" stop-color="#1E293B"/>
-        <stop offset="100%" stop-color="#0F172A"/>
+        <stop offset="0%" stop-color="#111317"/>
+        <stop offset="55%" stop-color="#1D2129"/>
+        <stop offset="100%" stop-color="#111317"/>
       </linearGradient>
       <linearGradient id="body" x1="0%" y1="0%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="${accentHex}"/>
-        <stop offset="100%" stop-color="#38BDF8"/>
+        <stop offset="100%" stop-color="#E5E7EB"/>
       </linearGradient>
     </defs>
     <rect width="800" height="500" fill="url(#bg)"/>
-    <ellipse cx="400" cy="390" rx="290" ry="28" fill="#020617" opacity="0.65"/>
-    <path d="M155 340 L195 265 C220 225 270 205 345 202 L485 202 C545 205 595 232 630 275 L665 340 Z" fill="url(#body)" opacity="0.95"/>
-    <path d="M235 265 L275 218 L470 218 L535 265 Z" fill="#0F172A" opacity="0.82"/>
-    <rect x="140" y="320" width="535" height="42" rx="18" fill="#0F172A"/>
-    <circle cx="250" cy="365" r="44" fill="#020617" stroke="#38BDF8" stroke-width="6"/>
-    <circle cx="250" cy="365" r="18" fill="#E2E8F0"/>
-    <circle cx="565" cy="365" r="44" fill="#020617" stroke="#38BDF8" stroke-width="6"/>
-    <circle cx="565" cy="365" r="18" fill="#E2E8F0"/>
-    <path d="M635 295 L672 305 L665 322 L628 315 Z" fill="#38BDF8"/>
-    <text x="48" y="64" fill="#38BDF8" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="2">OLMA AUTO · ANNONCE VÉRIFIÉE</text>
+    <ellipse cx="400" cy="392" rx="290" ry="24" fill="#090A0D" opacity="0.7"/>
+    <path d="M155 340 L195 265 C220 225 270 205 345 202 L485 202 C545 205 595 232 630 275 L665 340 Z" fill="url(#body)" opacity="0.92"/>
+    <path d="M235 265 L275 218 L470 218 L535 265 Z" fill="#111317" opacity="0.86"/>
+    <rect x="140" y="320" width="535" height="40" rx="18" fill="#111317"/>
+    <circle cx="250" cy="365" r="44" fill="#090A0D" stroke="#D1D5DB" stroke-width="5"/>
+    <circle cx="250" cy="365" r="18" fill="#E5E7EB"/>
+    <circle cx="565" cy="365" r="44" fill="#090A0D" stroke="#D1D5DB" stroke-width="5"/>
+    <circle cx="565" cy="365" r="18" fill="#E5E7EB"/>
+    <text x="48" y="64" fill="#D1D5DB" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">OLMA AUTO · SÉLECTION VÉRIFIÉE</text>
     <text x="48" y="102" fill="#FFFFFF" font-family="sans-serif" font-size="28" font-weight="800">${safeTitle}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export function inferVehicleBodyType(brand: string, model: string, title = ""): VehicleBodyType {
+  const text = `${brand} ${model} ${title}`.toLowerCase();
+  if (/(tucson|duster|500x|sportage|tiguan|3008|2008|qashqai|rav4|kodiaq|ateca|suv|4x4|x3|x5|q5|glc)/.test(text)) {
+    return "suv";
+  }
+  if (/(partner|berlingo|doblo|kangoo|caddy|hilux|l200|ranger|master|boxer|sprinter|utilitaire|fourgon|pickup)/.test(text)) {
+    return "utilitaire";
+  }
+  if (/(passat|octavia|corolla|elantra|megane|508|classe c|classe e|serie 3|serie 5|a4|a6|symbol|logan|tipo|accent|berline)/.test(text)) {
+    return "berline";
+  }
+  if (/(break|sw|avant|touring|variant)/.test(text)) {
+    return "break";
+  }
+  if (/(coupe|gt|gti|rs|amg|m4|tt)/.test(text) && !/(clio|208|golf)/.test(text)) {
+    return "coupe";
+  }
+  if (/(cabriolet|roadster|spider)/.test(text)) {
+    return "cabriolet";
+  }
+  return "citadine";
 }
 
 export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
@@ -56,8 +80,8 @@ export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
     commune: "Hydra",
     options: ["Caméra 360°", "Cockpit Digital", "Jantes RS 17\"", "Feux Full LED Pure Vision", "Apple CarPlay"],
     description:
-      "Première main, carnet d'entretien complet, peinture 100% d'origine vérifiée, carte grise Safia prête pour vente immédiate.",
-    accentColor: "#2563EB",
+      "Première main suivie en concession, carnet d'entretien complet, peinture 100% d'origine contrôlée, carte grise Safia prête pour cession immédiate.",
+    accentColor: "#C81E2B",
   },
   {
     id: "ephemeral-tucson-2023",
@@ -76,10 +100,10 @@ export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
     wilayaId: 31,
     wilayaName: "Oran",
     commune: "Bir El Djir",
-    options: ["Toit Panoramique Ouvrant", "Sièges Alcantara N-Line", "Son Bose", "Transmission HTRAC 4x4"],
+    options: ["Toit Panoramique Ouvrant", "Sièges Alcantara N-Line", "Audio Bose", "Transmission HTRAC 4x4", "Hayon Électrique"],
     description:
-      "SUV familial finition N-Line toutes options, révision effectuée, aucun frais à prévoir, disponible à Oran.",
-    accentColor: "#0284C7",
+      "SUV familial finition N-Line toutes options, révision des 30 000 km effectuée, pneus récents, aucun frais à prévoir. Disponible pour essai à Oran.",
+    accentColor: "#111317",
   },
   {
     id: "ephemeral-golf8-2022",
@@ -98,10 +122,10 @@ export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
     wilayaId: 25,
     wilayaName: "Constantine",
     commune: "El Khroub",
-    options: ["IQ.Light Matrix LED", "Digital Cockpit Pro", "Toit Ouvrant", "Pack R-Line"],
+    options: ["IQ.Light Matrix LED", "Digital Cockpit Pro", "Toit Ouvrant", "Pack Extérieur R-Line", "ACC Adaptatif"],
     description:
-      "Golf 8 R-Line boîte automatique DSG7 en état irréprochable. Papiers 100% Safia.",
-    accentColor: "#0EA5E9",
+      "Golf 8 R-Line boîte automatique DSG7 en état irréprochable, zéro retouche carrosserie. Historique limpide et carte grise Safia.",
+    accentColor: "#1D2129",
   },
   {
     id: "ephemeral-peugeot208-2023",
@@ -119,10 +143,11 @@ export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
     priceType: "negociable",
     wilayaId: 9,
     wilayaName: "Blida",
-    commune: "Blida",
-    options: ["i-Cockpit 3D", "Toit Panoramique", "Feux Full LED", "Caméra de recul"],
-    description: "Peugeot 208 GT Line boîte automatique EAT8, état neuf, stationnée au garage.",
-    accentColor: "#1D4ED8",
+    commune: "Ouled Yaïch",
+    options: ["i-Cockpit 3D", "Toit Panoramique", "Feux Full LED", "Caméra Visiopark 180°", "Démarrage Mains-libres"],
+    description:
+      "Peugeot 208 GT Line boîte automatique EAT8, état proche du neuf, toujours stationnée en garage fermé. Contrôle technique vierge.",
+    accentColor: "#111317",
   },
   {
     id: "ephemeral-fiat500x-2024",
@@ -141,9 +166,10 @@ export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
     wilayaId: 19,
     wilayaName: "Sétif",
     commune: "El Eulma",
-    options: ["Écran Uconnect 7\"", "Régulateur de vitesse", "Jantes Alliage 17\"", "Radar de recul"],
-    description: "Fiat 500X quasi neuve, garantie constructeur, kilométrage certifié.",
-    accentColor: "#0369A1",
+    options: ["Écran Uconnect 7\"", "Régulateur de vitesse", "Jantes Alliage 17\"", "Radar de recul", "Climatisation Auto"],
+    description:
+      "Fiat 500X modèle 2024 quasi neuve, garantie constructeur active, kilométrage réel certifié, double de clés disponible.",
+    accentColor: "#C81E2B",
   },
   {
     id: "ephemeral-duster-2022",
@@ -162,14 +188,27 @@ export const EPHEMERAL_PRESETS: EphemeralVehicleConfig[] = [
     wilayaId: 6,
     wilayaName: "Béjaïa",
     commune: "Akbou",
-    options: ["Caméra Multi-vues", "Climatisation Auto", "Carte Mains-libres", "Jantes Noires 17\""],
-    description: "Dacia Duster série limitée Extreme 1.5 dCi très économique et robuste.",
-    accentColor: "#059669",
+    options: ["Caméra Multi-vues", "Climatisation Auto", "Carte Mains-libres", "Jantes Noires 17\"", "Barres de Toit"],
+    description:
+      "Dacia Duster série limitée Extreme 1.5 dCi reconnue pour sa sobriété et sa robustesse. Entretien suivi et dossier administratif complet.",
+    accentColor: "#1D2129",
   },
 ];
 
+const SELLER_DIRECTORY = [
+  { name: "Karim B. · Particulier Vérifié", type: "particulier" as const },
+  { name: "Oran Prestige Motors", type: "professionnel" as const },
+  { name: "Showroom El Khroub Auto", type: "professionnel" as const },
+  { name: "Yacine M. · Particulier Vérifié", type: "particulier" as const },
+  { name: "Sétif Auto Distribution", type: "concessionnaire" as const },
+  { name: "Nabil S. · Particulier Vérifié", type: "particulier" as const },
+];
+
 export function configToPublicDto(cfg: EphemeralVehicleConfig, idx: number): VehiclePublicDetailDto {
-  const imgUri = buildVehicleStudioSvgDataUri(cfg.brand, cfg.model, cfg.year, cfg.accentColor);
+  const primaryPhoto = resolveVehiclePhoto(cfg.brand, cfg.model, cfg.id);
+  const gallery = getVehicleGalleryImages(cfg.brand, cfg.model, cfg.id);
+  const seller = SELLER_DIRECTORY[idx % SELLER_DIRECTORY.length];
+
   return {
     id: cfg.id,
     title: cfg.title || `${cfg.brand} ${cfg.model} ${cfg.year}`,
@@ -187,25 +226,21 @@ export function configToPublicDto(cfg: EphemeralVehicleConfig, idx: number): Veh
     bodyCondition: cfg.bodyCondition,
     wilayaId: cfg.wilayaId,
     wilayaName: cfg.wilayaName,
-    sellerType: idx === 1 ? "professionnel" : "particulier",
-    primaryImageUrl: imgUri,
-    images: [
-      imgUri,
-      buildVehicleStudioSvgDataUri(cfg.brand, `${cfg.model} Intérieur`, cfg.year, "#0284C7"),
-      buildVehicleStudioSvgDataUri(cfg.brand, `${cfg.model} Profil`, cfg.year, "#1D4ED8"),
-    ],
+    sellerType: seller.type,
+    primaryImageUrl: primaryPhoto,
+    images: gallery,
     options: cfg.options,
     description: cfg.description,
     commune: cfg.commune,
-    sellerId: "ephemeral-studio-seller",
-    sellerDisplayName: idx === 1 ? "Showroom Auto Agréé" : "Particulier Vérifié",
+    sellerId: `seller-auto-${idx + 1}`,
+    sellerDisplayName: seller.name,
     isSellerVerified: true,
-    isVehicleInspected: true,
+    isVehicleInspected: idx % 2 === 0 || seller.type !== "particulier",
     isListingModerated: true,
     status: "active",
-    viewCount: 148 + idx * 64,
-    favoriteCount: 19 + idx * 7,
-    createdAt: new Date().toISOString(),
-    publishedAt: new Date().toISOString(),
+    viewCount: 164 + idx * 58,
+    favoriteCount: 22 + idx * 6,
+    createdAt: new Date(Date.now() - idx * 3600 * 1000 * 14).toISOString(),
+    publishedAt: new Date(Date.now() - idx * 3600 * 1000 * 14).toISOString(),
   };
 }

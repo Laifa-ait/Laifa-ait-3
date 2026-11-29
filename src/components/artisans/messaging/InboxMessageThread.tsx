@@ -1,17 +1,25 @@
 import React, { useRef, useEffect } from "react";
-import { Send, RefreshCw, ShieldCheck, ChevronLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Send, RefreshCw, ShieldCheck, ChevronLeft, AlertCircle, History } from "lucide-react";
 import { ChatMessageDocument, ConversationDocument } from "../../../types/messaging";
+import { ARTISAN_UI } from "../design/artisanTheme";
+import { getArtisanIntlLocale } from "../../../utils/artisanI18n";
 
 interface InboxMessageThreadProps {
   conversation: ConversationDocument | null;
   peerName: string;
   currentUid: string;
   messages: ChatMessageDocument[];
+  hasMoreMessages: boolean;
+  loadingOlderMessages: boolean;
   draft: string;
   loadingMessages: boolean;
   sending: boolean;
+  sendError: string | null;
   onDraftChange: (value: string) => void;
   onSend: (e: React.FormEvent) => void;
+  onRetrySend: () => void;
+  onLoadOlderMessages: () => void;
   onBackMobile: () => void;
   onRefresh: () => void;
 }
@@ -21,80 +29,118 @@ export const InboxMessageThread: React.FC<InboxMessageThreadProps> = ({
   peerName,
   currentUid,
   messages,
+  hasMoreMessages,
+  loadingOlderMessages,
   draft,
   loadingMessages,
   sending,
+  sendError,
   onDraftChange,
   onSend,
+  onRetrySend,
+  onLoadOlderMessages,
   onBackMobile,
   onRefresh,
 }) => {
+  const { t, i18n } = useTranslation();
   const endRef = useRef<HTMLDivElement>(null);
+  const lastMessageIdRef = useRef<string | null>(null);
+  const latestMessageId = messages.length > 0 ? messages[messages.length - 1].id : null;
+  const intlLocale = getArtisanIntlLocale(i18n.language);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length]);
+    if (latestMessageId && latestMessageId !== lastMessageIdRef.current) {
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+    lastMessageIdRef.current = latestMessageId;
+  }, [latestMessageId]);
 
   if (!conversation) {
     return (
-      <div className="flex-1 flex items-center justify-center text-xs text-slate-400">
-        Sélectionnez une discussion pour afficher les messages.
+      <div className="flex-1 flex items-center justify-center text-xs text-[var(--oa-ink-muted)]">
+        {t("oa.inbox.select_prompt")}
       </div>
     );
   }
 
   return (
     <>
-      <div className="bg-white p-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+      <div className="bg-[var(--oa-surface)] p-3.5 border-b border-[var(--oa-border)] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBackMobile}
-            className="md:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+            aria-label={t("oa.inbox.back_list")}
+            className="md:hidden p-1.5 rounded-lg hover:bg-[var(--oa-surface-subtle)] text-[var(--oa-ink-secondary)] cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           </button>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[#0F172A] truncate">{peerName}</p>
-            <p className="text-[11px] text-slate-500 truncate">
-              {conversation.context?.referenceTitle || "Discussion devis"}
+            <p className="text-sm font-semibold text-[var(--oa-ink)] truncate">{peerName}</p>
+            <p className="text-[11px] text-[var(--oa-ink-muted)] truncate">
+              {conversation.context?.referenceTitle || t("oa.inbox.thread_default_ref")}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onRefresh}
-          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
-          title="Actualiser les messages"
+          className="p-1.5 rounded-lg hover:bg-[var(--oa-surface-subtle)] text-[var(--oa-ink-muted)] cursor-pointer"
+          title={t("oa.inbox.refresh_messages")}
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingMessages ? "animate-spin" : ""}`} />
         </button>
       </div>
 
-      <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[390px]">
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-          <span>Messagerie sécurisée Olma Artisans — échangez vos détails et validez votre devis ici.</span>
+      <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[410px]">
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--oa-ink-muted)] bg-[var(--oa-surface)] border border-[var(--oa-border)] rounded-lg px-3 py-2">
+          <ShieldCheck className="w-3.5 h-3.5 text-[var(--oa-accent)] shrink-0" />
+          <span>{t("oa.inbox.security_banner")}</span>
         </div>
 
+        {hasMoreMessages && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              disabled={loadingOlderMessages}
+              onClick={onLoadOlderMessages}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--oa-surface)] border border-[var(--oa-border-strong)] hover:border-[var(--oa-accent)] text-[11px] font-semibold text-[var(--oa-ink-secondary)] hover:text-[var(--oa-accent)] disabled:opacity-50 cursor-pointer transition-colors"
+            >
+              <History className="w-3.5 h-3.5" />
+              <span>
+                {loadingOlderMessages ? t("oa.inbox.loading") : t("oa.inbox.load_older")}
+              </span>
+            </button>
+          </div>
+        )}
+
         {messages.map((msg) => {
+          if (msg.isSystem) {
+            return (
+              <div key={msg.id} className="flex justify-center">
+                <p className="text-[11px] text-[var(--oa-ink-muted)] bg-[var(--oa-surface-subtle)] px-3 py-1.5 rounded-lg text-center max-w-md">
+                  {msg.text}
+                </p>
+              </div>
+            );
+          }
           const isMine = msg.senderId === currentUid;
           return (
             <div key={msg.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                className={`max-w-[82%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                   isMine
-                    ? "bg-[#1E3A8A] text-white"
-                    : "bg-white border border-slate-200 text-slate-800"
+                    ? "bg-[var(--oa-surface-dark)] text-white"
+                    : "bg-[var(--oa-surface)] border border-[var(--oa-border)] text-[var(--oa-ink)]"
                 }`}
               >
                 <p>{msg.text}</p>
                 <p
                   className={`text-[10px] mt-1 tabular-nums ${
-                    isMine ? "text-blue-200" : "text-slate-400"
+                    isMine ? "text-white/60" : "text-[var(--oa-ink-muted)]"
                   }`}
                 >
-                  {new Date(msg.createdAt).toLocaleTimeString("fr-FR", {
+                  {new Date(msg.createdAt).toLocaleTimeString(intlLocale, {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
@@ -106,21 +152,43 @@ export const InboxMessageThread: React.FC<InboxMessageThreadProps> = ({
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={onSend} className="bg-white p-3 border-t border-slate-200 flex items-center gap-2">
+      {sendError && (
+        <div className="px-3 py-2 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-2 text-[11px] text-rose-700">
+          <span className="flex items-center gap-1.5 min-w-0">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{sendError}</span>
+          </span>
+          {draft.trim() && (
+            <button
+              type="button"
+              disabled={sending}
+              onClick={onRetrySend}
+              className="shrink-0 px-2.5 py-1 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700 cursor-pointer"
+            >
+              {t("oa.quotes.retry")}
+            </button>
+          )}
+        </div>
+      )}
+
+      <form
+        onSubmit={onSend}
+        className="bg-[var(--oa-surface)] p-3 border-t border-[var(--oa-border)] flex items-center gap-2"
+      >
         <input
           type="text"
           value={draft}
           onChange={(e) => onDraftChange(e.target.value)}
-          placeholder="Écrivez votre message..."
-          className="flex-1 h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#1E3A8A] focus:bg-white text-xs text-slate-900 outline-none"
+          placeholder={t("oa.inbox.message_placeholder")}
+          className="flex-1 h-10 px-3.5 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] focus:border-[var(--oa-accent)] focus:bg-[var(--oa-surface)] text-xs text-[var(--oa-ink)] outline-none"
         />
         <button
           type="submit"
           disabled={!draft.trim() || sending}
-          className="h-10 px-4 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className={`${ARTISAN_UI.primaryBtn} h-10 px-4 text-xs disabled:opacity-50`}
         >
-          <Send className="w-3.5 h-3.5" />
-          <span>Envoyer</span>
+          <Send className="w-3.5 h-3.5 rtl:rotate-180" />
+          <span>{sending ? t("oa.inbox.sending") : t("oa.inbox.send")}</span>
         </button>
       </form>
     </>

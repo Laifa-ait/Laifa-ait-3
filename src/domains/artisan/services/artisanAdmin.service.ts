@@ -8,6 +8,7 @@ import {
   ArtisanStatsSummary,
 } from "../../../types/artisan";
 import { DEFAULT_ARTISAN_TRADES } from "../../../data/artisanTrades";
+import { invalidateApprovedArtisansCache } from "./artisanPublic.service";
 
 const ARTISANS_COLLECTION = "artisan_profiles";
 const ARTISAN_TRADES_COLLECTION = "artisan_trades";
@@ -102,6 +103,7 @@ export class ArtisanAdminService {
       };
 
       await docRef.update(updateData);
+      invalidateApprovedArtisansCache();
 
       const auditLog: Omit<ArtisanAdminAuditLog, "id"> = {
         adminUid,

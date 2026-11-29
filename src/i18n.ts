@@ -7,6 +7,7 @@ import { HOME_TRANSLATIONS } from "./locales/homeTranslations";
 import { LAYOUT_TRANSLATIONS } from "./locales/layoutTranslations";
 import { MOBILE_MENU_TRANSLATIONS } from "./locales/mobileMenuTranslations";
 import { SUBCATEGORY_TRANSLATIONS } from "./locales/subcategoryTranslations";
+import { ARTISAN_TRANSLATIONS } from "./locales/artisan";
 
 i18n
   .use(HttpBackend)
@@ -49,6 +50,9 @@ const injectCoreTranslations = (lng: string) => {
       true,
       true
     );
+  }
+  if (ARTISAN_TRANSLATIONS[cleanLng]) {
+    i18n.addResourceBundle(cleanLng, "translation", ARTISAN_TRANSLATIONS[cleanLng], true, true);
   }
 };
 

@@ -1,5 +1,14 @@
 import React from "react";
-import { FileText, Shield, Check } from "lucide-react";
+import {
+  Calendar,
+  Gauge,
+  Fuel,
+  Settings2,
+  FileCheck2,
+  Paintbrush,
+  MapPin,
+  Check,
+} from "lucide-react";
 import { VehiclePublicDetailDto } from "../../domains/auto/auto.types";
 import {
   formatMileage,
@@ -17,89 +26,72 @@ export const VehicleSpecsTable: React.FC<VehicleSpecsTableProps> = ({ vehicle })
   const paper = PAPER_STATUS_LABELS[vehicle.paperStatus];
   const body = BODY_CONDITION_LABELS[vehicle.bodyCondition];
 
+  const specs = [
+    { label: "Année-modèle", value: String(vehicle.year), icon: Calendar },
+    { label: "Kilométrage", value: formatMileage(vehicle.mileage), icon: Gauge },
+    { label: "Énergie", value: FUEL_LABELS[vehicle.fuel] || vehicle.fuel, icon: Fuel },
+    { label: "Boîte de vitesses", value: TRANSMISSION_LABELS[vehicle.transmission] || vehicle.transmission, icon: Settings2 },
+    { label: "Papiers", value: paper?.label || vehicle.paperStatus, icon: FileCheck2 },
+    { label: "État carrosserie", value: body?.label || vehicle.bodyCondition, icon: Paintbrush },
+    { label: "Localisation", value: `${vehicle.commune}, ${vehicle.wilayaName}`, icon: MapPin },
+  ];
+
   return (
-    <div className="space-y-5">
-      {/* Algerian Administrative & Body Highlights (App Inspection Tiles) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="p-4 bg-emerald-50/70 rounded-2xl border border-emerald-200/80">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-900 uppercase tracking-wider mb-1">
-            <FileText className="w-4 h-4 text-emerald-600" />
-            <span>Statut Administratif</span>
-          </div>
-          <div className="text-base font-extrabold text-slate-900">{paper?.label || vehicle.paperStatus}</div>
-          <div className="text-xs text-slate-600 mt-0.5">{paper?.description}</div>
+    <div className="space-y-6">
+      {/* Specification Matrix */}
+      <section className="bg-white rounded-2xl border border-[#E2E5EB] p-6">
+        <h2 className="text-base font-black text-[#111317] tracking-tight mb-4">
+          Fiche technique &amp; état administratif
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-x-8 gap-y-0">
+          {specs.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.label}
+                className="flex items-center justify-between gap-3 py-3 border-b border-[#E2E5EB]/80 last:border-b-0"
+              >
+                <span className="flex items-center gap-2 text-xs font-semibold text-[#5B6270]">
+                  <Icon className="w-4 h-4 text-[#111317] shrink-0" />
+                  <span>{item.label}</span>
+                </span>
+                <span className="text-xs sm:text-sm font-extrabold text-[#111317] text-right tabular-nums">
+                  {item.value}
+                </span>
+              </div>
+            );
+          })}
         </div>
+      </section>
 
-        <div className="p-4 bg-blue-50/60 rounded-2xl border border-blue-200/80">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-1">
-            <Shield className="w-4 h-4 text-blue-600" />
-            <span>État de la Tôle (Sbigha)</span>
-          </div>
-          <div className="text-base font-extrabold text-slate-900">{body?.label || vehicle.bodyCondition}</div>
-          <div className="text-xs text-slate-600 mt-0.5">Déclaration vérifiée de l'annonceur</div>
-        </div>
-      </div>
+      {/* Description */}
+      <section className="bg-white rounded-2xl border border-[#E2E5EB] p-6 space-y-3">
+        <h2 className="text-base font-black text-[#111317] tracking-tight">
+          Présentation du véhicule
+        </h2>
+        <p className="text-sm text-[#3F4552] leading-relaxed whitespace-pre-line">
+          {vehicle.description || "Aucune description détaillée fournie par le vendeur."}
+        </p>
+      </section>
 
-      {/* Identity Grid */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5">
-        <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-4">
-          Caractéristiques Techniques
-        </h3>
-        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6 text-xs sm:text-sm tabular-nums">
-          <div>
-            <dt className="text-slate-400 font-medium">Année</dt>
-            <dd className="font-extrabold text-slate-900 mt-0.5">{vehicle.year}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-400 font-medium">Kilométrage</dt>
-            <dd className="font-extrabold text-slate-900 mt-0.5">{formatMileage(vehicle.mileage)}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-400 font-medium">Carburant</dt>
-            <dd className="font-extrabold text-slate-900 mt-0.5">{FUEL_LABELS[vehicle.fuel] || vehicle.fuel}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-400 font-medium">Transmission</dt>
-            <dd className="font-extrabold text-slate-900 mt-0.5">{TRANSMISSION_LABELS[vehicle.transmission] || vehicle.transmission}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-400 font-medium">Wilaya</dt>
-            <dd className="font-extrabold text-slate-900 mt-0.5">{vehicle.wilayaName}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-400 font-medium">Commune</dt>
-            <dd className="font-extrabold text-slate-900 mt-0.5">{vehicle.commune || "Non précisée"}</dd>
-          </div>
-        </dl>
-      </div>
-
-      {/* Options & Equipment */}
+      {/* Equipped Options */}
       {vehicle.options && vehicle.options.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5">
-          <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3">
-            Équipements & Options
-          </h3>
-          <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-semibold text-slate-700">
-            {vehicle.options.map((opt, i) => (
-              <li key={i} className="flex items-center gap-2">
-                <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+        <section className="bg-white rounded-2xl border border-[#E2E5EB] p-6 space-y-4">
+          <h2 className="text-base font-black text-[#111317] tracking-tight">
+            Équipements &amp; options ({vehicle.options.length})
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            {vehicle.options.map((opt) => (
+              <div
+                key={opt}
+                className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#111317] py-1.5"
+              >
+                <Check className="w-4 h-4 text-[#C81E2B] shrink-0" />
                 <span>{opt}</span>
-              </li>
+              </div>
             ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Seller Description */}
-      {vehicle.description && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5">
-          <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2.5">
-            Notes de l'annonceur
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-            {vehicle.description}
-          </p>
-        </div>
+          </div>
+        </section>
       )}
     </div>
   );

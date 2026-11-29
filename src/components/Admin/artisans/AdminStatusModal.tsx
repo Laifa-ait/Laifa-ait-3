@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, AlertCircle, Check } from 'lucide-react';
 import { ArtisanProfile, ArtisanStatus } from '../../../types/artisan';
 import { adminUpdateArtisanStatus } from '../../../services/artisan.api';
+import { localizeArtisanError, localizeTradeName } from '../../../utils/artisanI18n';
 
 interface AdminStatusModalProps {
   artisan: ArtisanProfile | null;
@@ -16,6 +18,7 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const { t, i18n } = useTranslation();
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,17 +29,16 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-
     try {
       const res = await adminUpdateArtisanStatus(artisan.id, targetStatus, reason || undefined);
       if (res.success) {
         onSuccess();
         onClose();
       } else {
-        setError(res.error || 'Une erreur est survenue lors du changement de statut.');
+        setError(res.error ? localizeArtisanError(res.error, i18n.language) : t('oa.adm.modal_err_default'));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur réseau.');
+      setError(err instanceof Error ? localizeArtisanError(err.message, i18n.language) : t('oa.adm.modal_err_network'));
     } finally {
       setSubmitting(false);
     }
@@ -44,18 +46,12 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
 
   const getStatusLabel = (status: ArtisanStatus) => {
     switch (status) {
-      case 'approved':
-        return 'Approuver & Activer';
-      case 'under_review':
-        return 'Mettre en Examen';
-      case 'rejected':
-        return 'Refuser la Candidature';
-      case 'suspended':
-        return 'Suspendre temporairement';
-      case 'blocked':
-        return 'Bloquer définitivement';
-      default:
-        return status;
+      case 'approved': return t('oa.adm.modal_st_approved');
+      case 'under_review': return t('oa.adm.modal_st_under_review');
+      case 'rejected': return t('oa.adm.modal_st_rejected');
+      case 'suspended': return t('oa.adm.modal_st_suspended');
+      case 'blocked': return t('oa.adm.modal_st_blocked');
+      default: return status;
     }
   };
 
@@ -63,7 +59,7 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
     <div className="fixed inset-0 bg-zinc-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
       <div className="bg-white w-full max-w-md rounded-2xl border border-zinc-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-          <h3 className="font-bold text-zinc-900 text-sm">Changement de Statut Moderation</h3>
+          <h3 className="font-bold text-zinc-900 text-sm">{t('oa.adm.modal_title')}</h3>
           <button
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-zinc-200 text-zinc-500 transition-colors cursor-pointer"
@@ -75,18 +71,21 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="bg-zinc-50 p-3 rounded-2xl border border-zinc-200 text-xs">
             <p className="font-bold text-zinc-900">{artisan.fullName}</p>
-            <p className="text-zinc-500">{artisan.tradeName} • {artisan.wilaya}</p>
+            <p className="text-zinc-500">
+              {localizeTradeName(artisan.tradeId, artisan.tradeName, i18n.language)} • {artisan.wilaya}
+            </p>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-700 mb-1">
-              Action sélectionnée : <span className="text-amber-600">{getStatusLabel(targetStatus)}</span>
+              {t('oa.adm.modal_action_lbl')}{' '}
+              <span className="text-amber-600">{getStatusLabel(targetStatus)}</span>
             </label>
             <textarea
               rows={3}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Motif ou commentaire administratif (optionnel)..."
+              placeholder={t('oa.adm.modal_reason_ph')}
               className="w-full px-3 py-2 rounded-2xl border border-zinc-200 text-xs font-medium focus:ring-2 focus:ring-zinc-900 focus:outline-hidden"
             />
           </div>
@@ -104,7 +103,7 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs cursor-pointer"
             >
-              Annuler
+              {t('oa.adm.cancel')}
             </button>
             <button
               type="submit"
@@ -112,7 +111,7 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
               className="px-4 py-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
-              <span>Confirmer</span>
+              <span>{t('oa.adm.confirm')}</span>
             </button>
           </div>
         </form>

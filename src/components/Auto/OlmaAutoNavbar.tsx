@@ -1,187 +1,133 @@
 import React, { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Menu, Plus, Heart, CarFront, LayoutGrid, User, Search } from "lucide-react";
-import { SuperAppSwitcherModal } from "../common/SuperAppSwitcherModal";
-import { OlmaAutoDrawerMenu } from "./OlmaAutoDrawerMenu";
-import { AutoBrandPickerModal } from "./AutoBrandPickerModal";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, Heart, PlusCircle, Car } from "lucide-react";
 import { useVehicleFavorites } from "../../hooks/useVehicleFavorites";
+import { useVehicleComparison } from "../../hooks/useVehicleComparison";
+import { OlmaAutoDrawerMenu } from "./OlmaAutoDrawerMenu";
 
 export const OlmaAutoNavbar: React.FC = () => {
-  const navigate = useNavigate();
   const location = useLocation();
-  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const { count: favoritesCount } = useVehicleFavorites();
+  const navigate = useNavigate();
+  const { favorites } = useVehicleFavorites();
+  const { count: compareCount } = useVehicleComparison();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const isExplore =
+  const isExplorer =
     location.pathname === "/auto" ||
     location.pathname.startsWith("/auto/catalog") ||
     location.pathname.startsWith("/auto/vehicules");
+  const isArgus =
+    location.pathname.startsWith("/auto/estimation") ||
+    location.pathname.startsWith("/auto/argus");
   const isParts =
     location.pathname.startsWith("/auto/pieces") ||
     location.pathname.startsWith("/auto/parts");
-  const isDashboard =
+  const isCompare =
+    location.pathname.startsWith("/auto/comparer") ||
+    location.pathname.startsWith("/auto/compare");
+  const isGarage =
     location.pathname.startsWith("/auto/dashboard") ||
     location.pathname.startsWith("/auto/mon-garage") ||
-    location.pathname.startsWith("/dashboard/seller/auto");
+    location.pathname.startsWith("/auto/profile");
 
-  const openBrandPicker = () => {
-    window.dispatchEvent(new CustomEvent("olmart:open-auto-brand-picker"));
-  };
+  const navLinkClass = (active: boolean) =>
+    `relative px-3 py-2 text-[13px] font-bold tracking-tight transition-colors whitespace-nowrap ${
+      active
+        ? "text-[#111317] after:content-[''] after:absolute after:left-3 after:right-3 after:bottom-0 after:h-[2px] after:bg-[#C81E2B]"
+        : "text-[#5B6270] hover:text-[#111317]"
+    }`;
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 gap-3">
-            {/* Left: App Icon Squircle + Identity */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <Link
-                to="/auto"
-                className="flex items-center gap-2.5 group active:scale-[0.98] transition-transform"
-              >
-                <div className="w-9 h-9 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-xs relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/80 via-blue-600/20 to-transparent" />
-                  <CarFront className="w-4 h-4 text-white relative z-10" />
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900 select-none">
-                    Olma
-                  </span>
-                  <span className="text-xs font-extrabold tracking-tight text-blue-600">
-                    Auto
-                  </span>
-                </div>
-              </Link>
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E2E5EB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Zone 1: Brand Identity */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="lg:hidden w-10 h-10 -ml-1.5 rounded-xl flex items-center justify-center text-[#111317] hover:bg-[#F6F7F9] transition-colors cursor-pointer bg-transparent border-none"
+              aria-label="Ouvrir le menu Olma Auto"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setIsSwitcherOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-xs font-bold bg-slate-100/90 text-slate-700 hover:text-slate-950 hover:bg-slate-200/70 transition-all active:scale-95 cursor-pointer border-none"
-                title="Applications Olmart"
-              >
-                <LayoutGrid className="w-3.5 h-3.5 text-blue-600" />
-                <span>Apps</span>
-              </button>
-            </div>
+            <Link to="/auto" className="flex items-center gap-2.5 group shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#111317] flex items-center justify-center relative overflow-hidden">
+                <Car className="w-4.5 h-4.5 text-white" />
+                <span className="absolute bottom-0 inset-x-0 h-[3px] bg-[#C81E2B]" />
+              </div>
+              <div className="flex flex-col leading-none">
+                <span className="text-[17px] font-black tracking-tight text-[#111317]">
+                  OLMA<span className="text-[#C81E2B]">AUTO</span>
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6270] hidden sm:block mt-0.5">
+                  Showroom Algérie
+                </span>
+              </div>
+            </Link>
+          </div>
 
-            {/* Center: App Segmented Navigation Rail (Desktop) */}
-            <nav className="hidden lg:flex items-center p-1 bg-slate-100/90 rounded-2xl border border-slate-200/60">
-              <Link
-                to="/auto"
-                className={`px-4 py-1.5 text-xs font-bold rounded-xl transition-all ${
-                  isExplore
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Explorer
-              </Link>
+          {/* Zone 2: Primary Navigation (<= 5 links) */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Navigation principale Olma Auto">
+            <Link to="/auto" className={navLinkClass(isExplorer)}>
+              Explorer
+            </Link>
+            <Link to="/auto/estimation" className={navLinkClass(isArgus)}>
+              Cote Argus
+            </Link>
+            <Link to="/auto/pieces" className={navLinkClass(isParts)}>
+              Pièces Auto
+            </Link>
+            <Link to="/auto/comparer" className={`${navLinkClass(isCompare)} inline-flex items-center gap-1.5`}>
+              <span>Comparateur</span>
+              {compareCount > 0 && (
+                <span className="text-[11px] font-black text-[#C81E2B] tabular-nums">
+                  ({compareCount})
+                </span>
+              )}
+            </Link>
+            <Link to="/auto/dashboard" className={navLinkClass(isGarage)}>
+              Mon Garage
+            </Link>
+          </nav>
 
-              <button
-                type="button"
-                onClick={openBrandPicker}
-                className="px-4 py-1.5 text-xs font-bold rounded-xl text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all cursor-pointer bg-transparent border-none flex items-center gap-1.5"
-              >
-                <Search className="w-3.5 h-3.5 text-blue-600" />
-                <span>Par Marque</span>
-              </button>
+          {/* Zone 3: Primary CTA & Compact Utility */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/auto/dashboard?tab=favorites"
+              className="relative w-10 h-10 rounded-xl flex items-center justify-center text-[#111317] hover:bg-[#F6F7F9] transition-colors"
+              aria-label="Mes véhicules favoris"
+              title="Mes favoris"
+            >
+              <Heart className="w-5 h-5" />
+              {favorites.length > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E2B] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+                  {favorites.length}
+                </span>
+              )}
+            </Link>
 
-              <Link
-                to="/auto/pieces"
-                className={`px-4 py-1.5 text-xs font-bold rounded-xl transition-all ${
-                  isParts
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Pièces Auto
-              </Link>
-
-              <Link
-                to="/auto/dashboard"
-                className={`px-4 py-1.5 text-xs font-bold rounded-xl transition-all ${
-                  isDashboard
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Dashboard
-              </Link>
-            </nav>
-
-            {/* Right: Tactile App Action Controls (44x44px hitboxes) */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={openBrandPicker}
-                className="sm:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-blue-50 text-blue-700 text-xs font-extrabold active:scale-95 transition-transform cursor-pointer border border-blue-200/60"
-                aria-label="Rechercher par marque"
-              >
-                <CarFront className="w-3.5 h-3.5 text-blue-600" />
-                <span>Marques</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate("/auto/dashboard?tab=favorites")}
-                aria-label="Mes véhicules favoris"
-                className="relative w-10 h-10 rounded-xl bg-slate-100/90 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center transition-all active:scale-95 cursor-pointer border-none"
-                title="Mes favoris"
-              >
-                <Heart className="w-4 h-4" />
-                {favoritesCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
-                    {favoritesCount}
-                  </span>
-                )}
-              </button>
-
-              <Link
-                to="/auto/deposer"
-                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white transition-all active:scale-95 whitespace-nowrap shadow-xs shadow-blue-600/20"
-              >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>Ajouter un véhicule</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => navigate("/auto/dashboard")}
-                aria-label="Mon Dashboard Auto"
-                className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100/90 hover:bg-slate-200/70 text-slate-700 transition-all active:scale-95 cursor-pointer border-none"
-                title="Mon Dashboard Utilisateur"
-              >
-                <User className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsDrawerOpen(true)}
-                aria-label="Ouvrir le menu latéral"
-                className="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer border-none"
-                title="Menu latéral"
-              >
-                <Menu className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/auto/deposer")}
+              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs sm:text-[13px] font-extrabold tracking-tight transition-colors cursor-pointer border-none"
+            >
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Vendre un véhicule</span>
+              <span className="sm:hidden">Vendre</span>
+            </button>
           </div>
         </div>
       </header>
 
       <OlmaAutoDrawerMenu
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        onOpenSwitcher={() => setIsSwitcherOpen(true)}
-        onOpenBrandPicker={openBrandPicker}
-      />
-
-      <AutoBrandPickerModal />
-
-      <SuperAppSwitcherModal
-        isOpen={isSwitcherOpen}
-        onClose={() => setIsSwitcherOpen(false)}
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        favoritesCount={favorites.length}
       />
     </>
   );
 };
+
+export default OlmaAutoNavbar;

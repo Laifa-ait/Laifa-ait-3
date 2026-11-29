@@ -7,6 +7,7 @@ import {
 } from "../../middlewares/auth";
 import { safeLogger } from "../../utils/logger";
 import { ArtisanStatus } from "../../types/artisan";
+import { isValidArtisanDocId, isValidArtisanStatus } from "./artisanValidation";
 
 export const artisanAdminRouter = Router();
 
@@ -53,16 +54,19 @@ const handleUpdateStatus = async (req: AuthenticatedRequest, res: Response) => {
     const adminUid = req.user?.uid || "admin";
     const adminEmail = req.user?.email || "admin@olmart.dz";
 
-    if (!id || !status) {
-      return res.status(400).json({ error: "Les paramètres id et status sont obligatoires" });
+    if (!isValidArtisanDocId(id)) {
+      return res.status(400).json({ error: "Identifiant d'artisan invalide" });
+    }
+    if (!isValidArtisanStatus(status)) {
+      return res.status(400).json({ error: "Statut d'artisan invalide" });
     }
 
     await ArtisanServiceLayer.updateArtisanStatus(
       id,
-      status as ArtisanStatus,
+      status,
       adminUid,
       adminEmail,
-      reason
+      typeof reason === "string" ? reason.trim().slice(0, 500) : undefined
     );
 
     return res.json({
@@ -126,6 +130,9 @@ artisanAdminRouter.delete(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { id } = req.params;
+      if (!isValidArtisanDocId(id)) {
+        return res.status(400).json({ error: "Identifiant de métier invalide" });
+      }
       await ArtisanServiceLayer.deleteTrade(id);
       return res.json({ success: true, message: "Catégorie supprimée" });
     } catch (error) {

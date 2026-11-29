@@ -4,6 +4,7 @@ import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../
 import { clearProductCatalogCache } from "../../product/controllers/productCatalog.controller";
 import { clearProductStoreCache } from "../../product/controllers/productStore.controller";
 import { clearProductSearchCache } from "../../../services/ProductSearchService";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -50,8 +51,8 @@ router.post("/api/v1/seller/products/:id/duplicate", authenticateToken, authoriz
     clearProductSearchCache();
     return res.json({ id: docRef.id, success: true });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProductLifecycle] ❌ Erreur duplication produit", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 
@@ -90,8 +91,8 @@ router.post("/api/v1/seller/products/:id/request-deletion", authenticateToken, a
 
     return res.json({ success: true });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerProductLifecycle] ❌ Erreur demande suppression produit", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

@@ -1,12 +1,16 @@
 import React from "react";
-import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { Link } from "react-router-dom";
+import { RotateCcw, Search, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ArtisanOffer } from "../../../types/artisanOffers";
 import { ArtisanInFeedBannerAd } from "../../../types/artisanAds";
 import { ArtisanOfferCard } from "./ArtisanOfferCard";
 import { ArtisanNativeBannerAd } from "../ads/ArtisanNativeBannerAd";
+import { ARTISAN_UI } from "../design/artisanTheme";
 
 interface ArtisanOffersCatalogSectionProps {
   loading: boolean;
+  isUpdating?: boolean;
   error?: string | null;
   offers: ArtisanOffer[];
   wilaya?: string;
@@ -15,95 +19,91 @@ interface ArtisanOffersCatalogSectionProps {
   nativeBanner: ArtisanInFeedBannerAd | null;
   onResetFilters: () => void;
   onRetry?: () => void;
+  hideHeader?: boolean;
 }
 
 export const ArtisanOffersCatalogSection: React.FC<ArtisanOffersCatalogSectionProps> = ({
-  loading,
-  error,
-  offers,
-  wilaya,
-  activeTradeName,
-  boostedArtisanIds,
-  nativeBanner,
-  onResetFilters,
-  onRetry,
+  loading, isUpdating = false, error, offers, wilaya, activeTradeName,
+  boostedArtisanIds, nativeBanner, onResetFilters, onRetry, hideHeader = false,
 }) => {
+  const { t } = useTranslation();
   const headingTitle = activeTradeName
-    ? `Offres — ${activeTradeName}${wilaya ? ` à ${wilaya}` : ""}`
+    ? `${activeTradeName}${wilaya ? ` · ${wilaya}` : ""}`
     : wilaya
-    ? `Offres de travaux à ${wilaya}`
-    : "Catalogue des offres de travaux";
+    ? `${t("oa.home.services_in", "Prestations ·")} ${wilaya}`
+    : t("oa.home.services_available", "Prestations disponibles");
+
+  const countText =
+    offers.length === 1
+      ? `1 ${t("oa.home.service_one", "prestation")}`
+      : `${offers.length} ${t("oa.home.service_other", "prestations")}`;
 
   return (
-    <section aria-label="Catalogue des offres de travaux" className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
-            {headingTitle}
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-            {loading
-              ? "Recherche des offres disponibles..."
-              : `${offers.length} offre${offers.length > 1 ? "s" : ""} publiée${offers.length > 1 ? "s" : ""} · Devis gratuit & messagerie intégrée`}
-          </p>
+    <section aria-label={t("oa.catalog.eyebrow", "Catalogue des prestations")} className="space-y-5">
+      {!hideHeader && (
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className={ARTISAN_UI.sectionHeading}>{headingTitle}</h2>
+          <span className="text-xs text-[var(--oa-ink-muted)] tabular-nums">
+            {loading ? t("oa.catalog.loading", "Chargement...") : countText}
+          </span>
         </div>
-      </div>
+      )}
 
       {error ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-slate-900">{error}</p>
+        <div className={`${ARTISAN_UI.subtlePanel} p-8 text-center space-y-3`}>
+          <p className="text-sm font-semibold text-[var(--oa-ink)]">{error}</p>
           {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="px-4 py-2 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
+            <button type="button" onClick={onRetry} className={`${ARTISAN_UI.primaryBtn} h-10 px-5 text-xs`}>
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Réessayer</span>
+              <span>{t("oa.catalog.retry", "Réessayer")}</span>
             </button>
           )}
         </div>
       ) : loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div
-              key={n}
-              className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse"
-            >
-              <div className="aspect-[16/10] bg-slate-100" />
-              <div className="p-4 space-y-3">
-                <div className="h-4 w-3/4 bg-slate-100 rounded" />
-                <div className="h-3 w-1/2 bg-slate-100 rounded" />
-                <div className="h-8 w-full bg-slate-100 rounded mt-3" />
+            <div key={n} className="bg-[var(--oa-surface)] rounded-xl border border-[var(--oa-border)] overflow-hidden animate-pulse">
+              <div className="aspect-[4/3] bg-[var(--oa-surface-subtle)]" />
+              <div className="p-5 space-y-3">
+                <div className="h-3 w-1/3 bg-[var(--oa-surface-subtle)] rounded" />
+                <div className="h-4 w-4/5 bg-[var(--oa-surface-subtle)] rounded" />
+                <div className="h-3 w-1/2 bg-[var(--oa-surface-subtle)] rounded" />
               </div>
             </div>
           ))}
         </div>
       ) : offers.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-            <Search className="w-5 h-5" />
+        <div className={`${ARTISAN_UI.subtlePanel} py-12 px-6 text-center space-y-4`}>
+          <div className="w-11 h-11 rounded-lg bg-[var(--oa-surface-subtle)] text-[var(--oa-ink)] flex items-center justify-center mx-auto">
+            <Search className="w-4.5 h-4.5 stroke-[1.7]" />
           </div>
-          <div className="space-y-1">
-            <h2 className="text-sm font-bold text-[#0F172A]">
-              Aucune offre de travaux ne correspond à vos critères
-            </h2>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Essayez d&apos;élargir votre recherche à toute la wilaya ou de réinitialiser les filtres pour découvrir les prestations disponibles.
+
+          <div className="space-y-1.5">
+            <h3 className="font-display text-lg font-semibold text-[var(--oa-ink)]">
+              {t("oa.catalog.empty_title", "Aucune prestation ne correspond à ces critères")}
+            </h3>
+            <p className="text-xs sm:text-[13.5px] text-[var(--oa-ink-muted)] max-w-md mx-auto leading-relaxed">
+              {t(
+                "oa.catalog.empty_desc",
+                "Élargissez la wilaya ou le métier, ou publiez votre besoin pour que les artisans vous contactent."
+              )}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="px-4 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-950 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Réinitialiser les filtres</span>
-          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button type="button" onClick={onResetFilters} className={`${ARTISAN_UI.secondaryBtn} h-10 px-4 text-xs`}>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{t("oa.catalog.reset_filters", "Réinitialiser les filtres")}</span>
+            </button>
+            <Link to="/artisans/annonces" className={`${ARTISAN_UI.primaryBtn} h-10 px-4 text-xs`}>
+              <span>{t("oa.search.post_need_btn", "Publier un besoin travaux")}</span>
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
         </div>
       ) : (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className={`space-y-6 transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {offers.slice(0, 3).map((offer) => (
               <ArtisanOfferCard
                 key={offer.id}
@@ -116,7 +116,7 @@ export const ArtisanOffersCatalogSection: React.FC<ArtisanOffersCatalogSectionPr
           {nativeBanner && <ArtisanNativeBannerAd banner={nativeBanner} />}
 
           {offers.length > 3 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {offers.slice(3).map((offer) => (
                 <ArtisanOfferCard
                   key={offer.id}

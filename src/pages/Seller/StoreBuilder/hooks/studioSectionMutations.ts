@@ -200,3 +200,21 @@ export function buildSectionMutationHandlers(params: {
 
   return { addSection, updateSection, reorderSections, deleteSection, toggleVisibility, duplicateSection, replaceSections };
 }
+
+export type SectionMutationParams = Parameters<typeof buildSectionMutationHandlers>[0];
+export type SectionMutationHandlers = ReturnType<typeof buildSectionMutationHandlers>;
+
+export function createStableSectionMutationHandlers(
+  ctxRef: { current: SectionMutationParams }
+): SectionMutationHandlers {
+  const get = () => buildSectionMutationHandlers(ctxRef.current);
+  return {
+    addSection: (...args) => get().addSection(...args),
+    updateSection: (...args) => get().updateSection(...args),
+    reorderSections: (...args) => get().reorderSections(...args),
+    deleteSection: (...args) => get().deleteSection(...args),
+    toggleVisibility: (...args) => get().toggleVisibility(...args),
+    duplicateSection: (...args) => get().duplicateSection(...args),
+    replaceSections: (...args) => get().replaceSections(...args),
+  };
+}

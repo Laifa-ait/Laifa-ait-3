@@ -39,7 +39,7 @@ export const SearchProductCard: React.FC<SearchProductCardProps> = ({
           part.toLowerCase() === safeQ.toLowerCase() ? (
             <mark
               key={i}
-              className="text-[#42164B] bg-[#E0B4B2]/45 font-black px-0.5 rounded"
+              className="text-[#9F1239] bg-[#FFF1F2] font-bold px-0.5 rounded"
             >
               {part}
             </mark>
@@ -59,85 +59,82 @@ export const SearchProductCard: React.FC<SearchProductCardProps> = ({
     <button
       type="button"
       onClick={() => onSelect(product.id, name)}
-      className="w-full text-left p-2.5 sm:p-3 hover:bg-[#FAF7F6] border border-[#EFE6E6] hover:border-[#E0B4B2] flex items-center gap-3 group transition-all duration-200 rounded-2xl outline-none bg-white cursor-pointer shadow-2xs hover:shadow-md relative overflow-hidden"
+      className="w-full text-start p-2.5 sm:p-3 hover:bg-[#FAF9F7] border border-[#E5E2DC] hover:border-[#CFCAC0] flex items-center gap-3 group transition-colors duration-200 rounded-2xl outline-none bg-white cursor-pointer relative overflow-hidden"
     >
-      {/* Product Image */}
-      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#FAF7F6] overflow-hidden shrink-0 border border-[#EFE6E6] relative">
+      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#F7F6F4] overflow-hidden shrink-0 border border-[#E5E2DC] relative">
         <img
           loading="lazy"
           src={getOptimizedImageUrl(product.image, 300)}
           alt={name}
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         {discountPercent > 0 && (
-          <span className="absolute top-1 left-1 bg-[#A54055] text-white text-[9.5px] font-mono tabular-nums font-black px-1.5 py-0.5 rounded-md shadow-xs">
+          <span className="absolute top-1 start-1 bg-[#9F1239] text-white text-[9.5px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-md shadow-xs">
             -{discountPercent}%
           </span>
         )}
         {isOutOfStock && (
-          <span className="absolute inset-0 bg-[#1A1836]/75 text-white text-[10px] font-bold flex items-center justify-center text-center p-1">
+          <span className="absolute inset-0 bg-[#141414]/75 text-white text-[10px] font-bold flex items-center justify-center text-center p-1">
             {t("out_of_stock", "Épuisé")}
           </span>
         )}
       </div>
 
-      {/* Product Information */}
-      <div className="flex flex-col text-left overflow-hidden min-w-0 flex-1 py-0.5">
-        <div className="flex items-center gap-1.5 text-[10.5px] text-[#6E5A6F] font-bold">
-          <span className="uppercase tracking-wider text-[#622347] font-extrabold truncate max-w-[140px]">
+      <div className="flex flex-col text-start overflow-hidden min-w-0 flex-1 py-0.5">
+        <div className="flex items-center gap-1.5 text-[10.5px] text-[#78716C] font-semibold">
+          <span className="uppercase tracking-wider text-[#57534E] font-bold truncate max-w-[140px]">
             {t(product.category, product.category)}
           </span>
           {product.wilaya && (
-            <span className="flex items-center gap-0.5 text-[#6E5A6F] shrink-0">
-              <MapPin className="w-3 h-3 text-[#9B879C]" />
+            <span className="flex items-center gap-0.5 text-[#78716C] shrink-0">
+              <MapPin className="w-3 h-3 text-[#A8A29E]" />
               <span>W.{product.wilaya}</span>
             </span>
           )}
         </div>
 
-        <h4 className="font-extrabold text-[13px] sm:text-[14px] text-[#1A1836] group-hover:text-[#622347] transition-colors line-clamp-1 sm:line-clamp-2 leading-snug mt-0.5">
+        <h4 className="font-bold text-[13px] sm:text-[14px] text-[#141414] group-hover:text-[#9F1239] transition-colors line-clamp-1 sm:line-clamp-2 leading-snug mt-0.5">
           {highlightMatch(name, query)}
         </h4>
 
-        {/* Pricing & Badges */}
         <div className="flex items-center gap-2 mt-1 flex-wrap">
-          <span className="text-sm sm:text-base font-extrabold text-[#1A1836] tracking-tight tabular-nums">
+          <span className="text-sm sm:text-base font-extrabold text-[#141414] tracking-tight tabular-nums">
             {formatPrice(price)}
           </span>
           {originalPrice && originalPrice > price && (
-            <span className="text-xs text-[#9B879C] line-through font-semibold tabular-nums">
+            <span className="text-xs text-[#78716C] line-through font-medium tabular-nums">
               {formatPrice(originalPrice)}
             </span>
           )}
           {product.rating ? (
-            <span className="flex items-center gap-0.5 text-[#1A1836] font-mono tabular-nums font-bold text-xs ms-auto">
-              <Star className="w-3 h-3 fill-[#E99856] text-[#E99856]" />
+            <span className="flex items-center gap-0.5 text-[#141414] font-mono tabular-nums font-bold text-xs ms-auto">
+              <Star className="w-3 h-3 fill-[#9F1239] text-[#9F1239]" />
               <span>{product.rating.toFixed(1)}</span>
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[10.5px] text-[#622347] font-bold ms-auto">
-              <CheckCircle2 className="w-3 h-3 text-[#A54055]" />
+            <span className="flex items-center gap-1 text-[10.5px] text-[#57534E] font-semibold ms-auto">
+              <CheckCircle2 className="w-3 h-3 text-[#9F1239]" />
               <span>{t("verified", "Vérifié")}</span>
             </span>
           )}
         </div>
 
-        {/* Delivery / Stock pill */}
-        <div className="flex items-center gap-2 mt-1 text-[10.5px] text-[#6E5A6F]">
-          <span className="flex items-center gap-1 text-[#42164B] font-semibold">
-            <Truck className="w-3 h-3 text-[#E99856]" />
+        <div className="flex items-center gap-2 mt-1 text-[10.5px] text-[#78716C]">
+          <span className="flex items-center gap-1 text-[#57534E] font-medium">
+            <Truck className="w-3 h-3 text-[#9F1239]" />
             <span>Livraison 69 wilayas</span>
           </span>
           {isLowStock && (
-            <span className="text-[#A54055] font-bold bg-[#FAF2F2] px-1.5 py-0.2 rounded">
-              Plus que {product.stock}
+            <span className="text-[#9F1239] font-bold">
+              · Plus que {product.stock}
             </span>
           )}
         </div>
       </div>
 
-      <div className="shrink-0 p-1.5 rounded-full bg-[#FAF7F6] group-hover:bg-gradient-to-r group-hover:from-[#622347] group-hover:to-[#A54055] text-[#622347] group-hover:text-white transition-all">
-        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+      <div className="shrink-0 p-1.5 rounded-full bg-[#F7F6F4] group-hover:bg-[#9F1239] text-[#141414] group-hover:text-white transition-colors">
+        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
       </div>
     </button>
   );

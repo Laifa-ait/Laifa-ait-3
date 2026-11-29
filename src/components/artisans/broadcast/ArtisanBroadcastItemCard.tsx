@@ -1,113 +1,100 @@
-import React from 'react';
+import React from "react";
+import { useTranslation } from "react-i18next";
+import { MapPin, Phone, MessageCircle, Calendar, User } from "lucide-react";
+import { ArtisanJobBroadcast } from "../../../types/artisan";
+import { ARTISAN_UI } from "../design/artisanTheme";
 import {
-  MapPin,
-  Phone,
-  MessageCircle,
-  Calendar,
-  DollarSign,
-  User,
-} from 'lucide-react';
-import { ArtisanJobBroadcast } from '../../../types/artisan';
+  formatArtisanAmount,
+  formatArtisanDate,
+  localizeTradeName,
+} from "../../../utils/artisanI18n";
 
 interface ArtisanBroadcastItemCardProps {
   broadcast: ArtisanJobBroadcast;
   isRegisteredTrade?: boolean;
-  onStatusChange?: (id: string, newStatus: ArtisanJobBroadcast['status']) => void;
+  onStatusChange?: (id: string, newStatus: ArtisanJobBroadcast["status"]) => void;
 }
 
 export const ArtisanBroadcastItemCard: React.FC<ArtisanBroadcastItemCardProps> = ({
   broadcast,
   isRegisteredTrade,
-  onStatusChange: _onStatusChange,
 }) => {
-  const rawPhone = (broadcast.clientPhone || '').trim();
-  const cleanPhone = rawPhone.replace(/\D/g, '');
-  const waPhone = cleanPhone.startsWith('0') ? `213${cleanPhone.slice(1)}` : cleanPhone;
+  const { t, i18n } = useTranslation();
+  const rawPhone = (broadcast.clientPhone || "").trim();
+  const cleanPhone = rawPhone.replace(/\D/g, "");
+  const waPhone = cleanPhone.startsWith("0") ? `213${cleanPhone.slice(1)}` : cleanPhone;
 
-  const getUrgencyConfig = (urgency: string) => {
-    switch (urgency) {
-      case 'urgent':
-        return {
-          label: '🔴 Urgent (24h)',
-          badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
-        };
-      case 'flexible':
-        return {
-          label: '🟢 Flexible',
-          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        };
-      default:
-        return {
-          label: '🟡 Standard (48h)',
-          badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
-        };
-    }
-  };
+  const urgencyConfig =
+    broadcast.urgency === "urgent"
+      ? { label: t("oa.broadcasts.urgency_urgent"), cls: "text-rose-700" }
+      : broadcast.urgency === "flexible"
+      ? { label: t("oa.broadcasts.urgency_flexible"), cls: "text-[var(--oa-ink-muted)]" }
+      : { label: t("oa.broadcasts.urgency_standard"), cls: "text-[var(--oa-accent)]" };
 
-  const urgencyConfig = getUrgencyConfig(broadcast.urgency);
+  const tradeLabel = localizeTradeName(broadcast.tradeId, broadcast.tradeName, i18n.language);
 
   return (
-    <div className={`p-4 sm:p-5 rounded-3xl bg-white border transition-all duration-300 shadow-2xs hover:shadow-lg space-y-3.5 ${
-      isRegisteredTrade ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200/90'
-    }`}>
-      {/* Top Meta Line */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-        <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-900 text-white">
-            {broadcast.tradeName}
-          </span>
+    <div
+      className={`p-5 rounded-xl bg-[var(--oa-surface)] border transition-all duration-200 shadow-[var(--oa-shadow-card)] space-y-3.5 ${
+        isRegisteredTrade ? "border-[var(--oa-accent)]/45" : "border-[var(--oa-border)]"
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--oa-border)] pb-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-[var(--oa-ink)]">{tradeLabel}</span>
           {isRegisteredTrade && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950">
-              Votre Métier
+            <span className="text-[11px] font-semibold text-[var(--oa-accent)]">
+              · {t("oa.broadcasts.your_trade")}
             </span>
           )}
-          <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${urgencyConfig.badgeClass}`}>
-            {urgencyConfig.label}
+          <span className={`text-[11px] font-semibold ${urgencyConfig.cls}`}>
+            · {urgencyConfig.label}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+        <div className="flex items-center gap-1 text-[11px] text-[var(--oa-ink-muted)] tabular-nums">
           <Calendar className="w-3.5 h-3.5" />
-          <span>{new Date(broadcast.createdAt).toLocaleDateString('fr-DZ', { day: 'numeric', month: 'short' })}</span>
+          <span>
+            {formatArtisanDate(broadcast.createdAt, i18n.language, {
+              day: "numeric",
+              month: "short",
+            })}
+          </span>
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="space-y-1.5">
-        <h3 className="font-black text-slate-900 text-base sm:text-lg tracking-tight">
+        <h3 className="font-semibold text-[var(--oa-ink)] text-sm sm:text-[15px] tracking-tight leading-snug">
           {broadcast.title}
         </h3>
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+        <p className="text-xs sm:text-[13px] text-[var(--oa-ink-secondary)] leading-relaxed whitespace-pre-line">
           {broadcast.description}
         </p>
       </div>
 
-      {/* Location & Budget Row */}
-      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-600">
-        <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl font-medium">
-          <MapPin className="w-3.5 h-3.5 text-amber-600" />
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+        <div className="inline-flex items-center gap-1.5 text-[var(--oa-ink-secondary)] font-medium">
+          <MapPin className="w-3.5 h-3.5 text-[var(--oa-accent)] shrink-0" />
           <span>{broadcast.commune}, {broadcast.wilaya}</span>
         </div>
 
         {broadcast.estimatedBudget ? (
-          <div className="flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-xl font-black">
-            <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Budget indicatif : {broadcast.estimatedBudget.toLocaleString()} DZD</span>
-          </div>
+          <span className="font-semibold text-[var(--oa-ink)] tabular-nums">
+            {t("oa.broadcasts.budget")} : {formatArtisanAmount(broadcast.estimatedBudget, i18n.language)}
+          </span>
         ) : (
-          <span className="text-slate-400 italic text-[11px]">Tarif à convenir sur devis</span>
+          <span className="text-[var(--oa-ink-muted)] text-[11px]">{t("oa.broadcasts.on_quote")}</span>
         )}
       </div>
 
-      {/* Client Info & CTA Direct Contact */}
-      <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
-            <User className="w-4 h-4 text-slate-500" />
+      <div className="pt-3 border-t border-[var(--oa-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[var(--oa-accent-tint)] text-[var(--oa-accent)] flex items-center justify-center shrink-0">
+            <User className="w-4 h-4" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-900">{broadcast.clientName}</p>
-            <p className="text-[11px] text-slate-400">Client demandeur</p>
+            <p className="text-xs font-semibold text-[var(--oa-ink)]">{broadcast.clientName}</p>
+            <p className="text-[11px] text-[var(--oa-ink-muted)]">{t("oa.broadcasts.requesting_client")}</p>
           </div>
         </div>
 
@@ -115,10 +102,10 @@ export const ArtisanBroadcastItemCard: React.FC<ArtisanBroadcastItemCardProps> =
           <div className="flex items-center gap-2">
             <a
               href={`tel:${rawPhone}`}
-              className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-all"
+              className={`${ARTISAN_UI.primaryBtn} h-9 px-4 text-xs flex-1 sm:flex-none`}
             >
               <Phone className="w-3.5 h-3.5" />
-              <span>Appeler {rawPhone}</span>
+              <span>{t("oa.broadcasts.call")}</span>
             </a>
 
             {waPhone && (
@@ -126,15 +113,18 @@ export const ArtisanBroadcastItemCard: React.FC<ArtisanBroadcastItemCardProps> =
                 href={`https://wa.me/${waPhone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xs transition-colors flex items-center justify-center"
-                title="Contacter sur WhatsApp"
+                className={`${ARTISAN_UI.secondaryBtn} w-9 h-9 px-0 shrink-0`}
+                title={t("oa.broadcasts.whatsapp_aria")}
+                aria-label={t("oa.broadcasts.whatsapp_aria")}
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 text-[var(--oa-accent)]" />
               </a>
             )}
           </div>
         ) : (
-          <span className="text-[11px] font-medium text-slate-400">Coordonnées sur demande</span>
+          <span className="text-[11px] font-medium text-[var(--oa-ink-muted)]">
+            {t("oa.broadcasts.contact_on_request")}
+          </span>
         )}
       </div>
     </div>

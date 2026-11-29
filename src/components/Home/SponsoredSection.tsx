@@ -5,12 +5,16 @@ import { SponsoredProductCard } from "../Sponsorship/SponsoredProductCard";
 import { fetchWithClientCache, getCachedClientData } from "../../utils/clientReadCache";
 
 const SPONSORED_HOME_CACHE_KEY = "home:sponsored:v1";
-const SPONSORED_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes anti-F5 shield
+const SPONSORED_CACHE_TTL_MS = 5 * 60 * 1000;
 
 export const SponsoredSection: React.FC = () => {
   const { t } = useTranslation();
-  const cachedSponsored = getCachedClientData<PublicSponsoredProductDTO[]>(SPONSORED_HOME_CACHE_KEY);
-  const [sponsoredItems, setSponsoredItems] = useState<PublicSponsoredProductDTO[]>(cachedSponsored || []);
+  const cachedSponsored = getCachedClientData<PublicSponsoredProductDTO[]>(
+    SPONSORED_HOME_CACHE_KEY
+  );
+  const [sponsoredItems, setSponsoredItems] = useState<PublicSponsoredProductDTO[]>(
+    cachedSponsored || []
+  );
   const [loading, setLoading] = useState(cachedSponsored === null);
 
   useEffect(() => {
@@ -35,7 +39,7 @@ export const SponsoredSection: React.FC = () => {
           setSponsoredItems(items);
         }
       } catch {
-        // Silently fail - zero disruptive UI on network errors
+        // Silently fail
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -58,9 +62,7 @@ export const SponsoredSection: React.FC = () => {
         placement: item.placement,
         productId: item.product.id,
       }),
-    }).catch(() => {
-      // ignore tracking failure
-    });
+    }).catch(() => {});
   };
 
   const handleClick = (item: PublicSponsoredProductDTO) => {
@@ -73,27 +75,24 @@ export const SponsoredSection: React.FC = () => {
         placement: item.placement,
         productId: item.product.id,
       }),
-    }).catch(() => {
-      // ignore
-    });
+    }).catch(() => {});
   };
 
-  // If loading or zero items, render strictly null
   if (loading || sponsoredItems.length === 0) {
     return null;
   }
 
   return (
-    <section className="py-10 bg-[#EFF3F1]/75 border-y border-[#E3E9E5] my-8">
+    <section className="py-10 bg-[#F1EFEA]/80 border-y border-[#E5E2DC] my-8">
       <div className="max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 pb-3.5 border-b border-[#D4DFD9]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 pb-3.5 border-b border-[#E5E2DC]">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#0D5C4B]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#9F1239]">
               <span>{t("home.sponsored.badge")}</span>
-              <span aria-hidden="true" className="text-[#839497]">·</span>
-              <span className="text-[#5F7073] font-medium">{t("home.sponsored.subtitle")}</span>
+              <span aria-hidden="true" className="text-[#A8A29E]">·</span>
+              <span className="text-[#57534E] font-medium">{t("home.sponsored.subtitle")}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[#0F1B1D] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-display font-bold text-[#141414] tracking-tight">
               {t("home.sponsored.title")}
             </h2>
           </div>

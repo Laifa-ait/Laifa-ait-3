@@ -17,9 +17,9 @@ interface SectionTrustAndContactProps {
 export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
   section, theme, isEditable, onSelect,
 }) => {
-  const selectSection = useStudioStore((s) => s.selectSection);
-  const selectedSectionId = useStudioStore((s) => s.selectedSectionId);
-  const selectedSubElement = useStudioStore((s) => s.selectedSubElement);
+  const activeSubElement = useStudioStore((s) =>
+    isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
+  );
   const rawSettings = (section.settings || {}) as Record<string, unknown>;
   const primaryColor = section.styles?.headingColor || theme.primaryColor || "#0F172A";
   const textColor = section.styles?.textColor || theme.secondaryColor || "#0F172A";
@@ -27,13 +27,13 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
   const surfaceBg = section.styles?.backgroundColor || theme.surfaceColor || "#FFFFFF";
   const radiusPx = theme.borderRadiusPx ?? 16;
 
-  const isSubSelected = (sub: SectionSubElement) => Boolean(isEditable && selectedSectionId === section.id && selectedSubElement === sub);
+  const isSubSelected = (sub: SectionSubElement) => Boolean(isEditable && activeSubElement === sub);
   const subRing = (sub: SectionSubElement) =>
-    isEditable ? `${isSubSelected(sub) ? "ring-2 ring-[var(--studio-focus,#2563EB)] rounded-lg" : "hover:ring-1 hover:ring-[var(--studio-focus,#2563EB)]/50 rounded-lg"} cursor-pointer transition-all` : "";
+    isEditable ? `${isSubSelected(sub) ? "ring-2 ring-[var(--studio-focus,#2563EB)] rounded-lg" : "hover:ring-1 hover:ring-[var(--studio-focus,#2563EB)]/50 rounded-lg"} cursor-pointer transition-shadow` : "";
   const handleSubClick = (e: React.MouseEvent, sub: SectionSubElement) => {
     if (!isEditable) return;
     e.stopPropagation();
-    selectSection(section.id, sub);
+    useStudioStore.getState().selectSection(section.id, sub);
     onSelect?.();
   };
 

@@ -129,11 +129,16 @@ export interface ArtisanQuoteRequest {
   address?: string;
   urgency: "urgent" | "standard" | "flexible";
   preferredDate?: string;
-  status: "pending" | "responded" | "accepted" | "declined" | "completed";
+  status: "pending" | "responded" | "accepted" | "declined" | "completed" | "cancelled";
   artisanResponse?: string;
+  declineReason?: string;
   proposedPriceDzd?: number;
   proposedDelay?: string;
   estimatedBudget?: number;
+  respondedAt?: string;
+  acceptedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
   createdAt: string;
   updatedAt: string;
 }

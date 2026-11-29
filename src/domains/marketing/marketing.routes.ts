@@ -170,7 +170,8 @@ router.post("/api/v1/checkout/validate-coupon", optionalAuthenticateToken, async
       eligibleSubtotal: validation.eligibleSubtotal,
     });
   } catch (error: unknown) {
-    return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+    safeLogger.error("[Marketing] ❌ Erreur validation coupon", { err: error });
+    return res.status(500).json({ error: "Erreur interne lors de la validation du coupon." });
   }
 });
 

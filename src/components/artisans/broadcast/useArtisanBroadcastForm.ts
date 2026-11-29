@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../context/AuthContext';
-import { BookingCategoryCard } from '../home/ArtisanCategoryBookingGrid';
+import { BookingCategoryCard } from '../data/artisanBookingCategories';
 import { getCommunesForWilaya } from '../../../data/artisanGeo';
 import { createArtisanJobBroadcast } from '../../../services/artisan.api';
 import { ArtisanJobBroadcast } from '../../../types/artisan';
+import { localizeArtisanError, localizeTradeName } from '../../../utils/artisanI18n';
 
 export interface UseArtisanBroadcastProps {
   category: BookingCategoryCard | null;
@@ -18,6 +20,7 @@ export function useArtisanBroadcastForm({
   onClose,
   onSuccess,
 }: UseArtisanBroadcastProps) {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
 
   const [selectedPreset, setSelectedPreset] = React.useState<string>('');
@@ -60,7 +63,10 @@ export function useArtisanBroadcastForm({
     setSelectedPreset(preset);
     setTitle(preset);
     if (!description) {
-      setDescription(`Besoin d'un artisan qualifié en ${category?.name || 'travaux'} pour : ${preset}.`);
+      const tradeLabel = category
+        ? localizeTradeName(category.id, category.name, i18n.language)
+        : t('oa.broadcasts.trade_fallback');
+      setDescription(t('oa.broadcasts.preset_desc_tpl', { trade: tradeLabel, preset }));
     }
   };
 
@@ -70,21 +76,21 @@ export function useArtisanBroadcastForm({
 
     if (!category) return;
     if (!title.trim()) {
-      setError('Veuillez préciser le titre ou choisir un besoin fréquent.');
+      setError(t('oa.broadcasts.err_title'));
       return;
     }
     if (!description.trim()) {
-      setError('Veuillez décrire brièvement les travaux à réaliser.');
+      setError(t('oa.broadcasts.err_desc'));
       return;
     }
     if (!clientName.trim() || !clientPhone.trim()) {
-      setError('Veuillez renseigner votre nom et votre numéro de téléphone.');
+      setError(t('oa.broadcasts.err_contact'));
       return;
     }
 
     const cleanPhone = clientPhone.replace(/\s+/g, '');
     if (!/^(0[567][0-9]{8}|\+213[567][0-9]{8})$/.test(cleanPhone)) {
-      setError('Numéro de téléphone algérien invalide. Ex: 0550123456');
+      setError(t('oa.broadcasts.err_phone'));
       return;
     }
 
@@ -106,13 +112,17 @@ export function useArtisanBroadcastForm({
       });
 
       if (!res.success || !res.data) {
-        throw new Error(res.error || 'Erreur lors de la publication');
+        throw new Error(localizeArtisanError(res.error, i18n.language) || t('oa.broadcasts.err_publish'));
       }
 
       setSubmittedBroadcast(res.data);
       if (onSuccess) onSuccess(res.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setError(
+        err instanceof Error
+          ? localizeArtisanError(err.message, i18n.language)
+          : t('oa.broadcasts.err_publish')
+      );
     } finally {
       setLoading(false);
     }

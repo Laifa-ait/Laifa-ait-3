@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { apiPut, apiPost } from "../../../../lib/api";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { apiGet, apiPut } from "../../../../lib/api";
 import { useAuth } from "../../../../context/AuthContext";
 import {
-  StoreConfig, StoreLayoutVersion,
+  StoreConfig, StoreLayoutVersion, StudioDataResponse,
   StoreHistoryEntry, MediaGalleryItem, CustomPageTheme,
 } from "../../../../domains/seller/customPage.types";
 import { Product } from "../../../../domains/product/product.types";
@@ -10,17 +10,17 @@ import { toast } from "react-hot-toast";
 import { useStudioSaveManager, SaveStatus } from "./useStudioSaveManager";
 import { writeLocalStudioThemeBackup } from "./studioBackupStorage";
 import { useStudioUndoRedo } from "./useStudioUndoRedo";
-import { buildSectionMutationHandlers } from "./studioSectionMutations";
+import { createStableSectionMutationHandlers, SectionMutationParams } from "./studioSectionMutations";
 import { useStudioMediaManager } from "./useStudioMediaManager";
 import { useStudioStore } from "../store/useStudioStore";
 import { CatalogLoadStatus, fetchSellerCatalogSafely, fetchStudioBundle } from "./studioCatalogLoader";
+import { useStudioPublishActions, RefreshStudioOptions } from "./useStudioPublishActions";
 
-export type { SaveStatus, CatalogLoadStatus };
+export type { SaveStatus, CatalogLoadStatus, RefreshStudioOptions };
 
 export function useSellerStudio() {
   const { currentUser } = useAuth();
   const [loading, setLoading] = useState<boolean>(true);
-  const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [storeConfig, setStoreConfig] = useState<StoreConfig | null>(null);
   const [draftLayout, setDraftLayout] = useState<StoreLayoutVersion | null>(null);
   const [publishedLayout, setPublishedLayout] = useState<StoreLayoutVersion | null>(null);
@@ -31,9 +31,6 @@ export function useSellerStudio() {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogTruncated, setCatalogTruncated] = useState<boolean>(false);
   const [selectedSectionId, setSelectedSectionIdState] = useState<string | null>(null);
-
-  const isPublishingRef = useRef<boolean>(false);
-  const isRollingBackRef = useRef<boolean>(false);
 
   const selectSectionInStore = useStudioStore((s) => s.selectSection);
   const setSelectedSectionId = useCallback(
@@ -81,52 +78,71 @@ export function useSellerStudio() {
     }
   }, []);
 
-  const refreshData = useCallback(async (discardLocalBackup = false, preserveUndoHistory = false) => {
-    if (!currentUser?.uid) { setLoading(false); return; }
-    try {
-      setLoading(true);
-      setCatalogStatus("loading");
-      setCatalogError(null);
-      const { studioRes, catalog } = await fetchStudioBundle();
-      if (studioRes?.data) {
-        const data = studioRes.data;
-        setStoreConfig(data.storeConfig);
-        setDraftLayout(data.draftLayout);
-        setPublishedLayout(data.publishedLayout);
-        setHistoryList(data.historyList || []);
-        setMediaGallery(data.mediaGallery || []);
-        syncServerDraftRevision(data.draftLayout?.draftRevision);
-
-        const loadedSections = data.draftLayout?.sections || [];
-        setSectionsDirectly(loadedSections, data.storeConfig?.theme, preserveUndoHistory);
-        if (discardLocalBackup) clearLocalBackup();
-        else checkRecoverableBackup(data.draftLayout?.updatedAt, loadedSections);
-        if (loadedSections.length > 0) {
-          setSelectedSectionIdState((prev) => {
-            if (!prev) { selectSectionInStore(loadedSections[0].id); return loadedSections[0].id; }
-            return prev;
-          });
+  const refreshData = useCallback(
+    async (
+      discardLocalBackup = false,
+      preserveUndoHistory = false,
+      options?: RefreshStudioOptions
+    ) => {
+      if (!currentUser?.uid) { setLoading(false); return; }
+      const silent = Boolean(options?.silent);
+      const skipCatalogReload = Boolean(options?.skipCatalogReload);
+      try {
+        if (!silent) setLoading(true);
+        if (!skipCatalogReload) {
+          setCatalogStatus("loading");
+          setCatalogError(null);
         }
+
+        const studioRes = skipCatalogReload
+          ? await apiGet<{ success: boolean; data: StudioDataResponse }>("/api/v1/seller/studio")
+          : null;
+        const bundle = skipCatalogReload ? null : await fetchStudioBundle();
+        const resolvedStudioRes = studioRes ?? bundle?.studioRes;
+
+        if (resolvedStudioRes?.data) {
+          const data = resolvedStudioRes.data;
+          setStoreConfig(data.storeConfig);
+          setDraftLayout(data.draftLayout);
+          setPublishedLayout(data.publishedLayout);
+          setHistoryList(data.historyList || []);
+          setMediaGallery(data.mediaGallery || []);
+          syncServerDraftRevision(data.draftLayout?.draftRevision);
+
+          const loadedSections = data.draftLayout?.sections || [];
+          setSectionsDirectly(loadedSections, data.storeConfig?.theme, preserveUndoHistory);
+          if (discardLocalBackup) clearLocalBackup();
+          else checkRecoverableBackup(data.draftLayout?.updatedAt, loadedSections);
+          if (loadedSections.length > 0) {
+            setSelectedSectionIdState((prev) => {
+              if (!prev) { selectSectionInStore(loadedSections[0].id); return loadedSections[0].id; }
+              return prev;
+            });
+          }
+        }
+        if (bundle) {
+          if (bundle.catalog.ok) {
+            setProducts(bundle.catalog.products);
+            setCatalogTruncated(bundle.catalog.truncated);
+            setCatalogStatus("loaded");
+          } else {
+            setProducts([]);
+            setCatalogTruncated(false);
+            setCatalogStatus("error");
+            setCatalogError(bundle.catalog.errorMessage);
+          }
+        }
+        setSaveStatus("idle");
+        setHasUnsavedChanges(false);
+      } catch {
+        toast.error("Impossible de charger votre studio boutique");
+        setSaveStatus("error");
+      } finally {
+        if (!silent) setLoading(false);
       }
-      if (catalog.ok) {
-        setProducts(catalog.products);
-        setCatalogTruncated(catalog.truncated);
-        setCatalogStatus("loaded");
-      } else {
-        setProducts([]);
-        setCatalogTruncated(false);
-        setCatalogStatus("error");
-        setCatalogError(catalog.errorMessage);
-      }
-      setSaveStatus("idle");
-      setHasUnsavedChanges(false);
-    } catch {
-      toast.error("Impossible de charger votre studio boutique");
-      setSaveStatus("error");
-    } finally {
-      setLoading(false);
-    }
-  }, [currentUser?.uid, setSectionsDirectly, selectSectionInStore, setSaveStatus, setHasUnsavedChanges, syncServerDraftRevision, clearLocalBackup, checkRecoverableBackup]);
+    },
+    [currentUser?.uid, setSectionsDirectly, selectSectionInStore, setSaveStatus, setHasUnsavedChanges, syncServerDraftRevision, clearLocalBackup, checkRecoverableBackup]
+  );
 
   useEffect(() => { void refreshData(); }, [refreshData]);
 
@@ -143,7 +159,7 @@ export function useSellerStudio() {
     toast.success("Sauvegarde locale ignorée");
   }, [clearLocalBackup]);
 
-  const saveStoreConfig = async (updatedConfig: Partial<StoreConfig>, options?: { skipUndoPush?: boolean }) => {
+  const saveStoreConfig = useCallback(async (updatedConfig: Partial<StoreConfig>, options?: { skipUndoPush?: boolean }) => {
     try {
       setSaveStatus("saving");
       if (updatedConfig.theme && !options?.skipUndoPush) pushState(sections, updatedConfig.theme);
@@ -157,84 +173,57 @@ export function useSellerStudio() {
       toast.error(err instanceof Error ? err.message : "Erreur de sauvegarde des paramètres");
       throw err;
     }
+  }, [backupKey, pushState, sections, setSaveStatus]);
+
+  const latestMutationCtxRef = useRef<SectionMutationParams>({
+    sections,
+    selectedSectionId,
+    setSelectedSectionId,
+    pushState,
+    activeSector: storeConfig?.theme?.sector,
+    storeWilaya: storeConfig?.wilaya,
+    products,
+  });
+  latestMutationCtxRef.current = {
+    sections,
+    selectedSectionId: useStudioStore.getState().selectedSectionId ?? selectedSectionId,
+    setSelectedSectionId,
+    pushState,
+    activeSector: storeConfig?.theme?.sector,
+    storeWilaya: storeConfig?.wilaya,
+    products,
   };
 
-  const sectionMutations = buildSectionMutationHandlers({
-    sections, selectedSectionId, setSelectedSectionId, pushState,
-    activeSector: storeConfig?.theme?.sector, storeWilaya: storeConfig?.wilaya, products,
-  });
+  // Stable callback identities across renders so React.memo on sections & panels remains effective
+  const sectionMutations = useMemo(() => createStableSectionMutationHandlers(latestMutationCtxRef), []);
 
   const mediaManager = useStudioMediaManager({
     userId: currentUser?.uid, mediaGallery, setMediaGallery, setStoreConfig,
   });
 
-  const publishStudio = async (changeSummary = "Mise à jour depuis le Studio"): Promise<boolean> => {
-    if (isPublishingRef.current) return false;
-    isPublishingRef.current = true;
-    try {
-      setIsPublishing(true);
-      const confirmedRevision = await saveDraft(sections);
-      if (confirmedRevision === null) return false;
-      setSaveStatus("saving");
-      const publishRes = await apiPost<{ success: boolean; data?: StoreLayoutVersion }>("/api/v1/seller/studio/layout/publish", {
-        changeSummary, expectedRevision: confirmedRevision,
-      });
-      if (publishRes && publishRes.success === false) throw new Error("La publication n'a pas été confirmée par le serveur.");
-      if (publishRes?.data) setPublishedLayout(publishRes.data);
-      setSaveStatus("saved");
-      setHasUnsavedChanges(false);
-      toast.success("Votre boutique est publiée en ligne !");
-      await refreshData(true, true);
-      return true;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Échec de la publication";
-      if (msg.includes("CONFLICT_NEWER_VERSION") || msg.includes("Conflit de version") || msg.includes("Conflit de révision")) setSaveStatus("conflict");
-      else setSaveStatus("error");
-      toast.error(msg);
-      return false;
-    } finally {
-      isPublishingRef.current = false;
-      setIsPublishing(false);
-    }
-  };
+  const { isPublishing, publishStudio, rollbackVersion } = useStudioPublishActions({
+    sectionsRef: latestMutationCtxRef,
+    saveDraft,
+    confirmedServerRevision,
+    syncServerDraftRevision,
+    setPublishedLayout,
+    setDraftLayout,
+    setSaveStatus,
+    setHasUnsavedChanges,
+    pushState,
+    currentTheme: storeConfig?.theme,
+    refreshData,
+  });
 
-  const rollbackVersion = async (versionNumber: number): Promise<boolean> => {
-    if (isRollingBackRef.current) return false;
-    isRollingBackRef.current = true;
-    try {
-      setSaveStatus("saving");
-      const res = await apiPost<{ success: boolean; data?: StoreLayoutVersion }>("/api/v1/seller/studio/layout/rollback", {
-        versionNumber,
-        ...(typeof confirmedServerRevision === "number" ? { expectedRevision: confirmedServerRevision } : {}),
-      });
-      if (res && res.success === false) throw new Error("La restauration n'a pas été confirmée par le serveur.");
-      if (typeof res?.data?.draftRevision === "number") syncServerDraftRevision(res.data.draftRevision);
-      if (Array.isArray(res?.data?.sections)) {
-        setDraftLayout(res.data);
-        pushState(res.data.sections, storeConfig?.theme, `Restauration v${versionNumber}`);
-      }
-      setSaveStatus("saved");
-      setHasUnsavedChanges(false);
-      toast.success(`Version v${versionNumber} restaurée !`);
-      await refreshData(true, true);
-      return true;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Échec de la restauration";
-      if (msg.includes("CONFLICT_NEWER_VERSION") || msg.includes("Conflit de version") || msg.includes("Conflit de révision")) setSaveStatus("conflict");
-      else setSaveStatus("error");
-      toast.error(msg);
-      return false;
-    } finally {
-      isRollingBackRef.current = false;
-    }
-  };
+  const saveDraftNow = useCallback(() => saveDraft(latestMutationCtxRef.current.sections), [saveDraft]);
+  const forceOverwriteDraft = useCallback(() => saveDraft(latestMutationCtxRef.current.sections, true), [saveDraft]);
 
   return {
     loading, saveStatus, isPublishing, hasUnsavedChanges, retryCount, lastSaveError, recoverableBackup,
     applyRecoveredBackup, dismissRecoveredBackup, storeConfig, draftLayout, publishedLayout,
     sections, historyList, mediaGallery, products, catalogStatus, catalogError, catalogTruncated, reloadCatalog,
     selectedSectionId, setSelectedSectionId, ...sectionMutations, saveStoreConfig,
-    saveDraftNow: () => saveDraft(sections), forceOverwriteDraft: () => saveDraft(sections, true),
+    saveDraftNow, forceOverwriteDraft,
     uploadMedia: mediaManager.uploadMedia, deleteMedia: mediaManager.deleteMedia,
     isMediaUploading: mediaManager.isUploading, mediaUploadProgress: mediaManager.uploadProgress,
     mediaUploadError: mediaManager.uploadError, publishStudio, rollbackVersion, refreshData,

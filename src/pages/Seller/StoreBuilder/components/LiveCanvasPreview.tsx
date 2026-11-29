@@ -20,6 +20,7 @@ const InteractiveCartSimulator = lazy(() => import("./preview/InteractiveCartSim
 import { useStudioStore } from "../store/useStudioStore";
 import { useCanvasPreviewEvents } from "../hooks/useCanvasPreviewEvents";
 import { CatalogLoadStatus } from "../hooks/studioCatalogLoader";
+import { DEFAULT_MODERN_THEME } from "../constants/studioThemeDefaults";
 
 interface LiveCanvasPreviewProps {
   sections: CustomPageSection[];
@@ -67,7 +68,6 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const selectSectionInStore = useStudioStore((s) => s.selectSection);
   const isInteractiveMode = useStudioStore((s) => s.isInteractiveMode);
   const setIsInteractiveMode = useStudioStore((s) => s.setIsInteractiveMode);
-
   const device: PreviewDevice = propViewport ?? storeViewport;
   const selectedSectionId = storeSelectedSectionId ?? propSelectedSectionId;
 
@@ -87,11 +87,15 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   useStoreFontLoader(theme, "studio-canvas");
 
   useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setIsFullscreen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen]);
+
+  useEffect(() => {
     if (!selectedSectionId || typeof document === "undefined") return;
-    const targetEl = document.getElementById(`studio-section-${selectedSectionId}`);
-    if (targetEl && typeof targetEl.scrollIntoView === "function") {
-      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    document.getElementById(`studio-section-${selectedSectionId}`)?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   }, [selectedSectionId, isMobileSplitCompact]);
 
   useEffect(() => {
@@ -131,7 +135,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
   const canvasStyle = useMemo(() => ({ isolation: "isolate" as const, ...buildStoreThemeCssVariables(theme, isDarkMode) }), [theme, isDarkMode]);
   const handleSelectSectionOnCanvas = React.useCallback((id: string) => { selectSectionInStore(id); onSelectSection(id); }, [selectSectionInStore, onSelectSection]);
-  const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : 24;
+  const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
   const isCollectionView = canvasViewMode === "category" || canvasViewMode === "collection" || (canvasViewMode === "custom-page" && activeCustomPage?.templateId === "collection");
   const displayedSections = canvasViewMode === "custom-page" && activeCustomPage?.sectionIds?.length ? sections.filter((s) => activeCustomPage.sectionIds?.includes(s.id)) : sections;
 
@@ -163,9 +167,12 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
       <div className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative flex flex-col items-center ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-4 pb-10 px-3 sm:px-6"}`}>
         <CanvasGridOverlay showGrid={showGrid} />
-        <div className="transition-transform duration-200 origin-top flex justify-center w-full" style={{ transform: `scale(${zoom})` }}>
+        <div
+          className={`transition-transform duration-200 origin-top flex justify-center w-full ${zoom !== 1 ? "will-change-transform" : ""}`}
+          style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
+        >
           <div
-            className={`olmart-store-canvas-scope @container/store @container transition-all duration-300 relative overflow-hidden bg-white ${getContainerWidthClass(device, orientation)}`}
+            className={`olmart-store-canvas-scope @container/store @container transition-[width,border-radius] duration-200 relative overflow-hidden bg-white ${getContainerWidthClass(device, orientation)}`}
             data-studio-preview-viewport={device} data-studio-interactive={isInteractiveMode ? "true" : undefined} style={canvasStyle}
           >
             <ArtisticAtmosphereLayer theme={theme} isDarkMode={isDarkMode} />

@@ -11,6 +11,7 @@ const Auth = lazyWithRetry(() => import("../pages/Public/Auth").then((m) => m.Au
 const Cart = lazyWithRetry(() => import("../pages/Public/Cart").then((m) => m.Cart), "Cart");
 const Checkout = lazyWithRetry(() => import("../pages/Public/Checkout").then((m) => m.Checkout), "Checkout");
 const PrivacyPolicy = lazyWithRetry(() => import("../pages/Public/PrivacyPolicy").then((m) => m.PrivacyPolicy), "PrivacyPolicy");
+const TermsOfService = lazyWithRetry(() => import("../pages/Public/TermsOfService").then((m) => m.TermsOfService), "TermsOfService");
 const RefundPolicy = lazyWithRetry(() => import("../pages/Public/RefundPolicy").then((m) => m.RefundPolicy), "RefundPolicy");
 const Support = lazyWithRetry(() => import("../pages/Public/Support").then((m) => m.Support), "Support");
 const MobileCategories = lazyWithRetry(() => import("../components/MobileCategories"), "MobileCategories");
@@ -62,7 +63,7 @@ export const renderPublicRoutes = () => (
     <Route path="/comparator" element={<Navigate to="/compare" replace />} />
     <Route path="/login" element={<Navigate to="/auth" replace />} />
     <Route path="/register" element={<Navigate to="/auth" replace />} />
-    <Route path="/terms-of-service" element={<PageWrapper><PrivacyPolicy /></PageWrapper>} />
+    <Route path="/terms-of-service" element={<PageWrapper><TermsOfService /></PageWrapper>} />
     <Route path="/terms" element={<Navigate to="/terms-of-service" replace />} />
     <Route path="/aide" element={<Navigate to="/support" replace />} />
     <Route path="/olma-immo" element={<Navigate to="/immo" replace />} />

@@ -1,216 +1,206 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Heart,
-  CarFront,
-  PlusCircle,
-  LogOut,
-  LogIn,
-  Search,
-} from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { autoClient } from "../../domains/auto/auto.client";
-import {
-  VehicleCatalogItemDto,
-  VehicleSellerPrivateDto,
-  VehicleListingStatus,
-} from "../../domains/auto/auto.types";
+import React, { useState, useEffect, useMemo } from "react";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { PlusCircle, Heart, Car, Gauge, ArrowRight, Eye, MapPin } from "lucide-react";
+import { OlmaAutoFooter } from "../../components/Auto/OlmaAutoFooter";
+import { VehicleCard } from "../../components/Auto/VehicleCard";
 import { useVehicleFavorites } from "../../hooks/useVehicleFavorites";
 import { useEphemeralAutoStudio } from "../../hooks/useEphemeralAutoStudio";
-import { AutoDashboardPanels } from "../../components/Auto/AutoDashboardPanels";
+import { autoClient } from "../../domains/auto/auto.client";
+import { VehicleSellerPrivateDto } from "../../domains/auto/auto.types";
+import { formatPriceMillions } from "../../domains/auto/auto.utils";
 
-export interface AutoUserDashboardPageProps {
-  defaultTab?: "favorites" | "garage" | "brands";
-}
-
-export const AutoUserDashboardPage: React.FC<AutoUserDashboardPageProps> = ({
-  defaultTab = "favorites",
-}) => {
-  const navigate = useNavigate();
+export const AutoUserDashboardPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { currentUser, userProfile, logout, openAuthModal } = useAuth();
-  const { favorites, isFavorite, toggleFavorite } = useVehicleFavorites();
+  const navigate = useNavigate();
+  const initialTab = searchParams.get("tab") === "favorites" ? "favorites" : "listings";
+  const [activeTab, setActiveTab] = useState<"listings" | "favorites">(initialTab);
+  const [sellerListings, setSellerListings] = useState<VehicleSellerPrivateDto[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const { favorites } = useVehicleFavorites();
   const { ephemeralVehicles, ephemeralSellerListings } = useEphemeralAutoStudio();
 
-  const tabParam = searchParams.get("tab") as "favorites" | "garage" | "brands" | null;
-  const activeTab = tabParam || defaultTab;
-
-  const setActiveTab = (tab: "favorites" | "garage" | "brands") => {
-    const next = new URLSearchParams(searchParams);
-    next.set("tab", tab);
-    setSearchParams(next);
-  };
-
-  const [publicVehicles, setPublicVehicles] = useState<VehicleCatalogItemDto[]>([]);
-  const [myListings, setMyListings] = useState<VehicleSellerPrivateDto[]>([]);
-  const [loadingGarage, setLoadingGarage] = useState(false);
-  const [garageError, setGarageError] = useState<string | null>(null);
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam === "favorites") setActiveTab("favorites");
+    else if (tabParam === "listings") setActiveTab("listings");
+  }, [searchParams]);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
     autoClient
-      .getPublicListings({ limit: 24 })
-      .then((res) => setPublicVehicles(res.items || []))
-      .catch(() => setPublicVehicles([]));
+      .getMyListings()
+      .then((res) => {
+        if (active) setSellerListings(res || []);
+      })
+      .catch(() => {
+        if (active) setSellerListings([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const loadMyListings = useCallback(async () => {
-    if (!currentUser) return;
-    setLoadingGarage(true);
-    setGarageError(null);
-    try {
-      const data = await autoClient.getMyListings();
-      setMyListings(data);
-    } catch (err) {
-      setGarageError(err instanceof Error ? err.message : "Erreur de chargement");
-    } finally {
-      setLoadingGarage(false);
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    if (activeTab === "garage") {
-      loadMyListings();
-    }
-  }, [activeTab, loadMyListings]);
-
-  const handleStatusChange = async (id: string, targetStatus: VehicleListingStatus) => {
-    if (id.startsWith("ephemeral-")) return;
-    try {
-      await autoClient.changeStatus(id, targetStatus);
-      await loadMyListings();
-    } catch (err) {
-      setGarageError(err instanceof Error ? err.message : "Erreur de changement de statut");
-    }
-  };
+  const displayedListings = sellerListings.length > 0 ? sellerListings : ephemeralSellerListings;
 
   const favoriteVehicles = useMemo(() => {
-    const all = [...publicVehicles, ...ephemeralVehicles];
-    return all.filter((v) => favorites.includes(v.id));
-  }, [publicVehicles, ephemeralVehicles, favorites]);
+    const idSet = new Set(favorites);
+    return ephemeralVehicles.filter((v) => idSet.has(v.id));
+  }, [favorites, ephemeralVehicles]);
 
-  const combinedGarageListings = useMemo(() => {
-    return [...myListings, ...ephemeralSellerListings];
-  }, [myListings, ephemeralSellerListings]);
-
-  const displayName =
-    (typeof userProfile?.displayName === "string" && userProfile.displayName) ||
-    currentUser?.displayName ||
-    currentUser?.email?.split("@")[0] ||
-    "Utilisateur Olma Auto";
+  const switchTab = (tab: "listings" | "favorites") => {
+    setActiveTab(tab);
+    setSearchParams({ tab });
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111317] flex flex-col">
+      {/* Header */}
+      <section className="bg-[#111317] text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#F87171]">
+              Espace Personnel Olma Auto
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+              Mon Garage &amp; Mes Favoris
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/auto/estimation"
+              className="h-10 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors border border-white/15"
+            >
+              <Gauge className="w-4 h-4 text-[#F87171]" />
+              <span>Cote Argus</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => navigate("/auto/deposer")}
+              className="h-10 px-4 rounded-xl bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer border-none"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Nouvelle annonce</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Segmented Tabs */}
+        <div className="inline-flex bg-white p-1.5 rounded-xl border border-[#E2E5EB]">
           <button
             type="button"
-            onClick={() => navigate("/auto")}
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-blue-600 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
+            onClick={() => switchTab("listings")}
+            className={`h-9 px-4 rounded-lg text-xs font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer border-none ${
+              activeTab === "listings"
+                ? "bg-[#111317] text-white"
+                : "bg-transparent text-[#5B6270] hover:text-[#111317]"
+            }`}
           >
-            <ArrowLeft className="w-4 h-4 text-blue-600" />
-            <span>Retour à la recherche de véhicules</span>
+            <Car className="w-4 h-4" />
+            <span>Mes annonces ({displayedListings.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTab("favorites")}
+            className={`h-9 px-4 rounded-lg text-xs font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer border-none ${
+              activeTab === "favorites"
+                ? "bg-[#111317] text-white"
+                : "bg-transparent text-[#5B6270] hover:text-[#111317]"
+            }`}
+          >
+            <Heart className="w-4 h-4" />
+            <span>Mes favoris ({favorites.length})</span>
           </button>
         </div>
 
-        {/* En-tête Utilisateur (Style Olma Immo) */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center font-extrabold text-xl uppercase shrink-0 shadow-xs">
-              {displayName.charAt(0)}
+        {/* Tab Content */}
+        {activeTab === "listings" ? (
+          loading && displayedListings.length === 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[1, 2].map((n) => (
+                <div key={n} className="h-32 bg-white rounded-2xl border border-[#E2E5EB] animate-pulse" />
+              ))}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                  {displayName}
-                </h1>
-                <span className="text-xs font-bold text-blue-600">· Dashboard Auto</span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {currentUser?.email || "Retrouvez vos véhicules favoris et gérez vos annonces auto simplement"}
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {displayedListings.map((item) => {
+                const pub = item.publicData;
+                const statusLabel =
+                  item.status === "active"
+                    ? "En ligne"
+                    : item.status === "pending_review"
+                    ? "En vérification"
+                    : item.status;
+
+                return (
+                  <Link
+                    key={item.id}
+                    to={`/auto/vehicules/${pub.id}`}
+                    className="bg-white rounded-2xl border border-[#E2E5EB] hover:border-[#111317]/40 p-4 flex items-center gap-4 transition-all hover:shadow-md"
+                  >
+                    <div className="w-28 h-20 rounded-xl overflow-hidden bg-[#111317] shrink-0">
+                      <img src={pub.primaryImageUrl} alt={pub.title} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C81E2B]">
+                          {statusLabel}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#5B6270] inline-flex items-center gap-1 tabular-nums">
+                          <Eye className="w-3.5 h-3.5" />
+                          {pub.viewCount}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-black text-[#111317] truncate">{pub.title}</h3>
+                      <div className="flex items-center justify-between text-xs text-[#5B6270] tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5" />
+                          {pub.wilayaName}
+                        </span>
+                        <span className="font-black text-[#111317]">{formatPriceMillions(pub.price)}</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )
+        ) : favoriteVehicles.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#E2E5EB] py-16 px-6 text-center space-y-4">
+            <Heart className="w-10 h-10 text-[#5B6270] mx-auto" />
+            <div className="space-y-1">
+              <h2 className="text-base font-black text-[#111317]">Aucun véhicule sauvegardé</h2>
+              <p className="text-sm text-[#5B6270]">
+                Ajoutez vos voitures préférées en favoris pour les retrouver et suivre leur prix ici.
               </p>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              to="/auto/deposer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold transition shadow-xs"
+              to="/auto"
+              className="inline-flex items-center gap-2 px-5 h-10 rounded-xl bg-[#111317] hover:bg-[#C81E2B] text-white text-xs font-extrabold transition-colors"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>Ajouter un véhicule</span>
+              <span>Explorer le showroom</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
-
-            {currentUser ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  if (logout) await logout();
-                  navigate("/auto");
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 text-xs font-bold cursor-pointer bg-white"
-              >
-                <LogOut className="w-4 h-4 text-slate-500" />
-                <span>Déconnexion</span>
-              </button>
-            ) : (
-              openAuthModal && (
-                <button
-                  type="button"
-                  onClick={openAuthModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 text-xs font-bold cursor-pointer border-none"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Se connecter</span>
-                </button>
-              )
-            )}
           </div>
-        </div>
-
-        {/* Layout 2 Colonnes : Menu Latéral Simple (Gauche) + Contenu (Droite) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          <div className="md:col-span-4 lg:col-span-3 space-y-2">
-            {[
-              { id: "favorites" as const, label: `Mes Véhicules Favoris (${favorites.length})`, icon: Heart },
-              { id: "garage" as const, label: "Mes Annonces Publiées", icon: CarFront },
-              { id: "brands" as const, label: "Recherche par Marque", icon: Search },
-            ].map((item) => {
-              const Icon = item.icon;
-              const selected = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 p-4 rounded-2xl font-extrabold text-xs transition cursor-pointer border text-left ${
-                    selected
-                      ? "bg-slate-900 text-white border-slate-900 shadow-xs"
-                      : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${selected ? "text-sky-400" : "text-blue-600"}`} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {favoriteVehicles.map((v) => (
+              <VehicleCard key={v.id} vehicle={v} />
+            ))}
           </div>
+        )}
+      </main>
 
-          <div className="md:col-span-8 lg:col-span-9">
-            <AutoDashboardPanels
-              activeTab={activeTab}
-              favoriteVehicles={favoriteVehicles}
-              isFavorite={isFavorite}
-              toggleFavorite={toggleFavorite}
-              combinedGarageListings={combinedGarageListings}
-              loadingGarage={loadingGarage}
-              garageError={garageError}
-              onRefreshGarage={loadMyListings}
-              onStatusChange={handleStatusChange}
-            />
-          </div>
-        </div>
-      </div>
+      <OlmaAutoFooter />
     </div>
   );
 };
+
+export default AutoUserDashboardPage;

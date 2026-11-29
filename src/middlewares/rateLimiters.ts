@@ -169,6 +169,31 @@ export const webhookLimiter = rateLimit({
   },
 });
 
+export const sponsorshipTrackLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore("sponsorship_track"),
+  handler: (_req, res) => {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(429).json({ success: false, error: "Trop de requêtes de suivi sponsorisé, veuillez patienter." });
+  },
+});
+
+export const publicCouponsLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 20, // Anti-enumeration cap per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore("public_coupons"),
+  handler: (_req, res) => {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(429).json({ success: false, error: "Trop de requêtes sur les coupons publics, veuillez réessayer dans quelques minutes." });
+  },
+});
+
+
 
 
 

@@ -35,8 +35,8 @@ export const SearchFilterChips: React.FC<SearchFilterChipsProps> = ({
             onClick={() => onScopeChange(scope.id)}
             className={`px-2.5 py-1 rounded-full whitespace-nowrap transition-all duration-150 cursor-pointer text-xs font-semibold shrink-0 border ${
               isActive
-                ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
-                : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+                ? "bg-[#9F1239] text-white border-[#9F1239] shadow-2xs"
+                : "bg-[#F7F6F4] hover:bg-[#F1EFEA] text-[#57534E] border-[#E5E2DC]"
             }`}
           >
             {Icon && <Icon className="w-3 h-3 inline me-1 -mt-0.5" />}

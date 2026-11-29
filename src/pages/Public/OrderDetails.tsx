@@ -15,6 +15,7 @@ import { Shop } from '../../domains/seller/shop.types';
 import { subscribeOrderDoc } from '../../services/chatRepository';
 
 import { OrderHeader } from '../../components/Order/OrderHeader';
+import { OrderSiblingParcelsBar } from '../../components/Order/OrderSiblingParcelsBar';
 import { OrderStepper } from '../../components/Order/OrderStepper';
 import { OrderSellerItems } from '../../components/Order/OrderSellerItems';
 import { OrderPaymentCard } from '../../components/Order/OrderPaymentCard';
@@ -125,6 +126,7 @@ export const OrderDetails: React.FC = () => {
     <div className="min-h-screen bg-stone-50/40 pt-20 sm:pt-24 pb-28 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <OrderHeader order={order} />
+        <OrderSiblingParcelsBar currentOrderId={order.id} siblingParcels={order.siblingParcels} />
         <OrderStepper order={order} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

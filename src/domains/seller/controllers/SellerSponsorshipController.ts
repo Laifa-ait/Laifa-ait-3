@@ -4,6 +4,7 @@ import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../
 import { validateRequest } from "../../../middlewares/validation";
 import { SponsorshipPackService } from "../../../services/sponsorshipPackService";
 import { sellerSponsorshipRequestSchema } from "../validators/seller.validators";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -96,8 +97,8 @@ router.get("/api/v1/seller/sponsorships", authenticateToken, authorizeSeller, as
 
     return res.json({ products, sponsorshipRequests, packs, analyticsSummary });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("[SellerSponsorship] ❌ Erreur lecture sponsorings vendeur", { err: error });
+    return res.status(500).json({ error: "Erreur interne du serveur." });
   }
 });
 

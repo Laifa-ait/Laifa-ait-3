@@ -1,8 +1,9 @@
 import { Response, Router } from "express";
 import { z } from "zod";
 import { admin, db } from "../../../config/firebase-admin";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { CoreService } from "../../../services/CoreService";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -82,7 +83,8 @@ router.get(
         });
       return res.json({ success: true, data: banners, banners });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("[AdminBanner] ❌ Error listing banners", { err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Erreur serveur lors de la récupération des bannières" });
     }
   }
 );
@@ -92,6 +94,7 @@ router.put(
   ["/admin/banners/reorder", "/banners/reorder"],
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { items } = req.body as { items?: Array<{ id: string; order?: number; sort_order?: number }> };
@@ -118,7 +121,8 @@ router.put(
 
       return res.json({ success: true, data: { count: items.length } });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("[AdminBanner] ❌ Error reordering banners", { err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Erreur serveur lors du réordonnancement des bannières" });
     }
   }
 );
@@ -134,7 +138,8 @@ router.get(
       const banner = { id: docSnap.id, ...docSnap.data() };
       return res.json({ success: true, data: banner, banner });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("[AdminBanner] ❌ Error fetching banner", { bannerId: req.params.id, err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Erreur serveur lors de la récupération de la bannière" });
     }
   }
 );
@@ -143,6 +148,7 @@ router.post(
   ["/admin/banners", "/banners"],
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const parseResult = AdminBannerSchema.safeParse(req.body);
@@ -168,7 +174,8 @@ router.post(
       const created = { id: ref.id, ...bannerData };
       return res.json({ success: true, data: created, banner: created });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("[AdminBanner] ❌ Error creating banner", { err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Erreur serveur lors de la création de la bannière" });
     }
   }
 );
@@ -177,6 +184,7 @@ router.put(
   ["/admin/banners/:id", "/banners/:id"],
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const parseResult = AdminBannerSchema.safeParse(req.body);
@@ -200,7 +208,8 @@ router.put(
 
       return res.json({ success: true, data: { id: req.params.id } });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("[AdminBanner] ❌ Error updating banner", { bannerId: req.params.id, err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Erreur serveur lors de la mise à jour de la bannière" });
     }
   }
 );
@@ -209,6 +218,7 @@ router.delete(
   ["/admin/banners/:id", "/banners/:id"],
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       await db.collection("banners").doc(req.params.id).delete();
@@ -225,7 +235,8 @@ router.delete(
 
       return res.json({ success: true, data: { id: req.params.id } });
     } catch (error: unknown) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : "Erreur interne" });
+      safeLogger.error("[AdminBanner] ❌ Error deleting banner", { bannerId: req.params.id, err: error instanceof Error ? error.message : String(error) });
+      return res.status(500).json({ error: "Erreur serveur lors de la suppression de la bannière" });
     }
   }
 );

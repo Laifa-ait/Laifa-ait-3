@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import { AutoPartDto } from "../../../domains/auto/autoParts.types";
 import { formatPriceDZD, getWilayaNameById } from "../../../domains/auto/auto.utils";
+import { resolveAutoPartPhoto } from "../../../domains/auto/autoAssets";
 
 const CATEGORY_LABELS: Record<string, string> = {
   moteur: "Moteur & Boîte",
@@ -15,11 +16,11 @@ const CATEGORY_LABELS: Record<string, string> = {
   autre: "Accessoires & Autre",
 };
 
-const CONDITION_BADGES: Record<string, { label: string; color: string }> = {
-  neuf: { label: "Neuf", color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
-  tres_bon_etat: { label: "Très Bon État", color: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
-  bon_etat: { label: "Bon État", color: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
-  pour_pieces: { label: "Pour Pièces / Casse", color: "bg-rose-500/10 text-rose-400 border-rose-500/20" },
+const CONDITION_LABELS: Record<string, string> = {
+  neuf: "Neuf OEM",
+  tres_bon_etat: "Très bon état",
+  bon_etat: "Bon état",
+  pour_pieces: "Casse / Dépeçage",
 };
 
 interface AutoPartCardProps {
@@ -28,88 +29,84 @@ interface AutoPartCardProps {
 
 export const AutoPartCard: React.FC<AutoPartCardProps> = ({ part }) => {
   const wilayaName = getWilayaNameById(part.wilayaId);
-  const condition = CONDITION_BADGES[part.condition] || { label: part.condition, color: "bg-slate-800 text-slate-300" };
-  const primaryImage = part.images[0] || "https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80";
+  const conditionLabel = CONDITION_LABELS[part.condition] || part.condition;
+  const fallbackPhoto = resolveAutoPartPhoto(part.category);
+  const primaryImage = part.images[0] || fallbackPhoto;
 
   return (
     <Link
       to={`/auto/pieces/${part.id}`}
-      className="group bg-slate-900 border border-slate-800 hover:border-orange-500/50 rounded-2xl overflow-hidden transition-all duration-200 flex flex-col h-full hover:shadow-lg hover:shadow-orange-500/5"
+      className="group bg-white border border-[#E2E5EB] hover:border-[#111317]/40 rounded-2xl overflow-hidden transition-all duration-200 flex flex-col h-full hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/5"
     >
-      {/* Photo & Badges */}
-      <div className="relative aspect-16/10 bg-slate-950 overflow-hidden">
+      {/* Photo Frame */}
+      <div className="relative aspect-16/10 bg-[#111317] overflow-hidden">
         <img
           src={primaryImage}
           alt={part.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          onError={(e) => {
+            const target = e.currentTarget;
+            if (target.src !== fallbackPhoto) target.src = fallbackPhoto;
+          }}
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
           loading="lazy"
         />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#111317]/75 to-transparent pointer-events-none" />
 
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${condition.color}`}>
-            {condition.label}
+        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#111317]/85 backdrop-blur-xs text-white">
+            {conditionLabel}
           </span>
           {part.isJunkYard && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-600 text-white shadow-xs">
-              Casse Auto
+            <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#C81E2B] text-white">
+              Casse Pro
             </span>
           )}
         </div>
 
-        <div className="absolute bottom-2.5 left-2.5">
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-xs text-slate-300 border border-slate-800">
-            {CATEGORY_LABELS[part.category] || part.category}
-          </span>
+        <div className="absolute bottom-3 left-3 text-[11px] font-bold text-neutral-200">
+          {CATEGORY_LABELS[part.category] || part.category}
         </div>
       </div>
 
-      {/* Détails */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-        <div>
-          <h3 className="text-sm font-bold text-white group-hover:text-orange-400 transition-colors line-clamp-2 leading-snug">
+      {/* Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
+        <div className="space-y-2">
+          <h3 className="text-sm font-black text-[#111317] group-hover:text-[#C81E2B] transition-colors line-clamp-2 leading-snug">
             {part.title}
           </h3>
 
-          {/* Compatibilités Mécaniques Certifiées */}
           {part.compatibilities.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B6270] font-semibold">
               {part.compatibilities.slice(0, 2).map((c, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 border border-slate-700/60"
-                >
+                <span key={idx} className="inline-flex items-center gap-1">
                   {c.isCertified ? (
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#C81E2B] shrink-0" />
                   ) : (
-                    <CheckCircle2 className="w-3 h-3 text-slate-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#5B6270] shrink-0" />
                   )}
                   <span>
-                    {c.brand} {c.model}
+                    {c.brand} {c.model} ({c.yearStart}–{c.yearEnd})
                   </span>
                 </span>
               ))}
-              {part.compatibilities.length > 2 && (
-                <span className="text-[10px] text-slate-400 px-1 py-0.5">
-                  +{part.compatibilities.length - 2} autres
-                </span>
-              )}
             </div>
           )}
         </div>
 
-        {/* Localisation & Prix */}
-        <div className="pt-3 border-t border-slate-800/80 flex items-end justify-between">
-          <div className="flex items-center gap-1 text-slate-400 text-xs">
-            <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-            <span className="truncate max-w-[120px]">{part.commune}, {wilayaName}</span>
+        <div className="pt-3 border-t border-[#E2E5EB] flex items-end justify-between gap-2">
+          <div className="flex items-center gap-1 text-[#5B6270] text-xs font-semibold min-w-0">
+            <MapPin className="w-3.5 h-3.5 text-[#111317] shrink-0" />
+            <span className="truncate">
+              {part.commune}, {wilayaName}
+            </span>
           </div>
 
-          <div className="text-right">
-            <p className="text-base font-black text-orange-400 tracking-tight">
+          <div className="text-right shrink-0 tabular-nums">
+            <p className="text-base font-black text-[#111317] tracking-tight">
               {formatPriceDZD(part.priceDZD)}
             </p>
             {part.isPriceNegotiable && (
-              <span className="text-[10px] text-slate-400 font-medium">Négociable</span>
+              <span className="text-[11px] text-[#5B6270] font-semibold">Négociable</span>
             )}
           </div>
         </div>

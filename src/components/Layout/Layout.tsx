@@ -11,91 +11,39 @@ import { WifiOff } from "lucide-react";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 
-// Lazy-loaded drawers, modals, and specialized ecosystem navigation bars
-const ArtisanMobileBottomNav = lazyWithRetry(
-  () => import("../artisans/ArtisanMobileBottomNav"),
-  "ArtisanMobileBottomNav",
-  { fallbackToNull: true }
-);
-const OlmaAutoNavbar = lazyWithRetry(
-  () => import("../Auto/OlmaAutoNavbar"),
-  "OlmaAutoNavbar",
-  { fallbackToNull: true }
-);
-const OlmaAutoBottomNav = lazyWithRetry(
-  () => import("../Auto/OlmaAutoBottomNav"),
-  "OlmaAutoBottomNav",
-  { fallbackToNull: true }
-);
-const CartDrawer = lazyWithRetry(
-  () => import("../Cart/CartDrawer"),
-  "CartDrawer",
-  { fallbackToNull: true }
-);
-const WishlistDrawer = lazyWithRetry(
-  () => import("../Wishlist/WishlistDrawer"),
-  "WishlistDrawer",
-  { fallbackToNull: true }
-);
-const ComparatorDrawer = lazyWithRetry(
-  () => import("../Comparator/ComparatorDrawer"),
-  "ComparatorDrawer",
-  { fallbackToNull: true }
-);
-const MobileMenu = lazyWithRetry(
-  () => import("./MobileMenu"),
-  "MobileMenu",
-  { fallbackToNull: true }
-);
-const SearchOverlay = lazyWithRetry(
-  () => import("../Search/SearchOverlay"),
-  "SearchOverlay",
-  { fallbackToNull: true }
-);
-const RecentlyViewedDrawer = lazyWithRetry(
-  () => import("../RecentlyViewed/RecentlyViewedDrawer"),
-  "RecentlyViewedDrawer",
-  { fallbackToNull: true }
-);
-const VerificationModal = lazyWithRetry(
-  () => import("../Auth/VerificationModal"),
-  "VerificationModal",
-  { fallbackToNull: true }
-);
-const AuthModal = lazyWithRetry(
-  () => import("../Auth/AuthModal"),
-  "AuthModal",
-  { fallbackToNull: true }
-);
-const GoogleAccountMenu = lazyWithRetry(
-  () => import("../Buyer/GoogleAccountMenu"),
-  "GoogleAccountMenu",
-  { fallbackToNull: true }
-);
+const ArtisanMobileBottomNav = lazyWithRetry(() => import("../artisans/ArtisanMobileBottomNav"), "ArtisanMobileBottomNav", { fallbackToNull: true });
+const OlmaAutoNavbar = lazyWithRetry(() => import("../Auto/OlmaAutoNavbar"), "OlmaAutoNavbar", { fallbackToNull: true });
+const OlmaAutoBottomNav = lazyWithRetry(() => import("../Auto/OlmaAutoBottomNav"), "OlmaAutoBottomNav", { fallbackToNull: true });
+const CartDrawer = lazyWithRetry(() => import("../Cart/CartDrawer"), "CartDrawer", { fallbackToNull: true });
+const WishlistDrawer = lazyWithRetry(() => import("../Wishlist/WishlistDrawer"), "WishlistDrawer", { fallbackToNull: true });
+const ComparatorDrawer = lazyWithRetry(() => import("../Comparator/ComparatorDrawer"), "ComparatorDrawer", { fallbackToNull: true });
+const MobileMenu = lazyWithRetry(() => import("./MobileMenu"), "MobileMenu", { fallbackToNull: true });
+const RecentlyViewedDrawer = lazyWithRetry(() => import("../RecentlyViewed/RecentlyViewedDrawer"), "RecentlyViewedDrawer", { fallbackToNull: true });
+const VerificationModal = lazyWithRetry(() => import("../Auth/VerificationModal"), "VerificationModal", { fallbackToNull: true });
+const AuthModal = lazyWithRetry(() => import("../Auth/AuthModal"), "AuthModal", { fallbackToNull: true });
+const GoogleAccountMenu = lazyWithRetry(() => import("../Buyer/GoogleAccountMenu"), "GoogleAccountMenu", { fallbackToNull: true });
 
 interface LayoutProps {
   children: ReactNode;
 }
 
 const BOTTOM_NAV_HIDDEN_ROUTES = [
-  "/checkout",
-  "/bricolage",
-  "/artisans",
-  "/services/bricolage",
-  "/immo",
-  "/olma-immo",
-  "/store",
-  "/boutique",
-  "/shop/",
-  "/auto",
-  "/dashboard/seller/auto",
+  "/checkout", "/bricolage", "/artisans", "/services/bricolage", "/immo",
+  "/olma-immo", "/store", "/boutique", "/shop/", "/shops", "/auto", "/dashboard/seller/auto",
 ];
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { i18n } = useTranslation();
   const location = useLocation();
   const isOnline = useOnlineStatus();
-  const { isCartOpen, setIsCartOpen, isWishlistOpen, setIsWishlistOpen, isAccountMenuOpen, setIsAccountMenuOpen } = useUI();
+  const {
+    isCartOpen,
+    setIsCartOpen,
+    isWishlistOpen,
+    setIsWishlistOpen,
+    isAccountMenuOpen,
+    setIsAccountMenuOpen,
+  } = useUI();
   const { currentUser } = useAuth();
   const [isVerificationModalOpen, setIsVerificationModalOpen] = useState(false);
   const [verificationMethod, setVerificationMethod] = useState<"email" | "sms">("email");
@@ -118,36 +66,66 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [currentUser]);
 
   useEffect(() => {
-    const handleOpen2FA = () => { openVerification(); };
+    const handleOpen2FA = () => {
+      openVerification();
+    };
     window.addEventListener("open-2fa-modal", handleOpen2FA);
     return () => window.removeEventListener("open-2fa-modal", handleOpen2FA);
   }, [openVerification]);
 
   const path = location.pathname;
   const isDashboard = path.startsWith("/dashboard/admin") || path.startsWith("/dashboard/seller");
-  const isAuthPage = path === "/auth" || path === "/forgot-password" || path === "/verify-email" || path === "/onboarding";
+  const isAuthPage =
+    path === "/auth" ||
+    path === "/forgot-password" ||
+    path === "/verify-email" ||
+    path === "/onboarding";
   const isHomepage = path === "/";
   const isPremiumCollection = path.includes("/collection/");
   const isCheckoutPage = path === "/checkout";
-  const isBricolagePage = path.startsWith("/bricolage") || path.startsWith("/artisans") || path.startsWith("/services/bricolage");
+  const isBricolagePage =
+    path.startsWith("/bricolage") ||
+    path.startsWith("/artisans") ||
+    path.startsWith("/services/bricolage");
   const isImmoPage = path.startsWith("/immo") || path.startsWith("/olma-immo");
   const isShopStorePage = path.startsWith("/shop/") && path !== "/shop";
-  const isStorePage = path.startsWith("/store") || path.startsWith("/boutique") || isShopStorePage;
+  const isShopsDirectoryPage = path === "/shops" || path.startsWith("/shops/");
+  const isStorePage =
+    path.startsWith("/store") || path.startsWith("/boutique") || isShopStorePage;
   const isAutoPage = path.startsWith("/auto") || path.startsWith("/dashboard/seller/auto");
   const isSettingsPage = path.startsWith("/dashboard/buyer") || path.startsWith("/settings");
   const hideNavigation = isDashboard || isAuthPage || isSettingsPage;
-  const showStandardChrome = !isPremiumCollection && !isCheckoutPage && !isBricolagePage && !isImmoPage && !isStorePage && !isAutoPage;
+  const showStandardChrome =
+    !isPremiumCollection &&
+    !isCheckoutPage &&
+    !isBricolagePage &&
+    !isImmoPage &&
+    !isStorePage &&
+    !isAutoPage &&
+    !isShopsDirectoryPage;
   const dir = i18n.language === "ar" ? "rtl" : "ltr";
 
   if (hideNavigation) {
     return (
-      <div className={`min-h-screen w-full font-sans selection:bg-[#0D5C4B]/20 selection:text-[#0F1B1D] text-[#0F1B1D] ${dir}`} dir={dir}>
+      <div
+        className={`min-h-screen w-full font-sans selection:bg-[#9F1239]/20 selection:text-[#141414] text-[#141414] ${dir}`}
+        dir={dir}
+      >
         {children}
         <Suspense fallback={null}>
           {areOverlaysHydrated && <AuthModal />}
-          {isAccountMenuOpen && <GoogleAccountMenu isOpen={isAccountMenuOpen} onClose={() => setIsAccountMenuOpen(false)} />}
+          {isAccountMenuOpen && (
+            <GoogleAccountMenu
+              isOpen={isAccountMenuOpen}
+              onClose={() => setIsAccountMenuOpen(false)}
+            />
+          )}
           {isVerificationModalOpen && (
-            <VerificationModal isOpen={isVerificationModalOpen} onClose={() => setIsVerificationModalOpen(false)} method={verificationMethod} />
+            <VerificationModal
+              isOpen={isVerificationModalOpen}
+              onClose={() => setIsVerificationModalOpen(false)}
+              method={verificationMethod}
+            />
           )}
         </Suspense>
       </div>
@@ -155,33 +133,57 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className={`min-h-screen overflow-x-clip w-full max-w-full text-[#0F1B1D] font-sans selection:bg-[#0D5C4B]/20 selection:text-[#0F1B1D] pb-0 sm:pb-0 ${dir}`} dir={dir}>
+    <div
+      className={`min-h-screen overflow-x-clip w-full max-w-full text-[#141414] font-sans selection:bg-[#9F1239]/20 selection:text-[#141414] pb-0 sm:pb-0 ${dir}`}
+      dir={dir}
+    >
       {!isImmoPage && !isAutoPage && (
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[9999] bg-white text-[#0F1B1D] px-4 py-2 font-medium rounded-lg shadow-lg border border-[#E3E9E5] outline-none focus:ring-2 focus:ring-[#0D5C4B]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 z-[9999] bg-white text-[#141414] px-4 py-2 font-medium rounded-lg shadow-lg border border-[#E5E2DC] outline-none focus:ring-2 focus:ring-[#9F1239]"
+        >
           Aller au contenu principal
         </a>
       )}
 
       {showStandardChrome && <Navbar />}
-      {isAutoPage && <Suspense fallback={null}><OlmaAutoNavbar /></Suspense>}
+      {isAutoPage && (
+        <Suspense fallback={null}>
+          <OlmaAutoNavbar />
+        </Suspense>
+      )}
 
-      {isImmoPage || isStorePage || isAutoPage ? (
-        <div id="main-content" className={`min-h-screen relative ${isAutoPage ? "pb-20 md:pb-0" : ""}`}>
+      {isImmoPage || isStorePage || isAutoPage || isShopsDirectoryPage ? (
+        <div
+          id="main-content"
+          className={`min-h-screen relative ${isAutoPage ? "pb-20 md:pb-0" : ""}`}
+        >
           {children}
         </div>
       ) : (
-        <main id="main-content" className={`min-h-[calc(100vh-200px)] relative ${isBricolagePage ? "pb-16 md:pb-0" : ""}`}>
+        <main
+          id="main-content"
+          className={`min-h-[calc(100vh-200px)] relative ${isBricolagePage ? "pb-16 md:pb-0" : ""}`}
+        >
           {children}
         </main>
       )}
 
-      {isBricolagePage && <Suspense fallback={null}><ArtisanMobileBottomNav /></Suspense>}
-      {isAutoPage && <Suspense fallback={null}><OlmaAutoBottomNav /></Suspense>}
+      {isBricolagePage && (
+        <Suspense fallback={null}>
+          <ArtisanMobileBottomNav />
+        </Suspense>
+      )}
+      {isAutoPage && (
+        <Suspense fallback={null}>
+          <OlmaAutoBottomNav />
+        </Suspense>
+      )}
       {showStandardChrome && <Footer isHomepage={isHomepage} />}
       {showStandardChrome && <MobileBottomNav hideOnRoutes={BOTTOM_NAV_HIDDEN_ROUTES} />}
 
       {!isOnline && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 bg-zinc-900 text-white px-6 py-3 rounded-full z-50 flex items-center gap-2 shadow-lg">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#141414] text-white px-6 py-3 rounded-full z-50 flex items-center gap-2 shadow-lg">
           <WifiOff className="w-4 h-4" />
           <span className="text-sm font-medium">Mode hors ligne</span>
         </div>
@@ -189,14 +191,24 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       <Suspense fallback={null}>
         {isCartOpen && <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />}
-        {isWishlistOpen && <WishlistDrawer isOpen={isWishlistOpen} onClose={() => setIsWishlistOpen(false)} />}
-        {isAccountMenuOpen && <GoogleAccountMenu isOpen={isAccountMenuOpen} onClose={() => setIsAccountMenuOpen(false)} />}
+        {isWishlistOpen && (
+          <WishlistDrawer isOpen={isWishlistOpen} onClose={() => setIsWishlistOpen(false)} />
+        )}
+        {isAccountMenuOpen && (
+          <GoogleAccountMenu
+            isOpen={isAccountMenuOpen}
+            onClose={() => setIsAccountMenuOpen(false)}
+          />
+        )}
         {isVerificationModalOpen && (
-          <VerificationModal isOpen={isVerificationModalOpen} onClose={() => setIsVerificationModalOpen(false)} method={verificationMethod} />
+          <VerificationModal
+            isOpen={isVerificationModalOpen}
+            onClose={() => setIsVerificationModalOpen(false)}
+            method={verificationMethod}
+          />
         )}
         {areOverlaysHydrated && (
           <>
-            <SearchOverlay />
             <RecentlyViewedDrawer />
             <ComparatorDrawer />
             <MobileMenu />

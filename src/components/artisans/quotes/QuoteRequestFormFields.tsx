@@ -2,6 +2,7 @@ import React from 'react';
 import { Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { WilayaCommuneSelector } from '../WilayaCommuneSelector';
+import { getArtisanCurrency } from '../../../utils/artisanI18n';
 
 interface QuoteRequestFormFieldsProps {
   clientName: string;
@@ -52,83 +53,101 @@ export const QuoteRequestFormFields: React.FC<QuoteRequestFormFieldsProps> = ({
   preferredDate,
   setPreferredDate,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const currency = getArtisanCurrency(i18n.language);
+
+  const fieldCls =
+    "w-full h-10 px-3 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]";
 
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t("Votre Nom *")}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+            {t("oa.quotes.form_name")}
+          </label>
           <input
             type="text"
             required
             value={clientName}
             onChange={(e) => setClientName(e.target.value)}
-            className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+            className={fieldCls}
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t("Téléphone *")}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+            {t("oa.quotes.form_phone")}
+          </label>
           <input
             type="tel"
             required
             value={clientPhone}
             onChange={(e) => setClientPhone(e.target.value)}
-            className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+            className={`${fieldCls} tabular-nums`}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t("Email (Optionnel)")}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+            {t("oa.quotes.form_email")}
+          </label>
           <input
             type="email"
             value={clientEmail}
             onChange={(e) => setClientEmail(e.target.value)}
-            className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+            className={fieldCls}
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t("Budget max (DZD)")}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+            {t("oa.quotes.form_budget", { currency })}
+          </label>
           <input
             type="number"
-            placeholder="Ex: 5000"
+            placeholder={t("oa.quotes.form_budget_ph")}
             value={estimatedBudget || ''}
             onChange={(e) =>
               setEstimatedBudget(e.target.value ? parseInt(e.target.value, 10) : undefined)
             }
-            className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+            className={`${fieldCls} tabular-nums`}
           />
         </div>
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-700">{t("Titre des travaux *")}</label>
+        <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+          {t("oa.quotes.form_title")}
+        </label>
         <input
           type="text"
           required
-          placeholder={t("Ex: Rénovation peinture salon")}
+          placeholder={t("oa.quotes.form_title_ph")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+          className={fieldCls}
         />
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-700">{t("Description détaillée *")}</label>
+        <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+          {t("oa.quotes.form_desc")}
+        </label>
         <textarea
           rows={3}
           required
-          placeholder={t("Décrivez les réparations, surface, pannes...", "Décrivez les réparations, surface, pannes...")}
+          placeholder={t("oa.quotes.form_desc_ph")}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+          className="w-full p-2.5 rounded-lg bg-[var(--oa-canvas)] border border-[var(--oa-border-strong)] text-xs font-medium text-[var(--oa-ink)] focus:outline-none focus:border-[var(--oa-accent)]"
         />
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-bold text-slate-700">{t("Lieu d'intervention", "Lieu d'intervention")}</label>
+        <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+          {t("oa.quotes.form_location")}
+        </label>
         <WilayaCommuneSelector
           selectedWilaya={wilaya}
           selectedCommune={commune}
@@ -138,42 +157,48 @@ export const QuoteRequestFormFields: React.FC<QuoteRequestFormFieldsProps> = ({
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-700">{t("Adresse / Repère (Optionnel)", "Adresse / Repère (Optionnel)")}</label>
+        <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+          {t("oa.quotes.form_address")}
+        </label>
         <input
           type="text"
-          placeholder={t("Cité, numéro de rue...", "Cité, numéro de rue...")}
+          placeholder={t("oa.quotes.form_address_ph")}
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+          className={fieldCls}
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t("Niveau d'urgence")}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+            {t("oa.quotes.form_urgency")}
+          </label>
           <select
             value={urgency}
             onChange={(e) =>
               setUrgency(e.target.value as 'urgent' | 'standard' | 'flexible')
             }
-            className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+            className={fieldCls}
           >
-            <option value="standard">{t("Standard (1-2 sem)")}</option>
-            <option value="urgent">{t("Urgent (24-48h)")}</option>
-            <option value="flexible">{t("Flexible")}</option>
+            <option value="standard">{t("oa.quotes.form_urgency_std")}</option>
+            <option value="urgent">{t("oa.quotes.form_urgency_urg")}</option>
+            <option value="flexible">{t("oa.quotes.form_urgency_flex")}</option>
           </select>
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-bold text-slate-700">{t("Date souhaitée")}</label>
+          <label className="text-xs font-semibold text-[var(--oa-ink-secondary)]">
+            {t("oa.quotes.form_date")}
+          </label>
           <div className="relative">
             <input
               type="date"
               value={preferredDate}
               onChange={(e) => setPreferredDate(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium"
+              className={`${fieldCls} tabular-nums`}
             />
-            <Calendar className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3 pointer-events-none" />
+            <Calendar className="w-3.5 h-3.5 text-[var(--oa-ink-muted)] absolute end-3 top-3 pointer-events-none" />
           </div>
         </div>
       </div>

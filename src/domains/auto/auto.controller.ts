@@ -1,5 +1,6 @@
 import { Response } from "express";
 import { AuthenticatedRequest } from "../../middlewares/auth";
+import { safeLogger } from "../../utils/logger";
 import { autoService } from "./auto.service";
 import {
   createVehicleListingSchema,
@@ -30,8 +31,8 @@ export const autoController = {
       }
       return res.status(200).json({ success: true, data: listing });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur lors de la récupération de l'annonce";
-      return res.status(500).json({ success: false, error: msg });
+      safeLogger.error("[Auto] ❌ Erreur lecture annonce publique", { err });
+      return res.status(500).json({ success: false, error: "Erreur interne lors de la récupération de l'annonce." });
     }
   },
 
@@ -87,7 +88,8 @@ export const autoController = {
       if (msg.includes("TRANSITION_ILLÉGALE")) {
         return res.status(400).json({ success: false, error: msg });
       }
-      return res.status(500).json({ success: false, error: msg });
+      safeLogger.error("[Auto] ❌ Erreur transition statut annonce", { err });
+      return res.status(500).json({ success: false, error: "Erreur interne lors du changement de statut." });
     }
   },
 
@@ -126,8 +128,8 @@ export const autoController = {
       const listings = await autoService.listSellerVehicles(req.user.uid);
       return res.status(200).json({ success: true, data: listings });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur lors de la récupération de vos annonces";
-      return res.status(500).json({ success: false, error: msg });
+      safeLogger.error("[Auto] ❌ Erreur lecture annonces vendeur", { err });
+      return res.status(500).json({ success: false, error: "Erreur interne lors de la récupération de vos annonces." });
     }
   },
 };

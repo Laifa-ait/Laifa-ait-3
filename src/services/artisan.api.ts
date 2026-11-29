@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, apiDelete } from '../lib/api';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from '../lib/api';
 import {
   ArtisanProfile,
   ArtisanTrade,
@@ -97,9 +97,11 @@ export async function addArtisanReview(
     rating: number;
     comment: string;
     userName?: string;
+    serviceTitle?: string;
+    wilaya?: string;
   }
-): Promise<{ success: boolean; error?: string }> {
-  return await apiPost<{ success: boolean; error?: string }>(
+): Promise<{ success: boolean; data?: ArtisanReview; error?: string }> {
+  return await apiPost<{ success: boolean; data?: ArtisanReview; error?: string }>(
     `/api/v1/artisans/${encodeURIComponent(artisanId)}/reviews`,
     payload
   );
@@ -202,9 +204,14 @@ export const fetchArtisanRequests = fetchArtisanMyQuotes;
 export async function updateArtisanQuoteStatus(
   quoteId: string,
   status: ArtisanQuoteRequest['status'],
-  extra?: { estimatedPrice?: number; artisanNotes?: string }
-): Promise<{ success: boolean; error?: string }> {
-  return await apiPut<{ success: boolean; error?: string }>(
+  extra?: {
+    estimatedPrice?: number;
+    artisanNotes?: string;
+    proposedDelay?: string;
+    declineReason?: string;
+  }
+): Promise<{ success: boolean; data?: ArtisanQuoteRequest; error?: string }> {
+  return await apiPut<{ success: boolean; data?: ArtisanQuoteRequest; error?: string }>(
     `/api/v1/artisans/me/requests/${encodeURIComponent(quoteId)}/status`,
     { status, ...extra }
   );
@@ -405,7 +412,7 @@ export async function updateArtisanJobBroadcastStatus(
   broadcastId: string,
   status: ArtisanJobBroadcast['status']
 ): Promise<{ success: boolean; error?: string }> {
-  return await apiPost<{ success: boolean; error?: string }>(
+  return await apiPatch<{ success: boolean; error?: string }>(
     `/api/v1/artisans/broadcasts/${encodeURIComponent(broadcastId)}/status`,
     { status }
   );

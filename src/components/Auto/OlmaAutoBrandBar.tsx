@@ -1,119 +1,199 @@
 import React from "react";
-import { Compass, LayoutGrid, ShieldCheck, Gauge, Fuel } from "lucide-react";
-import { BrandImageLogo, LOGOTEKA_BRAND_LOGOS } from "../../domains/auto/data/brandLogosMap";
+import { LayoutGrid } from "lucide-react";
+import { BrandImageLogo } from "../../domains/auto/data/brandLogosMap";
+import { VehicleBodyType } from "../../domains/auto/auto.utils";
 
 export interface OlmaAutoBrandBarProps {
   selectedBrand?: string;
-  selectedTransmission?: string;
-  selectedFuel?: string;
-  selectedPaperStatus?: string;
   onSelectBrand: (brand?: string) => void;
-  onToggleQuickFilter: (type: "automatique" | "diesel" | "essence" | "safia") => void;
+  selectedBodyType?: VehicleBodyType;
+  onSelectBodyType?: (bodyType?: VehicleBodyType) => void;
   onOpenBrandPicker: () => void;
+  activeQuickFilters: {
+    automatic: boolean;
+    diesel: boolean;
+    safia: boolean;
+  };
+  onToggleQuickFilter: (key: "automatic" | "diesel" | "safia") => void;
+  selectedBudgetId?: string;
+  onSelectBudget?: (budgetId?: string) => void;
 }
 
-const TOP_BRANDS = LOGOTEKA_BRAND_LOGOS.slice(0, 14);
+const TOP_BRANDS = [
+  "Renault",
+  "Volkswagen",
+  "Peugeot",
+  "Hyundai",
+  "Dacia",
+  "Fiat",
+  "Kia",
+  "Toyota",
+  "Seat",
+  "Mercedes-Benz",
+];
+
+const BODY_FILTERS: { id: VehicleBodyType; label: string }[] = [
+  { id: "citadine", label: "Citadines" },
+  { id: "suv", label: "SUV & 4x4" },
+  { id: "berline", label: "Berlines" },
+  { id: "utilitaire", label: "Utilitaires" },
+];
+
+const BUDGET_TABS = [
+  { id: "sub_350m", label: "< 350M" },
+  { id: "350m_500m", label: "350M – 500M" },
+  { id: "plus_500m", label: "+ 500M" },
+];
 
 export const OlmaAutoBrandBar: React.FC<OlmaAutoBrandBarProps> = ({
   selectedBrand,
-  selectedTransmission,
-  selectedFuel,
-  selectedPaperStatus,
   onSelectBrand,
-  onToggleQuickFilter,
+  selectedBodyType,
+  onSelectBodyType,
   onOpenBrandPicker,
+  activeQuickFilters,
+  onToggleQuickFilter,
+  selectedBudgetId,
+  onSelectBudget,
 }) => {
-  const isAllActive =
-    !selectedBrand && !selectedTransmission && !selectedFuel && !selectedPaperStatus;
-
   return (
-    <div className="w-full pt-1 pb-1">
-      <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none touch-pan-x overscroll-x-contain scroll-smooth">
-        {/* Tout voir */}
+    <div className="space-y-3">
+      {/* Row 1: Brand Logos Strip */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
         <button
           type="button"
           onClick={() => onSelectBrand(undefined)}
-          className={`rounded-2xl h-11 px-3.5 border flex items-center gap-2 font-extrabold text-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap ${
-            isAllActive
-              ? "bg-slate-900 text-white border-slate-900 shadow-xs"
-              : "bg-white text-slate-700 border-slate-200/90 hover:border-blue-400"
+          className={`shrink-0 h-10 px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer border ${
+            !selectedBrand
+              ? "bg-[#111317] text-white border-[#111317]"
+              : "bg-white text-[#111317] border-[#E2E5EB] hover:border-[#111317]"
           }`}
         >
-          <Compass className={`w-4 h-4 ${isAllActive ? "text-sky-400" : "text-slate-500"}`} />
-          <span>Tout</span>
+          Toutes marques
         </button>
 
-        {/* Bouton Toutes les Marques (39 constructeurs) */}
-        <button
-          type="button"
-          onClick={onOpenBrandPicker}
-          className="rounded-2xl h-11 px-3.5 border border-blue-200 bg-blue-50/90 hover:bg-blue-100 text-blue-700 flex items-center gap-2 font-extrabold text-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
-        >
-          <LayoutGrid className="w-4 h-4 text-blue-600" />
-          <span>39 Marques</span>
-        </button>
-
-        {/* Marques populaires en squircles d'application */}
-        {TOP_BRANDS.map((b) => {
-          const active = selectedBrand?.toLowerCase() === b.name.toLowerCase();
+        {TOP_BRANDS.map((brand) => {
+          const isSelected = selectedBrand?.toLowerCase() === brand.toLowerCase();
           return (
             <button
-              key={b.id}
+              key={brand}
               type="button"
-              onClick={() => onSelectBrand(active ? undefined : b.name)}
-              className={`rounded-2xl h-11 pl-2 pr-3.5 border flex items-center gap-2 font-extrabold text-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap ${
-                active
-                  ? "bg-blue-600 text-white border-blue-600 shadow-xs shadow-blue-600/20"
-                  : "bg-white text-slate-800 border-slate-200/90 hover:border-blue-300 hover:bg-slate-50"
+              onClick={() => onSelectBrand(isSelected ? undefined : brand)}
+              className={`shrink-0 h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer border ${
+                isSelected
+                  ? "bg-[#111317] text-white border-[#111317]"
+                  : "bg-white text-[#111317] border-[#E2E5EB] hover:border-[#111317]"
               }`}
             >
-              <div className="w-7 h-7 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-center p-1 shrink-0">
-                <BrandImageLogo brandName={b.name} className="w-4 h-4 object-contain" />
-              </div>
-              <span>{b.name}</span>
+              <span
+                className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${
+                  isSelected ? "bg-white" : "bg-[#F6F7F9]"
+                }`}
+              >
+                <BrandImageLogo brandName={brand} className="w-4 h-4 object-contain" />
+              </span>
+              <span>{brand}</span>
             </button>
           );
         })}
 
-        {/* Filtres rapides 1-tap */}
         <button
           type="button"
-          onClick={() => onToggleQuickFilter("automatique")}
-          className={`rounded-2xl h-11 px-3.5 border flex items-center gap-1.5 font-extrabold text-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap ${
-            selectedTransmission === "automatique"
-              ? "bg-slate-900 text-white border-slate-900"
-              : "bg-white text-slate-700 border-slate-200/90 hover:border-blue-300"
+          onClick={onOpenBrandPicker}
+          className="shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-[#F6F7F9] text-[#111317] border border-[#E2E5EB] hover:border-[#111317] flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <LayoutGrid className="w-3.5 h-3.5 text-[#C81E2B]" />
+          <span>Toutes les marques</span>
+        </button>
+      </div>
+
+      {/* Row 2: Body Types, Budget Presets & Mechanical Quick Filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        {onSelectBodyType && (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {BODY_FILTERS.map((body) => {
+              const active = selectedBodyType === body.id;
+              return (
+                <button
+                  key={body.id}
+                  type="button"
+                  onClick={() => onSelectBodyType(active ? undefined : body.id)}
+                  className={`h-8 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${
+                    active
+                      ? "bg-[#C81E2B] text-white border-[#C81E2B]"
+                      : "bg-white text-[#5B6270] border-[#E2E5EB] hover:text-[#111317] hover:border-[#111317]"
+                  }`}
+                >
+                  {body.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <span className="hidden sm:inline-block w-px h-5 bg-[#E2E5EB] mx-1" />
+
+        {/* Technical quick filters */}
+        <button
+          type="button"
+          onClick={() => onToggleQuickFilter("automatic")}
+          className={`h-8 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${
+            activeQuickFilters.automatic
+              ? "bg-[#111317] text-white border-[#111317]"
+              : "bg-white text-[#5B6270] border-[#E2E5EB] hover:text-[#111317]"
           }`}
         >
-          <Gauge className="w-3.5 h-3.5 text-blue-500" />
-          <span>Boîte Auto</span>
+          Boîte Auto
         </button>
 
         <button
           type="button"
           onClick={() => onToggleQuickFilter("diesel")}
-          className={`rounded-2xl h-11 px-3.5 border flex items-center gap-1.5 font-extrabold text-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap ${
-            selectedFuel === "diesel"
-              ? "bg-slate-900 text-white border-slate-900"
-              : "bg-white text-slate-700 border-slate-200/90 hover:border-blue-300"
+          className={`h-8 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${
+            activeQuickFilters.diesel
+              ? "bg-[#111317] text-white border-[#111317]"
+              : "bg-white text-[#5B6270] border-[#E2E5EB] hover:text-[#111317]"
           }`}
         >
-          <Fuel className="w-3.5 h-3.5 text-sky-500" />
-          <span>Diesel</span>
+          Diesel
         </button>
 
         <button
           type="button"
           onClick={() => onToggleQuickFilter("safia")}
-          className={`rounded-2xl h-11 px-3.5 border flex items-center gap-1.5 font-extrabold text-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap ${
-            selectedPaperStatus === "safia"
-              ? "bg-emerald-600 text-white border-emerald-600"
-              : "bg-white text-slate-700 border-slate-200/90 hover:border-emerald-300"
+          className={`h-8 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${
+            activeQuickFilters.safia
+              ? "bg-[#111317] text-white border-[#111317]"
+              : "bg-white text-[#5B6270] border-[#E2E5EB] hover:text-[#111317]"
           }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Carte Grise Safia</span>
+          Carte grise Safia
         </button>
+
+        {onSelectBudget && (
+          <>
+            <span className="hidden md:inline-block w-px h-5 bg-[#E2E5EB] mx-1" />
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {BUDGET_TABS.map((b) => {
+                const active = selectedBudgetId === b.id;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => onSelectBudget(active ? undefined : b.id)}
+                    className={`h-8 px-2.5 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer border ${
+                      active
+                        ? "bg-[#FDF2F3] text-[#C81E2B] border-[#C81E2B]"
+                        : "bg-white text-[#5B6270] border-[#E2E5EB] hover:text-[#111317]"
+                    }`}
+                  >
+                    {b.label}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

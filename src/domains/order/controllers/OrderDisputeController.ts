@@ -291,7 +291,7 @@ Veuillez analyser ces éléments textuels ainsi que les photos d'évidence joint
     if (msg === "Vendeur introuvable pour ce litige.") {
       return res.status(400).json({ error: "Vendeur introuvable pour ce litige." });
     }
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: "Erreur lors de l'ouverture du litige" });
   }
 });
 
@@ -356,17 +356,23 @@ router.post("/buyer/orders/return", authenticateToken, async (req: Authenticated
       };
 
       t.update(orderRef, {
-        status: 'RETURN_REQUESTED',
+        status: "return_requested",
         returnRequest: returnObj,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     });
 
     return res.json({ success: true, returnRequest: returnObj });
   } catch (error: unknown) {
-    safeLogger.error("Order return error", { err: error instanceof Error ? error.message : String(error) });
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    return res.status(500).json({ error: msg });
+    const rawMsg = error instanceof Error ? error.message : String(error);
+    if (rawMsg === "Commande introuvable") {
+      return res.status(404).json({ error: "Commande introuvable" });
+    }
+    if (rawMsg === "Accès non autorisé") {
+      return res.status(403).json({ error: "Accès non autorisé" });
+    }
+    safeLogger.error("Order return error", { err: rawMsg });
+    return res.status(500).json({ error: "Erreur lors de la demande de retour" });
   }
 });
 

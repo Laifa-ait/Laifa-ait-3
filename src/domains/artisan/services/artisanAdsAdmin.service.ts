@@ -7,6 +7,7 @@ import {
   INDIVIDUAL_ARTISAN_AD_PACKS,
 } from "../../../types/artisanAds";
 import { invalidateArtisanAdsCache } from "./artisanAds.service";
+import { isSafeHttpOrRelativeUrl, isSafeMediaUrl } from "../artisanValidation";
 
 const ADS_COLLECTION = "artisan_ad_campaigns";
 
@@ -81,6 +82,12 @@ export class ArtisanAdsAdminService {
     payload: AdminCreateSponsorAdPayload
   ): Promise<{ success: boolean; data?: ArtisanAdCampaign; error?: string }> {
     if (!db) return { success: false, error: "Base de données indisponible" };
+    if (!isSafeHttpOrRelativeUrl(payload.targetUrl)) {
+      return { success: false, error: "URL de destination invalide (http(s):// ou chemin / requis)." };
+    }
+    if (payload.imageUrl && payload.imageUrl.trim() && !isSafeMediaUrl(payload.imageUrl)) {
+      return { success: false, error: "URL d'image publicitaire invalide (HTTPS requis)." };
+    }
 
     const now = new Date();
     const days = Math.max(1, Math.min(365, Number(payload.durationDays) || 30));

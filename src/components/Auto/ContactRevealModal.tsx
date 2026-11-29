@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Phone, MessageSquare, ShieldAlert, Loader2, CheckCircle2 } from "lucide-react";
+import { X, Phone, MessageSquare, ShieldAlert, Loader2, ShieldCheck } from "lucide-react";
 import { autoClient } from "../../domains/auto/auto.client";
 import { VehicleContactRevealDto } from "../../domains/auto/auto.types";
 
@@ -46,9 +46,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur de contact";
       if (msg.includes("429") || msg.toLowerCase().includes("limite")) {
-        setError(
-          "Limite de sécurité atteinte. Veuillez patienter avant de solliciter un nouveau contact."
-        );
+        setError("Limite de sécurité atteinte. Veuillez patienter avant de solliciter un nouveau contact.");
       } else {
         setError(msg);
       }
@@ -59,45 +57,43 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-[#111317]/65 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="relative bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 z-10">
+      <div className="relative bg-white text-[#111317] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#E2E5EB] z-10">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900">Contacter le vendeur</h3>
-            <p className="text-xs text-slate-500 mt-0.5">{vehicleTitle}</p>
+            <h3 className="text-lg font-black text-[#111317]">Contacter le vendeur</h3>
+            <p className="text-xs font-semibold text-[#5B6270] mt-0.5">{vehicleTitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer bg-transparent border-none"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5B6270] hover:text-[#111317] hover:bg-[#F6F7F9] transition-colors cursor-pointer bg-transparent border-none"
+            aria-label="Fermer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-2xl flex items-start gap-2.5 text-xs text-rose-700">
-            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <div className="mb-4 p-3 bg-[#FDF2F3] border border-[#F5C2C7] rounded-xl flex items-start gap-2.5 text-xs text-[#A61722]">
+            <ShieldAlert className="w-4 h-4 text-[#C81E2B] shrink-0 mt-0.5" />
             <p className="leading-relaxed">{error}</p>
           </div>
         )}
 
         {!revealed ? (
           <div className="space-y-4">
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs text-slate-600 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-slate-900">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-4 bg-[#F6F7F9] rounded-xl border border-[#E2E5EB] text-xs text-[#5B6270] space-y-2">
+              <div className="flex items-center gap-2 font-bold text-[#111317]">
+                <ShieldCheck className="w-4 h-4 text-[#C81E2B] shrink-0" />
                 <span>Mise en relation directe sans commission</span>
               </div>
               <p>
-                Annonceur : <strong className="text-slate-900">{sellerDisplayName}</strong>
+                Annonceur : <strong className="text-[#111317]">{sellerDisplayName}</strong>
               </p>
-              <p className="text-[11px] text-slate-500 leading-normal">
-                Appelez directement le vendeur ou discutez sur WhatsApp pour convenir d'un rendez-vous.
+              <p className="text-[11px] leading-relaxed">
+                Ne versez jamais d&apos;acompte avant d&apos;avoir inspecté le véhicule et contrôlé ses papiers originaux.
               </p>
             </div>
 
@@ -105,7 +101,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
               type="button"
               onClick={handleReveal}
               disabled={loading}
-              className="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer border-none"
+              className="w-full h-11 px-4 bg-[#C81E2B] hover:bg-[#A61722] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer border-none"
             >
               {loading ? (
                 <>
@@ -122,9 +118,11 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl text-center space-y-1">
-              <span className="text-xs text-blue-700 font-bold">Numéro direct du vendeur</span>
-              <div className="text-xl font-mono font-extrabold text-slate-900 tracking-wider tabular-nums">
+            <div className="p-4 bg-[#F6F7F9] border border-[#E2E5EB] rounded-xl text-center space-y-1">
+              <span className="text-[11px] uppercase tracking-wider text-[#5B6270] font-bold">
+                Numéro direct du vendeur
+              </span>
+              <div className="text-xl font-mono font-black text-[#111317] tracking-wider tabular-nums">
                 {revealed.phoneNumber}
               </div>
             </div>
@@ -132,7 +130,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <a
                 href={`tel:${revealed.phoneNumber}`}
-                className="py-3 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
+                className="h-11 px-3 bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
               >
                 <Phone className="w-4 h-4" />
                 <span>Appeler</span>
@@ -142,7 +140,7 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
                 href={revealed.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
+                className="h-11 px-3 bg-[#111317] hover:bg-[#1D2129] text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>WhatsApp</span>

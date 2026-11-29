@@ -66,10 +66,13 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
   const rawSettings = (section.settings || {}) as unknown as Record<string, unknown>;
   const styles = section.styles || {};
 
+  const isThisSectionSelected = useStudioStore((s) => Boolean(isEditable && s.selectedSectionId === section.id));
+  const selectedSectionId = isThisSectionSelected ? section.id : null;
+  const selectedSubElement = useStudioStore((s) =>
+    isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
+  );
   const selectSection = useStudioStore((s) => s.selectSection);
   const setActiveInspectorTab = useStudioStore((s) => s.setActiveInspectorTab);
-  const selectedSectionId = useStudioStore((s) => s.selectedSectionId);
-  const selectedSubElement = useStudioStore((s) => s.selectedSubElement);
 
   const activeDevice = useCategoryContainerDevice(containerRef, previewViewport, Boolean(isEditable));
   const deviceProfile = resolveCategoryDeviceProfile(rawSettings, activeDevice);

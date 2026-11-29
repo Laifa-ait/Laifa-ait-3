@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, ArrowRight, RefreshCw, LogOut } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { sendEmailVerification, reload } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { consumePostAuthRedirect, sanitizeRedirectPath } from '../../utils/authRedirect';
 
 interface FirebaseError {
   code: string;
@@ -24,9 +25,16 @@ const isFirebaseError = (error: unknown): error is FirebaseError => {
 export const VerifyEmail: React.FC = () => {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const [resending, setResending] = useState(false);
   const [checking, setChecking] = useState(false);
+
+  const resolveNextDestination = useCallback(() => {
+    const queryRedirect = sanitizeRedirectPath(searchParams.get('redirect'));
+    const storedRedirect = consumePostAuthRedirect();
+    return queryRedirect || storedRedirect || '/onboarding';
+  }, [searchParams]);
 
   useEffect(() => {
     if (!currentUser) {
@@ -35,9 +43,9 @@ export const VerifyEmail: React.FC = () => {
     }
 
     if (currentUser.emailVerified) {
-      navigate('/onboarding');
+      navigate(resolveNextDestination(), { replace: true });
     }
-  }, [currentUser, navigate]);
+  }, [currentUser, navigate, resolveNextDestination]);
 
   const handleResend = async () => {
     if (!currentUser) return;
@@ -68,7 +76,7 @@ export const VerifyEmail: React.FC = () => {
       await reload(currentUser);
       if (currentUser.emailVerified) {
         toast.success(t("email_verified_success", "E-mail vérifié avec succès !"));
-        navigate('/onboarding');
+        navigate(resolveNextDestination(), { replace: true });
       } else {
         toast.error(t("email_not_verified_yet", "E-mail non encore vérifié."));
       }

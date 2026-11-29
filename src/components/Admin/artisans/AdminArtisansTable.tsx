@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle, Clock, AlertTriangle, XCircle, ShieldAlert, Ban, Phone, MapPin } from 'lucide-react';
 import { ArtisanProfile, ArtisanStatus } from '../../../types/artisan';
+import { localizeTradeName } from '../../../utils/artisanI18n';
 
 interface AdminArtisansTableProps {
   artisans: ArtisanProfile[];
@@ -11,42 +13,44 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
   artisans,
   onOpenStatusModal,
 }) => {
+  const { t, i18n } = useTranslation();
+
   const getStatusBadge = (status: ArtisanStatus) => {
     switch (status) {
       case 'approved':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-            <CheckCircle className="w-3.5 h-3.5" /> Approuvé
+            <CheckCircle className="w-3.5 h-3.5" /> {t('oa.adm.badge_approved')}
           </span>
         );
       case 'pending':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-            <Clock className="w-3.5 h-3.5" /> En attente
+            <Clock className="w-3.5 h-3.5" /> {t('oa.adm.badge_pending')}
           </span>
         );
       case 'under_review':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
-            <AlertTriangle className="w-3.5 h-3.5" /> En examen
+            <AlertTriangle className="w-3.5 h-3.5" /> {t('oa.adm.badge_under_review')}
           </span>
         );
       case 'rejected':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
-            <XCircle className="w-3.5 h-3.5" /> Refusé
+            <XCircle className="w-3.5 h-3.5" /> {t('oa.adm.badge_rejected')}
           </span>
         );
       case 'suspended':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800">
-            <ShieldAlert className="w-3.5 h-3.5" /> Suspendu
+            <ShieldAlert className="w-3.5 h-3.5" /> {t('oa.adm.badge_suspended')}
           </span>
         );
       case 'blocked':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-zinc-800 text-white">
-            <Ban className="w-3.5 h-3.5" /> Bloqué
+            <Ban className="w-3.5 h-3.5" /> {t('oa.adm.badge_blocked')}
           </span>
         );
       default:
@@ -57,7 +61,7 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
   if (!artisans || artisans.length === 0) {
     return (
       <div className="bg-white p-12 rounded-2xl border border-zinc-200 text-center">
-        <p className="text-zinc-500 font-medium text-sm">Aucun artisan trouvé avec ces critères.</p>
+        <p className="text-zinc-500 font-medium text-sm">{t('oa.adm.empty_artisans')}</p>
       </div>
     );
   }
@@ -65,14 +69,14 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
   return (
     <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-start border-collapse">
           <thead>
             <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 text-xs font-black uppercase tracking-wider">
-              <th className="p-4">Artisan / Nom Pro</th>
-              <th className="p-4">Métier / Exp.</th>
-              <th className="p-4">Localisation</th>
-              <th className="p-4">Statut</th>
-              <th className="p-4 text-right">Actions Moderation</th>
+              <th className="p-4 text-start">{t('oa.adm.col_artisan')}</th>
+              <th className="p-4 text-start">{t('oa.adm.col_trade')}</th>
+              <th className="p-4 text-start">{t('oa.adm.col_location')}</th>
+              <th className="p-4 text-start">{t('oa.adm.col_status')}</th>
+              <th className="p-4 text-end">{t('oa.adm.col_actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 text-xs font-medium text-zinc-800">
@@ -93,7 +97,9 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
                         <p className="text-xs text-zinc-500">{artisan.professionalName}</p>
                       )}
                       <div className="flex items-center gap-2 text-[11px] text-zinc-400 mt-0.5">
-                        <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {artisan.phone}</span>
+                        <span className="flex items-center gap-1" dir="ltr">
+                          <Phone className="w-3 h-3" /> {artisan.phone}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -101,10 +107,10 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
 
                 <td className="p-4">
                   <span className="font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">
-                    {artisan.tradeName}
+                    {localizeTradeName(artisan.tradeId, artisan.tradeName, i18n.language)}
                   </span>
                   <p className="text-[11px] text-zinc-500 mt-1">
-                    {artisan.yearsOfExperience} an(s) d'expérience
+                    {t('oa.adm.exp_years', { count: artisan.yearsOfExperience })}
                   </p>
                 </td>
 
@@ -116,18 +122,16 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
                   <p className="text-[11px] text-zinc-500">{artisan.commune}</p>
                 </td>
 
-                <td className="p-4">
-                  {getStatusBadge(artisan.status)}
-                </td>
+                <td className="p-4">{getStatusBadge(artisan.status)}</td>
 
-                <td className="p-4 text-right">
+                <td className="p-4 text-end">
                   <div className="flex items-center justify-end gap-1.5">
                     {artisan.status !== 'approved' && (
                       <button
                         onClick={() => onOpenStatusModal(artisan, 'approved')}
                         className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Approuver
+                        {t('oa.adm.act_approve')}
                       </button>
                     )}
                     {artisan.status !== 'under_review' && artisan.status === 'pending' && (
@@ -135,7 +139,7 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
                         onClick={() => onOpenStatusModal(artisan, 'under_review')}
                         className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Examiner
+                        {t('oa.adm.act_review')}
                       </button>
                     )}
                     {artisan.status !== 'rejected' && artisan.status !== 'blocked' && (
@@ -143,7 +147,7 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
                         onClick={() => onOpenStatusModal(artisan, 'rejected')}
                         className="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Refuser
+                        {t('oa.adm.act_reject')}
                       </button>
                     )}
                     {artisan.status === 'approved' && (
@@ -151,7 +155,7 @@ export const AdminArtisansTable: React.FC<AdminArtisansTableProps> = ({
                         onClick={() => onOpenStatusModal(artisan, 'suspended')}
                         className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Suspendre
+                        {t('oa.adm.act_suspend')}
                       </button>
                     )}
                   </div>

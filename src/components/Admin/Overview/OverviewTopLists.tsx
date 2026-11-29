@@ -1,5 +1,5 @@
 import React from "react";
-import { ShoppingBag, Users, AlertCircle } from "lucide-react";
+import { ShoppingBag, Users, MapPin, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatPrice } from "../../../utils/format";
 import { TopProduct, TopSeller, WilayaStat } from "../../../types/adminOverview";
@@ -17,78 +17,104 @@ export const OverviewTopLists: React.FC<OverviewTopListsProps> = ({
 }) => {
   const { t } = useTranslation();
 
+  const sortedWilayas = [...wilayaStats].sort((a, b) => (b.count || 0) - (a.count || 0));
+  const maxWilayaCount = Math.max(1, ...sortedWilayas.map((x) => x.count || 0));
+
   return (
-    <div className="grid lg:grid-cols-3 gap-5 sm:gap-8">
-      {/* Top Products */}
-      <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-100 shadow-sm">
-        <h4 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-zinc-900 mb-5 flex items-center gap-2">
-          <ShoppingBag className="w-5 h-5 text-[#A54055]" /> {t("Top 5 Produits")}
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* Top 5 Products */}
+      <div className="bg-white p-5 rounded-xl border border-[#E3E9E5]">
+        <h4 className="text-sm font-bold text-[#0F1B1D] mb-4 flex items-center gap-2">
+          <ShoppingBag className="w-4 h-4 text-[#0D5C4B]" />
+          <span>{t("Top 5 Produits")}</span>
         </h4>
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {topProducts.length === 0 ? (
-            <p className="text-xs text-zinc-400 font-bold uppercase">{t("Aucun produit")}</p>
+            <p className="text-xs text-[#5F7073] py-4">{t("Aucun produit classé pour le moment.")}</p>
           ) : (
             topProducts.map((p, i) => (
-              <div key={i} className="flex items-center gap-3.5">
-                <div
-                  className="w-10 h-10 rounded-xl bg-zinc-100 flex-shrink-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${p.images?.[0] || ""})` }}
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-zinc-900 truncate">{p.name || t("Produit inconnu")}</p>
-                  <p className="text-[10px] text-zinc-500 font-sans font-bold tabular-nums">{p.salesCount || 0} {t("ventes")}</p>
+              <div key={p.id || i} className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[#F7F8F6] border border-[#E3E9E5] overflow-hidden flex items-center justify-center shrink-0">
+                  {p.images?.[0] ? (
+                    <img
+                      src={p.images[0]}
+                      alt={p.name || t("Produit")}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Package className="w-4 h-4 text-[#839497]" />
+                  )}
                 </div>
-                <div className="font-sans font-bold text-xs text-emerald-600 tabular-nums shrink-0">{formatPrice(p.price || 0)}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-[#0F1B1D] truncate">
+                    {p.name || t("Produit inconnu")}
+                  </p>
+                  <p className="text-xs text-[#5F7073] tabular-nums">
+                    {p.salesCount || 0} {t("ventes")}
+                  </p>
+                </div>
+                <div className="text-xs font-semibold text-[#0D5C4B] tabular-nums shrink-0 whitespace-nowrap">
+                  {formatPrice(p.price || 0)}
+                </div>
               </div>
             ))
           )}
         </div>
       </div>
 
-      {/* Top Sellers */}
-      <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-100 shadow-sm">
-        <h4 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-zinc-900 mb-5 flex items-center gap-2">
-          <Users className="w-5 h-5 text-[#42164B]" /> {t("Top 5 Vendeurs")}
+      {/* Top 5 Sellers */}
+      <div className="bg-white p-5 rounded-xl border border-[#E3E9E5]">
+        <h4 className="text-sm font-bold text-[#0F1B1D] mb-4 flex items-center gap-2">
+          <Users className="w-4 h-4 text-[#0D5C4B]" />
+          <span>{t("Top 5 Vendeurs")}</span>
         </h4>
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {topSellers.length === 0 ? (
-            <p className="text-xs text-zinc-400 font-bold uppercase">{t("Aucun vendeur")}</p>
+            <p className="text-xs text-[#5F7073] py-4">{t("Aucun vendeur classé pour le moment.")}</p>
           ) : (
             topSellers.map((s, i) => (
-              <div key={i} className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#42164B]/10 text-[#42164B] flex items-center justify-center font-bold text-sm shrink-0">
-                  {s.displayName?.charAt(0) || "V"}
+              <div key={s.id || i} className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[#E9F4F1] text-[#0D5C4B] flex items-center justify-center font-bold text-sm shrink-0">
+                  {(s.displayName || s.email || "V").charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-zinc-900 truncate">{s.displayName || s.email}</p>
-                  <p className="text-[10px] text-zinc-500 font-sans font-bold">{s.wilaya || t("National")}</p>
+                  <p className="text-xs font-semibold text-[#0F1B1D] truncate">
+                    {s.displayName || s.email}
+                  </p>
+                  <p className="text-xs text-[#5F7073] truncate">{s.wilaya || t("National")}</p>
                 </div>
-                <div className="font-sans font-bold text-xs text-[#1A1836] tabular-nums shrink-0">{formatPrice(s.totalRevenue || 0)}</div>
+                <div className="text-xs font-semibold text-[#0F1B1D] tabular-nums shrink-0 whitespace-nowrap">
+                  {formatPrice(s.totalRevenue || 0)}
+                </div>
               </div>
             ))
           )}
         </div>
       </div>
 
-      {/* Wilaya Map Breakdown */}
-      <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-100 shadow-sm">
-        <h4 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-zinc-900 mb-5 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-emerald-500" /> {t("Commandes par Wilaya")}
+      {/* Orders by Wilaya */}
+      <div className="bg-white p-5 rounded-xl border border-[#E3E9E5]">
+        <h4 className="text-sm font-bold text-[#0F1B1D] mb-4 flex items-center gap-2">
+          <MapPin className="w-4 h-4 text-[#0D5C4B]" />
+          <span>{t("Commandes par Wilaya")}</span>
         </h4>
-        <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-1">
-          {wilayaStats.length === 0 ? (
-            <p className="text-xs text-zinc-400 font-bold uppercase">{t("Aucune donnée géographique")}</p>
+        <div className="space-y-3 max-h-[280px] overflow-y-auto pe-1">
+          {sortedWilayas.length === 0 ? (
+            <p className="text-xs text-[#5F7073] py-4">{t("Aucune donnée géographique disponible.")}</p>
           ) : (
-            [...wilayaStats].sort((a, b) => (b.count || 0) - (a.count || 0)).map((w, i) => (
-              <div key={i} className="space-y-1">
-                <div className="flex items-center justify-between text-[11px] font-sans font-bold text-zinc-700 uppercase tabular-nums">
-                  <span className="truncate pr-2">{w.wilaya}</span>
-                  <span className="shrink-0">{w.count || 0} {t("cmd")}</span>
+            sortedWilayas.map((w, i) => (
+              <div key={w.wilaya || i} className="space-y-1">
+                <div className="flex items-center justify-between text-xs font-medium text-[#2E4144] tabular-nums">
+                  <span className="truncate pe-2">{w.wilaya}</span>
+                  <span className="font-mono text-[#0F1B1D] shrink-0">
+                    {w.count || 0} {t("cmd")}
+                  </span>
                 </div>
-                <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-[#EFF3F1] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-emerald-500 rounded-full"
-                    style={{ width: `${Math.min(100, ((w.count || 0) / Math.max(1, ...wilayaStats.map(x => x.count || 0))) * 100)}%` }}
+                    className="h-full bg-[#0D5C4B] rounded-full"
+                    style={{ width: `${Math.min(100, ((w.count || 0) / maxWilayaCount) * 100)}%` }}
                   />
                 </div>
               </div>
@@ -99,4 +125,3 @@ export const OverviewTopLists: React.FC<OverviewTopListsProps> = ({
     </div>
   );
 };
-

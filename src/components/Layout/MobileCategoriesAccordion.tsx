@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronRight, Box } from "lucide-react";
+import { ChevronRight, Box, ArrowUpRight } from "lucide-react";
 import { CATEGORY_ICONS } from "../../constants";
 import { getCategoryTranslation } from "../../utils/translations";
+import { resolveCanonicalCategoryKey } from "../../utils/categoryCanonical";
 import { CategoryIcons8Logo } from "../common/CategoryIcons8Logo";
 
 interface CategoryLink {
@@ -24,17 +25,40 @@ interface CategoryItem {
 interface MobileCategoriesAccordionProps {
   categories: CategoryItem[];
   onNavigate: (path: string) => void;
-  onClose: () => void;
 }
 
 export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps> = ({
   categories,
   onNavigate,
-  onClose,
 }) => {
   const { t } = useTranslation();
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
   const [expandedSub, setExpandedSub] = useState<string | null>(null);
+
+  const canonicalCategories = useMemo<CategoryItem[]>(() => {
+    const byCanonical = new Map<string, CategoryItem>();
+    for (const raw of categories || []) {
+      const canonicalName = resolveCanonicalCategoryKey(raw.name || raw.id);
+      if (!canonicalName) continue;
+      const existing = byCanonical.get(canonicalName);
+      if (!existing) {
+        byCanonical.set(canonicalName, {
+          id: canonicalName,
+          name: canonicalName,
+          sections: Array.isArray(raw.sections) ? [...raw.sections] : [],
+        });
+      } else if (Array.isArray(raw.sections) && raw.sections.length > 0) {
+        const seenSec = new Set((existing.sections || []).map((s) => s.name.toLowerCase()));
+        for (const sec of raw.sections) {
+          if (!seenSec.has(sec.name.toLowerCase())) {
+            existing.sections = [...(existing.sections || []), sec];
+            seenSec.add(sec.name.toLowerCase());
+          }
+        }
+      }
+    }
+    return Array.from(byCanonical.values());
+  }, [categories]);
 
   const toggleSub = (subKey: string) => {
     setExpandedSub((prev) => (prev === subKey ? null : subKey));
@@ -42,25 +66,40 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
 
   return (
     <div className="space-y-2.5">
-      <h4 className="text-[10px] font-bold text-[#622347] uppercase tracking-[0.18em] px-1">
-        {t("nav.sections.categories", "TOUTES LES CATÉGORIES")}
-      </h4>
+      <div className="flex items-center justify-between px-1">
+        <h4 className="text-[11px] font-bold text-[#57534E] uppercase tracking-[0.14em]">
+          {t("nav.sections.categories", "Toutes les catégories")}
+        </h4>
+        <span className="text-[10px] font-mono tabular-nums text-[#78716C]">
+          {canonicalCategories.length}
+        </span>
+      </div>
+
       <div className="flex flex-col space-y-2">
-        {categories.map((cat, i) => {
+        {canonicalCategories.map((cat) => {
           const IconComponent = CATEGORY_ICONS[cat.name] || Box;
           const isExpanded = expandedCat === cat.id;
+          const hasSections = Array.isArray(cat.sections) && cat.sections.length > 0;
 
           return (
             <div
-              key={i}
-              className="bg-white rounded-2xl shadow-xs border border-[#EFE6E6] overflow-hidden"
+              key={cat.id}
+              className="bg-white rounded-2xl shadow-2xs border border-[#E5E2DC] overflow-hidden"
             >
               <button
-                onClick={() => setExpandedCat(isExpanded ? null : cat.id)}
-                className="w-full flex items-center justify-between p-3 bg-transparent border-none cursor-pointer hover:bg-[#FAF7F6] group transition-colors"
+                type="button"
+                onClick={() => {
+                  if (!hasSections) {
+                    onNavigate(`/shop?category=${encodeURIComponent(cat.name)}`);
+                    return;
+                  }
+                  setExpandedCat(isExpanded ? null : cat.id);
+                }}
+                aria-expanded={hasSections ? isExpanded : undefined}
+                className="w-full flex items-center justify-between p-3 bg-transparent border-none cursor-pointer hover:bg-[#FAF9F7] group transition-colors"
               >
-                <div className="flex items-center gap-3">
-                  <div className="p-1.5 rounded-lg bg-[#FAF7F6] group-hover:bg-white transition-colors border border-transparent group-hover:border-[#EFE6E6] shadow-xs flex items-center justify-center">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-1.5 rounded-lg bg-[#F7F6F4] group-hover:bg-white transition-colors border border-[#E5E2DC] flex items-center justify-center shrink-0">
                     <CategoryIcons8Logo
                       categoryName={cat.name}
                       categoryId={cat.id}
@@ -68,47 +107,65 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                       fallbackIcon={IconComponent}
                     />
                   </div>
-                  <span className="font-semibold text-sm text-[#1A1836] group-hover:text-[#A54055] transition-colors">
+                  <span className="font-semibold text-sm text-[#141414] group-hover:text-[#9F1239] transition-colors truncate">
                     {getCategoryTranslation(cat.name, t)}
                   </span>
                 </div>
-                {cat.sections && cat.sections.length > 0 && (
+                {hasSections ? (
                   <ChevronRight
-                    className={`w-4 h-4 transition-transform duration-300 text-[#622347]/50 rtl:rotate-180 ${
-                      isExpanded ? "rotate-90 rtl:rotate-90 text-[#A54055]" : ""
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 text-[#78716C] rtl:rotate-180 ${
+                      isExpanded ? "rotate-90 rtl:rotate-90 text-[#9F1239]" : ""
                     }`}
                   />
+                ) : (
+                  <ArrowUpRight className="w-4 h-4 shrink-0 text-[#78716C] group-hover:text-[#9F1239]" />
                 )}
               </button>
 
               <AnimatePresence>
-                {isExpanded && cat.sections && (
+                {isExpanded && hasSections && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden bg-[#FAF7F6]/60 border-t border-[#EFE6E6]"
+                    className="overflow-hidden bg-[#F7F6F4] border-t border-[#E5E2DC]"
                   >
-                    <div className="px-3 py-2 space-y-1">
-                      {cat.sections.map((sec, j) => {
+                    <div className="px-3 py-2.5 space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate(`/shop?category=${encodeURIComponent(cat.name)}`)
+                        }
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#141414] hover:bg-[#9F1239] text-white text-xs font-semibold transition-colors cursor-pointer border-none"
+                      >
+                        <span className="truncate">
+                          {t("mobile_menu.view_all_category", "Tout voir")} ·{" "}
+                          {getCategoryTranslation(cat.name, t)}
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                      </button>
+
+                      {cat.sections!.map((sec, j) => {
                         const subKey = `${cat.id}-${sec.name}`;
                         const isSubExpanded = expandedSub === subKey;
                         const hasLinks = Array.isArray(sec.links) && sec.links.length > 0;
 
                         return (
-                          <div key={j} className="rounded-xl overflow-hidden bg-white/80">
+                          <div
+                            key={`${subKey}-${j}`}
+                            className="rounded-xl overflow-hidden bg-white border border-[#E5E2DC]/80"
+                          >
                             <div className="flex items-center justify-between p-1.5">
                               <button
                                 type="button"
-                                onClick={() => {
+                                onClick={() =>
                                   onNavigate(
                                     `/shop?category=${encodeURIComponent(
                                       cat.name
                                     )}&subcategory=${encodeURIComponent(sec.name)}`
-                                  );
-                                  onClose();
-                                }}
-                                className="flex-1 text-start text-xs text-[#1A1836] font-semibold border-none bg-transparent cursor-pointer hover:text-[#A54055] transition-colors p-1"
+                                  )
+                                }
+                                className="flex-1 text-start text-xs text-[#141414] font-semibold border-none bg-transparent cursor-pointer hover:text-[#9F1239] transition-colors p-1"
                               >
                                 {getCategoryTranslation(sec.name, t)}
                               </button>
@@ -116,12 +173,15 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                                 <button
                                   type="button"
                                   onClick={() => toggleSub(subKey)}
-                                  className="p-1 text-[#622347]/60 hover:text-[#1A1836] border-none bg-transparent cursor-pointer"
-                                  aria-label={t("mobile_menu.open_subcategories", "Ouvrir les sous-rayons")}
+                                  className="p-1 text-[#78716C] hover:text-[#141414] border-none bg-transparent cursor-pointer"
+                                  aria-label={t(
+                                    "mobile_menu.open_subcategories",
+                                    "Ouvrir les sous-rayons"
+                                  )}
                                 >
                                   <ChevronRight
                                     className={`w-3.5 h-3.5 transition-transform duration-200 rtl:rotate-180 ${
-                                      isSubExpanded ? "rotate-90 rtl:rotate-90 text-[#A54055]" : ""
+                                      isSubExpanded ? "rotate-90 rtl:rotate-90 text-[#9F1239]" : ""
                                     }`}
                                   />
                                 </button>
@@ -129,22 +189,21 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                             </div>
 
                             {hasLinks && isSubExpanded && (
-                              <div className="px-2.5 pb-2 pt-0.5 flex flex-wrap gap-1 border-t border-cyan-100/40">
+                              <div className="px-2.5 pb-2 pt-1.5 flex flex-wrap gap-1 border-t border-[#F1EFEA]">
                                 {sec.links!.map((link, k) => (
                                   <button
                                     key={k}
                                     type="button"
-                                    onClick={() => {
+                                    onClick={() =>
                                       onNavigate(
                                         `/shop?category=${encodeURIComponent(
                                           cat.name
                                         )}&subcategory=${encodeURIComponent(
                                           sec.name
                                         )}&subsubcategory=${encodeURIComponent(link.name)}`
-                                      );
-                                      onClose();
-                                    }}
-                                    className="text-[10px] px-2 py-1 rounded-md bg-cyan-50/80 hover:bg-cyan-100 text-cyan-900 font-medium transition-colors border border-cyan-100/60"
+                                      )
+                                    }
+                                    className="text-[11px] px-2 py-1 rounded-md bg-[#F7F6F4] hover:bg-[#FFF1F2] text-[#141414] hover:text-[#9F1239] font-medium transition-colors border border-[#E5E2DC] hover:border-[#FECDD3] cursor-pointer"
                                   >
                                     {getCategoryTranslation(link.name, t)}
                                   </button>

@@ -31,10 +31,11 @@ const AutoUserDashboardPage = lazyWithRetry(() => import("../pages/Auto/AutoUser
 const AutoPartsPage = lazyWithRetry(() => import("../pages/Auto/AutoPartsPage"), "AutoPartsPage");
 const AutoPartDetailPage = lazyWithRetry(() => import("../pages/Auto/AutoPartDetailPage"), "AutoPartDetailPage");
 const AutoComparePage = lazyWithRetry(() => import("../pages/Auto/AutoComparePage"), "AutoComparePage");
+const AutoEstimationPage = lazyWithRetry(() => import("../pages/Auto/AutoEstimationPage"), "AutoEstimationPage");
 
 export const renderEcosystemRoutes = () => (
   <>
-    {/* Olma Auto Ecosystem Routes (Simple Classifieds & User Dashboard) */}
+    {/* Olma Auto Ecosystem Routes */}
     <Route path="/auto" element={<PageWrapper><AutoHome /></PageWrapper>} />
     <Route path="/auto/catalog" element={<PageWrapper><VehicleCatalogPage /></PageWrapper>} />
     <Route path="/auto/vehicules" element={<PageWrapper><VehicleCatalogPage /></PageWrapper>} />
@@ -45,9 +46,9 @@ export const renderEcosystemRoutes = () => (
     <Route path="/auto/mon-garage" element={<PageWrapper><SellerGaragePage /></PageWrapper>} />
     <Route path="/dashboard/seller/auto" element={<PageWrapper><SellerGaragePage /></PageWrapper>} />
 
-    {/* Redirections des anciennes routes Argus vers la recherche simple */}
-    <Route path="/auto/estimation" element={<Navigate to="/auto" replace />} />
-    <Route path="/auto/argus" element={<Navigate to="/auto" replace />} />
+    {/* Cote Argus & Estimation Automobile */}
+    <Route path="/auto/estimation" element={<PageWrapper><AutoEstimationPage /></PageWrapper>} />
+    <Route path="/auto/argus" element={<PageWrapper><AutoEstimationPage /></PageWrapper>} />
 
     <Route path="/auto/comparer" element={<PageWrapper><AutoComparePage /></PageWrapper>} />
     <Route path="/auto/compare" element={<PageWrapper><AutoComparePage /></PageWrapper>} />

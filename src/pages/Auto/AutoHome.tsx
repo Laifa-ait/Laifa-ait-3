@@ -1,239 +1,208 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
-import { useSearchParams, Link } from "react-router-dom";
-import { CarFront, X, PlusCircle, RotateCcw } from "lucide-react";
-import { OlmaAutoSearchBar } from "../../components/Auto/OlmaAutoSearchBar";
+import React, { useState } from "react";
+import { ArrowUpDown, RotateCcw, Car, X } from "lucide-react";
+import { VehicleFilterParams } from "../../domains/auto/auto.types";
+import { useAutoCatalog } from "../../hooks/useAutoCatalog";
+import { AutoHeroShowroom } from "../../components/Auto/AutoHeroShowroom";
 import { OlmaAutoBrandBar } from "../../components/Auto/OlmaAutoBrandBar";
-import { AutoFilterDrawer } from "../../components/Auto/AutoFilterDrawer";
-import { AutoCompareBar } from "../../components/Auto/AutoCompareBar";
 import { VehicleCard } from "../../components/Auto/VehicleCard";
-import { autoClient } from "../../domains/auto/auto.client";
-import {
-  VehicleCatalogItemDto,
-  VehicleFilterParams,
-  VehicleFuel,
-  VehicleTransmission,
-  VehiclePaperStatus,
-} from "../../domains/auto/auto.types";
-import { useEphemeralAutoStudio } from "../../hooks/useEphemeralAutoStudio";
-import { useVehicleFavorites } from "../../hooks/useVehicleFavorites";
-import { getWilayaNameById } from "../../domains/auto/auto.utils";
-
-const SORT_TABS: Array<{ id: NonNullable<VehicleFilterParams["sort"]>; label: string }> = [
-  { id: "date_desc", label: "Récents" },
-  { id: "price_asc", label: "Prix ↑" },
-  { id: "price_desc", label: "Prix ↓" },
-  { id: "mileage_asc", label: "Km min" },
-];
+import { AutoFilterDrawer } from "../../components/Auto/AutoFilterDrawer";
+import { AutoBrandPickerModal } from "../../components/Auto/AutoBrandPickerModal";
+import { AutoCompareBar } from "../../components/Auto/AutoCompareBar";
+import { AutoTrustSection } from "../../components/Auto/AutoTrustSection";
+import { OlmaAutoFooter } from "../../components/Auto/OlmaAutoFooter";
 
 export const AutoHome: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [remoteVehicles, setRemoteVehicles] = useState<VehicleCatalogItemDto[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [whatTerm, setWhatTerm] = useState(searchParams.get("q") || searchParams.get("brand") || "");
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isBrandPickerOpen, setIsBrandPickerOpen] = useState(false);
 
-  const { ephemeralVehicles } = useEphemeralAutoStudio();
-  const { favorites, isFavorite, toggleFavorite } = useVehicleFavorites();
-  const isFavoritesOnly = searchParams.get("tab") === "favorites";
-
-  const filters: VehicleFilterParams = useMemo(() => ({
-    brand: searchParams.get("brand") || undefined,
-    model: searchParams.get("model") || undefined,
-    fuel: (searchParams.get("fuel") as VehicleFuel) || undefined,
-    transmission: (searchParams.get("transmission") as VehicleTransmission) || undefined,
-    paperStatus: (searchParams.get("paperStatus") as VehiclePaperStatus) || undefined,
-    minPrice: searchParams.get("minPrice") ? Number(searchParams.get("minPrice")) : undefined,
-    maxPrice: searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : undefined,
-    minYear: searchParams.get("minYear") ? Number(searchParams.get("minYear")) : undefined,
-    maxYear: searchParams.get("maxYear") ? Number(searchParams.get("maxYear")) : undefined,
-    maxMileage: searchParams.get("maxMileage") ? Number(searchParams.get("maxMileage")) : undefined,
-    wilayaId: searchParams.get("wilayaId") ? Number(searchParams.get("wilayaId")) : undefined,
-    sort: (searchParams.get("sort") as VehicleFilterParams["sort"]) || "date_desc",
-    limit: 24,
-  }), [searchParams]);
-
-  const updateFilters = useCallback((updated: Partial<VehicleFilterParams>) => {
-    const next = new URLSearchParams(searchParams);
-    Object.entries(updated).forEach(([k, v]) => {
-      if (v === undefined || v === "") next.delete(k);
-      else next.set(k, String(v));
-    });
-    setSearchParams(next);
-  }, [searchParams, setSearchParams]);
-
-  const resetAllFilters = useCallback(() => {
-    setWhatTerm("");
-    setSearchParams(new URLSearchParams());
-  }, [setSearchParams]);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    autoClient
-      .getPublicListings(filters)
-      .then((res) => { if (active) setRemoteVehicles(res.items || []); })
-      .catch(() => { if (active) setRemoteVehicles([]); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [filters]);
-
-  const displayedVehicles = useMemo(() => {
-    const merged = [...remoteVehicles, ...ephemeralVehicles];
-    const queryLower = whatTerm.trim().toLowerCase();
-
-    const filtered = merged.filter((v) => {
-      if (isFavoritesOnly && !favorites.includes(v.id)) return false;
-      if (filters.brand && v.brand.toLowerCase() !== filters.brand.toLowerCase()) return false;
-      if (filters.fuel && v.fuel !== filters.fuel) return false;
-      if (filters.transmission && v.transmission !== filters.transmission) return false;
-      if (filters.paperStatus && v.paperStatus !== filters.paperStatus) return false;
-      if (filters.wilayaId && v.wilayaId !== filters.wilayaId) return false;
-      if (filters.minPrice && v.price < filters.minPrice) return false;
-      if (filters.maxPrice && v.price > filters.maxPrice) return false;
-      if (filters.minYear && v.year < filters.minYear) return false;
-      if (filters.maxMileage && v.mileage > filters.maxMileage) return false;
-      if (queryLower) {
-        const haystack = `${v.brand} ${v.model} ${v.title || ""} ${v.wilayaName || ""}`.toLowerCase();
-        if (!haystack.includes(queryLower)) return false;
-      }
-      return true;
-    });
-
-    if (filters.sort === "price_asc") return [...filtered].sort((a, b) => a.price - b.price);
-    if (filters.sort === "price_desc") return [...filtered].sort((a, b) => b.price - a.price);
-    if (filters.sort === "mileage_asc") return [...filtered].sort((a, b) => a.mileage - b.mileage);
-    return filtered;
-  }, [remoteVehicles, ephemeralVehicles, whatTerm, isFavoritesOnly, favorites, filters]);
-
-  const activeFilterCount = useMemo(() => [
-    filters.brand, filters.fuel, filters.transmission, filters.paperStatus,
-    filters.wilayaId, filters.minPrice || filters.maxPrice, filters.minYear || filters.maxMileage,
-  ].filter(Boolean).length, [filters]);
-
-  const openBrandPicker = () => window.dispatchEvent(new CustomEvent("olmart:open-auto-brand-picker"));
-
-  const handleToggleQuickFilter = (type: "automatique" | "diesel" | "essence" | "safia") => {
-    if (type === "automatique") updateFilters({ transmission: filters.transmission === "automatique" ? undefined : "automatique" });
-    else if (type === "diesel") updateFilters({ fuel: filters.fuel === "diesel" ? undefined : "diesel" });
-    else if (type === "essence") updateFilters({ fuel: filters.fuel === "essence" ? undefined : "essence" });
-    else if (type === "safia") updateFilters({ paperStatus: filters.paperStatus === "safia" ? undefined : "safia" });
-  };
+  const {
+    loading,
+    query,
+    setQuery,
+    bodyType,
+    setBodyType,
+    budgetId,
+    setBudgetId,
+    filters,
+    setFilters,
+    allSourceVehicles,
+    displayedVehicles,
+    activeFilterCount,
+    handleSelectBudget,
+    handleResetAll,
+  } = useAutoCatalog();
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-24">
-      <OlmaAutoSearchBar
-        whatTerm={whatTerm}
-        whereWilayaId={filters.wilayaId}
-        onWhatChange={(val) => {
-          setWhatTerm(val);
-          if (!val && filters.brand) updateFilters({ brand: undefined });
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111317] flex flex-col">
+      {/* Section 1: Editorial Split Showroom Hero with Real-Time Search */}
+      <AutoHeroShowroom
+        totalCount={allSourceVehicles.length}
+        searchProps={{
+          query,
+          onQueryChange: setQuery,
+          wilayaId: filters.wilayaId,
+          onWilayaChange: (wilayaId) => setFilters((prev) => ({ ...prev, wilayaId })),
+          activeFilterCount,
+          onOpenFilters: () => setIsFilterOpen(true),
+          onSelectBrandModel: (brand, model) => {
+            setFilters((prev) => ({ ...prev, brand }));
+            setQuery(model ? `${brand} ${model}` : "");
+          },
+          vehicles: allSourceVehicles,
         }}
-        onWilayaChange={(wilayaId) => updateFilters({ wilayaId })}
-        onOpenBrandPicker={openBrandPicker}
-        onOpenFilters={() => setFiltersOpen(true)}
-        activeFilterCount={activeFilterCount}
       />
 
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-2 space-y-3">
+      {/* Section 2: Interactive Filters & Showroom Vehicle Grid */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
         <OlmaAutoBrandBar
           selectedBrand={filters.brand}
-          selectedTransmission={filters.transmission}
-          selectedFuel={filters.fuel}
-          selectedPaperStatus={filters.paperStatus}
-          onSelectBrand={(brand) => { setWhatTerm(""); updateFilters({ brand }); }}
-          onToggleQuickFilter={handleToggleQuickFilter}
-          onOpenBrandPicker={openBrandPicker}
+          onSelectBrand={(brand) => setFilters((prev) => ({ ...prev, brand }))}
+          selectedBodyType={bodyType}
+          onSelectBodyType={setBodyType}
+          onOpenBrandPicker={() => setIsBrandPickerOpen(true)}
+          activeQuickFilters={{
+            automatic: filters.transmission === "automatique",
+            diesel: filters.fuel === "diesel",
+            safia: filters.paperStatus === "safia",
+          }}
+          onToggleQuickFilter={(key) => {
+            if (key === "automatic") {
+              setFilters((p) => ({
+                ...p,
+                transmission: p.transmission === "automatique" ? undefined : "automatique",
+              }));
+            } else if (key === "diesel") {
+              setFilters((p) => ({ ...p, fuel: p.fuel === "diesel" ? undefined : "diesel" }));
+            } else if (key === "safia") {
+              setFilters((p) => ({ ...p, paperStatus: p.paperStatus === "safia" ? undefined : "safia" }));
+            }
+          }}
+          selectedBudgetId={budgetId}
+          onSelectBudget={handleSelectBudget}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5 py-2 border-b border-slate-200/70">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs sm:text-sm font-black text-slate-900 tabular-nums">
-              {displayedVehicles.length} annonce{displayedVehicles.length > 1 ? "s" : ""}
+        {/* Results Header & Sort */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E5EB]">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg sm:text-xl font-black tracking-tight text-[#111317]">
+              Véhicules disponibles
+            </h2>
+            <span className="text-xs font-bold text-[#5B6270] tabular-nums">
+              {displayedVehicles.length} résultat{displayedVehicles.length > 1 ? "s" : ""}
             </span>
-
-            {filters.brand && (
-              <button type="button" onClick={() => updateFilters({ brand: undefined })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer border-none">
-                <span>{filters.brand}</span>
-                <X className="w-3 h-3" />
-              </button>
-            )}
-
-            {filters.wilayaId && (
-              <button type="button" onClick={() => updateFilters({ wilayaId: undefined })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer border-none">
-                <span>{getWilayaNameById(filters.wilayaId)}</span>
-                <X className="w-3 h-3" />
-              </button>
-            )}
-
-            {(activeFilterCount > 0 || whatTerm) && (
-              <button type="button" onClick={resetAllFilters} className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer bg-transparent border-none px-1.5 py-1">
-                <RotateCcw className="w-3 h-3" />
-                <span>Effacer</span>
+            {(activeFilterCount > 0 || query.trim()) && (
+              <button
+                type="button"
+                onClick={handleResetAll}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#C81E2B] hover:underline cursor-pointer bg-transparent border-none"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Réinitialiser</span>
               </button>
             )}
           </div>
 
-          <div className="inline-flex items-center p-1 bg-slate-200/75 rounded-2xl">
-            {SORT_TABS.map((tab) => {
-              const active = (filters.sort || "date_desc") === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => updateFilters({ sort: tab.id })}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer border-none ${
-                    active ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900 bg-transparent"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#5B6270]" />
+            <select
+              value={filters.sort || "date_desc"}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  sort: e.target.value as VehicleFilterParams["sort"],
+                }))
+              }
+              aria-label="Trier les véhicules"
+              className="h-9 pl-3 pr-7 rounded-xl bg-white border border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer"
+            >
+              <option value="date_desc">Plus récentes</option>
+              <option value="price_asc">Prix croissant</option>
+              <option value="price_desc">Prix décroissant</option>
+              <option value="mileage_asc">Kilométrage croissant</option>
+              <option value="year_desc">Année la plus récente</option>
+            </select>
           </div>
         </div>
 
-        {loading && displayedVehicles.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-1">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-72 animate-pulse rounded-3xl border border-slate-200 bg-white p-4" />
+        {/* 3-Column Showroom Grid */}
+        {loading && allSourceVehicles.length === 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="bg-white rounded-2xl border border-[#E2E5EB] overflow-hidden animate-pulse">
+                <div className="aspect-4/3 bg-[#E2E5EB]" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 w-3/4 bg-[#E2E5EB] rounded" />
+                  <div className="h-3 w-1/2 bg-[#F1F3F6] rounded" />
+                  <div className="h-6 w-1/3 bg-[#E2E5EB] rounded mt-2" />
+                </div>
+              </div>
             ))}
           </div>
-        ) : displayedVehicles.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-1">
-            {displayedVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} isFavorite={isFavorite(vehicle.id)} onToggleFavorite={toggleFavorite} />
-            ))}
+        ) : displayedVehicles.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#E2E5EB] py-16 px-6 text-center space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-[#F6F7F9] mx-auto flex items-center justify-center text-[#5B6270]">
+              <Car className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-black text-[#111317]">
+                Aucun véhicule ne correspond à ces critères
+              </h3>
+              <p className="text-sm text-[#5B6270] max-w-md mx-auto">
+                Essayez d&apos;élargir votre budget, de changer de wilaya ou de réinitialiser les filtres.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetAll}
+              className="inline-flex items-center gap-2 px-5 h-10 rounded-xl bg-[#111317] hover:bg-[#C81E2B] text-white text-xs font-extrabold transition-colors cursor-pointer border-none"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Afficher tout le catalogue</span>
+            </button>
           </div>
         ) : (
-          <div className="max-w-lg mx-auto my-8 rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-2xs space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-              <CarFront className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-extrabold text-slate-900">Aucun véhicule trouvé</h3>
-            <p className="text-xs text-slate-500">Essayez une autre marque ou réinitialisez les filtres.</p>
-            <div className="flex flex-wrap justify-center gap-3 pt-1">
-              <button type="button" onClick={resetAllFilters} className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer border-none">
-                Tout afficher
-              </button>
-              <Link to="/auto/deposer" className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
-                <PlusCircle className="w-4 h-4" />
-                <span>Ajouter un véhicule</span>
-              </Link>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayedVehicles.map((vehicle) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            ))}
           </div>
         )}
-      </div>
+      </main>
+
+      {/* Section 3: Flagship Services (Argus, Pièces) & Charte Safia */}
+      <AutoTrustSection />
+
+      {/* Section 4: Editorial Footer */}
+      <OlmaAutoFooter />
 
       <AutoFilterDrawer
-        isOpen={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
+        isOpen={isFilterOpen}
+        onClose={() => setIsFilterOpen(false)}
         filters={filters}
-        onChange={updateFilters}
-        onReset={resetAllFilters}
-        onApply={() => setFiltersOpen(false)}
-        totalResults={displayedVehicles.length}
+        onApplyFilters={(next) => {
+          setBudgetId(undefined);
+          setFilters((prev) => ({ ...prev, ...next }));
+          setIsFilterOpen(false);
+        }}
+        onResetFilters={() => {
+          handleResetAll();
+          setIsFilterOpen(false);
+        }}
       />
+
+      <AutoBrandPickerModal
+        isOpen={isBrandPickerOpen}
+        onClose={() => setIsBrandPickerOpen(false)}
+        selectedBrand={filters.brand}
+        onSelectBrand={(brand) => {
+          setFilters((prev) => ({ ...prev, brand }));
+          setIsBrandPickerOpen(false);
+        }}
+      />
+
       <AutoCompareBar />
     </div>
   );
 };
+
+export default AutoHome;

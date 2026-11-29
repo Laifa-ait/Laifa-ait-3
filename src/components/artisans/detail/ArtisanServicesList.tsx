@@ -1,6 +1,8 @@
-import React from 'react';
-import { Tag } from 'lucide-react';
-import { ArtisanService } from '../../../types/artisan';
+import React from "react";
+import { Tag } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { ArtisanService } from "../../../types/artisan";
+import { formatArtisanAmount, localizeTradeSpecialty } from "../../../utils/artisanI18n";
 
 interface ArtisanServicesListProps {
   services?: ArtisanService[];
@@ -13,23 +15,30 @@ export const ArtisanServicesList: React.FC<ArtisanServicesListProps> = ({
   specialties = [],
   onRequestQuote,
 }) => {
+  const { t, i18n } = useTranslation();
+  if (services.length === 0 && specialties.length === 0) return null;
+
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-      <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-        <Tag className="w-5 h-5 text-amber-500" />
-        <h2 className="text-base font-black text-slate-900">Prestations & Spécialités</h2>
+    <div className="bg-[var(--oa-surface)] rounded-xl p-6 sm:p-7 border border-[var(--oa-border)] shadow-[var(--oa-shadow-card)] space-y-5">
+      <div className="flex items-center gap-2 border-b border-[var(--oa-border)] pb-3">
+        <Tag className="w-4 h-4 text-[var(--oa-accent)]" />
+        <h2 className="font-display text-xl font-semibold text-[var(--oa-ink)]">
+          {t("oa.detail.services_specialties", "Prestations & Spécialités")}
+        </h2>
       </div>
 
       {specialties.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-500 uppercase">Domaines d'expertise :</p>
+          <p className="text-xs font-medium text-[var(--oa-ink-muted)]">
+            {t("oa.detail.expertise_areas", "Domaines d'expertise")}
+          </p>
           <div className="flex flex-wrap gap-2">
             {specialties.map((spec, i) => (
               <span
                 key={i}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold"
+                className="px-3 py-1.5 rounded-lg bg-[var(--oa-canvas)] text-[var(--oa-ink)] border border-[var(--oa-border)] text-xs font-medium"
               >
-                {spec}
+                {localizeTradeSpecialty(spec, i18n.language)}
               </span>
             ))}
           </div>
@@ -37,31 +46,34 @@ export const ArtisanServicesList: React.FC<ArtisanServicesListProps> = ({
       )}
 
       {services.length > 0 && (
-        <div className="space-y-3 pt-2">
-          <p className="text-xs font-bold text-slate-500 uppercase">Tarifs indicatifs :</p>
+        <div className="space-y-3 pt-1">
+          <p className="text-xs font-medium text-[var(--oa-ink-muted)]">
+            {t("oa.detail.indicative_rates", "Tarifs indicatifs")}
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {services.map((srv) => (
               <div
                 key={srv.id}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between space-y-2"
+                className="p-4 rounded-xl bg-[var(--oa-canvas)] border border-[var(--oa-border)] flex flex-col justify-between space-y-2.5"
               >
                 <div>
-                  <h3 className="font-extrabold text-xs text-slate-900">{srv.title}</h3>
+                  <h3 className="font-semibold text-xs sm:text-sm text-[var(--oa-ink)]">{srv.title}</h3>
                   {srv.description && (
-                    <p className="text-[11px] text-slate-500 mt-1">{srv.description}</p>
+                    <p className="text-xs text-[var(--oa-ink-muted)] mt-1 leading-relaxed">{srv.description}</p>
                   )}
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 text-xs">
-                  <span className="font-black text-amber-700">
+                <div className="flex items-center justify-between pt-2.5 border-t border-[var(--oa-border)] text-xs">
+                  <span className="font-semibold text-[var(--oa-accent)] tabular-nums">
                     {srv.priceStartingFrom
-                      ? `Dès ${srv.priceStartingFrom.toLocaleString('fr-DZ')} DZD`
-                      : 'Sur devis'}
+                      ? `${t("oa.detail.from_short", "Dès")} ${formatArtisanAmount(srv.priceStartingFrom, i18n.language)}`
+                      : t("oa.offer.on_quote", "Sur devis")}
                   </span>
                   <button
+                    type="button"
                     onClick={onRequestQuote}
-                    className="text-[11px] font-bold text-slate-700 hover:text-amber-600 underline cursor-pointer"
+                    className="text-xs font-semibold text-[var(--oa-ink)] hover:text-[var(--oa-accent)] underline underline-offset-4 cursor-pointer transition-colors"
                   >
-                    Demander ce service
+                    {t("oa.detail.request_service", "Demander ce service")}
                   </button>
                 </div>
               </div>

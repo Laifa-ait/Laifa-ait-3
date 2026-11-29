@@ -117,7 +117,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[470px] lg:min-h-[490px] relative rounded-3xl overflow-hidden group shadow-[0_24px_60px_-20px_rgba(15,27,29,0.28)] border border-[#0D5C4B]/20 select-none touch-pan-y bg-[#0F1B1D]"
+      className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[470px] lg:min-h-[490px] relative rounded-3xl overflow-hidden group shadow-[0_24px_60px_-20px_rgba(20,20,20,0.28)] border border-[#E5E2DC] select-none touch-pan-y bg-[#141414]"
     >
       <motion.div
         animate={{ x: `${totalPercent}%` }}
@@ -139,23 +139,22 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
 
       {activeBanners.length > 1 && (
         <>
+          {/* Previous slide button: start side (left in LTR, right in RTL) */}
           <button
             type="button"
-            onClick={isRTL ? handleNext : handlePrev}
+            onClick={handlePrev}
             aria-label={t("home.hero.prev_slide")}
-            className={`absolute top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-xl bg-[#0F1B1D]/75 hover:bg-[#0D5C4B] backdrop-blur-md border border-white/15 text-white shadow-lg transition-all opacity-0 group-hover:opacity-100 duration-200 cursor-pointer ${
-              isRTL ? "right-3 sm:right-6" : "left-3 sm:left-6"
-            }`}
+            className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-6 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-xl bg-[#141414]/75 hover:bg-[#9F1239] backdrop-blur-md border border-white/15 text-white shadow-lg transition-all opacity-90 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 duration-200 cursor-pointer"
           >
             {isRTL ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
+
+          {/* Next slide button: end side (right in LTR, left in RTL) */}
           <button
             type="button"
-            onClick={isRTL ? handlePrev : handleNext}
+            onClick={handleNext}
             aria-label={t("home.hero.next_slide")}
-            className={`absolute top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-xl bg-[#0F1B1D]/75 hover:bg-[#0D5C4B] backdrop-blur-md border border-white/15 text-white shadow-lg transition-all opacity-0 group-hover:opacity-100 duration-200 cursor-pointer ${
-              isRTL ? "left-3 sm:left-6" : "right-3 sm:right-6"
-            }`}
+            className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-6 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-xl bg-[#141414]/75 hover:bg-[#9F1239] backdrop-blur-md border border-white/15 text-white shadow-lg transition-all opacity-90 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 duration-200 cursor-pointer"
           >
             {isRTL ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
           </button>
@@ -163,7 +162,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
       )}
 
       {activeBanners.length > 1 && (
-        <div className="absolute bottom-4 sm:bottom-6 end-4 sm:end-7 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0F1B1D]/75 backdrop-blur-md border border-white/15 shadow-md">
+        <div className="absolute bottom-4 sm:bottom-6 end-4 sm:end-7 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-md">
           {activeBanners.map((_, idx) => {
             const isActive = currentIndex === idx;
             return (
@@ -176,7 +175,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
                 }}
                 className={`transition-all duration-300 rounded-full cursor-pointer border-none p-0 ${
                   isActive
-                    ? "w-6 h-1.5 bg-[#E59A42]"
+                    ? "w-6 h-1.5 bg-[#F43F5E]"
                     : "w-1.5 h-1.5 bg-white/45 hover:bg-white/80"
                 }`}
                 aria-label={t("home.hero.go_to_slide", { number: idx + 1 })}

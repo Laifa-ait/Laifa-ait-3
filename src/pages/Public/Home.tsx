@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShop } from "../../context/ShopContext";
 import { useAuth } from "../../context/AuthContext";
@@ -40,15 +40,34 @@ export const Home: React.FC = () => {
   const { currentUser } = useAuth();
   const { getCategorieFavorite, categoriesVisiteesCount } = useUserHabits();
   const { dbBanners, isBannersLoading, customCategories, homepageSections } = useHomeData();
+  const [sectionProductIdsByKey, setSectionProductIdsByKey] = useState<Record<string, string[]>>({});
 
+  const favoriteCategory = getCategorieFavorite();
   const { sortedCategoryCards } = useHomeCategoryConfig(
     customCategories,
     categoryHierarchy,
     categoriesVisiteesCount,
-    getCategorieFavorite()
+    favoriteCategory
   );
 
-  // Dynamic Target Filtering for Hero Banners
+  const handleSectionProductsLoaded = useCallback((sectionId: string, ids: string[]) => {
+    setSectionProductIdsByKey((prev) => {
+      const current = prev[sectionId];
+      if (current && current.length === ids.length && current.every((v, i) => v === ids[i])) {
+        return prev;
+      }
+      return { ...prev, [sectionId]: ids };
+    });
+  }, []);
+
+  const displayedSectionProductIds = useMemo<string[]>(() => {
+    const unique = new Set<string>();
+    Object.values(sectionProductIdsByKey).forEach((ids) => {
+      ids.forEach((id) => unique.add(id));
+    });
+    return Array.from(unique);
+  }, [sectionProductIdsByKey]);
+
   const filterByTargeting = useCallback(
     (item: Banner) => {
       if (item.isActive === false || item.is_active === false) return false;
@@ -69,7 +88,11 @@ export const Home: React.FC = () => {
         const cleanActive = normalizeWilayaName(activeWilaya);
         const matches = regions.some((reg: string) => {
           const cleanReg = normalizeWilayaName(reg);
-          return cleanReg === cleanActive || cleanActive.includes(cleanReg) || cleanReg.includes(cleanActive);
+          return (
+            cleanReg === cleanActive ||
+            cleanActive.includes(cleanReg) ||
+            cleanReg.includes(cleanActive)
+          );
         });
         if (!matches) return false;
       }
@@ -79,7 +102,6 @@ export const Home: React.FC = () => {
     [currentUser, activeWilaya]
   );
 
-  // Real Dynamic Target Filtering for Homepage Sections (Wilayas, Audience, Scheduling)
   const filterSectionByTargeting = useCallback(
     (section: HomepageSection) => {
       if (section.isActive === false || section.is_active === false) return false;
@@ -104,7 +126,11 @@ export const Home: React.FC = () => {
         const cleanActive = normalizeWilayaName(activeWilaya);
         const matches = regions.some((reg: string) => {
           const cleanReg = normalizeWilayaName(reg);
-          return cleanReg === cleanActive || cleanActive.includes(cleanReg) || cleanReg.includes(cleanActive);
+          return (
+            cleanReg === cleanActive ||
+            cleanActive.includes(cleanReg) ||
+            cleanReg.includes(cleanActive)
+          );
         });
         if (!matches) return false;
       }
@@ -117,7 +143,13 @@ export const Home: React.FC = () => {
   const targetedHeroBanners = useMemo<HomeHeroBanner[]>(() => {
     const isHeroZone = (b: Banner) => {
       const zone = (b.zone || b.position || "").toLowerCase().trim();
-      return !zone || zone === "carousel_main" || zone === "hero" || zone.includes("carrousel") || zone.includes("carousel");
+      return (
+        !zone ||
+        zone === "carousel_main" ||
+        zone === "hero" ||
+        zone.includes("carrousel") ||
+        zone.includes("carousel")
+      );
     };
 
     const filtered = dbBanners
@@ -151,48 +183,65 @@ export const Home: React.FC = () => {
   }, [dbBanners, filterByTargeting, t]);
 
   return (
-    <div className="relative w-full overflow-hidden bg-[#F7F8F6] font-sans text-[#0F1B1D]">
+    <div className="relative w-full overflow-hidden bg-[#F7F6F4] font-sans text-[#141414]">
       <Helmet>
         <title>{t("seo_home_title")}</title>
         <meta name="description" content={t("seo_home_description")} />
         <meta name="keywords" content={t("seo_home_keywords")} />
         <meta
           property="og:image"
-          content={targetedHeroBanners[0]?.desktop_image || targetedHeroBanners[0]?.imageUrl || defaultHeroImg}
+          content={
+            targetedHeroBanners[0]?.desktop_image ||
+            targetedHeroBanners[0]?.imageUrl ||
+            defaultHeroImg
+          }
         />
-        <meta property="og:url" content={typeof window !== "undefined" ? window.location.href : ""} />
+        <meta
+          property="og:url"
+          content={typeof window !== "undefined" ? window.location.href : ""}
+        />
       </Helmet>
       <h1 className="sr-only">{t("home.sr_title")}</h1>
 
       {/* Marketplace landing hero */}
       <section className="relative w-full overflow-hidden pb-8 pt-4 sm:pb-12 sm:pt-6 lg:pt-7">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-36 h-[24rem] w-[24rem] rounded-full bg-[#0D5C4B]/[0.06] blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-44 h-[20rem] w-[20rem] rounded-full bg-[#E59A42]/[0.08] blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-36 h-[24rem] w-[24rem] rounded-full bg-[#9F1239]/[0.05] blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-32 top-44 h-[20rem] w-[20rem] rounded-full bg-[#141414]/[0.04] blur-3xl"
+        />
         <div className="relative mx-auto w-full max-w-[90rem] px-4 sm:px-6 md:px-8">
           {isBannersLoading ? (
-            <div className="min-h-[360px] w-full animate-pulse rounded-3xl border border-[#E3E9E5] bg-white shadow-xs sm:min-h-[430px] lg:min-h-[490px]" />
+            <div className="min-h-[360px] w-full animate-pulse rounded-3xl border border-[#E5E2DC] bg-white shadow-xs sm:min-h-[430px] lg:min-h-[490px]" />
           ) : (
             <BentoHero banners={targetedHeroBanners} />
           )}
         </div>
       </section>
 
-      {/*Grille des Rayons & Départements */}
-      <NeoCategoryGrid categories={sortedCategoryCards} favoriteCategory={getCategorieFavorite()} />
+      {/* Departments Grid */}
+      <NeoCategoryGrid categories={sortedCategoryCards} favoriteCategory={favoriteCategory} />
 
-      {/* Emplacements Sponsorisés Home (masqué si vide, zéro mock fallback) */}
+      {/* Sponsored Placements */}
       <SponsoredSection />
 
-      {/* Sections administrables dynamiques */}
+      {/* Dynamic Admin Sections */}
       {[...(homepageSections || [])]
         .filter((section) => section && filterSectionByTargeting(section))
         .sort((a, b) => (a.orderIndex ?? a.sort_order ?? 0) - (b.orderIndex ?? b.sort_order ?? 0))
         .map((section) => (
-          <DynamicSection key={section.id} section={section} />
+          <DynamicSection
+            key={section.id}
+            section={section}
+            onProductsLoaded={handleSectionProductsLoaded}
+          />
         ))}
 
-      {/* Grille infinie de produits */}
-      <HomeEndlessGrid />
+      {/* Endless Product Grid (deduplicated against sections above) */}
+      <HomeEndlessGrid excludeProductIds={displayedSectionProductIds} />
     </div>
   );
 };

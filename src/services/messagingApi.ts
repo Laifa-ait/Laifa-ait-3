@@ -2,6 +2,7 @@ import { apiGet, apiPost } from '../lib/api';
 import {
   ChatMessageDocument,
   ConversationDocument,
+  ConversationType,
   InitiateConversationDTO,
   NegotiationOfferPayload,
   ResolveNegotiationPayload,
@@ -12,6 +13,7 @@ export interface ListConversationsParams {
   limit?: number;
   before?: string;
   isArchived?: boolean;
+  type?: ConversationType;
 }
 
 export interface ListConversationsResponse {
@@ -47,6 +49,7 @@ export const messagingApi = {
     if (params?.limit) searchParams.set('limit', params.limit.toString());
     if (params?.before) searchParams.set('before', params.before);
     if (params?.isArchived) searchParams.set('isArchived', 'true');
+    if (params?.type) searchParams.set('type', params.type);
 
     const queryStr = searchParams.toString() ? `?${searchParams.toString()}` : '';
     return apiGet<ListConversationsResponse>(`/api/v1/messaging/conversations${queryStr}`);

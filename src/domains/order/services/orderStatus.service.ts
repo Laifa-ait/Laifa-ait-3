@@ -2,6 +2,7 @@ import { firestore } from "firebase-admin";
 import { admin, db } from "../../../config/firebase-admin";
 import { safeLogger } from "../../../utils/logger";
 import { traceTransactionExecution } from "../../../utils/transactionTrace";
+import { calculateCommissionBreakdown } from "../../../utils/money";
 import { ProductVariant } from "../../product/product.types";
 import { applyOrderSalesCountDelta } from "./orderSalesCount.service";
 import {
@@ -218,12 +219,22 @@ export class OrderStatusService {
               throw new BusinessError(403, "La livraison doit être confirmée par l'acheteur ou un administrateur.");
             }
             const netMerchandise = Math.max(0, Number(data.subtotal || data.total || 0) - Number(data.discountAmount || 0));
-            const rate =
-              typeof data.commissionRateApplied === "number" && data.commissionRateApplied > 0
-                ? data.commissionRateApplied
-                : 0.1;
-            const commissionAmount = Math.round(netMerchandise * rate);
-            const sellerEarned = Math.max(0, netMerchandise - commissionAmount);
+            let rate: number;
+            let commissionAmount: number;
+            let sellerEarned: number;
+            try {
+              const breakdown = calculateCommissionBreakdown(netMerchandise, data.commissionRateApplied);
+              rate = breakdown.rate;
+              commissionAmount = breakdown.commissionAmount;
+              sellerEarned = breakdown.sellerEarned;
+            } catch (commissionErr: unknown) {
+              safeLogger.error("[OrderStatus] ❌ Invalid commission rate during delivered payout", {
+                orderId: id,
+                rawRate: data.commissionRateApplied,
+                err: commissionErr instanceof Error ? commissionErr.message : String(commissionErr),
+              });
+              throw new BusinessError(500, "Taux de commission invalide — versement bloqué pour vérification.");
+            }
 
             updatePayload.commissionRateApplied = rate;
             updatePayload.commissionAmount = commissionAmount;

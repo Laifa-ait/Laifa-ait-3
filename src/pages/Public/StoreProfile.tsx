@@ -17,8 +17,9 @@ import {
   buildStoreThemeCssVariables,
 } from "../../components/Store/useStoreFontLoader";
 import { buildFiveActsHomeLayout } from "../Seller/StoreBuilder/constants/fiveActsLayoutPreset";
+import { DEFAULT_MODERN_THEME } from "../Seller/StoreBuilder/constants/studioThemeDefaults";
 import { useStoreProfile } from "./hooks/useStoreProfile";
-import { DEFAULT_CASBAH_THEME, PublicStoreInfo } from "./hooks/storeProfileVipHelper";
+import { PublicStoreInfo } from "./hooks/storeProfileVipHelper";
 import { apiPost } from "../../lib/api";
 import type { CategoryItem, CustomPageTheme, StoreConfig, StoreCustomPageItem } from "../../domains/seller/customPage.types";
 
@@ -37,9 +38,10 @@ export const StoreProfile: React.FC = () => {
     return new URLSearchParams(window.location.search).get("preview") === "draft" || publishedLayout?.status === "draft";
   }, [publishedLayout?.status]);
 
-  const theme: CustomPageTheme = storeInfo?.theme
-    ? { ...DEFAULT_CASBAH_THEME, ...storeInfo.theme }
-    : DEFAULT_CASBAH_THEME;
+  const theme = React.useMemo<CustomPageTheme>(
+    () => (storeInfo?.theme ? { ...DEFAULT_MODERN_THEME, ...storeInfo.theme } : DEFAULT_MODERN_THEME),
+    [storeInfo?.theme]
+  );
 
   useStoreFontLoader(theme, storeInfo?.shopSlug || storeInfo?.sellerId || "public-store");
 
@@ -53,7 +55,7 @@ export const StoreProfile: React.FC = () => {
       storeInfo?.bannerUrl,
       products.map((p) => p.id),
       "editorial-split",
-      theme.sector || "artisanat"
+      theme.sector || DEFAULT_MODERN_THEME.sector
     );
   }, [publishedLayout?.sections, storeInfo?.shopName, storeInfo?.shopDescription, storeInfo?.bannerUrl, products, theme.sector]);
 
@@ -128,11 +130,11 @@ export const StoreProfile: React.FC = () => {
     }
   }, [storeInfo?.sellerId, sp.isVipLocked]);
 
-  const storeThemeStyles = buildStoreThemeCssVariables(theme);
-  const primary = theme.primaryColor || "#B45309";
-  const textColor = theme.secondaryColor || "#18181B";
+  const storeThemeStyles = React.useMemo(() => buildStoreThemeCssVariables(theme), [theme]);
+  const primary = theme.primaryColor || DEFAULT_MODERN_THEME.primaryColor;
+  const textColor = theme.secondaryColor || DEFAULT_MODERN_THEME.secondaryColor;
   const accentColor = theme.accentColor || primary;
-  const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : 28;
+  const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
 
   if (loading) return <StoreLoadingState message={d("loading")} />;
   if (!storeInfo) {

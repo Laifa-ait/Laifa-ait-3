@@ -14,6 +14,12 @@ export interface ShopDirectoryItem {
   sellerTrustScore?: number;
   reviewsCount?: number;
   productsCount?: number;
+  followersCount?: number;
+  salesCount?: number;
+  searchCount?: number;
+  viewsCount?: number;
+  popularityScore?: number;
+  rankPosition?: number;
   isVerified?: boolean;
   status?: string;
   avgPreparationTime?: string;
@@ -21,7 +27,7 @@ export interface ShopDirectoryItem {
   createdAt?: string | number;
 }
 
-export type ShopSortOption = "popular" | "rating" | "products" | "name" | "newest";
+export type ShopSortOption = "popular" | "sales" | "searched" | "rating" | "products" | "newest" | "name";
 
 export interface ShopsFilterState {
   searchQuery: string;

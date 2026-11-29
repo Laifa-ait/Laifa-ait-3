@@ -138,10 +138,21 @@ export function injectNonceToHtml(html: string, nonce: string): string {
     });
 }
 
-const sharedFrameAncestors = [
-  "'self'", "https://olmart.dz", "https://www.olmart.dz", "https://*.google.com",
-  "https://*.aistudio.google.com", "https://aistudio.google.com", "https://*.google.dev",
-  "https://google.dev", "https://*.ai.studio", "https://ai.studio", "https://*.googleusercontent.com",
+const prodFrameAncestorsBase = [
+  "'self'", "https://olmart.dz", "https://www.olmart.dz",
+];
+
+const previewFrameAncestors = [
+  "https://*.google.com", "https://*.aistudio.google.com", "https://aistudio.google.com",
+  "https://*.google.dev", "https://google.dev", "https://*.ai.studio", "https://ai.studio",
+  "https://*.googleusercontent.com",
+];
+
+const devFrameAncestors = [
+  ...prodFrameAncestorsBase,
+  ...previewFrameAncestors,
+  "http://localhost:*",
+  "http://127.0.0.1:*",
 ];
 
 const prodExternalScriptDomains = [
@@ -158,13 +169,24 @@ const sharedImgSrc = [
   "https://www.google-analytics.com", "https://olmart.dz", "https://www.olmart.dz",
 ];
 
-const sharedConnectSrc = [
+const prodConnectSrc = [
   "'self'", "https://olmart.dz", "https://www.olmart.dz", "https://*.googleapis.com",
   "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://*.gstatic.com",
-  "https://*.firebaseio.com", "https://*.firebase.com", "https://*.ai.studio",
-  "https://*.google.com", "https://*.clients6.google.com", "https://*.google-analytics.com",
-  "wss://*.firebaseio.com", "wss:", "ws:",
+  "https://*.firebaseio.com", "https://*.firebase.com", "https://*.google-analytics.com",
+  "https://*.clients6.google.com", "wss://*.firebaseio.com",
 ];
+
+const devConnectSrc = [...prodConnectSrc, "https://*.ai.studio", "https://*.google.com", "wss:", "ws:"];
+
+const sharedBaseCspDirectives = {
+  defaultSrc: ["'self'"],
+  workerSrc: ["'self'", "blob:"],
+  styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
+  fontSrc: ["'self'", "https://fonts.gstatic.com", "data:", "https://cdn.jsdelivr.net"],
+  frameSrc: ["'self'", "https://*.firebaseapp.com", "https://*.google.com", "https://apis.google.com"],
+  objectSrc: ["'none'"],
+  reportUri: "/api/v1/csp-report",
+};
 
 const nonceHeaderDirective = (_req: unknown, res: unknown): string => {
   const locals = (res as { locals?: { cspNonce?: string } })?.locals;
@@ -176,50 +198,44 @@ const nonceHeaderDirective = (_req: unknown, res: unknown): string => {
   return `'nonce-${nonce}'`;
 };
 
-const helmetProd = helmet({
-  contentSecurityPolicy: {
-    useDefaults: false,
-    reportOnly: false,
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: [...prodExternalScriptDomains, nonceHeaderDirective],
-      scriptSrcElem: [...prodExternalScriptDomains, nonceHeaderDirective],
-      workerSrc: ["'self'", "blob:"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:", "https://cdn.jsdelivr.net"],
-      imgSrc: sharedImgSrc,
-      connectSrc: sharedConnectSrc,
-      frameSrc: ["'self'", "https://*.firebaseapp.com", "https://*.google.com", "https://apis.google.com"],
-      frameAncestors: sharedFrameAncestors,
-      objectSrc: ["'none'"],
-      reportUri: "/api/v1/csp-report",
+function createHelmetProd(allowPreviewOrigins: boolean) {
+  const frameAncestors = allowPreviewOrigins ? [...prodFrameAncestorsBase, ...previewFrameAncestors] : prodFrameAncestorsBase;
+  return helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      reportOnly: false,
+      directives: {
+        ...sharedBaseCspDirectives,
+        scriptSrc: [...prodExternalScriptDomains, nonceHeaderDirective],
+        scriptSrcElem: [...prodExternalScriptDomains, nonceHeaderDirective],
+        imgSrc: sharedImgSrc,
+        connectSrc: prodConnectSrc,
+        frameAncestors,
+      },
     },
-  },
-  crossOriginEmbedderPolicy: false,
-  crossOriginResourcePolicy: { policy: "same-origin" },
-  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
-  xFrameOptions: false,
-  noSniff: true,
-  hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
-});
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "same-origin" },
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    xFrameOptions: false,
+    noSniff: true,
+    hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
+  });
+}
+
+const helmetProdStrict = createHelmetProd(false);
+const helmetProdPreview = createHelmetProd(true);
 
 const helmetDev = helmet({
   contentSecurityPolicy: {
     useDefaults: false,
     reportOnly: false,
     directives: {
-      defaultSrc: ["'self'"],
+      ...sharedBaseCspDirectives,
       scriptSrc: devScriptSrc,
       scriptSrcElem: devScriptSrc,
-      workerSrc: ["'self'", "blob:"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:", "https://cdn.jsdelivr.net"],
       imgSrc: ["*", "data:", "blob:"],
-      connectSrc: sharedConnectSrc,
-      frameSrc: ["'self'", "https://*.firebaseapp.com", "https://*.google.com", "https://apis.google.com"],
-      frameAncestors: [...sharedFrameAncestors, "http://localhost:*", "http://127.0.0.1:*"],
-      objectSrc: ["'none'"],
-      reportUri: "/api/v1/csp-report",
+      connectSrc: devConnectSrc,
+      frameAncestors: devFrameAncestors,
     },
   },
   crossOriginEmbedderPolicy: false,
@@ -230,6 +246,8 @@ const helmetDev = helmet({
 });
 
 export function helmetMiddleware(req: Request, res: Response, next: NextFunction) {
-  if (process.env.NODE_ENV === "production") return helmetProd(req, res, next);
+  if (process.env.NODE_ENV === "production") {
+    return process.env.ALLOW_PREVIEW_ORIGINS === "true" ? helmetProdPreview(req, res, next) : helmetProdStrict(req, res, next);
+  }
   return helmetDev(req, res, next);
 }

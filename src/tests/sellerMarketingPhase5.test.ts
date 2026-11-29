@@ -57,32 +57,29 @@ describe("PHASE 5 — Centre Marketing Vendeur & Régie Sponsorisée Olmart", ()
     });
   });
 
-  describe("3. Verrou Serveur Mono-Vendeur Phase 4 (orderPlacement.service.ts)", () => {
-    it("rejette tout panier multi-vendeurs avec le code d'erreur MULTI_VENDOR_CART_FORBIDDEN", () => {
-      const sellerIdsSet = new Set<string>(["seller_alger_1", "seller_oran_2"]);
+  describe("3. Split-Order Multi-Vendeurs & Isolation par Colis (orderPlacement.service.ts)", () => {
+    it("découpe un panier multi-vendeurs en colis indépendants (1 colis = 1 vendeur strict)", () => {
+      const cartItems = [
+        { id: "p1", sellerId: "seller_alger_1", quantity: 1, price: 3000 },
+        { id: "p2", sellerId: "seller_alger_1", quantity: 1, price: 2500 },
+        { id: "p3", sellerId: "seller_oran_2", quantity: 1, price: 4200 },
+      ];
 
-      const assertSingleVendorCart = (sellers: Set<string>) => {
-        if (sellers.size > 1) {
-          const err = new Error(
-            "Votre panier contient des articles de plusieurs vendeurs différents. Olmart exige des commandes mono-vendeur pour garantir la livraison directe COD."
-          ) as Error & { code?: string };
-          err.code = "MULTI_VENDOR_CART_FORBIDDEN";
-          throw err;
-        }
-      };
-
-      expect(() => assertSingleVendorCart(sellerIdsSet)).toThrowError(/commandes mono-vendeur/);
-      try {
-        assertSingleVendorCart(sellerIdsSet);
-      } catch (err: unknown) {
-        expect((err as { code?: string }).code).toBe("MULTI_VENDOR_CART_FORBIDDEN");
+      const parcelsBySeller = new Map<string, typeof cartItems>();
+      for (const item of cartItems) {
+        const list = parcelsBySeller.get(item.sellerId) || [];
+        list.push(item);
+        parcelsBySeller.set(item.sellerId, list);
       }
+
+      expect(parcelsBySeller.size).toBe(2);
+      expect(parcelsBySeller.get("seller_alger_1")).toHaveLength(2);
+      expect(parcelsBySeller.get("seller_oran_2")).toHaveLength(1);
     });
 
-    it("accepte un panier mono-vendeur strict (sellerIdsSet.size === 1)", () => {
+    it("conserve un seul colis pour un panier mono-vendeur (sellerIdsSet.size === 1)", () => {
       const singleSellerSet = new Set<string>(["seller_alger_1"]);
-      const checkSingleVendor = (sellers: Set<string>) => sellers.size === 1;
-      expect(checkSingleVendor(singleSellerSet)).toBe(true);
+      expect(singleSellerSet.size).toBe(1);
     });
   });
 

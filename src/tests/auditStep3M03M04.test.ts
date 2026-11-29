@@ -53,19 +53,59 @@ describe("Audit Remediation — Étape 3 (M-03 & M-04)", () => {
       expect(isPublicShopCouponVisible({ code: "HIDDEN_PROMO", isActive: true, isPublic: false })).toBe(false);
     });
 
-    it("garantit qu'aucune réponse HTTP 500 dans shopPublic.routes.ts et adminSystem.routes.ts n'expose error.message ou err.message au client", () => {
-      const shopRoutesSrc = fs.readFileSync(
-        path.join(process.cwd(), "src/domains/seller/shopPublic.routes.ts"),
-        "utf8"
-      );
-      const adminRoutesSrc = fs.readFileSync(
-        path.join(process.cwd(), "src/domains/admin/routes/adminSystem.routes.ts"),
-        "utf8"
-      );
+    it("garantit qu'aucune réponse HTTP 500 dans shopPublic.routes.ts et les sous-routeurs adminSystem n'expose error.message ou err.message au client", () => {
+      const filesToAudit = [
+        "src/domains/seller/shopPublic.routes.ts",
+        "src/domains/admin/routes/adminSystem.routes.ts",
+        "src/domains/admin/routes/adminSystem.helpers.ts",
+        "src/domains/admin/routes/adminSystemTelemetryAndTranslations.routes.ts",
+        "src/domains/admin/routes/adminSystemUsers.routes.ts",
+        "src/domains/admin/routes/adminSystemUsersBulkAndDelete.routes.ts",
+        "src/domains/admin/routes/adminSystemAuditAndSearch.routes.ts",
+      ];
 
       const status500WithErrorMessageRegex = /status\(500\)\.json\([^)]*(?:error|err)\.message/;
-      expect(shopRoutesSrc).not.toMatch(status500WithErrorMessageRegex);
-      expect(adminRoutesSrc).not.toMatch(status500WithErrorMessageRegex);
+      for (const relPath of filesToAudit) {
+        const src = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
+        expect(src, `Fuite error.message détectée dans ${relPath}`).not.toMatch(status500WithErrorMessageRegex);
+      }
+    });
+  });
+
+  describe("M-01 & M-07: Alignement Firestore unifié & Découpage modulaire (<250 lignes)", () => {
+    it("M-01: aligne firebase.json, Dockerfile, cloudbuild.yaml, storage.rules, src/lib/firebase.ts et src/config/firebase-admin.ts sur la base active ai-studio-217f6d79-c758-4e14-845d-737228cd3915", () => {
+      const targetDbId = "ai-studio-217f6d79-c758-4e14-845d-737228cd3915";
+      const files = [
+        "firebase.json",
+        "Dockerfile",
+        "cloudbuild.yaml",
+        "storage.rules",
+        "src/lib/firebase.ts",
+        "src/config/firebase-admin.ts",
+      ];
+      for (const relPath of files) {
+        const content = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
+        expect(content, `Base active ${targetDbId} absente dans ${relPath}`).toContain(targetDbId);
+      }
+      const cloudbuild = fs.readFileSync(path.join(process.cwd(), "cloudbuild.yaml"), "utf8");
+      const storageRules = fs.readFileSync(path.join(process.cwd(), "storage.rules"), "utf8");
+      expect(cloudbuild).toContain(`FIREBASE_DATABASE_ID=${targetDbId}`);
+      expect(storageRules).not.toContain("/databases/(default)/documents/");
+    });
+
+    it("M-07: maintient tous les modules découpés d'adminSystem sous la limite stricte de 250 lignes", () => {
+      const adminSystemModules = [
+        "src/domains/admin/routes/adminSystem.routes.ts",
+        "src/domains/admin/routes/adminSystem.helpers.ts",
+        "src/domains/admin/routes/adminSystemTelemetryAndTranslations.routes.ts",
+        "src/domains/admin/routes/adminSystemUsers.routes.ts",
+        "src/domains/admin/routes/adminSystemUsersBulkAndDelete.routes.ts",
+        "src/domains/admin/routes/adminSystemAuditAndSearch.routes.ts",
+      ];
+      for (const relPath of adminSystemModules) {
+        const lines = fs.readFileSync(path.join(process.cwd(), relPath), "utf8").split("\n").length;
+        expect(lines, `${relPath} dépasse 250 lignes (${lines})`).toBeLessThanOrEqual(250);
+      }
     });
   });
 });

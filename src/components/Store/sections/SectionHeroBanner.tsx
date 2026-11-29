@@ -45,10 +45,9 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
   onSelectSubElement,
   onInlineUpdate,
 }) => {
-  const storeSelectedSectionId = useStudioStore((s) => s.selectedSectionId);
-  const storeSubElement = useStudioStore((s) => s.selectedSubElement);
-  const selectSection = useStudioStore((s) => s.selectSection);
-  const setActiveInspectorTab = useStudioStore((s) => s.setActiveInspectorTab);
+  const storeSubElement = useStudioStore((s) =>
+    isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
+  );
 
   const styles = section.styles || {};
   const rawSettings = normalizeHeroSettingsAdapter(section.settings);
@@ -124,9 +123,7 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
   const resolvedSubElement =
     activeSubElement !== undefined
       ? activeSubElement
-      : storeSelectedSectionId === section.id
-        ? (storeSubElement as HeroSubElement | null)
-        : null;
+      : (storeSubElement as HeroSubElement | null);
 
   const isSubSelected = (sub: HeroSubElement): boolean =>
     Boolean(
@@ -142,8 +139,9 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     if (onSelectSubElement) {
       onSelectSubElement(sub);
     } else {
-      setActiveInspectorTab("content");
-      selectSection(section.id, sub);
+      const store = useStudioStore.getState();
+      store.setActiveInspectorTab("content");
+      store.selectSection(section.id, sub);
     }
   };
 

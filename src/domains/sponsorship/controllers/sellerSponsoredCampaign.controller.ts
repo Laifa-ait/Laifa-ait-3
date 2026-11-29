@@ -28,8 +28,8 @@ router.get("/api/v1/seller/sponsored-campaigns/pricing/preview", authenticateTok
 
     return res.status(200).json({ success: true, data: calc.data });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur calcul tarif";
-    return res.status(500).json({ error: message });
+    safeLogger.error("[SellerSponsoredCampaign] ❌ Erreur calcul tarif", { err });
+    return res.status(500).json({ error: "Erreur interne lors du calcul tarifaire." });
   }
 });
 
@@ -121,8 +121,8 @@ router.get("/api/v1/seller/sponsored-campaigns", authenticateToken, authorizeSel
     const campaigns = await SponsoredCampaignService.listSellerCampaigns(sellerId);
     return res.status(200).json({ success: true, data: campaigns });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur récupération des campagnes.";
-    return res.status(500).json({ error: message });
+    safeLogger.error("[SellerSponsoredCampaign] ❌ Erreur lecture campagnes vendeur", { err });
+    return res.status(500).json({ error: "Erreur interne lors de la récupération des campagnes." });
   }
 });
 

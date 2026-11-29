@@ -4,6 +4,11 @@ import { validateIdParam } from "../../middlewares/validation";
 import type { AuthenticatedSettingsRequest, NewsletterSubscribeDTO } from "./types/settings.types";
 import { SettingsService } from "./services/settings.service";
 import { safeLogger } from "../../utils/logger";
+import {
+  normalizeGlobalSettings,
+  validateGlobalSettings,
+  hasValidationErrors,
+} from "../../utils/adminSettingsValidation";
 
 const router = Router();
 
@@ -52,6 +57,24 @@ router.get("/api/v1/settings/:id", validateIdParam({ reservedNames: ["categories
 router.post("/api/v1/settings/:id", authenticateToken, authorizeAdmin, validateIdParam({ reservedNames: ["categories", "categories-hierarchy", "homepage-categories", "public", "support"] }), async (req: AuthenticatedSettingsRequest, res: Response) => {
   const { id } = req.params;
   try {
+    if (id === "global") {
+      const normalized = normalizeGlobalSettings(req.body);
+      const fieldErrors = validateGlobalSettings(normalized);
+      if (hasValidationErrors(fieldErrors)) {
+        return res.status(400).json({
+          error: "Certains paramètres globaux sont invalides.",
+          fieldErrors,
+        });
+      }
+      const stamped = {
+        ...normalized,
+        updatedAt: new Date().toISOString(),
+        updatedBy: req.user?.uid || "admin",
+      };
+      await SettingsService.saveSettingById(id, stamped);
+      return res.json({ success: true, data: stamped });
+    }
+
     const data = req.body;
     await SettingsService.saveSettingById(id, data);
     return res.json({ success: true });

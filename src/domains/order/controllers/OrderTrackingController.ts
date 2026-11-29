@@ -60,8 +60,7 @@ router.post("/seller/orders/tracking", authenticateToken, authorizeSeller, async
     });
   } catch (error: unknown) {
     safeLogger.error("[Order Tracking] ❌ Error updating tracking info", { err: error instanceof Error ? error.message : String(error) });
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    return res.status(500).json({ error: msg });
+    return res.status(500).json({ error: "Erreur interne lors de la mise à jour du suivi." });
   }
 });
 
@@ -122,8 +121,8 @@ router.post("/prepare-shipment", authenticateToken, authorizeSeller, async (req:
       res.json({ trackingNumbers, pdfUrl: "", status: "success" });
     }
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur serveur";
-    res.status(500).json({ error: msg });
+    safeLogger.error("[Order Tracking] ❌ Error preparing shipment", { err: error instanceof Error ? error.message : String(error) });
+    res.status(500).json({ error: "Erreur interne lors de la préparation de l'expédition." });
   }
 });
 

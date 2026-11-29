@@ -54,10 +54,22 @@ export const sendTwoFactorOtpEmail = async (userEmail: string, code: string): Pr
 
 export interface OrderEmailSubOrder {
   sellerId: string;
+  sellerName?: string;
   subOrderId: string;
+  parcelIndex?: number;
+  parcelCount?: number;
+  shippingTotal?: number;
   items: Array<{ name?: string; quantity?: number; price?: number; [key: string]: unknown }>;
   total: number;
 }
+
+const escapeHtml = (value: unknown): string =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 export const sendOrderConfirmationEmails = async (
   buyerEmail: string,
@@ -68,19 +80,41 @@ export const sendOrderConfirmationEmails = async (
 ) => {
   try {
     if (!process.env.SMTP_USER) {
-      safeLogger.info("Mock Email Sent (SMTP not configured)", { to: buyerEmail, orderId });
+      safeLogger.info("Mock Email Sent (SMTP not configured)", { to: buyerEmail, orderId, parcels: subOrders.length });
       return;
     }
+
+    const safeBuyerName = escapeHtml(buyerName || "Client");
+    const safeOrderId = escapeHtml(orderId);
+    const isMultiParcel = subOrders.length > 1;
+    const parcelsHtml = subOrders
+      .map((so, idx) => {
+        const label = isMultiParcel ? `Colis ${so.parcelIndex || idx + 1}/${so.parcelCount || subOrders.length}` : "Colis";
+        const shopLabel = escapeHtml(so.sellerName || "Boutique Partenaire");
+        const safeSubRef = escapeHtml(so.subOrderId.slice(0, 8).toUpperCase());
+        const itemsList = so.items.map((i) => `<li>${Number(i.quantity) || 1}x ${escapeHtml(i.name)}</li>`).join("");
+        return `<div style="border:1px solid #e4e4e7;border-radius:10px;padding:12px;margin:10px 0;">
+          <p style="margin:0 0 6px;"><strong>${label} — ${shopLabel}</strong> (Réf. #${safeSubRef})</p>
+          <ul style="margin:0 0 6px;padding-left:18px;">${itemsList}</ul>
+          <p style="margin:0;">À régler à la livraison de ce colis : <strong>${Number(so.total) || 0} DZD</strong></p>
+        </div>`;
+      })
+      .join("");
 
     if (buyerEmail) {
       await transporter.sendMail({
         from: '"Olmart" <noreply@olmart.dz>',
         to: buyerEmail,
-        subject: `Confirmation de votre commande #${orderId} - Olmart`,
-        html: `<h2>Merci pour votre commande, ${buyerName} !</h2>
-               <p>Votre commande porte la référence <strong>#${orderId}</strong> a bien été enregistrée.</p>
-               <p>Montant total : <strong>${grandTotal} DZD</strong> (Paiement à la livraison).</p>
-               <p>Nos vendeurs préparent vos articles.</p>
+        subject: isMultiParcel
+          ? `Confirmation de vos ${subOrders.length} colis séparés - Olmart`
+          : `Confirmation de votre commande #${orderId} - Olmart`,
+        html: `<h2>Merci pour votre commande, ${safeBuyerName} !</h2>
+               ${
+                 isMultiParcel
+                   ? `<p>Vos articles proviennent de <strong>${subOrders.length} vendeurs différents</strong>. Chaque vendeur prépare et expédie son propre colis indépendamment :</p>${parcelsHtml}`
+                   : `<p>Votre commande portant la référence <strong>#${safeOrderId}</strong> a bien été enregistrée.</p>${parcelsHtml}`
+               }
+               <p>Montant global cumulé : <strong>${Number(grandTotal) || 0} DZD</strong> (Paiement à la livraison).</p>
                <br/><p>L'équipe Olmart</p>`,
       });
     }
@@ -90,17 +124,18 @@ export const sendOrderConfirmationEmails = async (
       const sellerEmail = userSnap.data()?.email;
 
       if (sellerEmail) {
-        const itemsHtml = so.items.map((i) => `<li>${i.quantity}x ${i.name}</li>`).join("");
+        const safeSubId = escapeHtml(so.subOrderId);
+        const itemsHtml = so.items.map((i) => `<li>${Number(i.quantity) || 1}x ${escapeHtml(i.name)}</li>`).join("");
         await transporter.sendMail({
           from: '"Olmart" <noreply@olmart.dz>',
           to: sellerEmail,
           subject: `Nouvelle commande reçue #${so.subOrderId} - Olmart`,
           html: `<h2>Bonjour, vous avez reçu une nouvelle commande !</h2>
-                 <p>La référence de la sous-commande est <strong>#${so.subOrderId}</strong>.</p>
-                 <p>Produits commandés :</p>
+                 <p>La référence de votre colis est <strong>#${safeSubId}</strong>.</p>
+                 <p>Vos produits commandés :</p>
                  <ul>${itemsHtml}</ul>
-                 <p>Total à préparer : <strong>${so.total} DZD</strong>.</p>
-                 <br/><p>Connectez-vous à votre espace vendeur pour la traiter.</p>`,
+                 <p>Total à encaisser pour votre colis : <strong>${Number(so.total) || 0} DZD</strong>.</p>
+                 <br/><p>Connectez-vous à votre espace vendeur pour préparer et expédier votre colis.</p>`,
         });
       }
     }

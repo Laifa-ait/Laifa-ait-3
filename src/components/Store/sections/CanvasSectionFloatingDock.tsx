@@ -36,7 +36,7 @@ const SCHEME_SHORT_LABELS: Record<string, string> = {
   custom: "Perso",
 };
 
-export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps> = ({
+export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps> = React.memo(({
   sectionLabel,
   isVisible,
   isLocked = false,
@@ -52,7 +52,7 @@ export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps>
     <div
       onClick={(e) => e.stopPropagation()}
       data-testid="canvas-section-floating-dock"
-      className="w-full flex items-center justify-between gap-2 bg-white/98 backdrop-blur-md text-slate-900 px-2.5 py-1 border-b border-[#005BD3]/25 shadow-2xs select-none overflow-x-auto no-scrollbar"
+      className="absolute top-2 inset-x-2 z-30 flex items-center justify-between gap-2 rounded-lg bg-white/95 backdrop-blur-md text-slate-900 px-2.5 py-1 border border-[#005BD3]/30 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.22)] select-none overflow-x-auto no-scrollbar pointer-events-auto"
     >
       <div className="flex items-center gap-1.5 min-w-0">
         <span
@@ -167,5 +167,5 @@ export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps>
       </div>
     </div>
   );
-};
+});
 

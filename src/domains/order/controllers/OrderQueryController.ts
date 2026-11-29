@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import { admin, db } from "../../../config/firebase-admin";
 import { authenticateToken, AuthenticatedRequest } from "../../../middlewares/auth";
 import { safeLogger } from "../../../utils/logger";
+import { SiblingParcelSummary } from "../../../types/splitOrder";
 
 interface OrderItemDoc {
   id?: string;
@@ -106,8 +107,8 @@ router.get("/orders", authenticateToken, async (req: AuthenticatedRequest, res: 
     const orders = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return res.json({ orders });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("Error fetching buyer orders", { err: error instanceof Error ? error.message : String(error) });
+    return res.status(500).json({ error: "Erreur lors de la récupération des commandes" });
   }
 });
 
@@ -125,28 +126,92 @@ router.get("/orders/:id", authenticateToken, async (req: AuthenticatedRequest, r
     if (!snap.exists) {
       return res.status(404).json({ error: "Order not found" });
     }
-    const orderData = snap.data();
+    const orderData = snap.data() || {};
 
     const isAdmin =
       (req.user?.role === "admin" || req.user?.role === "superadmin") &&
       req.user?.status !== "suspended" &&
       req.user?.status !== "blocked";
     const isBuyer =
-      orderData?.userId === callerUid || orderData?.buyerId === callerUid;
+      orderData.userId === callerUid || orderData.buyerId === callerUid;
     const isSeller =
-      orderData?.sellerId === callerUid ||
-      (Array.isArray(orderData?.sellerIds) && orderData.sellerIds.includes(callerUid));
+      orderData.sellerId === callerUid ||
+      (Array.isArray(orderData.sellerIds) && orderData.sellerIds.includes(callerUid));
 
     if (!isAdmin && !isBuyer && !isSeller) {
       return res.status(403).json({ error: "Access denied" });
     }
-    return res.json({ id: snap.id, ...orderData });
+
+    // Sellers must NEVER see sibling parcels belonging to other vendors
+    if (isSeller && !isBuyer && !isAdmin) {
+      const scopedItems = Array.isArray(orderData.items)
+        ? orderData.items.filter((item: { sellerId?: string }) => !item.sellerId || item.sellerId === callerUid)
+        : [];
+      const { parentOrderId: _p, parcelIndex: _pi, parcelCount: _pc, ...sellerSafeData } = orderData;
+      return res.json({
+        id: snap.id,
+        ...sellerSafeData,
+        items: scopedItems,
+      });
+    }
+
+    let siblingParcels: SiblingParcelSummary[] | undefined = undefined;
+    const parentOrderId = typeof orderData.parentOrderId === "string" ? orderData.parentOrderId : "";
+    const parcelCount = typeof orderData.parcelCount === "number" ? orderData.parcelCount : 1;
+
+    if ((isBuyer || isAdmin) && parentOrderId && parcelCount > 1 && orderData.userId) {
+      try {
+        const siblingsSnap = await db
+          .collection("orders")
+          .where("parentOrderId", "==", parentOrderId)
+          .where("userId", "==", orderData.userId)
+          .get();
+
+        if (siblingsSnap.docs.length > 1) {
+          siblingParcels = siblingsSnap.docs
+            .map((docSnap, idx) => {
+              const d = docSnap.data() || {};
+              const itemsArr = Array.isArray(d.items) ? d.items : [];
+              const firstSellerName =
+                (typeof d.sellerName === "string" && d.sellerName) ||
+                (typeof itemsArr[0]?.sellerName === "string" && itemsArr[0].sellerName) ||
+                "Boutique Partenaire";
+              const itemsCount =
+                typeof d.itemsCount === "number"
+                  ? d.itemsCount
+                  : itemsArr.reduce((acc: number, it: { quantity?: number }) => acc + (Number(it.quantity) || 1), 0);
+
+              return {
+                id: docSnap.id,
+                parcelIndex: typeof d.parcelIndex === "number" ? d.parcelIndex : idx + 1,
+                parcelCount: typeof d.parcelCount === "number" ? d.parcelCount : siblingsSnap.docs.length,
+                sellerId: typeof d.sellerId === "string" ? d.sellerId : Array.isArray(d.sellerIds) ? String(d.sellerIds[0] || "") : "",
+                sellerName: firstSellerName,
+                status: String(d.status || "pending"),
+                total: Number(d.total) || 0,
+                shippingTotal: Number(d.shippingTotal ?? d.shippingCost) || 0,
+                itemsCount,
+              };
+            })
+            .sort((a, b) => a.parcelIndex - b.parcelIndex);
+        }
+      } catch (sibErr: unknown) {
+        safeLogger.warn("Non-blocking sibling parcels lookup failed", {
+          orderId: id,
+          err: sibErr instanceof Error ? sibErr.message : String(sibErr),
+        });
+      }
+    }
+
+    return res.json({
+      id: snap.id,
+      ...orderData,
+      ...(siblingParcels ? { siblingParcels } : {}),
+    });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error";
-    return res.status(500).json({ error: msg });
+    safeLogger.error("Error fetching order details", { err: error instanceof Error ? error.message : String(error) });
+    return res.status(500).json({ error: "Erreur lors de la récupération de la commande" });
   }
 });
-
-
 
 export default router;

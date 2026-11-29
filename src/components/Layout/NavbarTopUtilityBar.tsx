@@ -26,22 +26,22 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
   const navigate = useNavigate();
   const { currentUser, userProfile } = useAuth();
 
-  const isActivePath = (prefix: string, includeRoot = false) => {
+  const isActivePaths = (prefixes: string[], includeRoot = false) => {
     if (includeRoot && location.pathname === "/") return true;
-    return location.pathname.startsWith(prefix);
+    return prefixes.some((prefix) => location.pathname.startsWith(prefix));
   };
 
-  const getPillClass = (active: boolean) =>
+  const getNavLinkClass = (active: boolean) =>
     `px-3 py-1 rounded-lg text-xs font-semibold transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
       active
-        ? "bg-[#0D5C4B] text-white shadow-xs font-bold border border-[#1B7A63]"
-        : "text-[#B8C8C4] hover:text-white hover:bg-white/10"
+        ? "bg-[#9F1239] text-white shadow-xs font-bold border border-[#BE123C]"
+        : "text-[#D6D3D1] hover:text-white hover:bg-white/10 border border-transparent"
     }`;
 
   return (
     <div
       id="olmart-top-utility-bar"
-      className="bg-[#0F1B1D] text-[#B8C8C4] text-xs font-medium px-4 sm:px-6 lg:px-12 py-2 gap-4 overflow-x-auto whitespace-nowrap scrollbar-hide justify-between items-center relative hidden lg:flex border-b border-white/10"
+      className="bg-[#141414] text-[#D6D3D1] text-xs font-medium px-4 sm:px-6 lg:px-12 py-2 gap-4 overflow-x-auto whitespace-nowrap scrollbar-hide justify-between items-center relative hidden lg:flex border-b border-white/10"
     >
       <div className="flex items-center mx-auto w-full max-w-[90rem] justify-between relative z-10">
         {/* Universes Navigation Hub */}
@@ -49,43 +49,46 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
           <button
             type="button"
             onClick={onOpenSwitcher}
-            className="px-3 py-1 rounded-lg text-xs font-bold transition-colors duration-200 flex items-center gap-1.5 bg-[#16292C] text-white border border-white/15 hover:bg-[#0D5C4B] hover:border-[#0D5C4B] cursor-pointer group shadow-xs mr-1 whitespace-nowrap shrink-0"
+            className="px-3 py-1 rounded-lg text-xs font-bold transition-colors duration-200 flex items-center gap-1.5 bg-[#222222] text-white border border-white/15 hover:bg-[#9F1239] hover:border-[#9F1239] cursor-pointer group shadow-xs me-1 whitespace-nowrap shrink-0"
             title={t("nav.open_switcher", "Ouvrir le commutateur d'univers Olmart Super-App")}
           >
-            <LayoutGrid className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform text-[#E59A42]" />
+            <LayoutGrid className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform text-[#FDA4AF]" />
             <span>{t("nav.universes", "Univers")}</span>
           </button>
 
-          <Link to="/shop" className={getPillClass(isActivePath("/shop", true))}>
-            <ShoppingBag className="w-3.5 h-3.5 text-[#E59A42]" />
+          <Link to="/" className={getNavLinkClass(isActivePaths(["/shop"], true))}>
+            <ShoppingBag className="w-3.5 h-3.5 text-[#FDA4AF]" />
             <span>{t("nav.marketplace", "Marketplace")}</span>
           </Link>
 
-          <Link to="/bricolage" className={getPillClass(isActivePath("/bricolage"))}>
-            <Wrench className="w-3.5 h-3.5 text-[#9BB0AB]" />
-            <span>{t("nav.bricolage", "Olma Bricolage")}</span>
-            <span className="text-[10px] font-medium text-[#E59A42] ml-0.5">
-              · {t("nav.artisans", "Artisans")}
-            </span>
+          <Link
+            to="/artisans"
+            className={getNavLinkClass(isActivePaths(["/artisans", "/bricolage"]))}
+          >
+            <Wrench className="w-3.5 h-3.5 text-[#A8A29E]" />
+            <span>{t("nav.artisans_brand", "Olma Artisans")}</span>
           </Link>
 
-          <Link to="/auto" className={getPillClass(isActivePath("/auto"))}>
-            <Car className="w-3.5 h-3.5 text-[#9BB0AB]" />
+          <Link to="/auto" className={getNavLinkClass(isActivePaths(["/auto"]))}>
+            <Car className="w-3.5 h-3.5 text-[#A8A29E]" />
             <span>{t("nav.auto", "Olma Auto")}</span>
           </Link>
 
-          <Link to="/immo" className={getPillClass(isActivePath("/immo"))}>
-            <Building2 className="w-3.5 h-3.5 text-[#9BB0AB]" />
+          <Link to="/immo" className={getNavLinkClass(isActivePaths(["/immo"]))}>
+            <Building2 className="w-3.5 h-3.5 text-[#A8A29E]" />
             <span>{t("nav.immo", "Olma Immo")}</span>
           </Link>
 
-          <Link to="/shops" className={getPillClass(isActivePath("/shops"))}>
-            <Store className="w-3.5 h-3.5 text-[#9BB0AB]" />
+          <Link to="/shops" className={getNavLinkClass(isActivePaths(["/shops"]))}>
+            <Store className="w-3.5 h-3.5 text-[#A8A29E]" />
             <span>{t("nav.shops", "Boutiques")}</span>
           </Link>
 
-          <Link to="/comparator" className={getPillClass(isActivePath("/comparator"))}>
-            <Scale className="w-3.5 h-3.5 text-[#9BB0AB]" />
+          <Link
+            to="/compare"
+            className={getNavLinkClass(isActivePaths(["/compare", "/comparator"]))}
+          >
+            <Scale className="w-3.5 h-3.5 text-[#A8A29E]" />
             <span>{t("nav.comparator", "Comparateur")}</span>
           </Link>
         </div>
@@ -94,9 +97,9 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
         <div className="flex items-center gap-4 text-xs font-medium shrink-0">
           <Link
             to="/shipping-calculator"
-            className="text-[#B8C8C4] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="text-[#D6D3D1] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <Truck className="w-3.5 h-3.5 text-[#E59A42]" />
+            <Truck className="w-3.5 h-3.5 text-[#FDA4AF]" />
             <span>{t("shipping_calc", "Tarifs Livraison 69 Wilayas")}</span>
           </Link>
 
@@ -104,9 +107,9 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
 
           <Link
             to="/support"
-            className="text-[#B8C8C4] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="text-[#D6D3D1] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <Headphones className="w-3.5 h-3.5 text-[#B8C8C4]" />
+            <Headphones className="w-3.5 h-3.5 text-[#D6D3D1]" />
             <span>{t("support", "Aide & Support")}</span>
           </Link>
 
@@ -128,7 +131,7 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
                 navigate("/auth?role=seller");
               }
             }}
-            className="px-3.5 py-1 rounded-lg bg-[#E59A42] hover:bg-[#ECA856] text-[#0F1B1D] font-bold transition-colors duration-200 shadow-xs cursor-pointer border-none tracking-wide text-[11px] whitespace-nowrap shrink-0"
+            className="px-3.5 py-1 rounded-lg bg-[#9F1239] hover:bg-[#BE123C] text-white font-bold transition-colors duration-200 shadow-xs cursor-pointer border-none tracking-wide text-[11px] whitespace-nowrap shrink-0"
           >
             {t("sell_on_olma", "Vendre sur Olmart")}
           </button>

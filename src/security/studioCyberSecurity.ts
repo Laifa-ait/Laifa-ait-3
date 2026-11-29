@@ -32,6 +32,7 @@ const ALLOWED_ANALYTICS_EVENTS = new Set([
   "whatsapp_click",
   "share_store",
   "category_view",
+  "directory_search_click",
 ]);
 
 /** Supprime récursivement les clés de Prototype Pollution et les vecteurs XSS. */

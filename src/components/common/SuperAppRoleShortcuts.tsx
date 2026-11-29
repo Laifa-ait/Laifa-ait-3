@@ -1,6 +1,6 @@
-import React from 'react';
-import { Briefcase, Building2, Wrench, ShieldCheck, ChevronRight, Sparkles, Key } from 'lucide-react';
-import { QuickRoleAccess } from '../../types/superApp';
+import React from "react";
+import { Briefcase, Building2, Wrench, ShieldCheck, ChevronRight, Key } from "lucide-react";
+import { QuickRoleAccess } from "../../types/superApp";
 
 interface SuperAppRoleShortcutsProps {
   shortcuts: QuickRoleAccess[];
@@ -15,22 +15,22 @@ export const SuperAppRoleShortcuts: React.FC<SuperAppRoleShortcutsProps> = ({
 }) => {
   if (shortcuts.length === 0 && hasUser) {
     return (
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/80 to-orange-50/50 border border-amber-200/80 flex items-center justify-between gap-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-[#F7F6F4] border border-[#E5E2DC] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
-            <Key className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl bg-[#141414] text-white flex items-center justify-center shrink-0">
+            <Key className="w-4.5 h-4.5 text-[#FDA4AF]" />
           </div>
           <div>
-            <div className="text-xs font-black text-slate-900">Devenez Partenaire Pro</div>
-            <div className="text-[11px] text-slate-500 font-medium">
-              Vendez vos produits ou louez vos biens sur Olmart
+            <div className="text-xs font-bold text-[#141414]">Devenez Partenaire Pro</div>
+            <div className="text-[11px] text-[#57534E] font-medium">
+              Vendez vos produits ou proposez vos services sur Olmart
             </div>
           </div>
         </div>
         <button
           type="button"
-          onClick={() => onSelect('/seller-onboarding')}
-          className="px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition-colors shrink-0 cursor-pointer shadow-xs"
+          onClick={() => onSelect("/seller-onboarding")}
+          className="px-4 py-2 rounded-xl bg-[#9F1239] hover:bg-[#881337] text-white font-bold text-xs transition-colors shrink-0 cursor-pointer border-none"
         >
           Activer
         </button>
@@ -42,9 +42,8 @@ export const SuperAppRoleShortcuts: React.FC<SuperAppRoleShortcutsProps> = ({
 
   return (
     <div className="pt-1">
-      <div className="flex items-center gap-1.5 mb-2.5">
-        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-        <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+      <div className="mb-2.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
           Vos Espaces Pro & Privilégiés
         </span>
       </div>
@@ -54,23 +53,23 @@ export const SuperAppRoleShortcuts: React.FC<SuperAppRoleShortcutsProps> = ({
             key={sc.id}
             type="button"
             onClick={() => onSelect(sc.route)}
-            className="p-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 hover:border-slate-300 text-left flex items-center justify-between transition-all group cursor-pointer shadow-2xs hover:shadow-xs"
+            className="p-3.5 rounded-xl bg-white hover:bg-[#FAF9F7] border border-[#E5E2DC] hover:border-[#CFCAC0] text-start flex items-center justify-between transition-colors group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 group-hover:bg-[#1E3A8A] group-hover:text-white flex items-center justify-center transition-colors">
-                {sc.iconName === 'Briefcase' && <Briefcase className="w-4 h-4" />}
-                {sc.iconName === 'Building2' && <Building2 className="w-4 h-4" />}
-                {sc.iconName === 'Wrench' && <Wrench className="w-4 h-4" />}
-                {sc.iconName === 'ShieldCheck' && <ShieldCheck className="w-4 h-4" />}
+              <div className="w-9 h-9 rounded-xl bg-[#F7F6F4] border border-[#E5E2DC] text-[#141414] group-hover:bg-[#9F1239] group-hover:text-white group-hover:border-[#9F1239] flex items-center justify-center transition-colors">
+                {sc.iconName === "Briefcase" && <Briefcase className="w-4 h-4" />}
+                {sc.iconName === "Building2" && <Building2 className="w-4 h-4" />}
+                {sc.iconName === "Wrench" && <Wrench className="w-4 h-4" />}
+                {sc.iconName === "ShieldCheck" && <ShieldCheck className="w-4 h-4" />}
               </div>
               <div>
-                <div className="text-xs font-black text-slate-900 group-hover:text-[#1E3A8A] transition-colors">
+                <div className="text-xs font-bold text-[#141414] group-hover:text-[#9F1239] transition-colors">
                   {sc.title}
                 </div>
-                <div className="text-[11px] text-slate-500 font-medium">{sc.subtitle}</div>
+                <div className="text-[11px] text-[#78716C] font-medium">{sc.subtitle}</div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#1E3A8A] group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight className="w-4 h-4 text-[#78716C] group-hover:text-[#9F1239] group-hover:translate-x-0.5 rtl:rotate-180 transition-transform" />
           </button>
         ))}
       </div>

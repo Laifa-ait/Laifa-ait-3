@@ -1,110 +1,235 @@
-import React from "react";
-import { Search, MapPin, SlidersHorizontal, X, CarFront } from "lucide-react";
-import { ALGERIA_WILAYAS } from "../../constants/wilayas";
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, MapPin, SlidersHorizontal, X, ArrowUpRight, Car } from "lucide-react";
+import { WILAYAS_69 } from "../../domains/auto/auto.wilayas";
+import { searchBrandsAndModels } from "../../domains/auto/auto.brands";
+import { VehicleCatalogItemDto } from "../../domains/auto/auto.types";
+import { formatPriceMillions } from "../../domains/auto/auto.utils";
+import { BrandImageLogo } from "../../domains/auto/data/brandLogosMap";
 
 export interface OlmaAutoSearchBarProps {
-  whatTerm: string;
-  whereWilayaId?: number;
-  onWhatChange: (val: string) => void;
+  query: string;
+  onQueryChange: (val: string) => void;
+  wilayaId?: number;
   onWilayaChange: (wilayaId?: number) => void;
-  onOpenBrandPicker: () => void;
+  activeFilterCount: number;
   onOpenFilters: () => void;
-  activeFilterCount?: number;
+  onSelectBrandModel?: (brand: string, model?: string) => void;
+  vehicles?: VehicleCatalogItemDto[];
+  variant?: "dark" | "light";
 }
 
 export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
-  whatTerm,
-  whereWilayaId,
-  onWhatChange,
+  query,
+  onQueryChange,
+  wilayaId,
   onWilayaChange,
-  onOpenBrandPicker,
+  activeFilterCount,
   onOpenFilters,
-  activeFilterCount = 0,
+  onSelectBrandModel,
+  vehicles = [],
+  variant = "light",
 }) => {
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const trimmed = query.trim();
+
+  const brandSuggestions = useMemo(() => {
+    if (!trimmed) return [];
+    return searchBrandsAndModels(trimmed, 5);
+  }, [trimmed]);
+
+  const vehicleSuggestions = useMemo(() => {
+    if (!trimmed) return [];
+    const q = trimmed.toLowerCase();
+    return vehicles
+      .filter((v) =>
+        `${v.title} ${v.brand} ${v.model} ${v.wilayaName} ${v.year}`.toLowerCase().includes(q)
+      )
+      .slice(0, 4);
+  }, [trimmed, vehicles]);
+
+  const showDropdown = isOpen && trimmed.length > 0 && (brandSuggestions.length > 0 || vehicleSuggestions.length > 0);
+  const isDark = variant === "dark";
+
   return (
-    <div className="w-full bg-white/85 backdrop-blur-md pt-2.5 pb-2.5 border-b border-slate-200/60">
-      <div className="max-w-4xl mx-auto px-3.5 sm:px-6">
-        <div className="bg-slate-100/90 hover:bg-slate-100 rounded-2xl p-1.5 border border-slate-200/80 flex items-center justify-between gap-1.5 transition-all duration-200 focus-within:bg-white focus-within:border-blue-500 focus-within:shadow-[0_8px_24px_-6px_rgba(37,99,235,0.18)]">
-          {/* Left: App Search Input */}
-          <div className="flex-1 min-w-0 flex items-center gap-2.5 pl-2.5">
-            <div className="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-              <Search className="w-3.5 h-3.5" />
-            </div>
-            <input
-              type="text"
-              placeholder="Chercher marque, modèle (Clio 5, Golf 8...)"
-              value={whatTerm}
-              onChange={(e) => onWhatChange(e.target.value)}
-              className="w-full text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
-              aria-label="Rechercher par marque ou modèle"
-            />
-            {whatTerm && (
-              <button
-                type="button"
-                onClick={() => onWhatChange("")}
-                className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-full cursor-pointer shrink-0 bg-slate-200/70 border-none"
-                title="Effacer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="w-px h-6 bg-slate-200 shrink-0" aria-hidden="true" />
-
-          {/* Middle: Compact Wilaya Selector */}
-          <div className="max-w-[130px] sm:max-w-[190px] min-w-0 flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-white/80 border border-slate-200/60">
-            <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-            <select
-              value={whereWilayaId || ""}
-              onChange={(e) =>
-                onWilayaChange(e.target.value ? Number(e.target.value) : undefined)
-              }
-              aria-label="Filtrer par Wilaya"
-              className="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer truncate"
+    <div ref={containerRef} className="relative w-full">
+      <div
+        className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl border transition-all ${
+          isDark
+            ? "bg-white border-white/15 shadow-2xl shadow-black/40"
+            : "bg-white border-[#E2E5EB] shadow-sm"
+        }`}
+      >
+        {/* Live Search Input */}
+        <div className="relative flex-1 flex items-center min-w-0">
+          <Search className="w-4.5 h-4.5 text-[#5B6270] absolute left-3.5 pointer-events-none" />
+          <input
+            type="text"
+            value={query}
+            onFocus={() => setIsOpen(true)}
+            onChange={(e) => {
+              onQueryChange(e.target.value);
+              setIsOpen(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setIsOpen(false);
+            }}
+            placeholder="Rechercher une marque, un modèle (Golf 8, Clio 5, Tucson)..."
+            aria-label="Rechercher un véhicule en temps réel"
+            className="w-full h-11 pl-10 pr-9 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                onQueryChange("");
+                setIsOpen(false);
+              }}
+              className="absolute right-2 w-7 h-7 rounded-lg flex items-center justify-center text-[#5B6270] hover:bg-[#F6F7F9] hover:text-[#111317] cursor-pointer bg-transparent border-none"
+              aria-label="Effacer la recherche"
             >
-              <option value="">Algérie (69)</option>
-              {ALGERIA_WILAYAS.map((w) => (
-                <option key={w.code} value={w.code}>
-                  {w.code.padStart(2, "0")} - {w.name}
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Divider on desktop */}
+        <div className="hidden sm:block w-px h-7 bg-[#E2E5EB]" />
+
+        {/* Wilaya Selector & Filters */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 sm:flex-none sm:w-44">
+            <MapPin className="w-4 h-4 text-[#5B6270] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={wilayaId || ""}
+              onChange={(e) => onWilayaChange(e.target.value ? Number(e.target.value) : undefined)}
+              aria-label="Filtrer par Wilaya"
+              className="w-full h-11 pl-9 pr-7 rounded-xl bg-[#F6F7F9] border border-transparent hover:border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer appearance-none"
+            >
+              <option value="">69 Wilayas</option>
+              {WILAYAS_69.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.code} — {w.name}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Brand Sheet Trigger (Tablet/Desktop) */}
-          <button
-            type="button"
-            onClick={onOpenBrandPicker}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white hover:bg-blue-50 text-slate-800 hover:text-blue-700 text-xs font-extrabold transition-all active:scale-95 cursor-pointer border border-slate-200/80 shrink-0 shadow-2xs"
-            title="Choisir une marque"
-          >
-            <CarFront className="w-3.5 h-3.5 text-blue-600" />
-            <span>Marques</span>
-          </button>
-
-          {/* Far Right: Tactile Filter Sheet Trigger */}
           <button
             type="button"
             onClick={onOpenFilters}
-            className={`relative h-9 px-3 rounded-xl transition-all active:scale-95 cursor-pointer shrink-0 flex items-center gap-1.5 border ${
+            className={`relative h-11 px-4 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer shrink-0 border ${
               activeFilterCount > 0
-                ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                : "bg-slate-900 hover:bg-slate-800 text-white border-slate-900"
+                ? "bg-[#111317] text-white border-[#111317]"
+                : "bg-[#F6F7F9] text-[#111317] border-transparent hover:border-[#E2E5EB]"
             }`}
-            title="Filtres avancés"
-            aria-label="Ouvrir les filtres avancés"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span className="hidden md:inline text-xs font-extrabold">Filtres</span>
+            <SlidersHorizontal className="w-4 h-4" />
+            <span>Filtres</span>
             {activeFilterCount > 0 && (
-              <span className="min-w-4 h-4 px-1 rounded-full bg-white text-blue-600 text-[10px] font-black flex items-center justify-center tabular-nums">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-md bg-[#C81E2B] text-white text-[10px] font-black flex items-center justify-center tabular-nums">
                 {activeFilterCount}
               </span>
             )}
           </button>
         </div>
       </div>
+
+      {/* Real-time Autocomplete Dropdown */}
+      {showDropdown && (
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white rounded-2xl border border-[#E2E5EB] shadow-2xl overflow-hidden text-left">
+          {brandSuggestions.length > 0 && (
+            <div className="p-2.5 border-b border-[#E2E5EB]">
+              <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5B6270]">
+                Marques &amp; Modèles
+              </div>
+              <div className="mt-1 space-y-0.5">
+                {brandSuggestions.map((item) => (
+                  <button
+                    key={`${item.brandId}-${item.model}`}
+                    type="button"
+                    onClick={() => {
+                      const label = item.matchedOn === "brand" ? item.brand : `${item.brand} ${item.model}`;
+                      onQueryChange(label);
+                      if (onSelectBrandModel) {
+                        onSelectBrandModel(item.brand, item.matchedOn === "model" ? item.model : undefined);
+                      }
+                      setIsOpen(false);
+                    }}
+                    className="w-full px-2.5 py-2 rounded-xl hover:bg-[#F6F7F9] flex items-center justify-between transition-colors cursor-pointer bg-transparent border-none text-left"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-[#F6F7F9] border border-[#E2E5EB] flex items-center justify-center shrink-0">
+                        <BrandImageLogo brandName={item.brand} className="w-4.5 h-4.5 object-contain" />
+                      </span>
+                      <span className="text-sm font-bold text-[#111317]">
+                        {item.brand}
+                        {item.matchedOn === "model" && item.model ? (
+                          <span className="text-[#5B6270] font-semibold"> · {item.model}</span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-[#9AA1AE]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {vehicleSuggestions.length > 0 && (
+            <div className="p-2.5">
+              <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5B6270]">
+                Annonces disponibles ({vehicleSuggestions.length})
+              </div>
+              <div className="mt-1 space-y-1">
+                {vehicleSuggestions.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      navigate(`/auto/vehicules/${v.id}`);
+                    }}
+                    className="w-full px-2.5 py-2 rounded-xl hover:bg-[#F6F7F9] flex items-center justify-between gap-3 transition-colors cursor-pointer bg-transparent border-none text-left"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-9 rounded-lg overflow-hidden bg-[#111317] shrink-0 flex items-center justify-center">
+                        {v.primaryImageUrl ? (
+                          <img src={v.primaryImageUrl} alt={v.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <Car className="w-4 h-4 text-neutral-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-[#111317] truncate">{v.title}</p>
+                        <p className="text-[11px] font-semibold text-[#5B6270] tabular-nums">
+                          {v.year} · {v.wilayaName}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-black text-[#C81E2B] shrink-0 tabular-nums">
+                      {formatPriceMillions(v.price)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

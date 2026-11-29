@@ -12,15 +12,18 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { OlmaLogo } from "../../components/Navbar";
 import { apiGet } from "../../lib/api";
+import { sanitizeRedirectPath, savePostAuthRedirect } from "../../utils/authRedirect";
 
 export const Auth: React.FC = () => {
   const { currentUser, userProfile, loading: authLoading, signUpWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirectPath = searchParams.get("redirect");
+  const redirectPath = sanitizeRedirectPath(searchParams.get("redirect"));
+  const initialMode = searchParams.get("mode") || searchParams.get("tab") || "";
+  const isArtisansFlow = Boolean(redirectPath && redirectPath.startsWith("/artisans"));
   const { t } = useTranslation();
 
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(initialMode !== "signup" && initialMode !== "register");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -74,7 +77,8 @@ export const Auth: React.FC = () => {
     if (currentUser && !authLoading && userProfile) {
       const isPasswordUser = currentUser.providerData.some(p => p.providerId === "password");
       if (!currentUser.emailVerified && isPasswordUser) {
-        navigate('/verify-email', { replace: true });
+        if (redirectPath) savePostAuthRedirect(redirectPath);
+        navigate(redirectPath ? `/verify-email?redirect=${encodeURIComponent(redirectPath)}` : "/verify-email", { replace: true });
         return;
       }
 
@@ -191,8 +195,10 @@ export const Auth: React.FC = () => {
         await signInWithEmailAndPassword(auth, email, password);
         toast.success(t("welcome_back", "Content de vous revoir !"));
       } else {
-        localStorage.setItem("olmart_pending_registration_role", selectedRole);
-        await signUpWithEmail(email, password, name, selectedRole);
+        const effectiveRole = isArtisansFlow ? "buyer" : selectedRole;
+        localStorage.setItem("olmart_pending_registration_role", effectiveRole);
+        if (redirectPath) savePostAuthRedirect(redirectPath);
+        await signUpWithEmail(email, password, name, effectiveRole);
         toast.success(t("account_created_success", "Compte créé avec succès ! Veuillez vérifier votre email."));
       }
     } catch (err: unknown) {
@@ -304,11 +310,22 @@ export const Auth: React.FC = () => {
 
             {/* Titre dynamique */}
             <div className="mb-10 text-center xl:text-start">
+               {isArtisansFlow && (
+                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF5FF] text-[#1D63ED] border border-[#1D63ED]/20 text-xs font-bold mb-3">
+                   <span>OLMA Artisans</span>
+                 </div>
+               )}
                <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight rtl:tracking-normal text-cyan-950 mb-3">
                   {isLogin ? t("auth.login_title", "Heureux de vous revoir") : t("auth.signup_title", "Créer un compte")}
                </h2>
                <p className="text-cyan-900/70 font-medium text-sm sm:text-base">
-                  {isLogin ? t("auth.login_subtitle", "Connectez-vous pour continuer vos achats.") : t("auth.signup_subtitle", "Rejoignez Olma et commencez l'aventure.")}
+                  {isArtisansFlow
+                    ? isLogin
+                      ? "Connectez-vous pour gérer vos devis, messages ou votre espace artisan."
+                      : "Créez votre compte Olmart pour demander un devis ou ouvrir votre espace artisan."
+                    : isLogin
+                      ? t("auth.login_subtitle", "Connectez-vous pour continuer vos achats.")
+                      : t("auth.signup_subtitle", "Rejoignez Olma et commencez l'aventure.")}
                </p>
             </div>
 
@@ -338,7 +355,7 @@ export const Auth: React.FC = () => {
                 {/* Formulaire */}
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <AnimatePresence mode="popLayout">
-                    {!isLogin && (
+                    {!isLogin && !isArtisansFlow && (
                       <motion.div
                         key="role-select"
                         initial={{ opacity: 0, height: 0, y: -10 }}

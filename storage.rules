@@ -21,12 +21,12 @@ service firebase.storage {
         isAdmin() ||
         (request.auth.token != null && 'role' in request.auth.token && (request.auth.token.role == 'seller' || request.auth.token.role == 'artisan')) ||
         (
-          firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
-          ('role' in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data) &&
-          (firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'seller' ||
-           firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'artisan') &&
-          (!('status' in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data) ||
-           firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.status == 'active')
+          firestore.exists(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/users/$(request.auth.uid)) &&
+          ('role' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/users/$(request.auth.uid)).data) &&
+          (firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/users/$(request.auth.uid)).data.role == 'seller' ||
+           firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/users/$(request.auth.uid)).data.role == 'artisan') &&
+          (!('status' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/users/$(request.auth.uid)).data) ||
+           firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/users/$(request.auth.uid)).data.status == 'active')
         )
       );
     }
@@ -48,9 +48,9 @@ service firebase.storage {
         (resource != null && resource.metadata != null && 'participantUid' in resource.metadata && resource.metadata.participantUid == request.auth.uid) ||
         (request.resource != null && request.resource.metadata != null && 'participantUid' in request.resource.metadata && request.resource.metadata.participantUid == request.auth.uid) ||
         (
-          firestore.exists(/databases/(default)/documents/supportTickets/$(ticketId)) &&
-          ('userId' in firestore.get(/databases/(default)/documents/supportTickets/$(ticketId)).data) &&
-          firestore.get(/databases/(default)/documents/supportTickets/$(ticketId)).data.userId == request.auth.uid
+          firestore.exists(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/supportTickets/$(ticketId)) &&
+          ('userId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/supportTickets/$(ticketId)).data) &&
+          firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/supportTickets/$(ticketId)).data.userId == request.auth.uid
         )
       );
     }
@@ -60,11 +60,11 @@ service firebase.storage {
       return isLoggedIn() && (
         isAdmin() ||
         (
-          firestore.exists(/databases/(default)/documents/orders/$(orderId)) && (
-            ('buyerId' in firestore.get(/databases/(default)/documents/orders/$(orderId)).data && firestore.get(/databases/(default)/documents/orders/$(orderId)).data.buyerId == request.auth.uid) ||
-            ('userId' in firestore.get(/databases/(default)/documents/orders/$(orderId)).data && firestore.get(/databases/(default)/documents/orders/$(orderId)).data.userId == request.auth.uid) ||
-            ('sellerId' in firestore.get(/databases/(default)/documents/orders/$(orderId)).data && firestore.get(/databases/(default)/documents/orders/$(orderId)).data.sellerId == request.auth.uid) ||
-            ('sellerIds' in firestore.get(/databases/(default)/documents/orders/$(orderId)).data && request.auth.uid in firestore.get(/databases/(default)/documents/orders/$(orderId)).data.sellerIds)
+          firestore.exists(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)) && (
+            ('buyerId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data && firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data.buyerId == request.auth.uid) ||
+            ('userId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data && firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data.userId == request.auth.uid) ||
+            ('sellerId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data && firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data.sellerId == request.auth.uid) ||
+            ('sellerIds' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data && request.auth.uid in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/orders/$(orderId)).data.sellerIds)
           )
         )
       );
@@ -76,10 +76,10 @@ service firebase.storage {
         isAdmin() ||
         isOrderParticipant(disputeOrOrderId) ||
         (
-          firestore.exists(/databases/(default)/documents/disputes/$(disputeOrOrderId)) && (
-            ('buyerId' in firestore.get(/databases/(default)/documents/disputes/$(disputeOrOrderId)).data && firestore.get(/databases/(default)/documents/disputes/$(disputeOrOrderId)).data.buyerId == request.auth.uid) ||
-            ('sellerId' in firestore.get(/databases/(default)/documents/disputes/$(disputeOrOrderId)).data && firestore.get(/databases/(default)/documents/disputes/$(disputeOrOrderId)).data.sellerId == request.auth.uid) ||
-            ('userId' in firestore.get(/databases/(default)/documents/disputes/$(disputeOrOrderId)).data && firestore.get(/databases/(default)/documents/disputes/$(disputeOrOrderId)).data.userId == request.auth.uid)
+          firestore.exists(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)) && (
+            ('buyerId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)).data && firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)).data.buyerId == request.auth.uid) ||
+            ('sellerId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)).data && firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)).data.sellerId == request.auth.uid) ||
+            ('userId' in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)).data && firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/disputes/$(disputeOrOrderId)).data.userId == request.auth.uid)
           )
         )
       );
@@ -263,15 +263,15 @@ service firebase.storage {
       allow read: if request.auth != null && (
         isAdmin() ||
         (
-          firestore.exists(/databases/(default)/documents/conversations/$(conversationId)) &&
-          request.auth.uid in firestore.get(/databases/(default)/documents/conversations/$(conversationId)).data.participants
+          firestore.exists(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/conversations/$(conversationId)) &&
+          request.auth.uid in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/conversations/$(conversationId)).data.participants
         )
       );
       allow write: if request.auth != null && (
         isAdmin() ||
         (
-          firestore.exists(/databases/(default)/documents/conversations/$(conversationId)) &&
-          request.auth.uid in firestore.get(/databases/(default)/documents/conversations/$(conversationId)).data.participants &&
+          firestore.exists(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/conversations/$(conversationId)) &&
+          request.auth.uid in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/conversations/$(conversationId)).data.participants &&
           isValidSafeFileName(fileName) &&
           request.resource.size <= 5 * 1024 * 1024 &&
           (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf')

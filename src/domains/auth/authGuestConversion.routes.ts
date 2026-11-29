@@ -176,7 +176,7 @@ authGuestConversionRouter.post("/convert-guest", loginLimiter, authenticateToken
     safeLogger.error("[Auth Security] Erreur interne lors de la conversion de l'invité", {
       err: message,
     });
-    return res.status(500).json({ error: message });
+    return res.status(500).json({ error: "Erreur interne lors de la conversion du compte invité." });
   }
 });
 

@@ -3,29 +3,18 @@ import { Sparkles, Mail, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
 import toast from "react-hot-toast";
-import { useAuth } from "../../context/AuthContext";
 import { subscribeToNewsletter } from "../../services/newsletterService";
 import { safeLogger } from "../../utils/logger";
 
 export const FooterNewsletterColumn: React.FC = () => {
   const { t } = useTranslation();
-  const { currentUser } = useAuth();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const validateEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const validateEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUser) {
-      toast.error(
-        t(
-          "newsletter_login_required",
-          "Veuillez vous connecter pour vous inscrire à la newsletter."
-        )
-      );
-      return;
-    }
     if (!email.trim() || !validateEmail(email)) {
       toast.error(t("invalid_email", "Veuillez entrer un email valide"));
       return;
@@ -33,15 +22,19 @@ export const FooterNewsletterColumn: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      await subscribeToNewsletter(email);
-      toast.success(t("newsletter_success", "Inscription réussie aux alertes Olmart !"));
+      const res = await subscribeToNewsletter(email.trim());
+      if (res?.alreadySubscribed) {
+        toast(t("already_subscribed", "Vous êtes déjà inscrit à notre newsletter !"));
+      } else {
+        toast.success(t("newsletter_success", "Inscription réussie aux alertes Olmart !"));
+      }
       setEmail("");
     } catch (error: unknown) {
       safeLogger.error("Erreur lors de l'inscription à la newsletter", {
         err: error instanceof Error ? error.message : String(error),
       });
-      if (error instanceof Error && error.message === "ALREADY_SUBSCRIBED") {
-        toast.error(t("already_subscribed", "Vous êtes déjà inscrit !"));
+      if (error instanceof Error && error.message.includes("ALREADY_SUBSCRIBED")) {
+        toast(t("already_subscribed", "Vous êtes déjà inscrit à notre newsletter !"));
       } else {
         toast.error(t("error_try_later", "Erreur, veuillez réessayer ultérieurement"));
       }
@@ -52,13 +45,13 @@ export const FooterNewsletterColumn: React.FC = () => {
 
   return (
     <div className="lg:col-span-4 space-y-3">
-      <div className="p-4 rounded-2xl bg-[#112023] border border-white/10 shadow-lg shadow-black/30 space-y-3">
+      <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-white/10 shadow-lg shadow-black/30 space-y-3">
         <h5 className="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#E59A42]" />
+          <Sparkles className="w-4 h-4 text-[#FDA4AF]" />
           <span>{t("footer_offers_app_heading", "Restez Informé")}</span>
         </h5>
 
-        <p className="text-[11px] text-[#B8C8C4] leading-normal font-medium">
+        <p className="text-[11px] text-[#A8A29E] leading-normal font-medium">
           {t(
             "footer_newsletter_promo_desc",
             "Recevez les meilleures offres des boutiques partenaires chaque semaine."
@@ -67,19 +60,19 @@ export const FooterNewsletterColumn: React.FC = () => {
 
         <form className="flex gap-2" onSubmit={handleNewsletterSubmit}>
           <div className="relative flex-1">
-            <Mail className="w-4 h-4 text-[#E59A42] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Mail className="w-4 h-4 text-[#FDA4AF] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("footer_email_placeholder", "Votre adresse email")}
-              className="w-full bg-[#091214] border border-white/15 pl-9 pr-3 py-2.5 text-xs text-white rounded-xl focus:outline-none focus:border-[#0D5C4B] transition-colors placeholder:text-[#8FA5A0]"
+              className="w-full bg-[#111111] border border-white/15 ps-9 pe-3 py-2.5 text-xs text-white rounded-xl focus:outline-none focus:border-[#F43F5E] transition-colors placeholder:text-[#78716C]"
             />
           </div>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-[#0D5C4B] hover:bg-[#13745F] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors border border-[#1B7A63]/50 shadow-md cursor-pointer shrink-0 active:scale-95 disabled:opacity-50 flex items-center gap-1"
+            className="bg-[#9F1239] hover:bg-[#BE123C] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors border border-[#F43F5E]/30 shadow-md cursor-pointer shrink-0 active:scale-95 disabled:opacity-50 flex items-center gap-1"
           >
             {isSubmitting ? (
               <span>...</span>
@@ -100,7 +93,7 @@ export const FooterNewsletterColumn: React.FC = () => {
             <p className="font-bold text-white text-xs">
               {t("footer_app_title", "Application Olmart")}
             </p>
-            <p className="text-[10px] text-[#B8C8C4] mt-0.5 font-medium">
+            <p className="text-[10px] text-[#A8A29E] mt-0.5 font-medium">
               {t("footer_app_scan", "Scannez pour naviguer sur mobile")}
             </p>
           </div>

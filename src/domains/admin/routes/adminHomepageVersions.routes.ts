@@ -1,5 +1,5 @@
 import { Response, Router } from "express";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { db, admin } from "../../../config/firebase-admin";
 import { safeLogger } from "../../../utils/logger";
 import { clearHomepageCache } from "./adminHomepageCache";
@@ -16,13 +16,13 @@ router.get("/admin/homepage/versions", authenticateToken, authorizeAdmin, async 
     }));
     res.json({ success: true, data: versions });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error listing homepage versions", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la récupération des versions" });
   }
 });
 
 // POST /admin/homepage/versions
-router.post("/admin/homepage/versions", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/homepage/versions", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { name } = req.body || {};
     const sectionsSnap = await db.collection("homepage_sections").get();
@@ -43,13 +43,13 @@ router.post("/admin/homepage/versions", authenticateToken, authorizeAdmin, async
     safeLogger.info("[Olmart Gateway] 💾 Created homepage version point", { versionId: docRef.id });
     res.json({ success: true, data: { id: docRef.id, ...payload } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur création version";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error creating homepage version", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la création de la version" });
   }
 });
 
 // POST /admin/homepage/versions/:id/restore
-router.post("/admin/homepage/versions/:id/restore", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/homepage/versions/:id/restore", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const versionDoc = await db.collection("homepage_versions").doc(id).get();
@@ -80,31 +80,31 @@ router.post("/admin/homepage/versions/:id/restore", authenticateToken, authorize
     safeLogger.info("[Olmart Gateway] 🔄 Restored homepage version", { versionId: id, sectionsCount: sections.length });
     res.json({ success: true, data: { restoredCount: sections.length } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur restauration version";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error restoring homepage version", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la restauration de la version" });
   }
 });
 
 // DELETE /admin/homepage/versions/:id
-router.delete("/admin/homepage/versions/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/admin/homepage/versions/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     await db.collection("homepage_versions").doc(id).delete();
     res.json({ success: true, data: { id } });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur suppression version";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error deleting homepage version", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la suppression de la version" });
   }
 });
 
 // POST /admin/homepage/sync-cache
-router.post("/admin/homepage/sync-cache", authenticateToken, authorizeAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/homepage/sync-cache", authenticateToken, authorizeAdmin, require2FA, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     await clearHomepageCache();
     res.json({ success: true, message: "Cache synchronisé avec succès" });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur synchronisation";
-    res.status(500).json({ error: message });
+    safeLogger.error("[Olmart Gateway] ❌ Error syncing homepage cache", { err: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: "Erreur serveur lors de la synchronisation du cache" });
   }
 });
 

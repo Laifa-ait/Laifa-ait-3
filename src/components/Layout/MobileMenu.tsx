@@ -5,6 +5,7 @@ import { X, Info, LogOut, Globe } from "lucide-react";
 import { useMobileMenu } from "../../hooks/useMobileMenu";
 import { useMegaMenu } from "../../context/MegaMenuContext";
 import { useUI } from "../../context/UIContext";
+import { OlmaLogo } from "../Navbar";
 import { MobileUserCard } from "./MobileUserCard";
 import { MobileMenuQuickActions } from "./MobileMenuQuickActions";
 import { MobileMenuServices } from "./MobileMenuServices";
@@ -42,7 +43,7 @@ export const MobileMenu: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeMenu}
-              className="fixed inset-0 bg-[#1A1836]/60 backdrop-blur-xs z-[280]"
+              className="fixed inset-0 bg-[#141414]/60 backdrop-blur-xs z-[280]"
             />
             <motion.div
               initial={{ x: isRtl ? "-100%" : "100%" }}
@@ -50,41 +51,44 @@ export const MobileMenu: React.FC = () => {
               exit={{ x: isRtl ? "-100%" : "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 280 }}
               className={`fixed top-0 bottom-0 ${
-                isRtl ? "left-0 rounded-r-2xl" : "right-0 rounded-l-2xl"
-              } w-[86vw] max-w-[360px] bg-[#FAF7F8] z-[290] shadow-2xl flex flex-col overflow-hidden border-l border-[#E0B4B2]/50`}
+                isRtl
+                  ? "left-0 rounded-r-2xl border-r"
+                  : "right-0 rounded-l-2xl border-l"
+              } w-[86vw] max-w-[368px] bg-[#F7F6F4] z-[290] shadow-2xl flex flex-col overflow-hidden border-[#E5E2DC]`}
             >
               {/* Drawer Header */}
-              <div className="flex items-center justify-between px-4.5 pt-4 pb-3 relative z-10 border-b border-[#E0B4B2]/40 bg-white">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1A1836] to-[#622347] text-[#E99856] flex items-center justify-center font-extrabold text-xs shadow-2xs">
-                    {t("mobile_menu.badge_short", isRtl ? "أول" : "OL")}
+              <div className="flex items-center justify-between px-4.5 pt-4 pb-3.5 relative z-10 border-b border-[#E5E2DC] bg-white">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#141414] text-white flex items-center justify-center shadow-2xs border border-[#262626]">
+                    <OlmaLogo className="w-5 h-5 text-white" />
                   </div>
-                  <h2 className="text-base font-extrabold text-[#1A1836] tracking-tight">
-                    {t("mobile_menu.header_title", "Menu Principal")}
-                  </h2>
+                  <div className="flex flex-col">
+                    <h2 className="text-sm font-display font-bold text-[#141414] tracking-tight leading-none">
+                      {t("mobile_menu.header_title", "Menu Principal")}
+                    </h2>
+                    <span className="text-[10px] font-medium text-[#78716C] mt-0.5">
+                      Olmart · 69 Wilayas
+                    </span>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={closeMenu}
                   aria-label={t("mobile_menu.close_aria", "Fermer le menu")}
-                  className="p-1.5 rounded-full text-zinc-500 hover:text-[#1A1836] hover:bg-[#FAF7F8] cursor-pointer transition-colors border-none bg-transparent"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] hover:bg-[#F7F6F4] cursor-pointer transition-colors border border-transparent hover:border-[#E5E2DC] bg-transparent"
                 >
-                  <X className="w-5 h-5 stroke-[2]" />
+                  <X className="w-4.5 h-4.5 stroke-[2]" />
                 </button>
               </div>
 
               {/* Scrollable Content */}
-              <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5 scrollbar-hide relative z-10">
-                {/* Carte Profil Utilisateur avec Avatar Réel et Boutons Ergonomiques */}
+              <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-hide relative z-10">
                 <MobileUserCard
                   currentUser={currentUser}
                   userProfile={userProfile}
                   onNavigate={handleNav}
-                  onClose={closeMenu}
-                  onLogout={logout}
                 />
 
-                {/* Raccourcis Rapides (Catalogue, Favoris, Commandes, Panier) */}
                 <MobileMenuQuickActions
                   onNavigate={handleNav}
                   onClose={closeMenu}
@@ -92,47 +96,41 @@ export const MobileMenu: React.FC = () => {
                   onOpenWishlist={() => setIsWishlistOpen(true)}
                 />
 
-                {/* Univers & Services Olmart avec Titres Complets Non-Tronqués */}
-                <MobileMenuServices
-                  onNavigate={handleNav}
-                  onClose={closeMenu}
-                />
+                <MobileMenuServices onNavigate={handleNav} />
 
-                {/* Sélecteur de Langue */}
+                {/* Language Switcher */}
                 <button
                   type="button"
                   onClick={handleLanguageToggle}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-[#FAF7F8] border border-[#E0B4B2]/40 shadow-2xs transition-all cursor-pointer text-left rtl:text-right"
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-white hover:bg-[#FAF9F7] border border-[#E5E2DC] shadow-2xs transition-colors cursor-pointer text-start"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-[#FAF7F8] flex items-center justify-center text-[#622347]">
-                      <Globe className="w-4 h-4 stroke-[2]" />
+                    <div className="w-7.5 h-7.5 rounded-lg bg-[#F7F6F4] border border-[#E5E2DC] flex items-center justify-center text-[#141414]">
+                      <Globe className="w-4 h-4 stroke-[1.8]" />
                     </div>
-                    <span className="text-xs font-semibold text-[#1A1836]">
+                    <span className="text-xs font-semibold text-[#141414]">
                       {t("mobile_menu.display_language", "Langue d'affichage")}
                     </span>
                   </div>
-                  <span className="uppercase text-[11px] font-bold text-[#A54055] bg-[#A54055]/10 px-2 py-0.5 rounded-md">
+                  <span className="uppercase text-[11px] font-bold text-[#9F1239] bg-[#FFF1F2] border border-[#FECDD3] px-2.5 py-0.5 rounded-md">
                     {(i18n.language || "FR").split("-")[0]}
                   </span>
                 </button>
 
-                {/* Accordéon des Catégories */}
                 <MobileCategoriesAccordion
                   categories={categoriesData}
                   onNavigate={handleNav}
-                  onClose={closeMenu}
                 />
               </div>
 
-              {/* Pied de Page Épuré */}
-              <div className="p-3.5 bg-zinc-50 border-t border-zinc-200/80 shrink-0 space-y-2.5 z-20 pb-safe">
+              {/* Drawer Footer (Single Logout Button) */}
+              <div className="p-3.5 bg-white border-t border-[#E5E2DC] shrink-0 space-y-2 z-20 pb-safe">
                 <button
                   type="button"
                   onClick={fetchAboutText}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-white hover:bg-zinc-100 rounded-xl text-zinc-700 font-semibold text-xs transition-colors border border-zinc-200/80 shadow-2xs cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F7F6F4] hover:bg-[#EFECE6] rounded-xl text-[#141414] font-semibold text-xs transition-colors border border-[#E5E2DC] cursor-pointer"
                 >
-                  <Info className="w-4 h-4 text-zinc-500" />
+                  <Info className="w-4 h-4 text-[#57534E]" />
                   <span>{t("mobile_menu.about_olmart", "À propos d'Olmart")}</span>
                 </button>
 
@@ -143,7 +141,7 @@ export const MobileMenu: React.FC = () => {
                       logout();
                       closeMenu();
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition-all border border-rose-200/90 shadow-2xs cursor-pointer active:scale-98"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#9F1239] font-bold text-xs rounded-xl transition-colors border border-[#FECDD3] cursor-pointer active:scale-[0.98]"
                   >
                     <LogOut className="w-4 h-4 stroke-[2.2]" />
                     <span>{t("mobile_menu.logout_btn", "Se déconnecter")}</span>

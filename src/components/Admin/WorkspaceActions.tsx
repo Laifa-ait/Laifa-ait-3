@@ -33,135 +33,98 @@ export const WorkspaceActions: React.FC = () => {
     filteredMeetSellers,
   } = useWorkspaceActions();
 
+  const items = [
+    {
+      id: "sheets-global",
+      icon: DownloadCloud,
+      title: t("Bordereau de livraison global"),
+      description: t("Exporte les commandes, wilayas et commissions en Google Sheets formaté."),
+      cta: t("Générer Sheets"),
+      loading: loadingSheetAdmin,
+      primary: true,
+      onClick: () => setActiveModal("confirm_admin"),
+    },
+    {
+      id: "sheets-seller",
+      icon: Store,
+      title: t("Relevé de compte vendeur"),
+      description: t("Décompte personnalisé des ventes et montants nets à reverser à un marchand."),
+      cta: t("Relevé vendeur"),
+      loading: loadingSheetSeller,
+      primary: false,
+      onClick: () => setActiveModal("select_seller"),
+    },
+    {
+      id: "drive-backup",
+      icon: FileUp,
+      title: t("Sauvegarde catalogue Drive"),
+      description: t("Archive les fiches vendeurs et le catalogue complet au format JSON dans Drive."),
+      cta: t("Archiver Drive"),
+      loading: loadingDrive,
+      primary: false,
+      onClick: executeUploadDrive,
+    },
+    {
+      id: "meet-audit",
+      icon: Video,
+      title: t("Audit & Meet vendeur"),
+      description: t("Planifie une session qualité et vérification KYC sur Google Calendar & Meet."),
+      cta: t("Planifier Meet"),
+      loading: loadingMeet,
+      primary: false,
+      onClick: () => setActiveModal("input_meet"),
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-[2.5rem] p-6 md:p-8 border border-zinc-100 shadow-sm space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
-          <div>
-            <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#ea580c] bg-orange-50 px-2.5 py-1 rounded-lg">
-              Google Workspace Cloud Integration
-            </span>
-            <h2 className="text-lg md:text-xl font-sans font-bold text-zinc-900 uppercase tracking-tight mt-1">
-              {t("Centre de Contrôle & Exportations API")}
-            </h2>
-            <p className="text-xs text-zinc-500 font-medium">
-              {t("Générez des rapports comptables Sheets en temps réel, stockez sur Drive et organisez des audits Google Meet.")}
-            </p>
-          </div>
+    <section className="bg-white rounded-xl border border-[#E3E9E5] p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E3E9E5]">
+        <div>
+          <p className="text-xs font-semibold text-[#0D5C4B]">Google Workspace Cloud</p>
+          <h3 className="text-base font-bold text-[#0F1B1D]">
+            {t("Exportations comptables & audits externes")}
+          </h3>
         </div>
+        <p className="text-xs text-[#5F7073] max-w-md">
+          {t("Connecteurs OAuth temps réel vers Sheets, Drive et Calendar/Meet.")}
+        </p>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-zinc-50 hover:bg-zinc-100/80 rounded-2xl p-5 border border-zinc-200/60 transition-all space-y-4 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-[#ea580c]/10 border border-[#ea580c]/20 flex items-center justify-center text-[#ea580c]">
-                <DownloadCloud className="w-5 h-5" />
-              </div>
-              <h3 className="text-xs font-sans font-bold text-zinc-900 uppercase tracking-wide">
-                {t("Bordereau de Livraison Global")}
-              </h3>
-              <p className="text-[11px] text-zinc-500 leading-relaxed font-medium">
-                {t("Exporte l'intégralité des commandes, wilayas, et retenues de commissions sous forme de tableur Google Sheets formaté.")}
-              </p>
-            </div>
-            <button
-              onClick={() => setActiveModal("confirm_admin")}
-              disabled={loadingSheetAdmin}
-              className="w-full py-3 bg-[#ea580c] hover:bg-orange-700 text-white rounded-2xl text-xs font-sans font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-orange-600/20 cursor-pointer disabled:opacity-50"
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.id}
+              className="rounded-lg bg-[#F7F8F6] border border-[#E3E9E5] p-4 flex flex-col justify-between gap-4"
             >
-              {loadingSheetAdmin ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <DownloadCloud className="w-4 h-4" />
-              )}
-              <span>{t("Générer Sheets Global")}</span>
-            </button>
-          </div>
-
-          <div className="bg-zinc-50 hover:bg-zinc-100/80 rounded-2xl p-5 border border-zinc-200/60 transition-all space-y-4 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600">
-                <Store className="w-5 h-5" />
+              <div className="space-y-2">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#E3E9E5] flex items-center justify-center text-[#0D5C4B]">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <h4 className="text-sm font-semibold text-[#0F1B1D]">{item.title}</h4>
+                <p className="text-xs text-[#5F7073] leading-relaxed">{item.description}</p>
               </div>
-              <h3 className="text-xs font-sans font-bold text-zinc-900 uppercase tracking-wide">
-                {t("Relevé de Compte Vendeur")}
-              </h3>
-              <p className="text-[11px] text-zinc-500 leading-relaxed font-medium">
-                {t("Génère un décompte personnalisé des ventes et des remboursements nets à reverser pour un artisan spécifique.")}
-              </p>
+              <button
+                type="button"
+                onClick={item.onClick}
+                disabled={item.loading}
+                className={`w-full h-9 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 ${
+                  item.primary
+                    ? "bg-[#0D5C4B] hover:bg-[#084236] text-white border-none"
+                    : "bg-white hover:bg-[#EFF3F1] text-[#0F1B1D] border border-[#D4DFD9]"
+                }`}
+              >
+                {item.loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Icon className="w-3.5 h-3.5" />}
+                <span>{item.cta}</span>
+              </button>
             </div>
-            <button
-              onClick={() => setActiveModal("select_seller")}
-              disabled={loadingSheetSeller}
-              className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl text-xs font-sans font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-600/20 cursor-pointer disabled:opacity-50"
-            >
-              {loadingSheetSeller ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Store className="w-4 h-4" />
-              )}
-              <span>{t("Générer Relevé Vendeur")}</span>
-            </button>
-          </div>
-
-          <div className="bg-zinc-50 hover:bg-zinc-100/80 rounded-2xl p-5 border border-zinc-200/60 transition-all space-y-4 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600">
-                <FileUp className="w-5 h-5" />
-              </div>
-              <h3 className="text-xs font-sans font-bold text-zinc-900 uppercase tracking-wide">
-                {t("Sauvegarde Backup Drive")}
-              </h3>
-              <p className="text-[11px] text-zinc-500 leading-relaxed font-medium">
-                {t("Archive les fiches vendeurs et le catalogue complet sous forme de fichier JSON sécurisé dans Google Drive.")}
-              </p>
-            </div>
-            <button
-              onClick={executeUploadDrive}
-              disabled={loadingDrive}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-sans font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-600/20 cursor-pointer disabled:opacity-50"
-            >
-              {loadingDrive ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <FileUp className="w-4 h-4" />
-              )}
-              <span>{t("Exporter vers Drive")}</span>
-            </button>
-          </div>
-
-          <div className="bg-zinc-50 hover:bg-zinc-100/80 rounded-2xl p-5 border border-zinc-200/60 transition-all space-y-4 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600">
-                <Video className="w-5 h-5" />
-              </div>
-              <h3 className="text-xs font-sans font-bold text-zinc-900 uppercase tracking-wide">
-                {t("Audit & Meet Vendeur")}
-              </h3>
-              <p className="text-[11px] text-zinc-500 leading-relaxed font-medium">
-                {t("Planifie une réunion de contrôle qualité et de vérification d'identité en visioconférence via Google Calendar & Meet.")}
-              </p>
-            </div>
-            <button
-              onClick={() => setActiveModal("input_meet")}
-              disabled={loadingMeet}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-sans font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50"
-            >
-              {loadingMeet ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Video className="w-4 h-4" />
-              )}
-              <span>{t("Planifier Google Meet")}</span>
-            </button>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {statusAlert && (
-        <WorkspaceAlertModal
-          alert={statusAlert}
-          onClose={() => setStatusAlert(null)}
-        />
+        <WorkspaceAlertModal alert={statusAlert} onClose={() => setStatusAlert(null)} />
       )}
 
       <WorkspaceModals
@@ -186,6 +149,6 @@ export const WorkspaceActions: React.FC = () => {
         loadingMeet={loadingMeet}
         onConfirmMeetSchedule={executeScheduleMeet}
       />
-    </div>
+    </section>
   );
 };

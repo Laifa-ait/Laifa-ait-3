@@ -1,63 +1,100 @@
 import React from "react";
-import { ShieldCheck, FileCheck, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Gauge, Wrench, ShieldCheck, ArrowRight, FileCheck2, Handshake } from "lucide-react";
 
 export const AutoTrustSection: React.FC = () => {
   return (
-    <section className="mb-14 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
-      <div className="max-w-3xl mb-6">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#172B4D] mb-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Charte de Sécurité Automobile</span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-          Guide des transactions sécurisées en Algérie
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-          Recommandations essentielles pour sécuriser votre achat de véhicule d'occasion de particulier à particulier ou auprès d'un showroom agréé.
-        </p>
-      </div>
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div className="border-t border-[#E2E5EB] pt-12 space-y-10">
+        {/* Two Flagship Services Strip */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Link
+            to="/auto/estimation"
+            className="group rounded-2xl bg-[#111317] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 border border-[#111317] hover:border-[#C81E2B] transition-colors"
+          >
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F87171]">
+                <Gauge className="w-4 h-4" />
+                <span>Cote Argus Algérie</span>
+              </div>
+              <h2 className="text-2xl font-black tracking-tight text-white">
+                Connaissez la vraie valeur de votre véhicule en 30 secondes.
+              </h2>
+              <p className="text-sm text-neutral-300 leading-relaxed max-w-lg">
+                Notre simulateur intègre le kilométrage, la motorisation, le statut des papiers (Safia,
+                Moudjahid, Wekala) et l&apos;état carrosserie (Sbigha 00) sur le marché algérien.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 text-sm font-extrabold text-white group-hover:text-[#F87171] transition-colors">
+              <span>Lancer une estimation gratuite</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Règle 1: Papiers */}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div className="w-8 h-8 rounded-lg bg-[#0B1730] text-[#D9F66F] flex items-center justify-center font-bold text-xs mb-3">
-            01
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 mb-1.5 flex items-center gap-1.5">
-            <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Statut Administratif Rigoureux</span>
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Exigez la <strong>Carte Grise Safia</strong> pour un transfert immédiat. Pour les licences Moudjahid ou procurations (Wekala), vérifiez la date de levée d'incessibilité et le certificat de non-gage auprès de la Daïra.
-          </p>
+          <Link
+            to="/auto/pieces"
+            className="group rounded-2xl bg-white text-[#111317] p-7 sm:p-8 flex flex-col justify-between gap-6 border border-[#E2E5EB] hover:border-[#111317] transition-colors"
+          >
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#C81E2B]">
+                <Wrench className="w-4 h-4" />
+                <span>Pièces Détachées &amp; Casse</span>
+              </div>
+              <h2 className="text-2xl font-black tracking-tight text-[#111317]">
+                Pièces OEM neuves et casse agréée livrées dans 69 wilayas.
+              </h2>
+              <p className="text-sm text-[#5B6270] leading-relaxed max-w-lg">
+                Optiques, kits distribution, freinage ou carrosserie : filtrez par marque, modèle et état
+                avec compatibilité mécanique vérifiée par nos comptoirs partenaires.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 text-sm font-extrabold text-[#111317] group-hover:text-[#C81E2B] transition-colors">
+              <span>Parcourir le catalogue pièces</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
         </div>
 
-        {/* Règle 2: Examen physique */}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div className="w-8 h-8 rounded-lg bg-[#0B1730] text-[#D9F66F] flex items-center justify-center font-bold text-xs mb-3">
-            02
+        {/* 3-Pillar Charte de Sécurité Safia (Clean editorial columns, zero nested cards) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <FileCheck2 className="w-5 h-5 text-[#C81E2B] shrink-0" />
+              <h3 className="text-sm font-black text-[#111317]">
+                Transparence administrative Safia
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[#5B6270] leading-relaxed">
+              Chaque annonce précise clairement la nature des papiers (Carte grise Safia, Licence
+              Moudjahid ou Procuration) et l&apos;état exact de la tôlerie avant déplacement.
+            </p>
           </div>
-          <h3 className="text-sm font-bold text-slate-900 mb-1.5 flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-            <span>Contrôle Châssis & Tôlerie</span>
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Inspectez le numéro de châssis frappé à froid (VIN) et vérifiez la tôlerie à la lumière du jour. Faites examiner le véhicule par un tôlier ou mécanicien de confiance pour détecter les découpes ou retouches dissimulées.
-          </p>
-        </div>
 
-        {/* Règle 3: Paiement et Remise */}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div className="w-8 h-8 rounded-lg bg-[#0B1730] text-[#D9F66F] flex items-center justify-center font-bold text-xs mb-3">
-            03
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-[#C81E2B] shrink-0" />
+              <h3 className="text-sm font-black text-[#111317]">
+                Zéro acompte à distance
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[#5B6270] leading-relaxed">
+              Ne versez jamais d&apos;avance par CCP ou BaridiMob avant d&apos;avoir inspecté le véhicule,
+              vérifié le numéro de châssis (VIN) et contrôlé le dossier original.
+            </p>
           </div>
-          <h3 className="text-sm font-bold text-slate-900 mb-1.5 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>Zéro Acompte à Distance</span>
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Ne versez <strong>jamais d'arrhes ou d'avance</strong> par virement ou mandat avant d'avoir rencontré le vendeur, essayé le véhicule en personne et vérifié la conformité des pièces d'identité originales.
-          </p>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <Handshake className="w-5 h-5 text-[#C81E2B] shrink-0" />
+              <h3 className="text-sm font-black text-[#111317]">
+                Rendez-vous &amp; contrôle mécanique
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[#5B6270] leading-relaxed">
+              Privilégiez une visite en plein jour accompagné d&apos;un tôlier ou d&apos;un scanner OBD
+              pour confirmer le kilométrage et l&apos;absence de choc structurel.
+            </p>
+          </div>
         </div>
       </div>
     </section>

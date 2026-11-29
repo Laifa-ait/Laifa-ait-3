@@ -141,6 +141,24 @@ export function buildWhitelistedShopDTO(
     followersCount = Math.floor(userData.followersCount);
   }
 
+  // Authoritative engagement metrics from 'users' ONLY (enriched server-side with orders/analytics)
+  const salesCount =
+    typeof userData.salesCount === "number" && Number.isFinite(userData.salesCount) && userData.salesCount >= 0
+      ? Math.floor(userData.salesCount)
+      : typeof userData.ordersCount === "number" && Number.isFinite(userData.ordersCount) && userData.ordersCount >= 0
+      ? Math.floor(userData.ordersCount)
+      : 0;
+
+  const searchCount =
+    typeof userData.searchCount === "number" && Number.isFinite(userData.searchCount) && userData.searchCount >= 0
+      ? Math.floor(userData.searchCount)
+      : 0;
+
+  const viewsCount =
+    typeof userData.viewsCount === "number" && Number.isFinite(userData.viewsCount) && userData.viewsCount >= 0
+      ? Math.floor(userData.viewsCount)
+      : 0;
+
   return {
     id: String(sellerId),
     sellerId: String(sellerId),
@@ -164,6 +182,9 @@ export function buildWhitelistedShopDTO(
     returnPolicy,
     legalStatus,
     followersCount,
+    salesCount,
+    searchCount,
+    viewsCount,
     badge,
   };
 }

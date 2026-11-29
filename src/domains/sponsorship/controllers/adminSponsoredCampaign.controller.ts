@@ -1,6 +1,7 @@
 import { Router, Response } from "express";
 import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
 import { SponsoredCampaignService } from "../sponsoredCampaign.service";
+import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
 
@@ -18,8 +19,8 @@ router.get("/admin/sponsored-campaigns", authenticateToken, authorizeAdmin, asyn
     });
     return res.status(200).json({ success: true, data: campaigns });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur récupération des campagnes admin.";
-    return res.status(500).json({ error: message });
+    safeLogger.error("[AdminSponsoredCampaign] ❌ Erreur lecture campagnes", { err });
+    return res.status(500).json({ error: "Erreur interne lors de la récupération des campagnes." });
   }
 });
 

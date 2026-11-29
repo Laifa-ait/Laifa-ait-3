@@ -1,145 +1,113 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { X, Search, CheckCircle2 } from "lucide-react";
-import { LOGOTEKA_BRAND_LOGOS, BrandImageLogo } from "../../domains/auto/data/brandLogosMap";
+import React, { useState, useMemo } from "react";
+import { X, Search, Check } from "lucide-react";
+import { CAR_BRANDS } from "../../domains/auto/auto.brands";
+import { BrandImageLogo } from "../../domains/auto/data/brandLogosMap";
 
 export interface AutoBrandPickerModalProps {
-  isOpen?: boolean;
-  onClose?: () => void;
+  isOpen: boolean;
+  onClose: () => void;
   selectedBrand?: string;
-  onSelectBrand?: (brand?: string) => void;
+  onSelectBrand: (brand?: string) => void;
 }
 
 export const AutoBrandPickerModal: React.FC<AutoBrandPickerModalProps> = ({
-  isOpen: controlledOpen,
+  isOpen,
   onClose,
   selectedBrand,
   onSelectBrand,
 }) => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [internalOpen, setInternalOpen] = useState(false);
-  const [query, setQuery] = useState("");
-
-  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
-  const activeBrand = selectedBrand !== undefined ? selectedBrand : searchParams.get("brand") || undefined;
-
-  useEffect(() => {
-    const handleOpenEvent = () => setInternalOpen(true);
-    window.addEventListener("olmart:open-auto-brand-picker", handleOpenEvent);
-    return () => window.removeEventListener("olmart:open-auto-brand-picker", handleOpenEvent);
-  }, []);
-
-  const handleClose = () => {
-    setInternalOpen(false);
-    if (onClose) onClose();
-  };
+  const [search, setSearch] = useState("");
 
   const filteredBrands = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return LOGOTEKA_BRAND_LOGOS;
-    return LOGOTEKA_BRAND_LOGOS.filter(
+    const q = search.trim().toLowerCase();
+    if (!q) return CAR_BRANDS;
+    return CAR_BRANDS.filter(
       (b) =>
-        b.name.toLowerCase().includes(q) ||
-        b.models.toLowerCase().includes(q)
+        b.brandName.toLowerCase().includes(q) ||
+        b.models.some((m) => m.toLowerCase().includes(q))
     );
-  }, [query]);
+  }, [search]);
 
   if (!isOpen) return null;
 
-  const handleChoose = (brandName?: string) => {
-    if (onSelectBrand) {
-      onSelectBrand(brandName);
-    } else {
-      const next = new URLSearchParams(searchParams);
-      if (brandName) next.set("brand", brandName);
-      else next.delete("brand");
-      navigate(`/auto${next.size ? `?${next.toString()}` : ""}`);
-    }
-    handleClose();
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-        onClick={handleClose}
-      />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-[#111317]/65 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="relative w-full max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl z-10 max-h-[85vh] flex flex-col overflow-hidden">
-        {/* Bottom Sheet Grab Handle (Mobile App Pattern) */}
-        <div className="w-10 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 mb-1 sm:hidden shrink-0" />
-
-        {/* Header */}
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-2xl bg-white rounded-2xl border border-[#E2E5EB] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="px-5 py-4 bg-[#111317] text-white flex items-center justify-between">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
-              Choisir une marque
-            </h3>
-            <p className="text-xs text-slate-500">
-              39 constructeurs automobiles disponibles en Algérie
+            <h2 className="text-base font-black tracking-tight">Toutes les marques automobiles</h2>
+            <p className="text-xs text-neutral-400">
+              {CAR_BRANDS.length} constructeurs disponibles sur le marché algérien
             </p>
           </div>
           <button
             type="button"
-            onClick={handleClose}
-            className="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer border-none"
+            onClick={onClose}
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-neutral-300 hover:bg-white/10 hover:text-white cursor-pointer bg-transparent border-none"
             aria-label="Fermer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Search input */}
-        <div className="p-3.5 border-b border-slate-100 flex items-center gap-2 bg-slate-50/60">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-blue-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <div className="p-4 border-b border-[#E2E5EB] bg-[#F6F7F9]">
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#5B6270] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rechercher une marque ou un modèle (Golf, Clio, Tucson...)"
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 transition-all"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filtrer une marque ou un modèle (ex: Audi, Kia, Clio)..."
+              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-[#E2E5EB] text-sm font-semibold text-[#111317] focus:outline-none focus:border-[#111317]"
             />
           </div>
-          {activeBrand && (
-            <button
-              type="button"
-              onClick={() => handleChoose(undefined)}
-              className="px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap cursor-pointer border-none"
-            >
-              Tout voir
-            </button>
-          )}
         </div>
 
-        {/* Brands Squircle Grid */}
-        <div className="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            onClick={() => onSelectBrand(undefined)}
+            className={`p-3 rounded-xl border text-left flex items-center justify-between transition-colors cursor-pointer ${
+              !selectedBrand
+                ? "bg-[#111317] text-white border-[#111317]"
+                : "bg-white text-[#111317] border-[#E2E5EB] hover:border-[#111317]"
+            }`}
+          >
+            <span className="text-xs font-extrabold">Toutes les marques</span>
+            {!selectedBrand && <Check className="w-4 h-4 text-[#F87171]" />}
+          </button>
+
           {filteredBrands.map((brand) => {
-            const isSelected = activeBrand?.toLowerCase() === brand.name.toLowerCase();
+            const active = selectedBrand?.toLowerCase() === brand.brandName.toLowerCase();
             return (
               <button
-                key={brand.id}
+                key={brand.brandId}
                 type="button"
-                onClick={() => handleChoose(brand.name)}
-                className={`p-3 rounded-2xl border text-left transition-all active:scale-[0.98] flex items-center gap-3 cursor-pointer ${
-                  isSelected
-                    ? "bg-blue-50/90 border-blue-600 text-slate-900 shadow-2xs"
-                    : "bg-white hover:bg-slate-50 border-slate-200/80 text-slate-800 hover:border-blue-300"
+                onClick={() => onSelectBrand(brand.brandName)}
+                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#111317] text-white border-[#111317]"
+                    : "bg-white text-[#111317] border-[#E2E5EB] hover:border-[#111317]"
                 }`}
               >
-                <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center shrink-0">
-                  <BrandImageLogo brandName={brand.name} className="w-6 h-6 object-contain" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold text-slate-900 truncate">
-                      {brand.name}
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      active ? "bg-white" : "bg-[#F6F7F9]"
+                    }`}
+                  >
+                    <BrandImageLogo brandName={brand.brandName} className="w-5 h-5 object-contain" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-extrabold truncate">{brand.brandName}</span>
+                    <span className={`block text-[10px] ${active ? "text-neutral-300" : "text-[#5B6270]"}`}>
+                      {brand.models.length} modèles
                     </span>
-                    {isSelected && <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />}
-                  </div>
-                  <p className="text-[11px] text-slate-500 truncate mt-0.5">{brand.models}</p>
-                </div>
+                  </span>
+                </span>
+                {active && <Check className="w-4 h-4 text-[#F87171] shrink-0" />}
               </button>
             );
           })}

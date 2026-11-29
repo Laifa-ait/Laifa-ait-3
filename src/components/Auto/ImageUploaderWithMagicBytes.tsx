@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { Upload, X, AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { validateAndCompressAutoImage } from "../../domains/auto/auto.imageOptimizer";
+import { AUTO_STUDIO_IMAGES } from "../../domains/auto/autoAssets";
 
 interface ImageUploaderProps {
   images: string[];
@@ -56,11 +57,10 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
   };
 
   const addSamplePhoto = () => {
-    // Photos de démo haute définition pour showroom automobile
     const samplePhotos = [
-      "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+      AUTO_STUDIO_IMAGES.clio5,
+      AUTO_STUDIO_IMAGES.golf8,
+      AUTO_STUDIO_IMAGES.tucson,
     ];
     const nextPhoto = samplePhotos[images.length % samplePhotos.length];
     if (images.length < maxImages) {
@@ -71,15 +71,15 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-[#111317]">
           Photos du véhicule ({images.length}/{maxImages})
-          <span className="text-red-500 ml-1">*</span>
+          <span className="text-[#C81E2B] ml-1">*</span>
         </label>
         <button
           type="button"
           onClick={addSamplePhoto}
           disabled={images.length >= maxImages}
-          className="text-xs font-medium text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition-colors"
+          className="text-xs font-bold text-[#C81E2B] hover:text-[#A61722] flex items-center gap-1 transition-colors cursor-pointer bg-transparent border-none"
         >
           <Sparkles className="w-3.5 h-3.5" />
           Ajouter photo démo
@@ -90,8 +90,8 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
         onClick={() => fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
           processing
-            ? "border-slate-300 bg-slate-50 cursor-wait"
-            : "border-slate-300 hover:border-emerald-600 hover:bg-emerald-50/20 bg-white"
+            ? "border-[#E2E5EB] bg-[#F6F7F9] cursor-wait"
+            : "border-[#E2E5EB] hover:border-[#111317] hover:bg-[#F6F7F9] bg-white"
         }`}
       >
         <input
@@ -106,27 +106,27 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
 
         {processing ? (
           <div className="flex flex-col items-center justify-center py-2">
-            <Loader2 className="w-8 h-8 text-emerald-600 animate-spin mb-2" />
-            <p className="text-sm font-medium text-slate-700">Contrôle binaire & compression WebP...</p>
-            <p className="text-xs text-slate-500 mt-1">Inspection des signatures de fichiers (Anti-malware)</p>
+            <Loader2 className="w-8 h-8 text-[#C81E2B] animate-spin mb-2" />
+            <p className="text-sm font-medium text-[#111317]">Contrôle binaire &amp; compression WebP...</p>
+            <p className="text-xs text-[#5B6270] mt-1">Inspection des signatures de fichiers</p>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-2">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 mb-2">
+            <div className="w-12 h-12 rounded-xl bg-[#F6F7F9] flex items-center justify-center text-[#111317] mb-2">
               <Upload className="w-6 h-6" />
             </div>
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-[#111317]">
               Cliquez pour importer des photos ou glissez-déposez
             </p>
-            <p className="text-xs text-slate-500 mt-1">
-              JPG, PNG ou WebP réels uniquement (Vérification Magic Bytes stricte)
+            <p className="text-xs text-[#5B6270] mt-1">
+              JPG, PNG ou WebP réels uniquement
             </p>
           </div>
         )}
       </div>
 
       {errorMessage && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2 text-red-700 text-xs">
+        <div className="p-3 bg-[#FDF2F3] border border-[#F5C2C7] rounded-lg flex items-start gap-2 text-[#A61722] text-xs">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
         </div>
@@ -137,7 +137,7 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
           {images.map((imgUrl, idx) => (
             <div
               key={idx}
-              className="relative group rounded-lg overflow-hidden border border-slate-200 aspect-[4/3] bg-slate-100 shadow-sm"
+              className="relative group rounded-xl overflow-hidden border border-[#E2E5EB] aspect-[4/3] bg-[#111317]"
             >
               <img
                 src={imgUrl}
@@ -145,7 +145,7 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
                 className="w-full h-full object-cover"
               />
               {idx === 0 && (
-                <div className="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
+                <div className="absolute top-1.5 left-1.5 bg-[#111317] text-white text-[10px] font-bold px-2 py-0.5 rounded">
                   Photo Principale
                 </div>
               )}
