@@ -38,14 +38,28 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'olmart-vitest-shards-'));
 const collectedUnitFiles = new Set();
 const cwdNorm = process.cwd().split(path.sep).join('/');
 
+// Warm up local Firestore emulator JVM so first real query inside Shard 1 does not incur cold JIT latency
+const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8085';
+const warmupProject = process.env.FIREBASE_TEST_PROJECT_ID || 'demo-olmart-test';
+try {
+  await fetch(
+    `http://${emulatorHost}/v1/projects/${warmupProject}/databases/(default)/documents/auto_listings?pageSize=1`
+  );
+  await fetch(
+    `http://${emulatorHost}/v1/projects/${warmupProject}/databases/(default)/documents/auto_parts?pageSize=1`
+  );
+} catch {
+  // Ignore warmup errors; setup.ts remains authoritative for emulator presence
+}
+
 try {
   for (let shard = 1; shard <= totalShards; shard += 1) {
     const reportPath = path.join(tmpDir, `shard-${shard}.json`);
     const vitestArgs = [
       'vitest',
       'run',
-      '--maxWorkers=2',
-      '--fileParallelism=true',
+      '--maxWorkers=1',
+      '--fileParallelism=false',
       `--shard=${shard}/${totalShards}`,
       '--reporter=default',
       '--reporter=json',
