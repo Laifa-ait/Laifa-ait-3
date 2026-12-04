@@ -75,7 +75,7 @@ jobs:
 
       - name: Run Sharded Unit & Domain Test Suite (100% File Collection Enforced)
         env:
-          FIREBASE_TEST_PROJECT_ID: demo-olmart-test
+          FIREBASE_TEST_PROJECT_ID: olmart-test-harness
         run: |
           npx firebase emulators:exec --project demo-olmart-test --only firestore \
             "node scripts/run-ci-unit-shards.mjs --shards=3"
