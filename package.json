@@ -22,7 +22,7 @@
     "test:emulator": "firebase emulators:exec --only auth,firestore,storage \"vitest run\"",
     "test:coverage:emulator": "firebase emulators:exec --only auth,firestore,storage \"NODE_OPTIONS=\\\"--max-old-space-size=1536\\\" vitest run --coverage\"",
     "test:e2e": "playwright test",
-    "lint": "NODE_OPTIONS=\"--max-old-space-size=1024\" eslint \"{src,scripts}/**/*.{ts,tsx}\" server.ts server.core.ts app.ts",
+    "lint": "NODE_OPTIONS=\"--max-old-space-size=1024\" eslint --max-warnings=0 \"{src,scripts}/**/*.{ts,tsx}\" server.ts server.core.ts app.ts",
     "typecheck": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc --noEmit",
     "typecheck:client": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc -p tsconfig.client.json --noEmit",
     "typecheck:node": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit",
@@ -40,7 +40,7 @@
   },
   "packageManager": "npm@10.9.4",
   "engines": {
-    "node": ">=22.18.0",
+    "node": "22.23.5",
     "npm": ">=10.0.0"
   },
   "lint-staged": {
