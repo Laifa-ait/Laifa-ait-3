@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NODE_ENV=production PORT=3000 node dist-server/server.cjs &
+EPHEMERAL_CSRF_SECRET="${CSRF_SECRET:-$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")}"
+
+NODE_ENV=production PORT=3000 CSRF_SECRET="$EPHEMERAL_CSRF_SECRET" node dist-server/server.cjs &
 SERVER_PID=$!
 trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
 
