@@ -157,7 +157,7 @@
   },
   "overrides": {
     "@opentelemetry/core": "^2.12.0",
-    "basic-ftp": "^6.2.2",
+    "basic-ftp": "^6.2.6",
     "chokidar": "^4.0.3",
     "braces": "^3.0.3",
     "morgan": "^1.12.1",
