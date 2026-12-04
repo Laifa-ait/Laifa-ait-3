@@ -6,8 +6,16 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      k6_profile:
+        description: 'k6 execution profile (load-1000vu targets live staging and fails if unreachable; smoke-local runs 100 VUs against local emulator)'
+        type: choice
+        required: true
+        default: 'load-1000vu'
+        options:
+          - 'load-1000vu'
+          - 'smoke-local'
       load_test_base_url:
-        description: 'Target URL for k6 load test (Staging Cloud Run by default)'
+        description: 'Target URL for k6 load-1000vu profile (Staging Cloud Run by default)'
         required: false
         default: 'https://olmart-staging-207154734313.europe-west2.run.app'
 
@@ -445,21 +453,56 @@ jobs:
             PLAYWRIGHT_BASE_URL="" USE_REAL_FIREBASE="false" npx playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
           fi
 
-  k6-load-test:
-    name: "k6 Load & Stress Test (On-Demand Staging)"
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+  k6-staging-load-test:
+    name: "k6 Load Test 1000 VUs (Staging)"
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.k6_profile == 'load-1000vu' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
     env:
       BASE_URL: ${{ github.event.inputs.load_test_base_url || 'https://olmart-staging-207154734313.europe-west2.run.app' }}
+      K6_PROFILE: 'load-1000vu'
 
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Setup Java (for local Firestore Emulator fallback if staging is unavailable)
+      - name: Setup Grafana k6
+        uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
+
+      - name: Verify Staging Target Readiness (Fail-Closed, No Local Fallback)
+        shell: bash
+        run: |
+          set -euo pipefail
+          target_url="${BASE_URL%/}"
+          live_body="$(mktemp)"
+          trap 'rm -f "$live_body"' EXIT
+          live_code="$(curl -sS -o "$live_body" -w '%{http_code}' --max-time 12 "${target_url}/api/v1/health/live" || true)"
+          echo "Staging probe ${target_url}/api/v1/health/live => HTTP ${live_code:-000}"
+          if [[ "${live_code}" != "200" ]] || ! jq -e '.status == "alive"' "$live_body" >/dev/null; then
+            echo "ERROR: Staging target (${target_url}) is unreachable or unhealthy (HTTP ${live_code:-000}). Failing load test without local fallback."
+            exit 1
+          fi
+
+      - name: Run k6 1000-VU Load Test against Live Staging
+        run: k6 run k6/load-test.js
+
+  k6-local-smoke-test:
+    name: "k6 Local Smoke Test 100 VUs (Emulator)"
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.k6_profile == 'smoke-local' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      K6_PROFILE: 'smoke-local'
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Java (for local Firestore Emulator)
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
@@ -474,29 +517,7 @@ jobs:
       - name: Setup Grafana k6
         uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
 
-      - name: Probe Staging Target Readiness
-        id: probe-target
-        shell: bash
-        run: |
-          set -euo pipefail
-          target_url="${BASE_URL%/}"
-          live_body="$(mktemp)"
-          trap 'rm -f "$live_body"' EXIT
-          live_code="$(curl -sS -o "$live_body" -w '%{http_code}' --max-time 12 "${target_url}/api/v1/health/live" || true)"
-          echo "Staging probe ${target_url}/api/v1/health/live => HTTP ${live_code:-000}"
-          if [[ "${live_code}" == "200" ]] && jq -e '.status == "alive"' "$live_body" >/dev/null; then
-            echo "remote_alive=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Remote staging (${target_url}) is unavailable (HTTP ${live_code:-000}). Falling back to local production server + Firestore Emulator."
-            echo "remote_alive=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Run k6 Load Test against Live Staging
-        if: steps.probe-target.outputs.remote_alive == 'true'
-        run: k6 run k6/load-test.js
-
-      - name: Run k6 Load Test against Local Production Server + Firestore Emulator
-        if: steps.probe-target.outputs.remote_alive != 'true'
+      - name: Run Explicit Local k6 Smoke Profile (100 VUs + Firestore Emulator)
         env:
           FIREBASE_PROJECT_ID: demo-olmart-test
         run: |
@@ -505,4 +526,4 @@ jobs:
           npm ci
           npm run build
           npx firebase emulators:exec --project demo-olmart-test --only auth,firestore \
-            "bash scripts/run-k6-local-fallback.sh"
+            "bash scripts/run-k6-smoke.sh"
