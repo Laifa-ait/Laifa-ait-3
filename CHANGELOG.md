@@ -29,13 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔒 Sécurité & Durcissement CI/CD
 - **Isolation Stricte des Variables d'Environnement** : Confinement des variables simulées `olmart-ci-demo` au sein des seuls jobs de tests CI (`build-and-test` et `e2e`), éliminant tout risque de fuite vers les artefacts de build de staging et production.
-- **Normalisation de l'Identifiant de Base Firestore** : Alignement universel sur la base racine `(default)` dans `firebase.json`, `src/tests/setup.ts`, `Dockerfile` et les scripts de vérification de sécurité.
+- **Normalisation de l'Identifiant de Base Firestore** : Note historique (corrigée depuis) — l'environnement de staging (`olmart-staging-e2e`) et les tests émulateur utilisent `(default)`, tandis que la base Firestore de **production** (`original-micron-7sjh2`) est la base nommée `ai-studio-217f6d79-c758-4e14-845d-737228cd3915`, centralisée dans `config/firestore-databases.json`.
 - **Protection Anti-CSRF Renforcée** : Validation obligatoire en production d'une clé secrète `CSRF_SECRET` robuste (>= 32 caractères) issue de GCP Secret Manager avec rejet strict au boot en cas de manquement.
 
 ### 🚀 DevOps, Build & Pipeline Cloud Run
 - **Smoke Tests Automatisés Post-Déploiement** : Ajout d'une validation HTTP synchrone systématique sur `/api/v1/health/live` et `/api/v1/health` avec politique de retries et fail-fast immédiat en cas d'échec sur Cloud Run.
 - **Optimisation des Archives de Déploiement (`.gcloudignore`)** : Exclusion rigoureuse des dossiers de couverture (`coverage`), rapports de tests Playwright (`playwright-report`, `test-results`), logs et artefacts TypeScript pour accélérer le transfert Cloud Build.
-- **Conteneurisation Docker Fiabilisée** : Définition de valeurs par défaut sur les arguments de compilation multi-stage (`ARG VITE_FIREBASE_DATABASE_ID=(default)`) pour prévenir toute initialisation dégradée du client web.
+- **Conteneurisation Docker Fiabilisée** : Résolution déterministe de `VITE_FIREBASE_DATABASE_ID` et `FIREBASE_DATABASE_ID` depuis la source unique `config/firestore-databases.json` selon `APP_ENV` (`production` vs `staging`).
 
 ### 🧪 Tests & Résilience
 - **Détection Dynamique de l'Émulateur Firebase** : Inspection synchrone des sockets `/proc/net/tcp` dans `src/tests/setup.ts` évitant les timeouts bloquants de 30 secondes en environnement sans émulateur.

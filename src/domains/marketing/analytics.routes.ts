@@ -5,6 +5,10 @@ import { getFirestore } from "firebase-admin/firestore";
 import { safeLogger } from "../../utils/logger";
 import { authenticateToken } from "../../middlewares/auth";
 import { sponsorshipTrackLimiter } from "../../middlewares/rateLimiters";
+import {
+  PRODUCTION_FIRESTORE_DATABASE_ID,
+  TEST_FIRESTORE_DATABASE_ID,
+} from "../../config/firestoreDatabase";
 
 export const analyticsRouter = Router();
 
@@ -69,7 +73,7 @@ export const getTargetDb = () => {
     const dbId =
       process.env.FIREBASE_DATABASE_ID ||
       process.env.VITE_FIREBASE_DATABASE_ID ||
-      (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
+      (isTestEnv ? TEST_FIRESTORE_DATABASE_ID : PRODUCTION_FIRESTORE_DATABASE_ID);
     return dbId && dbId !== "(default)" ? getFirestore(admin.app(), dbId) : admin.app().firestore();
   }
   return undefined;

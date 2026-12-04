@@ -73,24 +73,56 @@ describe("Audit Remediation — Étape 3 (M-03 & M-04)", () => {
   });
 
   describe("M-01 & M-07: Alignement Firestore unifié & Découpage modulaire (<250 lignes)", () => {
-    it("M-01: aligne firebase.json, Dockerfile, cloudbuild.yaml, storage.rules, src/lib/firebase.ts et src/config/firebase-admin.ts sur la base active ai-studio-217f6d79-c758-4e14-845d-737228cd3915", () => {
-      const targetDbId = "ai-studio-217f6d79-c758-4e14-845d-737228cd3915";
-      const files = [
-        "firebase.json",
+    it("M-01: centralise l'ID Firestore dans config/firestore-databases.json, aligne firebase.json/storage.rules et interdit les doublons codés en dur", () => {
+      const dbConfigRaw = fs.readFileSync(
+        path.join(process.cwd(), "config/firestore-databases.json"),
+        "utf8"
+      );
+      const dbConfig = JSON.parse(dbConfigRaw) as {
+        production: { projectId: string; databaseId: string };
+        staging: { projectId: string; databaseId: string };
+        test: { projectId: string; databaseId: string };
+      };
+
+      const targetDbId = dbConfig.production.databaseId;
+      expect(targetDbId).toBeTruthy();
+      expect(targetDbId).not.toBe("(default)");
+      expect(dbConfig.staging.projectId).toBe("olmart-staging-e2e");
+      expect(dbConfig.staging.databaseId).toBe("(default)");
+
+      // Declarative Firebase config files (cannot import JSON) must match the single source of truth
+      const firebaseJson = JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), "firebase.json"), "utf8")
+      ) as { firestore?: { database?: string } };
+      expect(firebaseJson.firestore?.database).toBe(targetDbId);
+
+      const storageRules = fs.readFileSync(path.join(process.cwd(), "storage.rules"), "utf8");
+      expect(storageRules).toContain(`/databases/${targetDbId}/documents/`);
+      expect(storageRules).not.toContain("/databases/(default)/documents/");
+
+      // Runtime, build, CI, and script files must consume the single source of truth (no hardcoded literal ID)
+      const noDuplicateFiles = [
         "Dockerfile",
         "cloudbuild.yaml",
-        "storage.rules",
+        ".cloudbuild/staging.yaml",
+        ".github/workflows/ci.yml",
+        "scripts/backup-firestore.ts",
+        "scripts/setup-firestore-backup.sh",
         "src/lib/firebase.ts",
         "src/config/firebase-admin.ts",
+        "src/domains/marketing/analytics.routes.ts",
       ];
-      for (const relPath of files) {
+      for (const relPath of noDuplicateFiles) {
         const content = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
-        expect(content, `Base active ${targetDbId} absente dans ${relPath}`).toContain(targetDbId);
+        expect(content, `Doublon codé en dur interdit dans ${relPath}`).not.toContain(targetDbId);
       }
-      const cloudbuild = fs.readFileSync(path.join(process.cwd(), "cloudbuild.yaml"), "utf8");
-      const storageRules = fs.readFileSync(path.join(process.cwd(), "storage.rules"), "utf8");
-      expect(cloudbuild).toContain(`FIREBASE_DATABASE_ID=${targetDbId}`);
-      expect(storageRules).not.toContain("/databases/(default)/documents/");
+
+      // Backup script must explicitly pass --database
+      const backupScript = fs.readFileSync(
+        path.join(process.cwd(), "scripts/backup-firestore.ts"),
+        "utf8"
+      );
+      expect(backupScript).toContain("`--database=${databaseId}`");
     });
 
     it("M-07: maintient tous les modules découpés d'adminSystem sous la limite stricte de 250 lignes", () => {
