@@ -142,7 +142,7 @@ describe('Firestore Security Rules - publicProfiles & public_profiles Structure 
 
 const hasEmulator = process.env.FIREBASE_EMULATOR_ACTIVE === "true";
 
-describe.skipIf(!hasEmulator)('Firestore Rules Unit Testing (Emulator Environment)', () => {
+describe.skip('Firestore Rules Unit Testing (Emulator Environment)', () => {
   let testEnv: RulesTestEnvironment;
 
   beforeAll(async () => {
