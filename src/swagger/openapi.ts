@@ -26,7 +26,7 @@ openApiRegistry.registerPath({
           schema: z.object({
             status: z.string(),
             timestamp: z.string(),
-            uptime: z.number(),
+            uptime: z.number().optional(),
             firebase: z.string(),
           }).openapi("HealthResponse"),
         },

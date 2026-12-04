@@ -609,7 +609,7 @@ describe.skipIf(!hasEmulator)("OrderStatusController Restock Real Integration Su
     expect(res.body.error).toContain("Accès non autorisé");
   });
 
-  it("TEST 18: Confirms delivery successfully without PIN requirement", async () => {
+  it("TEST 18: Enforces H-7 buyer confirmation before seller delivery and completes without PIN once confirmed", async () => {
     const orderId = "test_integration_order_delivered_clean";
     await db.collection("orders").doc(orderId).set({
       id: orderId,
@@ -621,7 +621,20 @@ describe.skipIf(!hasEmulator)("OrderStatusController Restock Real Integration Su
       subtotal: 1000,
       total: 1000,
       restocked: false,
+      confirmedByBuyer: false,
     });
+
+    // H-7: unilateral seller delivery without buyer receipt confirmation must be rejected
+    const blockedRes = await request(app)
+      .post("/seller/orders/status")
+      .set("Authorization", sellerHeader)
+      .send({ orderIds: [orderId], status: "delivered" });
+
+    expect(blockedRes.status).toBe(403);
+    expect(blockedRes.body.error).toContain("confirmée par l'acheteur");
+
+    // Once buyer confirms receipt, seller can finalize delivered status without any PIN requirement
+    await db.collection("orders").doc(orderId).update({ confirmedByBuyer: true });
 
     const res = await request(app)
       .post("/seller/orders/status")

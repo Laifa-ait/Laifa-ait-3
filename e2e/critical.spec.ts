@@ -100,13 +100,16 @@ test.describe('Parcours E2E Critiques OLMART', () => {
     const liveData = await liveRes.json();
     expect(liveData.status).toBe('alive');
 
-    // 2. Probe Health / Status global
+    // 2. Probe Health / Status global (hardened in production: omits internal pid/memory/uptime telemetry)
     const healthRes = await request.get('/api/v1/health');
     expect(healthRes.status()).toBe(200);
     const healthData = await healthRes.json();
     expect(['healthy', 'degraded']).toContain(healthData.status);
     expect(healthData).toHaveProperty('timestamp');
-    expect(healthData).toHaveProperty('uptime');
+    expect(healthData).toHaveProperty('firebase');
+    if ('uptime' in healthData) {
+      expect(typeof healthData.uptime).toBe('number');
+    }
 
     // 3. Endpoint CSRF Token
     const csrfRes = await request.get('/api/v1/csrf-token');

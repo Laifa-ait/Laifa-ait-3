@@ -1,17 +1,28 @@
 import { describe, it, beforeAll, afterAll, beforeEach } from 'vitest';
 import { initializeTestEnvironment, RulesTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { initializeApp, deleteApp, App } from 'firebase-admin/app';
+import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import * as fs from 'fs';
 import * as path from 'path';
 
 const hasEmulator = process.env.FIREBASE_EMULATOR_ACTIVE === "true";
+const TARGET_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'demo-olmart-test';
+const TARGET_FIRESTORE_DB = 'ai-studio-217f6d79-c758-4e14-845d-737228cd3915';
+const FIRESTORE_EMULATOR_HOST = '127.0.0.1';
+const FIRESTORE_EMULATOR_PORT = 8085;
 
 describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator Suite', () => {
   let testEnv: RulesTestEnvironment;
+  let adminApp: App | null = null;
+  let namedDb: Firestore | null = null;
 
   beforeAll(async () => {
     if (!hasEmulator) return;
+    process.env.FIRESTORE_EMULATOR_HOST =
+      process.env.FIRESTORE_EMULATOR_HOST || `${FIRESTORE_EMULATOR_HOST}:${FIRESTORE_EMULATOR_PORT}`;
+
     testEnv = await initializeTestEnvironment({
-      projectId: process.env.FIREBASE_PROJECT_ID || 'demo-olmart-test',
+      projectId: TARGET_PROJECT_ID,
       storage: {
         rules: fs.readFileSync(path.resolve(process.cwd(), 'storage.rules'), 'utf8'),
         host: '127.0.0.1',
@@ -19,92 +30,96 @@ describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator S
       },
       firestore: {
         rules: fs.readFileSync(path.resolve(process.cwd(), 'firestore.rules'), 'utf8'),
-        host: '127.0.0.1',
-        port: 8085,
+        host: FIRESTORE_EMULATOR_HOST,
+        port: FIRESTORE_EMULATOR_PORT,
       },
     });
+
+    adminApp = initializeApp(
+      { projectId: TARGET_PROJECT_ID },
+      `storage-rules-seeder-${Date.now()}`
+    );
+    namedDb = getFirestore(adminApp, TARGET_FIRESTORE_DB);
   });
 
   afterAll(async () => {
+    if (adminApp) {
+      await deleteApp(adminApp);
+      adminApp = null;
+      namedDb = null;
+    }
     if (testEnv) {
       await testEnv.cleanup();
     }
   });
 
   beforeEach(async () => {
-    if (!hasEmulator || !testEnv) return;
+    if (!hasEmulator || !testEnv || !namedDb) return;
     await testEnv.clearFirestore();
+    const clearNamedDbRes = await fetch(
+      `http://${FIRESTORE_EMULATOR_HOST}:${FIRESTORE_EMULATOR_PORT}/emulator/v1/projects/${TARGET_PROJECT_ID}/databases/${TARGET_FIRESTORE_DB}/documents`,
+      { method: 'DELETE' }
+    );
+    if (!clearNamedDbRes.ok) {
+      throw new Error(`Failed to clear named Firestore DB ${TARGET_FIRESTORE_DB}: HTTP ${clearNamedDbRes.status}`);
+    }
     await testEnv.clearStorage();
 
-    // Seed Firestore documents for cross-service authorization lookups
-    await testEnv.withSecurityRulesDisabled(async (context) => {
-      const db = context.firestore();
+    // Seed Firestore documents in the named database referenced by storage.rules
+    await namedDb.collection('users').doc('admin_user').set({
+      role: 'admin',
+      email: 'admin@olmart.dz'
+    });
 
-      // Admin user
-      await db.collection('users').doc('admin_user').set({
-        role: 'admin',
-        email: 'admin@olmart.dz'
-      });
+    await namedDb.collection('users').doc('user_A').set({
+      role: 'buyer',
+      email: 'userA@olmart.dz'
+    });
 
-      // Regular User A (Buyer)
-      await db.collection('users').doc('user_A').set({
-        role: 'buyer',
-        email: 'userA@olmart.dz'
-      });
+    await namedDb.collection('users').doc('user_B').set({
+      role: 'buyer',
+      email: 'userB@olmart.dz'
+    });
 
-      // Regular User B (Buyer)
-      await db.collection('users').doc('user_B').set({
-        role: 'buyer',
-        email: 'userB@olmart.dz'
-      });
+    await namedDb.collection('users').doc('seller_S').set({
+      role: 'seller',
+      email: 'sellerS@olmart.dz'
+    });
 
-      // Seller S
-      await db.collection('users').doc('seller_S').set({
-        role: 'seller',
-        email: 'sellerS@olmart.dz'
-      });
+    await namedDb.collection('supportTickets').doc('ticket_A').set({
+      userId: 'user_A',
+      subject: 'Ticket by User A'
+    });
 
-      // Support ticket owned by User A
-      await db.collection('supportTickets').doc('ticket_A').set({
-        userId: 'user_A',
-        subject: 'Ticket by User A'
-      });
+    await namedDb.collection('supportTickets').doc('ticket_B').set({
+      userId: 'user_B',
+      subject: 'Ticket by User B'
+    });
 
-      // Support ticket owned by User B
-      await db.collection('supportTickets').doc('ticket_B').set({
-        userId: 'user_B',
-        subject: 'Ticket by User B'
-      });
+    await namedDb.collection('orders').doc('order_A').set({
+      userId: 'user_A',
+      buyerId: 'user_A',
+      sellerId: 'seller_S',
+      sellerIds: ['seller_S']
+    });
 
-      // Order involving User A (buyer) and Seller S
-      await db.collection('orders').doc('order_A').set({
-        userId: 'user_A',
-        buyerId: 'user_A',
-        sellerId: 'seller_S',
-        sellerIds: ['seller_S']
-      });
+    await namedDb.collection('orders').doc('order_B').set({
+      userId: 'user_B',
+      buyerId: 'user_B',
+      sellerId: 'seller_S',
+      sellerIds: ['seller_S']
+    });
 
-      // Order involving User B (buyer) and Seller S
-      await db.collection('orders').doc('order_B').set({
-        userId: 'user_B',
-        buyerId: 'user_B',
-        sellerId: 'seller_S',
-        sellerIds: ['seller_S']
-      });
+    await namedDb.collection('disputes').doc('dispute_A').set({
+      buyerId: 'user_A',
+      userId: 'user_A',
+      sellerId: 'seller_S'
+    });
 
-      // Dispute involving User A (buyer) and Seller S
-      await db.collection('disputes').doc('dispute_A').set({
-        buyerId: 'user_A',
-        userId: 'user_A',
-        sellerId: 'seller_S'
-      });
-
-      // Dispute involving User B (buyer) and Seller S
-      await db.collection('disputes').doc('dispute_B').set({
-        buyerId: 'user_B',
-        userId: 'user_B',
-        sellerId: 'seller_S'
-      });
+    await namedDb.collection('disputes').doc('dispute_B').set({
+      buyerId: 'user_B',
+      userId: 'user_B',
+      sellerId: 'seller_S'
     });
   });
 

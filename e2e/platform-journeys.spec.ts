@@ -523,9 +523,12 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
 
     // 3. Edit Hero Banner Title via Step 4 of HeroContentEditor & verify live canvas updates
     await page.click('[data-testid="hero-save-step-btn"]');
+    await expect(page.locator('[data-testid="hero-step-panel-2"]')).toBeVisible({ timeout: 10000 });
     await page.click('[data-testid="hero-save-step-btn"]');
+    await expect(page.locator('[data-testid="hero-step-panel-3"]')).toBeVisible({ timeout: 10000 });
     await page.click('[data-testid="hero-save-step-btn"]');
-    const heroTitleInput = page.locator('input[placeholder*="1. Le Titre"]').first();
+    await expect(page.locator('[data-testid="hero-step-panel-4"]')).toBeVisible({ timeout: 10000 });
+    const heroTitleInput = page.locator('[data-testid="hero-title-input"]').first();
     await expect(heroTitleInput).toBeVisible({ timeout: 10000 });
     await heroTitleInput.fill('Nouvelle Collection Atelier Casbah 2026');
     await expect(page.locator('body')).toContainText('Nouvelle Collection Atelier Casbah 2026', { timeout: 10000 });
@@ -618,15 +621,16 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
       await visitBtn.click();
     }
 
-    // B. Olma Auto: Native App UI, 39-Brand Drawer & Publish Modal
+    // B. Olma Auto: Native App UI, Brand Picker Modal & Catalog Filtering
     await page.goto('/auto');
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('body')).toContainText(/39 Marques|OlmaAuto|Explorer/i, { timeout: 15000 });
+    await expect(page.locator('body')).toContainText(/Toutes les marques|OlmaAuto|Véhicules disponibles/i, { timeout: 15000 });
 
-    const brandBtn = page.getByRole('button', { name: /39 Marques/i }).first();
-    await expect(brandBtn).toBeVisible();
+    const brandBtn = page.getByRole('button', { name: /Toutes les marques/i }).first();
+    await expect(brandBtn).toBeVisible({ timeout: 10000 });
     await brandBtn.click();
-    await expect(page.locator('body')).toContainText(/Volkswagen/i);
+    await expect(page.locator('body')).toContainText(/Toutes les marques automobiles/i, { timeout: 10000 });
+    await expect(page.locator('body')).toContainText(/Volkswagen/i, { timeout: 10000 });
 
     // C. Artisans Bricolage: Directory & Contact Section
     await page.goto('/bricolage');
