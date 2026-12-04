@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request } from "express";
 
-vi.mock("../lib/firebase", () => ({
+vi.mock("../lib/firebaseAuth", () => ({
   auth: {
     currentUser: {
       uid: "seller_test_uid",

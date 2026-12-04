@@ -281,10 +281,12 @@ describe("Audit Review Remediations (C-3, H-7, C-1/H-2, H-11/M-3, M-9, M-12, M-1
     it("M-26: câble Firebase App Check (client + X-Firebase-AppCheck + middleware app.ts)", () => {
       const appSrc = fs.readFileSync(path.join(process.cwd(), "app.ts"), "utf8");
       const apiSrc = fs.readFileSync(path.join(process.cwd(), "src/lib/api.ts"), "utf8");
+      const fbAuthSrc = fs.readFileSync(path.join(process.cwd(), "src/lib/firebaseAuth.ts"), "utf8");
       const fbSrc = fs.readFileSync(path.join(process.cwd(), "src/lib/firebase.ts"), "utf8");
       expect(appSrc).toContain("appCheckMiddleware");
       expect(apiSrc).toContain("X-Firebase-AppCheck");
-      expect(fbSrc).toContain("initializeClientAppCheck");
+      expect(fbAuthSrc).toContain("initializeClientAppCheck");
+      expect(fbSrc).toContain("./firebaseAuth");
     });
   });
 });
