@@ -34,9 +34,10 @@ export const ProductAccordionsBento: React.FC<ProductAccordionsBentoProps> = ({
   detailedAttributes,
 }) => {
   const { t } = useTranslation();
+  const showSizeGuide = isClothing || Boolean(product.sizes && product.sizes.length > 0);
 
   return (
-    <div className="divide-y divide-zinc-100 pt-2">
+    <div className="divide-y divide-[#F0EDE7] border-t border-[#F0EDE7]">
       <ProductAccordionDescription
         product={product}
         bilingualMode={bilingualMode}
@@ -63,18 +64,21 @@ export const ProductAccordionsBento: React.FC<ProductAccordionsBentoProps> = ({
         onToggle={() => onToggleAccordion("shipping")}
       />
 
-      {/* Guide des tailles entry */}
-      <button
-        type="button"
-        onClick={onOpenSizeGuide}
-        className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-zinc-900 hover:text-emerald-700 transition-colors cursor-pointer border-none bg-transparent"
-      >
-        <span className="flex items-center gap-2.5">
-          <Ruler className="w-4 h-4 text-emerald-600" />
-          <span>{t("product.details.size_guide") || "Guide des tailles"}</span>
-        </span>
-        <ChevronRight className="w-4 h-4 text-zinc-400" />
-      </button>
+      {showSizeGuide && (
+        <button
+          type="button"
+          onClick={onOpenSizeGuide}
+          className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-[#141414] hover:text-[#9F1239] transition-colors cursor-pointer border-none bg-transparent"
+        >
+          <span className="flex items-center gap-2.5">
+            <Ruler className="w-4 h-4 text-[#9F1239]" />
+            <span>
+              {t("product.details.size_guide", { defaultValue: "Guide des tailles" })}
+            </span>
+          </span>
+          <ChevronRight className="w-4 h-4 text-[#8C8881] rtl:rotate-180" />
+        </button>
+      )}
     </div>
   );
 };

@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { UserDataConsentPreferences, StorageQuotaEstimate } from "../types/documents";
 import { getStorageQuotaEstimate, clearNonEssentialBrowserStorage } from "../utils/userStorageManager";
-import { fetchUserConsent, saveUserConsent } from "../services/documents.service";
 import { useAuth } from "./AuthContext";
 
 const STORAGE_KEY = "olmart_data_consent_preferences_v1";
@@ -65,11 +64,12 @@ export const DataConsentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     refreshStorageUsage();
   }, [refreshStorageUsage]);
 
-  // Sync with Firestore if logged in
+  // Sync with backend consent API if logged in (loaded dynamically to avoid pulling storage/firestore SDKs on boot)
   useEffect(() => {
     if (!currentUser) return;
     let isMounted = true;
-    fetchUserConsent()
+    import("../services/documents.service")
+      .then(({ fetchUserConsent }) => fetchUserConsent())
       .then((remoteConsent) => {
         if (remoteConsent && isMounted) {
           setPreferences(remoteConsent);
@@ -90,6 +90,7 @@ export const DataConsentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newPrefs));
     if (currentUser) {
       try {
+        const { saveUserConsent } = await import("../services/documents.service");
         await saveUserConsent(newPrefs);
       } catch (e) {
         console.warn("[DataConsent] Sauvegarde distante impossible:", e);

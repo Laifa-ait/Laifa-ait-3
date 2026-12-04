@@ -1,5 +1,5 @@
-import { auth } from '../lib/firebase';
-import * as Sentry from '@sentry/react';
+import { auth } from '../lib/firebaseAuth';
+import { captureSentryException } from '../config/sentry';
 import { safeLogger } from './logger';
 import { isDynamicChunkLoadError, triggerStaleChunkReload } from './lazyWithRetry';
 
@@ -35,8 +35,8 @@ const sendErrorToAgent = async (errorInfo: Omit<ErrorInfo, 'timestamp' | 'url' |
   try {
     const sanitized = sanitizeErrorInfo(errorInfo);
 
-    // Capture exception in Sentry for professional issue tracking
-    Sentry.captureException(new Error(errorInfo.message), {
+    // Capture exception in Sentry when configured in production
+    captureSentryException(new Error(errorInfo.message), {
       extra: {
         stack: errorInfo.stack,
         componentStack: errorInfo.componentStack,

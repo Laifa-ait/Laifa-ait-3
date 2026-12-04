@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Star, Globe } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Product } from "../../../domains/product/product.types";
 import { Shop } from "../../../domains/seller/shop.types";
 import { formatPrice } from "../../../utils/format";
@@ -12,6 +13,7 @@ export interface ProductHeaderBentoProps {
   bilingualMode: boolean;
   onToggleBilingualMode: () => void;
   currentLang: string;
+  isOutOfStock?: boolean;
 }
 
 export const ProductHeaderBento: React.FC<ProductHeaderBentoProps> = ({
@@ -21,200 +23,229 @@ export const ProductHeaderBento: React.FC<ProductHeaderBentoProps> = ({
   bilingualMode,
   onToggleBilingualMode,
   currentLang,
+  isOutOfStock = false,
 }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const subSub = product.subSubCategory || product.subsubcategory;
-  const productName = currentLang === "fr"
-    ? (product.name || product.translations?.["fr"]?.name || "")
-    : (product.translations?.[currentLang]?.name || product.name);
+  const productName =
+    currentLang === "fr"
+      ? product.name || product.translations?.["fr"]?.name || ""
+      : product.translations?.[currentLang]?.name || product.name;
   const brandName = product.brand || shop?.shopName || "";
 
-  // Real discount calculation only if real previous price exists
-  const originalPrice = product.price && product.price > currentPrice ? product.price : null;
-  const discountPercent = originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : null;
+  const originalPrice =
+    product.price && product.price > currentPrice ? product.price : null;
+  const discountPercent = originalPrice
+    ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+    : null;
+  const savingsAmount = originalPrice ? originalPrice - currentPrice : null;
 
-  const hasReviews = Boolean(product.stats?.reviewCount && product.stats.reviewCount > 0);
+  const hasReviews = Boolean(
+    product.stats?.reviewCount && product.stats.reviewCount > 0
+  );
+  const stockCount = typeof product.stock === "number" ? product.stock : null;
+  const isLowStock = !isOutOfStock && stockCount !== null && stockCount > 0 && stockCount <= 5;
+  const hasArabicTranslation = Boolean(
+    product.translations?.["ar"]?.name &&
+      product.translations?.["ar"]?.name !== product.name
+  );
 
   return (
-    <div className="space-y-2.5 pt-1">
-      {/* Top Line: Badges on Left, Brand Alone on Right (Zara Style) */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          {discountPercent && discountPercent > 0 ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200/60">
-              -{discountPercent}%
+    <div className="space-y-3.5">
+      {/* Top Editorial Eyebrow: Brand + Live Availability */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {brandName ? (
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#63605B] truncate">
+              {brandName}
             </span>
           ) : null}
-          {product.onSale ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/60">
-              ⚡ Promo
-            </span>
+          {brandName && product.condition ? (
+            <span className="text-[#D4CEC3]">·</span>
           ) : null}
-          {product.condition && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700">
+          {product.condition ? (
+            <span className="text-[11px] font-semibold text-[#63605B]">
               {product.condition}
             </span>
-          )}
+          ) : null}
         </div>
 
-        {/* Brand Name Alone on Right */}
-        {brandName ? (
-          <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-zinc-900">
-            {brandName}
+        {/* Clean Inline Stock Signal (No Pill Soup) */}
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              isOutOfStock
+                ? "bg-[#8C8881]"
+                : isLowStock
+                ? "bg-[#9F1239]"
+                : "bg-[#141414]"
+            }`}
+          />
+          <span
+            className={
+              isOutOfStock
+                ? "text-[#8C8881]"
+                : isLowStock
+                ? "text-[#9F1239] font-bold"
+                : "text-[#141414]"
+            }
+          >
+            {isOutOfStock
+              ? t("out_of_stock", { defaultValue: "Rupture de stock" })
+              : isLowStock
+              ? t("product.details.low_stock", {
+                  count: stockCount,
+                  defaultValue: `Plus que ${stockCount} en stock`,
+                })
+              : `${t("product.details.in_stock", { defaultValue: "En stock" })} · ${t(
+                  "product.details.fast_shipping",
+                  { defaultValue: "Expédition 24–48h" }
+                )}`}
           </span>
-        ) : <div />}
+        </div>
       </div>
 
-      {/* Main Product Title */}
-      <div>
+      {/* Product Title */}
+      <div className="space-y-1.5">
         {bilingualMode ? (
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight leading-tight">
+          <div className="space-y-1.5">
+            <h1
+              className="text-xl sm:text-2xl lg:text-[1.75rem] font-extrabold text-[#141414] tracking-tight leading-snug"
+              dir="rtl"
+            >
               {product.translations?.["ar"]?.name || product.name}
             </h1>
-            <h2 className="text-sm font-medium text-zinc-500 leading-snug border-t border-zinc-100 pt-1">
+            <h2 className="text-sm font-medium text-[#63605B] leading-snug border-t border-[#E7E3DC] pt-1.5">
               {product.translations?.["fr"]?.name || product.name}
             </h2>
           </div>
         ) : (
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight leading-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-[1.75rem] font-extrabold text-[#141414] tracking-tight leading-snug">
             {productName}
           </h1>
         )}
 
-        {/* Category Subtitle + Discrete Bilingual Switcher */}
-        <div className="flex items-center justify-between gap-2 mt-1">
-          {product.category && (
-            <p className="text-xs sm:text-sm font-medium text-zinc-500 flex flex-wrap items-center gap-1">
-              <span
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate(`/shop?category=${encodeURIComponent(product.category!)}`)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    navigate(`/shop?category=${encodeURIComponent(product.category!)}`);
-                  }
-                }}
-                className="hover:text-emerald-700 transition-colors cursor-pointer"
+        {/* Category Trail + Optional Bilingual Toggle */}
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          {product.category ? (
+            <div className="text-xs font-medium text-[#63605B] flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/shop?category=${encodeURIComponent(product.category!)}`)
+                }
+                className="hover:text-[#9F1239] transition-colors cursor-pointer bg-transparent border-none p-0 text-start"
               >
                 {product.category}
-              </span>
+              </button>
               {product.subcategory && (
                 <>
-                  <span className="text-zinc-300">•</span>
-                  <span
-                    role="button"
-                    tabIndex={0}
+                  <span className="text-[#C8C3BA]">/</span>
+                  <button
+                    type="button"
                     onClick={() =>
                       navigate(
-                        `/shop?category=${encodeURIComponent(product.category!)}&subcategory=${encodeURIComponent(
-                          product.subcategory!
-                        )}`
+                        `/shop?category=${encodeURIComponent(
+                          product.category!
+                        )}&subcategory=${encodeURIComponent(product.subcategory!)}`
                       )
                     }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        navigate(
-                          `/shop?category=${encodeURIComponent(product.category!)}&subcategory=${encodeURIComponent(
-                            product.subcategory!
-                          )}`
-                        );
-                      }
-                    }}
-                    className="hover:text-emerald-700 transition-colors cursor-pointer"
+                    className="hover:text-[#9F1239] transition-colors cursor-pointer bg-transparent border-none p-0 text-start"
                   >
                     {product.subcategory}
-                  </span>
+                  </button>
                 </>
               )}
               {subSub && (
                 <>
-                  <span className="text-zinc-300">•</span>
-                  <span
-                    role="button"
-                    tabIndex={0}
+                  <span className="text-[#C8C3BA]">/</span>
+                  <button
+                    type="button"
                     onClick={() =>
                       navigate(
-                        `/shop?category=${encodeURIComponent(product.category!)}&subcategory=${encodeURIComponent(
+                        `/shop?category=${encodeURIComponent(
+                          product.category!
+                        )}&subcategory=${encodeURIComponent(
                           product.subcategory || ""
                         )}&subsubcategory=${encodeURIComponent(subSub)}`
                       )
                     }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        navigate(
-                          `/shop?category=${encodeURIComponent(product.category!)}&subcategory=${encodeURIComponent(
-                            product.subcategory || ""
-                          )}&subsubcategory=${encodeURIComponent(subSub)}`
-                        );
-                      }
-                    }}
-                    className="hover:text-emerald-700 font-semibold transition-colors cursor-pointer text-emerald-800"
+                    className="text-[#141414] font-semibold hover:text-[#9F1239] transition-colors cursor-pointer bg-transparent border-none p-0 text-start"
                   >
                     {subSub}
-                  </span>
+                  </button>
                 </>
               )}
-            </p>
+            </div>
+          ) : (
+            <div />
           )}
-          <button
-            type="button"
-            onClick={onToggleBilingualMode}
-            className={`px-2 py-0.5 text-[10px] font-semibold transition-all rounded-full cursor-pointer flex items-center gap-1 border shrink-0 ${
-              bilingualMode
-                ? "bg-emerald-600 text-white border-emerald-600"
-                : "bg-white border-zinc-200 text-zinc-500 hover:text-zinc-800"
-            }`}
-            aria-label="Mode bilingue"
-          >
-            <Globe className="w-3 h-3 text-emerald-600" />
-            <span>{bilingualMode ? "AR / FR" : "Bilingue"}</span>
-          </button>
+
+          {hasArabicTranslation && (
+            <button
+              type="button"
+              onClick={onToggleBilingualMode}
+              className={`px-2.5 py-1 text-[11px] font-semibold transition-all rounded-lg cursor-pointer flex items-center gap-1.5 border shrink-0 ${
+                bilingualMode
+                  ? "bg-[#141414] text-white border-[#141414]"
+                  : "bg-[#FAF8F5] border-[#E7E3DC] text-[#63605B] hover:text-[#141414] hover:border-[#141414]/30"
+              }`}
+              aria-label="Mode bilingue"
+            >
+              <Globe className="w-3 h-3" />
+              <span>{t("product.details.bilingual", { defaultValue: "AR / FR" })}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Star Rating Row (Only shown if real reviews exist) */}
+      {/* Real Rating Row (Only if genuine reviews exist) */}
       {hasReviews && (
-        <div className="flex items-center gap-2 pt-0.5">
+        <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((i) => (
               <Star
                 key={i}
                 className={`w-3.5 h-3.5 ${
                   i <= Math.round(Number(product.stats?.averageRating || 0))
-                    ? "fill-amber-500 text-amber-500"
-                    : "fill-zinc-200 text-zinc-200"
+                    ? "fill-[#C89B3C] text-[#C89B3C]"
+                    : "fill-[#E7E3DC] text-[#E7E3DC]"
                 }`}
               />
             ))}
           </div>
-          <span className="text-xs font-bold text-zinc-900">
+          <span className="text-xs font-bold text-[#141414] tabular-nums">
             {Number(product.stats?.averageRating || 0).toFixed(1)}
           </span>
-          <span className="text-xs font-medium text-zinc-400">
-            ({product.stats?.reviewCount} avis)
+          <span className="text-xs font-medium text-[#63605B] tabular-nums">
+            ({product.stats?.reviewCount}{" "}
+            {t("product.reviews_count", { defaultValue: "avis" })})
           </span>
         </div>
       )}
 
-      {/* Price Row with Old Price and Discount Pill on Right (Zara Style) */}
-      <div className="flex items-center justify-between gap-4 pt-1">
-        <div className="flex items-baseline gap-2.5">
-          <span className="text-3xl sm:text-4xl font-black text-slate-900 tabular-nums tracking-tight">
-            {formatPrice(currentPrice)}
-          </span>
-          {originalPrice && (
-            <span className="text-sm sm:text-base text-zinc-400 line-through tabular-nums font-semibold">
-              {formatPrice(originalPrice)}
+      {/* High-Impact Price Block */}
+      <div className="pt-2 pb-1 border-t border-[#F0EDE7]">
+        <div className="flex items-baseline justify-between gap-3 flex-wrap">
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <span className="text-3xl sm:text-[2.25rem] font-black text-[#141414] tabular-nums tracking-tight leading-none">
+              {formatPrice(currentPrice)}
             </span>
-          )}
-        </div>
+            {originalPrice && (
+              <span className="text-sm sm:text-base text-[#8C8881] line-through tabular-nums font-medium">
+                {formatPrice(originalPrice)}
+              </span>
+            )}
+          </div>
 
-        {discountPercent && discountPercent > 0 && (
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200/60">
-            -{discountPercent}%
-          </span>
-        )}
+          {discountPercent && discountPercent > 0 && savingsAmount ? (
+            <span className="text-xs font-bold text-[#9F1239] tabular-nums">
+              -{discountPercent}% · {t("product.details.save_amount", { defaultValue: "Économisez" })}{" "}
+              {formatPrice(savingsAmount)}
+            </span>
+          ) : null}
+        </div>
       </div>
     </div>
   );

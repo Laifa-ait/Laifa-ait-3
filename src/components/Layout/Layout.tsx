@@ -6,6 +6,7 @@ import { Footer } from "../Footer";
 import { MobileBottomNav } from "../MobileBottomNav";
 import { useUI } from "../../context/UIContext";
 import { useAuth } from "../../context/AuthContext";
+import { useComparatorStore } from "../../store/useComparatorStore";
 import { apiPost } from "../../lib/api";
 import { WifiOff } from "lucide-react";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
@@ -41,18 +42,31 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     setIsCartOpen,
     isWishlistOpen,
     setIsWishlistOpen,
+    isMobileMenuOpen,
+    isRecentlyViewedOpen,
     isAccountMenuOpen,
     setIsAccountMenuOpen,
   } = useUI();
+  const hasComparatorItems = useComparatorStore((state) => state.products.length > 0);
   const { currentUser } = useAuth();
   const [isVerificationModalOpen, setIsVerificationModalOpen] = useState(false);
   const [verificationMethod, setVerificationMethod] = useState<"email" | "sms">("email");
-  const [areOverlaysHydrated, setAreOverlaysHydrated] = useState(false);
+  const [isAuthModalMounted, setIsAuthModalMounted] = useState(false);
+  const [isMobileMenuMounted, setIsMobileMenuMounted] = useState(false);
 
+  // Mount AuthModal chunk strictly on demand when auth:openModal is fired
   useEffect(() => {
-    const timer = setTimeout(() => setAreOverlaysHydrated(true), 350);
-    return () => clearTimeout(timer);
+    const handleOpenAuth = () => setIsAuthModalMounted(true);
+    window.addEventListener("auth:openModal", handleOpenAuth);
+    return () => window.removeEventListener("auth:openModal", handleOpenAuth);
   }, []);
+
+  // Once mobile menu is opened at least once, keep it mounted for smooth close animations
+  useEffect(() => {
+    if (isMobileMenuOpen && !isMobileMenuMounted) {
+      setIsMobileMenuMounted(true);
+    }
+  }, [isMobileMenuOpen, isMobileMenuMounted]);
 
   const openVerification = useCallback(async () => {
     if (!currentUser) return;
@@ -93,6 +107,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const isStorePage =
     path.startsWith("/store") || path.startsWith("/boutique") || isShopStorePage;
   const isAutoPage = path.startsWith("/auto") || path.startsWith("/dashboard/seller/auto");
+  const isProductPage = path.startsWith("/product/");
   const isSettingsPage = path.startsWith("/dashboard/buyer") || path.startsWith("/settings");
   const hideNavigation = isDashboard || isAuthPage || isSettingsPage;
   const showStandardChrome =
@@ -113,7 +128,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         {children}
         <Suspense fallback={null}>
-          {areOverlaysHydrated && <AuthModal />}
+          {isAuthModalMounted && <AuthModal initialOpen />}
           {isAccountMenuOpen && (
             <GoogleAccountMenu
               isOpen={isAccountMenuOpen}
@@ -179,7 +194,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <OlmaAutoBottomNav />
         </Suspense>
       )}
-      {showStandardChrome && <Footer isHomepage={isHomepage} />}
+      {showStandardChrome && !isProductPage && <Footer isHomepage={isHomepage} />}
       {showStandardChrome && <MobileBottomNav hideOnRoutes={BOTTOM_NAV_HIDDEN_ROUTES} />}
 
       {!isOnline && (
@@ -207,14 +222,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             method={verificationMethod}
           />
         )}
-        {areOverlaysHydrated && (
-          <>
-            <RecentlyViewedDrawer />
-            <ComparatorDrawer />
-            <MobileMenu />
-            <AuthModal />
-          </>
-        )}
+        {isRecentlyViewedOpen && <RecentlyViewedDrawer />}
+        {hasComparatorItems && <ComparatorDrawer />}
+        {(isMobileMenuOpen || isMobileMenuMounted) && <MobileMenu />}
+        {isAuthModalMounted && <AuthModal initialOpen />}
       </Suspense>
     </div>
   );

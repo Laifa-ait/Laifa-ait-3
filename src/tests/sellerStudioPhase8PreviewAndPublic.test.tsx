@@ -236,9 +236,13 @@ describe("Phase 8 — Aperçu, Rendu Public et Responsive Final", () => {
     const card = container.querySelector('[data-testid="section-product-card"]') as HTMLElement;
     await act(async () => {
       card.click();
-      await new Promise((resolve) => setTimeout(resolve, 25));
     });
     expect(selectSpy).not.toHaveBeenCalled();
-    expect(container.querySelector('[data-testid="interactive-cart-simulator-btn"]')).not.toBeNull();
+    await vi.waitFor(
+      () => {
+        expect(container.querySelector('[data-testid="interactive-cart-simulator-btn"]')).not.toBeNull();
+      },
+      { timeout: 3000 }
+    );
   });
 });

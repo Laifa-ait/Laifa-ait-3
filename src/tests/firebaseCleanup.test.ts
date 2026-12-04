@@ -96,6 +96,7 @@ vi.mock("../middlewares/auth", () => ({
     if (req.user?.role === "admin") return next();
     return res.status(403).json({ error: "Forbidden" });
   },
+  require2FA: (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
 
 describe("Firebase Cleanup Audit & Purge Engine", () => {

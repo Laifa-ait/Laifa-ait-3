@@ -18,6 +18,7 @@ router.get("/api/v1/proxy-video", handleProxyVideo);
 router.get("/api/v1/public/home-data", async (_req: Request, res: Response) => {
   try {
     const data = await CoreService.getHomeData();
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     return res.json(data);
   } catch (err: unknown) {
     safeLogger.error("[public.routes] /api/v1/public/home-data failed", { err: err instanceof Error ? err.message : String(err) });
@@ -29,6 +30,7 @@ router.get("/api/v1/public/home-data", async (_req: Request, res: Response) => {
 router.get("/api/v1/public/settings", async (_req: Request, res: Response) => {
   try {
     const data = await CoreService.getPublicSettings();
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
     return res.json(data);
   } catch (err: unknown) {
     safeLogger.error("[public.routes] /api/v1/public/settings failed", { err: err instanceof Error ? err.message : String(err) });

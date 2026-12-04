@@ -34,7 +34,7 @@ export function useAutoCatalog() {
   const fetchVehicles = useCallback(async (params: VehicleFilterParams) => {
     setLoading(true);
     try {
-      const res = await autoClient.listVehicles(params);
+      const res = await autoClient.getPublicListings(params);
       setApiVehicles(res.items || []);
     } catch {
       setApiVehicles([]);

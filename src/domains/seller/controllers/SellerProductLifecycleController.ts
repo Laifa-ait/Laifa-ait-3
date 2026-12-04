@@ -4,6 +4,7 @@ import { authenticateToken, authorizeSeller, AuthenticatedRequest } from "../../
 import { clearProductCatalogCache } from "../../product/controllers/productCatalog.controller";
 import { clearProductStoreCache } from "../../product/controllers/productStore.controller";
 import { clearProductSearchCache } from "../../../services/ProductSearchService";
+import { validateProductMediaPayload } from "../../product/productMediaValidator";
 import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
@@ -33,6 +34,14 @@ router.post("/api/v1/seller/products/:id/duplicate", authenticateToken, authoriz
       if (!excludedKeys.has(key)) {
         restData[key] = value;
       }
+    }
+
+    const mediaCheck = validateProductMediaPayload(restData);
+    if (!mediaCheck.isValid) {
+      return res.status(400).json({
+        error:
+          "Duplication impossible : ce produit contient encore d'anciennes images Base64 à migrer vers Firebase Storage avant duplication.",
+      });
     }
     const duplicateName = `${data?.name || data?.title || "Produit"} (Copie)`;
     const duplicatedData = {

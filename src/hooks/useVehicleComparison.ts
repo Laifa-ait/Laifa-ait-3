@@ -43,13 +43,24 @@ export function useVehicleComparison() {
       let next: VehicleCatalogItemDto[];
       if (exists) {
         next = prev.filter((v) => v.id !== vehicle.id);
+      } else if (prev.length >= 3) {
+        next = [...prev.slice(1), vehicle]; // Max 3 véhicules
       } else {
-        if (prev.length >= 3) {
-          next = [...prev.slice(1), vehicle]; // Max 3 véhicules
-        } else {
-          next = [...prev, vehicle];
-        }
+        next = [...prev, vehicle];
       }
+      try {
+        localStorage.setItem(COMPARE_KEY, JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent(COMPARE_EVENT));
+      } catch {
+        // storage quota fallback
+      }
+      return next;
+    });
+  }, []);
+
+  const removeFromCompare = useCallback((id: string) => {
+    setComparedVehicles((prev) => {
+      const next = prev.filter((v) => v.id !== id);
       try {
         localStorage.setItem(COMPARE_KEY, JSON.stringify(next));
         window.dispatchEvent(new CustomEvent(COMPARE_EVENT));
@@ -73,7 +84,9 @@ export function useVehicleComparison() {
   return {
     comparedVehicles,
     isComparing,
+    isCompared: isComparing,
     toggleCompare,
+    removeFromCompare,
     clearComparison,
     count: comparedVehicles.length,
   };

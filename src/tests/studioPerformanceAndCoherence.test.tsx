@@ -53,7 +53,7 @@ describe("Studio Performance, RAM Optimization & Coherence Suite", () => {
       id: "sec_b",
       type: "brand_story",
       title: "Histoire",
-      settings: { title: "Notre histoire" },
+      settings: { heading: "Notre histoire", bodyText: "Savoir-faire artisanal" },
       styles: {},
       isVisible: true,
       order: 1,

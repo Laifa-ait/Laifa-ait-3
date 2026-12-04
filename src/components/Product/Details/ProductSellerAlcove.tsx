@@ -1,7 +1,15 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Store, UserCheck, UserPlus, MessageCircle, Phone, BadgeCheck } from "lucide-react";
+import {
+  UserCheck,
+  UserPlus,
+  MessageCircle,
+  Phone,
+  BadgeCheck,
+  MapPin,
+  ChevronRight,
+} from "lucide-react";
 import { Shop } from "../../../domains/seller/shop.types";
 import { Product } from "../../../domains/product/product.types";
 import { SellerCouponBanner } from "../../Shop/SellerCouponBanner";
@@ -22,98 +30,125 @@ export const ProductSellerAlcove: React.FC<ProductSellerAlcoveProps> = ({
   onFollowToggle,
 }) => {
   const { t } = useTranslation();
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  useEffect(() => {
+    setLogoFailed(!shop?.logoUrl);
+  }, [shop?.logoUrl]);
 
   const sellerPhone = shop?.supportPhone || shop?.phone || product.sellerPhone;
+  const shopInitial = (shop?.shopName || "B").trim().charAt(0).toUpperCase();
+  const whatsappNumber = sellerPhone
+    ? `213${String(sellerPhone).replace(/^0/, "").replace(/[^0-9]/g, "")}`
+    : "";
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {shop && (
-        <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-zinc-200/70 shadow-2xs flex items-center justify-between gap-3">
-          {/* Seller Profile Summary */}
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="bg-[#FAF8F5] rounded-2xl p-4 border border-[#E7E3DC] space-y-3.5">
+          {/* Row 1: Seller Identity + Visit Link (Never collides with buttons on mobile) */}
+          <div className="flex items-center justify-between gap-3">
             <Link
               to={`/shop/${shop.id}`}
-              className="w-11 h-11 rounded-full bg-zinc-100 border border-zinc-200 overflow-hidden flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity"
+              className="flex items-center gap-3 min-w-0 flex-1 group"
             >
-              {shop.logoUrl ? (
-                <img
-                  loading="lazy"
-                  src={shop.logoUrl}
-                  alt={shop.shopName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <Store className="w-5 h-5 text-zinc-500" />
-              )}
+              <div className="w-11 h-11 rounded-xl bg-[#141414] text-white border border-[#E7E3DC] overflow-hidden flex items-center justify-center shrink-0">
+                {shop.logoUrl && !logoFailed ? (
+                  <img
+                    loading="lazy"
+                    src={shop.logoUrl}
+                    alt={shop.shopName}
+                    onError={() => setLogoFailed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-sm font-extrabold tracking-tight">{shopInitial}</span>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1">
+                  <span className="text-[10px] font-bold text-[#63605B] uppercase tracking-wider truncate">
+                    {t("product.details.sold_by", { defaultValue: "Boutique vérifiée" })}
+                  </span>
+                  <BadgeCheck className="w-3.5 h-3.5 text-[#9F1239] shrink-0" />
+                </div>
+                <p className="font-bold text-sm text-[#141414] group-hover:text-[#9F1239] transition-colors truncate">
+                  {shop.shopName}
+                </p>
+                {shop.wilaya && (
+                  <p className="text-[11px] text-[#63605B] flex items-center gap-1 mt-0.5 truncate">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{shop.wilaya}</span>
+                  </p>
+                )}
+              </div>
             </Link>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
-                  {t("product.details.sold_by") || "Vendeur certifié"}
-                </span>
-                <BadgeCheck className="w-3.5 h-3.5 text-amber-500 fill-amber-500/20" />
-              </div>
-              <Link
-                to={`/shop/${shop.id}`}
-                className="font-bold text-sm text-zinc-950 hover:text-amber-600 transition-colors truncate block"
-              >
-                {shop.shopName}
-              </Link>
-            </div>
+            <Link
+              to={`/shop/${shop.id}`}
+              className="text-[11px] font-semibold text-[#63605B] hover:text-[#9F1239] flex items-center gap-0.5 shrink-0 transition-colors"
+            >
+              <span>{t("product.details.visit_shop", { defaultValue: "Voir la boutique" })}</span>
+              <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            </Link>
           </div>
 
-          {/* Quick Actions (Follow & Direct Contact) */}
-          <div className="flex items-center gap-2 shrink-0">
-            {sellerPhone && (
-              <a
-                href={`https://wa.me/213${String(sellerPhone).replace(/^0/, "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je vous contacte concernant l'article ${product.name} sur Olmart.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Contacter le vendeur sur WhatsApp"
-                className="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 flex items-center justify-center transition-all shadow-2xs active:scale-95"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </a>
-            )}
+          {/* Row 2: Clean Evenly-Spaced Action Bar (Zero green, zero truncation) */}
+          <div className="flex items-center gap-2 pt-2.5 border-t border-[#E7E3DC]/80">
+            <button
+              type="button"
+              onClick={onFollowToggle}
+              disabled={followLoading}
+              className={`flex-1 h-9 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer border active:scale-95 ${
+                isFollowing
+                  ? "bg-white text-[#141414] border-[#141414]/25 hover:border-[#141414]"
+                  : "bg-[#141414] text-white border-[#141414] hover:bg-[#262626]"
+              }`}
+            >
+              {isFollowing ? (
+                <>
+                  <UserCheck className="w-3.5 h-3.5 text-[#9F1239]" />
+                  <span>{t("product.details.following", { defaultValue: "Abonné" })}</span>
+                </>
+              ) : (
+                <>
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>{t("product.details.follow", { defaultValue: "Suivre" })}</span>
+                </>
+              )}
+            </button>
 
             {sellerPhone && (
               <a
                 href={`tel:${sellerPhone}`}
                 aria-label="Appeler le vendeur"
-                className="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-all shadow-2xs active:scale-95"
+                className="flex-1 h-9 px-3 rounded-xl bg-white hover:bg-[#F0EDE7] text-[#141414] border border-[#E7E3DC] font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
               >
-                <Phone className="w-4 h-4" />
+                <Phone className="w-3.5 h-3.5 text-[#141414]" />
+                <span>{t("product.details.call_seller", { defaultValue: "Appeler" })}</span>
               </a>
             )}
 
-            <button
-              onClick={onFollowToggle}
-              disabled={followLoading}
-              className={`h-9 px-3.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer border shadow-2xs active:scale-95 ${
-                isFollowing
-                  ? "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200"
-                  : "bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800"
-              }`}
-            >
-              {isFollowing ? (
-                <>
-                  <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="hidden sm:inline">{t("product.details.following") || "Abonné"}</span>
-                </>
-              ) : (
-                <>
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>{t("product.details.follow") || "Suivre"}</span>
-                </>
-              )}
-            </button>
+            {sellerPhone && (
+              <a
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                  `Bonjour, je vous contacte concernant l'article ${product.name} sur Olmart.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Contacter le vendeur sur WhatsApp"
+                className="flex-1 h-9 px-3 rounded-xl bg-white hover:bg-[#FFF1F2] text-[#141414] hover:text-[#9F1239] border border-[#E7E3DC] hover:border-[#FECDD3] font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>{t("product.details.whatsapp_seller", { defaultValue: "WhatsApp" })}</span>
+              </a>
+            )}
           </div>
         </div>
       )}
 
-      {/* Discrete Coupon Banner */}
-      <SellerCouponBanner sellerId={shop?.id || product.sellerId} className="mt-1" />
+      <SellerCouponBanner sellerId={shop?.id || product.sellerId} />
     </div>
   );
 };

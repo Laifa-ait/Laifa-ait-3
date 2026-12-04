@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { homeApi, HomeDataResponse } from "../services/api/home.api";
 import { queryKeys } from "../lib/queryKeys";
-import { collection, query, orderBy, getDocs, where, limit } from "firebase/firestore";
-import { db } from "../lib/firebase";
 import { HomepageSection, CustomCategory } from "../domains/home/homepage.types";
 import { Product } from "../domains/product/product.types";
 import {
@@ -47,7 +45,7 @@ export const useHomeData = () => {
 
   // Client-side Firestore fallback ONLY when backend is completely empty AND not yet checked in this session
   useEffect(() => {
-    if (isLoading || !db || typeof db !== "object") return;
+    if (isLoading) return;
     if (getCachedClientData<ClientHomeFallback>(HOME_FALLBACK_CACHE_KEY)) return;
 
     const hasBackendData =
@@ -55,12 +53,18 @@ export const useHomeData = () => {
       (data?.banners && data.banners.length > 0) ||
       (data?.categories && data.categories.length > 0);
 
-    // If the backend responded normally, do not trigger redundant client SDK reads
+    // If the backend responded normally, do not download or call the client Firestore SDK
     if (hasBackendData) return;
 
     let cancelled = false;
     (async () => {
       try {
+        const [{ collection, query, orderBy, getDocs, where, limit }, { db }] = await Promise.all([
+          import("firebase/firestore"),
+          import("../lib/firebase"),
+        ]);
+        if (cancelled || !db || typeof db !== "object") return;
+
         let prods: Product[] = [];
         let secs: HomepageSection[] = [];
         let cats: CustomCategory[] = [];

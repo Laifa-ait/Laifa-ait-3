@@ -2,6 +2,7 @@ import { Response, Router } from "express";
 import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { ProductApprovalSchema } from "../../../validators/adminValidators";
 import { AdminProductService } from "../services/adminProduct.service";
+import { auditAndMigrateProductBase64Images } from "../../product/productBase64Migration.service";
 import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
@@ -69,6 +70,48 @@ router.post("/admin/products/recalculate-scores", authenticateToken, authorizeAd
   } catch (error: unknown) {
     safeLogger.error("Error recalculating quality scores", { err: error instanceof Error ? error.message : String(error) });
     res.status(500).json({ error: "Erreur serveur lors du recalcul des scores" });
+  }
+});
+
+// ADMIN ONLY: Read-only audit of legacy Base64 images in products collection
+router.get("/admin/products/base64-audit", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const rawLimit = typeof req.query.limit === "string" ? parseInt(req.query.limit, 10) : 200;
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 200;
+    const productId = typeof req.query.productId === "string" && req.query.productId.trim() ? req.query.productId.trim() : undefined;
+
+    const report = await auditAndMigrateProductBase64Images({
+      dryRun: true,
+      limit,
+      productId,
+      adminId: req.user?.uid || "admin",
+    });
+    res.json({ success: true, data: report });
+  } catch (error: unknown) {
+    safeLogger.error("Error auditing product Base64 images", { err: error instanceof Error ? error.message : String(error) });
+    res.status(500).json({ error: "Erreur serveur lors de l'audit des images Base64." });
+  }
+});
+
+// ADMIN ONLY (2FA): Migrate legacy Base64 product images from Firestore to Firebase Storage
+router.post("/admin/products/migrate-base64-images", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const body = (req.body || {}) as { dryRun?: unknown; limit?: unknown; productId?: unknown };
+    const dryRun = body.dryRun === true;
+    const parsedLimit = typeof body.limit === "number" ? Math.trunc(body.limit) : 200;
+    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 1000) : 200;
+    const productId = typeof body.productId === "string" && body.productId.trim() ? body.productId.trim() : undefined;
+
+    const report = await auditAndMigrateProductBase64Images({
+      dryRun,
+      limit,
+      productId,
+      adminId: req.user?.uid || "admin",
+    });
+    res.json({ success: true, data: report });
+  } catch (error: unknown) {
+    safeLogger.error("Error migrating product Base64 images", { err: error instanceof Error ? error.message : String(error) });
+    res.status(500).json({ error: "Erreur serveur lors de la migration des images Base64." });
   }
 });
 

@@ -204,7 +204,7 @@ export function useSellerStudio() {
   const { isPublishing, publishStudio, rollbackVersion } = useStudioPublishActions({
     sectionsRef: latestMutationCtxRef,
     saveDraft,
-    confirmedServerRevision,
+    confirmedServerRevision: confirmedServerRevision ?? null,
     syncServerDraftRevision,
     setPublishedLayout,
     setDraftLayout,

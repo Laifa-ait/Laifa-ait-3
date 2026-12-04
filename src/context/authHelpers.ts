@@ -1,6 +1,4 @@
 import { User as FirebaseUser } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../lib/firebase";
 import { UserProfile } from "../domains/user/user.types";
 import { apiPost } from "../lib/api";
 import { safeLogger } from "../utils/logger";
@@ -96,6 +94,10 @@ export const syncUserProfileWithBackend = async (
       // Ignore token claim error
     }
 
+    const [{ doc, getDoc }, { db }] = await Promise.all([
+      import("firebase/firestore"),
+      import("../lib/firebase"),
+    ]);
     if (db && typeof db === "object" && "type" in db) {
       const userSnap = await getDoc(doc(db, "users", user.uid));
       if (userSnap.exists()) {

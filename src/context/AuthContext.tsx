@@ -12,7 +12,7 @@ import {
   updateProfile,
   sendEmailVerification,
 } from "firebase/auth";
-import { auth, isFirebaseInitialized } from "../lib/firebase";
+import { auth, isFirebaseInitialized } from "../lib/firebaseAuth";
 import { UserProfile } from "../domains/user/user.types";
 import { apiGet, apiPost } from "../lib/api";
 import { safeLogger } from "../utils/logger";

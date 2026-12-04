@@ -39,7 +39,7 @@ export const Home: React.FC = () => {
   const { activeWilaya, categoryHierarchy } = useShop();
   const { currentUser } = useAuth();
   const { getCategorieFavorite, categoriesVisiteesCount } = useUserHabits();
-  const { dbBanners, isBannersLoading, customCategories, homepageSections } = useHomeData();
+  const { dbBanners, customCategories, homepageSections } = useHomeData();
   const [sectionProductIdsByKey, setSectionProductIdsByKey] = useState<Record<string, string[]>>({});
 
   const favoriteCategory = getCategorieFavorite();
@@ -214,11 +214,7 @@ export const Home: React.FC = () => {
           className="pointer-events-none absolute -left-32 top-44 h-[20rem] w-[20rem] rounded-full bg-[#141414]/[0.04] blur-3xl"
         />
         <div className="relative mx-auto w-full max-w-[90rem] px-4 sm:px-6 md:px-8">
-          {isBannersLoading ? (
-            <div className="min-h-[360px] w-full animate-pulse rounded-3xl border border-[#E5E2DC] bg-white shadow-xs sm:min-h-[430px] lg:min-h-[490px]" />
-          ) : (
-            <BentoHero banners={targetedHeroBanners} />
-          )}
+          <BentoHero banners={targetedHeroBanners} />
         </div>
       </section>
 

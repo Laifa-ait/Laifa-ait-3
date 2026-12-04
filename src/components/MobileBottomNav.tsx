@@ -21,6 +21,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     isMobileMenuOpen,
     isAccountMenuOpen,
     setIsAccountMenuOpen,
+    isStickyBuyBarVisible,
   } = useUI();
   const location = useLocation();
   const navigate = useNavigate();
@@ -30,11 +31,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     [cart]
   );
 
+  const isProductDetailPage = location.pathname.startsWith("/product/");
+
   const isHidden =
     isCartOpen ||
     isWishlistOpen ||
     isMobileMenuOpen ||
     isAccountMenuOpen ||
+    isStickyBuyBarVisible ||
+    isProductDetailPage ||
     hideOnRoutes.some(
       (route) =>
         location.pathname === route ||

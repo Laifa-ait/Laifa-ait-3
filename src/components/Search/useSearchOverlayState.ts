@@ -5,15 +5,42 @@ import { SearchStoreResult, SearchApiResponse } from "../../types/search";
 const clientSearchCache = new Map<string, SearchApiResponse>();
 const MAX_CACHE_ENTRIES = 50;
 
-export function useSearchOverlayState(debouncedQuery: string) {
+let cachedZeroStateProducts: Product[] | null = null;
+let inFlightZeroStatePromise: Promise<Product[]> | null = null;
+
+function fetchZeroStateProductsOnce(): Promise<Product[]> {
+  if (cachedZeroStateProducts) return Promise.resolve(cachedZeroStateProducts);
+  if (inFlightZeroStatePromise) return inFlightZeroStatePromise;
+
+  inFlightZeroStatePromise = fetch("/api/v1/search?limit=6")
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: SearchApiResponse | null) => {
+      const list = Array.isArray(data?.products) ? data.products.slice(0, 6) : [];
+      if (list.length > 0) cachedZeroStateProducts = list;
+      return list;
+    })
+    .catch(() => [])
+    .finally(() => {
+      inFlightZeroStatePromise = null;
+    });
+
+  return inFlightZeroStatePromise;
+}
+
+export function useSearchOverlayState(debouncedQuery: string, isOverlayActive = true) {
   const [results, setResults] = useState<Product[]>([]);
   const [matchedStores, setMatchedStores] = useState<SearchStoreResult[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [fallbackProducts, setFallbackProducts] = useState<Product[]>([]);
+  const [fallbackProducts, setFallbackProducts] = useState<Product[]>(
+    () => cachedZeroStateProducts || []
+  );
 
+  // Only load recent searches & zero-state recommendations once the user actually activates search
   useEffect(() => {
+    if (!isOverlayActive) return;
+    let cancelled = false;
     try {
       const saved = localStorage.getItem("olma_recent_searches");
       if (saved) setRecentSearches(JSON.parse(saved));
@@ -21,16 +48,21 @@ export function useSearchOverlayState(debouncedQuery: string) {
       setRecentSearches([]);
     }
 
-    // Fetch real marketplace featured products for zero-state (Zero-Mock Rule)
-    fetch("/api/v1/search?limit=6")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: SearchApiResponse | null) => {
-        if (data && Array.isArray(data.products) && data.products.length > 0) {
-          setFallbackProducts(data.products.slice(0, 6));
-        }
-      })
-      .catch(() => {});
-  }, []);
+    if (cachedZeroStateProducts && cachedZeroStateProducts.length > 0) {
+      setFallbackProducts(cachedZeroStateProducts);
+      return;
+    }
+
+    fetchZeroStateProductsOnce().then((list) => {
+      if (!cancelled && list.length > 0) {
+        setFallbackProducts(list);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOverlayActive]);
 
   useEffect(() => {
     const controller = new AbortController();

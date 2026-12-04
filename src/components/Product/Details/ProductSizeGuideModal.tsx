@@ -1,79 +1,238 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { X, Ruler, Globe, Compass, Info } from "lucide-react";
+import {
+  SizeGuideStandard,
+  SizeGuideCategory,
+  detectInitialSizeCategory,
+} from "./sizeGuideData";
+import { SizeGuideTable } from "./SizeGuideTable";
 
 export interface ProductSizeGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
+  productCategory?: string;
+  productSubcategory?: string;
+  productGender?: string;
 }
 
 export const ProductSizeGuideModal: React.FC<ProductSizeGuideModalProps> = ({
   isOpen,
   onClose,
+  productCategory,
+  productSubcategory,
+  productGender,
 }) => {
   const { t } = useTranslation();
+  const [standard, setStandard] = useState<SizeGuideStandard>("europe");
+  const [category, setCategory] = useState<SizeGuideCategory>(() =>
+    detectInitialSizeCategory(productCategory, productSubcategory, productGender)
+  );
+  const [selectedRow, setSelectedRow] = useState<number | null>(null);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (isOpen) {
+      setCategory(
+        detectInitialSizeCategory(productCategory, productSubcategory, productGender)
+      );
+      setSelectedRow(null);
+    }
+  }, [isOpen, productCategory, productSubcategory, productGender]);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-[#FAF6F0] border-4 border-[#EAE3D5] rounded-[2.5rem] max-w-2xl w-full p-6 md:p-10 shadow-2xl relative animate-in zoom-in-95 duration-200">
-        <button
-          onClick={onClose}
-          className="absolute top-6 right-6 text-stone-400 hover:text-stone-800 font-bold p-2 text-sm cursor-pointer transition-colors"
-        >
-          {t("common.close") || "✕ Fermer"}
-        </button>
-        <h3 className="text-xl font-sans font-extrabold text-[#2C2C28] mb-3">
-          {t("product.details.size_guide_title") || "📐 Guide des Correspondances de Tailles"}
-        </h3>
-        <p className="text-xs text-stone-500 mb-4 leading-relaxed font-medium">
-          {t("product.details.size_guide_desc") ||
-            "En Algérie, les articles d'importation (Chine vs. Turquie/EUR) ou de fabrication locale ont des coupes différentes. Référez-vous à ce tableau pour éviter les erreurs de taille :"}
-        </p>
-        <div className="overflow-x-auto rounded-2xl border border-[#EAE3D5] mb-4 bg-white">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-transparent border-b border-[#EAE3D5] font-sans font-bold text-stone-700">
-                <th className="p-3">{t("Taille EUR/Turquie")}</th>
-                <th className="p-3">{t("Équivalence Chine")}</th>
-                <th className="p-3">{t("Coupe Algérie")}</th>
-                <th className="p-3">{t("Recommandation Olma")}</th>
-              </tr>
-            </thead>
-            <tbody className="font-medium text-stone-600">
-              <tr className="border-b border-[#EAE3D5]/40">
-                <td className="p-3 font-bold text-stone-900">{t("size_s_36", "S (36)")}</td>
-                <td className="p-3">{t("M (Chinois)")}</td>
-                <td className="p-3">{t("Ajusté")}</td>
-                <td className="p-3 text-[#D81159] font-bold">{t("Prendre M si étiquette Chine")}</td>
-              </tr>
-              <tr className="border-b border-[#EAE3D5]/40">
-                <td className="p-3 font-bold text-stone-900">{t("size_m_38", "M (38)")}</td>
-                <td className="p-3">{t("L (Chinois)")}</td>
-                <td className="p-3">{t("Standard")}</td>
-                <td className="p-3 text-[#D81159] font-bold">{t("Prendre L si étiquette Chine")}</td>
-              </tr>
-              <tr className="border-b border-[#EAE3D5]/40">
-                <td className="p-3 font-bold text-stone-900">{t("size_l_40", "L (40)")}</td>
-                <td className="p-3">{t("XL (Chinois)")}</td>
-                <td className="p-3">{t("Standard")}</td>
-                <td className="p-3 text-[#D81159] font-bold">{t("Prendre XL si étiquette Chine")}</td>
-              </tr>
-              <tr className="border-b border-[#EAE3D5]/40">
-                <td className="p-3 font-bold text-stone-900">{t("XL (42)")}</td>
-                <td className="p-3">{t("XXL (Chinois)")}</td>
-                <td className="p-3">{t("Ample")}</td>
-                <td className="p-3 text-[#D81159] font-bold">{t("Prendre XXL si étiquette Chine")}</td>
-              </tr>
-            </tbody>
-          </table>
+  useEffect(() => {
+    setSelectedRow(null);
+  }, [standard, category]);
+
+  // Strict scroll lock on both mobile (touch) and desktop while modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const scrollY = window.scrollY;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPosition = document.body.style.position;
+    const prevBodyTop = document.body.style.top;
+    const prevBodyWidth = document.body.style.width;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+    document.body.style.overscrollBehavior = "none";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.position = prevBodyPosition;
+      document.body.style.top = prevBodyTop;
+      document.body.style.width = prevBodyWidth;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || typeof document === "undefined") return null;
+
+  const modalContent = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Guide des tailles"
+      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center sm:p-4 bg-[#141414]/75 backdrop-blur-sm touch-none overscroll-none"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#FAF8F5] border border-[#E7E3DC] rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden touch-auto animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Obsidian Editorial Header */}
+        <div className="bg-[#141414] text-white px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#9F1239] flex items-center justify-center shrink-0 shadow-sm">
+              <Ruler className="w-4.5 h-4.5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                {t("product.details.size_guide", {
+                  defaultValue: "Guide des tailles",
+                })}
+              </h3>
+              <p className="text-[11px] text-white/65 truncate">
+                {standard === "europe"
+                  ? "Norme Européenne EN 13402 · FR / EU / UK / US"
+                  : "Norme Chinoise réelle GB/T 1335 & GB/T 3293 (mm)"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close", { defaultValue: "Fermer" })}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors shrink-0 border border-white/10"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <div className="bg-[#FFEAEF] border border-[#D81159]/10 p-3.5 rounded-xl text-[10px] text-[#2C2C28] leading-relaxed font-bold">
-          💡 <strong>{t("product.details.size_guide_tip_title") || "Astuce :"}</strong>{" "}
-          {t("product.details.size_guide_tip_content") ||
-            "Le standard Turquie correspond parfaitement aux tailles européennes classiques. Pour la Chine, commandez systématiquement une taille au-dessus."}
+
+        {/* Standard Switcher + Category Tabs */}
+        <div className="bg-white border-b border-[#E7E3DC] px-4 sm:px-6 pt-3.5 pb-2.5 space-y-3 shrink-0">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC]">
+            <button
+              type="button"
+              onClick={() => setStandard("europe")}
+              className={`h-9 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                standard === "europe"
+                  ? "bg-[#141414] text-white shadow-xs"
+                  : "text-[#63605B] hover:text-[#141414]"
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Guide Européen (EU)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStandard("china")}
+              className={`h-9 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                standard === "china"
+                  ? "bg-[#9F1239] text-white shadow-xs"
+                  : "text-[#63605B] hover:text-[#141414]"
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Équivalence Chine (CN)</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-5 border-t border-[#F0EDE7] pt-2">
+            {(
+              [
+                { id: "women", label: "Femme" },
+                { id: "men", label: "Homme" },
+                { id: "shoes", label: "Chaussures" },
+              ] as const
+            ).map((tab) => {
+              const active = category === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCategory(tab.id)}
+                  className={`pb-1.5 text-xs font-bold transition-colors relative cursor-pointer border-none bg-transparent ${
+                    active ? "text-[#141414]" : "text-[#8C8881] hover:text-[#141414]"
+                  }`}
+                >
+                  {tab.label}
+                  {active && (
+                    <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#9F1239]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Scrollable Content (Contained — never leaks scroll to page behind) */}
+        <div className="overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-4">
+          <SizeGuideTable
+            standard={standard}
+            category={category}
+            selectedRow={selectedRow}
+            onSelectRow={setSelectedRow}
+          />
+
+          <div className="bg-[#FFF1F2] border border-[#FECDD3] p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-[#141414] leading-relaxed">
+            <Info className="w-4 h-4 text-[#9F1239] shrink-0 mt-0.5" />
+            <div>
+              {standard === "china" && category !== "shoes" && (
+                <p>
+                  <strong className="text-[#9F1239]">Norme chinoise GB/T 1335 :</strong>{" "}
+                  l’étiquette indique <strong>Hauteur / Poitrine (cm)</strong> (ex.{" "}
+                  <span className="font-mono font-bold">170/92A</span> = 170 cm / 92 cm de
+                  poitrine, coupe standard A). Les coupes chinoises taillent en moyenne{" "}
+                  <strong>1 taille plus petit</strong> que les standards EU/Turquie.
+                </p>
+              )}
+              {standard === "china" && category === "shoes" && (
+                <p>
+                  <strong className="text-[#9F1239]">Pointures chinoises GB/T 3293 :</strong>{" "}
+                  la norme CN officielle correspond à la longueur du pied en{" "}
+                  <strong>millimètres</strong> (ex.{" "}
+                  <span className="font-mono font-bold">260 mm</span> = 26 cm). Mesurez
+                  votre pied du talon au gros orteil ; si votre pied est large, prenez +1
+                  pointure CN.
+                </p>
+              )}
+              {standard === "europe" && category !== "shoes" && (
+                <p>
+                  <strong className="text-[#9F1239]">Standard Européen & Turquie :</strong>{" "}
+                  les vêtements européens et turcs correspondent aux coupes classiques en
+                  Algérie. Entre deux tailles, privilégiez la taille supérieure pour plus
+                  d’aisance.
+                </p>
+              )}
+              {standard === "europe" && category === "shoes" && (
+                <p>
+                  <strong className="text-[#9F1239]">Comment mesurer votre pied :</strong>{" "}
+                  placez le talon contre un mur sur une feuille, tracez la pointe du plus
+                  long orteil et mesurez en cm. Ajoutez 0,5 cm pour les sneakers.
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };

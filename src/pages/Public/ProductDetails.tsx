@@ -65,40 +65,80 @@ export const ProductDetails: React.FC = () => {
       if (current) observer.unobserve(current);
       observer.disconnect();
     };
-  }, [setShowStickyBuyBar]);
+  }, [setShowStickyBuyBar, product?.id]);
 
   const currentLang = (i18n.language || "fr").split("-")[0].toLowerCase();
-  const translatedTitle = currentLang === "fr"
-    ? (product?.name || product?.translations?.["fr"]?.name || "")
-    : (product?.translations?.[currentLang]?.name || product?.name || "");
-  const translatedDescription = currentLang === "fr"
-    ? (product?.description || product?.translations?.["fr"]?.description || "")
-    : (product?.translations?.[currentLang]?.description || product?.description || "");
+  const translatedTitle =
+    currentLang === "fr"
+      ? product?.name || product?.translations?.["fr"]?.name || ""
+      : product?.translations?.[currentLang]?.name || product?.name || "";
+  const translatedDescription =
+    currentLang === "fr"
+      ? product?.description || product?.translations?.["fr"]?.description || ""
+      : product?.translations?.[currentLang]?.description || product?.description || "";
 
-  const handleAddToCart = async (qty = 1) => {
-    if (!product) return;
+  const originalPrice =
+    product?.price && product.price > displayedPrice ? product.price : null;
+  const discountPercent = originalPrice
+    ? Math.round(((originalPrice - displayedPrice) / originalPrice) * 100)
+    : null;
+
+  const validateAndAdd = async (qty = 1): Promise<boolean> => {
+    if (!product) return false;
     if (product.colors?.length && !selectedColor) {
-      toast.error(t("product.details.select_color") || "Veuillez sélectionner une couleur");
-      return;
+      toast.error(
+        t("product.details.select_color", {
+          defaultValue: "Veuillez sélectionner une couleur",
+        })
+      );
+      return false;
     }
     if (product.sizes?.length && !selectedSize) {
-      toast.error(t("product.details.select_size") || "Veuillez sélectionner une taille");
-      return;
+      toast.error(
+        t("product.details.select_size", {
+          defaultValue: "Veuillez sélectionner une taille",
+        })
+      );
+      return false;
     }
     if (isCurrentSelectionOutOfStock) {
-      toast.error(t("product.details.out_of_stock") || "Ce produit est en rupture de stock");
-      return;
+      toast.error(
+        t("product.details.out_of_stock", {
+          defaultValue: "Ce produit est actuellement en rupture de stock",
+        })
+      );
+      return false;
     }
 
+    const selectedVariantString = [selectedColor, selectedSize].filter(Boolean).join(" - ");
+    await addToCart(product, {
+      variant: selectedVariantString || undefined,
+      quantity: qty,
+      color: selectedColor || undefined,
+      size: selectedSize || undefined,
+    });
+    return true;
+  };
+
+  const handleAddToCart = async (qty = 1) => {
     try {
-      const selectedVariantString = [selectedColor, selectedSize].filter(Boolean).join(" - ");
-      await addToCart(product, {
-        variant: selectedVariantString || undefined,
-        quantity: qty,
-        color: selectedColor || undefined,
-        size: selectedSize || undefined,
-      });
-      toast.success(t("product.added_to_cart") || "Produit ajouté au panier !");
+      const added = await validateAndAdd(qty);
+      if (added) {
+        toast.success(
+          t("product.added_to_cart", { defaultValue: "Produit ajouté au panier" })
+        );
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleBuyNow = async (qty = 1) => {
+    try {
+      const added = await validateAndAdd(qty);
+      if (added) {
+        navigate("/checkout");
+      }
     } catch (err) {
       console.error(err);
     }
@@ -109,37 +149,51 @@ export const ProductDetails: React.FC = () => {
       if (product) await navigator.share({ title: product.name, url: window.location.href });
     } catch {
       navigator.clipboard.writeText(window.location.href);
-      toast.success(t("product.link_copied") || "Lien copié !");
+      toast.success(
+        t("product.link_copied", { defaultValue: "Lien copié dans le presse-papiers" })
+      );
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-zinc-500 font-medium">
-        {t("common.loading") || "Chargement..."}
+      <div className="min-h-screen bg-[#FAF8F5] py-6 px-3 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 animate-pulse">
+          <div className="lg:col-span-6 aspect-square sm:aspect-[4/5] bg-white rounded-3xl border border-[#E7E3DC]" />
+          <div className="lg:col-span-6 bg-white rounded-3xl p-6 border border-[#E7E3DC] space-y-5 h-fit">
+            <div className="h-3 w-24 bg-[#ECE8E0] rounded" />
+            <div className="h-7 w-4/5 bg-[#ECE8E0] rounded" />
+            <div className="h-10 w-44 bg-[#ECE8E0] rounded" />
+            <div className="h-14 w-full bg-[#ECE8E0] rounded-2xl" />
+            <div className="h-12 w-full bg-[#F4F1EC] rounded-xl" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-center bg-transparent">
-        <ShoppingBag className="w-16 h-16 text-slate-300 mb-4" />
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-4">
-          {t("common.not_found") || "Produit non trouvé"}
+      <div className="min-h-[70vh] bg-[#FAF8F5] flex flex-col items-center justify-center text-center px-6">
+        <div className="w-16 h-16 rounded-2xl bg-white border border-[#E7E3DC] flex items-center justify-center mb-4">
+          <ShoppingBag className="w-7 h-7 text-[#63605B]" />
+        </div>
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141414] mb-4">
+          {t("common.not_found", { defaultValue: "Produit introuvable" })}
         </h1>
         <button
+          type="button"
           onClick={() => navigate("/shop")}
-          className="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all cursor-pointer shadow-md"
+          className="px-7 py-3 bg-[#141414] hover:bg-[#262626] text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all cursor-pointer"
         >
-          {t("common.back_to_shop") || "Retour à la boutique"}
+          {t("common.back_to_shop", { defaultValue: "Retour à la boutique" })}
         </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F0FAF4] selection:bg-emerald-600 selection:text-white relative overflow-hidden pb-32">
+    <div className="min-h-screen bg-[#FAF8F5] selection:bg-[#9F1239] selection:text-white relative overflow-x-clip pb-28 sm:pb-16">
       <ProductSeoHelmet
         product={product}
         translatedTitle={translatedTitle}
@@ -149,13 +203,14 @@ export const ProductDetails: React.FC = () => {
         images={images}
       />
 
-      <div className="hidden sm:block pt-2 px-4 sm:px-6 max-w-7xl mx-auto">
+      <div className="hidden sm:block pt-2">
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      <div className="w-full max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 pb-8 sm:pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-6 lg:gap-10 xl:gap-12 pb-4 sm:pb-6">
-          <div className="lg:col-span-6 h-max lg:sticky lg:top-28 px-3 sm:px-0 pt-3 sm:pt-0">
+      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-2 pb-8 sm:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 xl:gap-12">
+          {/* Gallery Column */}
+          <div className="lg:col-span-6 h-max lg:sticky lg:top-24">
             <ProductGallery
               images={images}
               selectedIndex={selectedImageIndex}
@@ -168,11 +223,13 @@ export const ProductDetails: React.FC = () => {
               isWishlisted={wishlist.includes(product.id)}
               onToggleWishlist={() => toggleWishlist(product.id)}
               onShare={handleShare}
+              discountPercent={discountPercent}
             />
           </div>
 
-          <div className="lg:col-span-6 space-y-6 px-3 sm:px-0 mt-4 sm:mt-0 relative z-10">
-            <div className="bg-white rounded-3xl p-5 sm:p-7 border border-emerald-100 shadow-[0_12px_40px_rgba(5,150,105,0.06)] space-y-6">
+          {/* Sales & Conversion Column */}
+          <div className="lg:col-span-6 space-y-5 relative z-10">
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E7E3DC] shadow-[0_8px_30px_rgba(20,20,20,0.03)]">
               <ProductInfo
                 product={product}
                 shop={shop}
@@ -183,12 +240,15 @@ export const ProductDetails: React.FC = () => {
                 onSelectSize={setSelectedSize}
                 isColorOutOfStock={isColorOutOfStock}
                 isSizeOutOfStock={isSizeOutOfStock}
+                isOutOfStock={isCurrentSelectionOutOfStock}
                 buyBoxNode={
                   <div ref={buyBoxRef}>
                     <ProductBuyBox
                       product={product}
+                      currentPrice={displayedPrice}
                       isCurrentSelectionOutOfStock={isCurrentSelectionOutOfStock}
                       onAddToCart={handleAddToCart}
+                      onBuyNow={handleBuyNow}
                       onToggleWishlist={() => toggleWishlist(product.id)}
                       wishlist={wishlist}
                       onShare={handleShare}
@@ -199,7 +259,7 @@ export const ProductDetails: React.FC = () => {
               />
             </div>
 
-            <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#EFE3ED] shadow-[0_12px_40px_rgba(91,55,101,0.06)]">
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E7E3DC] shadow-[0_8px_30px_rgba(20,20,20,0.03)]">
               <ProductReviews
                 comments={reviews.map((r) => ({
                   id: r.id,
@@ -209,13 +269,6 @@ export const ProductDetails: React.FC = () => {
                   createdAt: r.createdAt,
                 }))}
                 stats={product.stats}
-                userCanReview={false}
-                submittingReview={false}
-                newReviewText=""
-                setNewReviewText={() => {}}
-                newReviewStars={5}
-                setNewReviewStars={() => {}}
-                onSubmit={async (e) => e.preventDefault()}
               />
             </div>
           </div>
@@ -224,7 +277,7 @@ export const ProductDetails: React.FC = () => {
         <ProductLightbox
           isOpen={isLightboxOpen}
           onClose={() => setIsLightboxOpen(false)}
-          imageUrl={images[selectedImageIndex]}
+          imageUrl={images[selectedImageIndex] || ""}
           title={translatedTitle || product.name}
         />
 

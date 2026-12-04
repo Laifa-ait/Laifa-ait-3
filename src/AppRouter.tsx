@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "motion/react";
 
 import { PageLoader } from "./components/ui/PageLoader";
 import { Layout } from "./components/Layout/Layout";
@@ -27,26 +26,24 @@ export const AppRouter: React.FC = () => {
 
   return (
     <Layout>
-      <AnimatePresence mode="wait">
-        <Suspense fallback={<PageLoader />}>
-          <Routes location={location}>
-            {/* PUBLIC STOREFRONT & ECOSYSTEM ROUTES */}
-            <Route element={<AppGuard requireAuth={false} />}>
-              {renderPublicRoutes()}
-              {renderEcosystemRoutes()}
-            </Route>
+      <Suspense fallback={<PageLoader />}>
+        <Routes location={location}>
+          {/* PUBLIC STOREFRONT & ECOSYSTEM ROUTES */}
+          <Route element={<AppGuard requireAuth={false} />}>
+            {renderPublicRoutes()}
+            {renderEcosystemRoutes()}
+          </Route>
 
-            {/* PROTECTED AUTHENTICATED DASHBOARDS */}
-            <Route element={<AppGuard requireAuth={true} />}>
-              {renderBuyerRoutes()}
-              {renderSellerRoutes()}
-              {renderAdminRoutes()}
-            </Route>
+          {/* PROTECTED AUTHENTICATED DASHBOARDS */}
+          <Route element={<AppGuard requireAuth={true} />}>
+            {renderBuyerRoutes()}
+            {renderSellerRoutes()}
+            {renderAdminRoutes()}
+          </Route>
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </AnimatePresence>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </Layout>
   );
 };

@@ -1,12 +1,19 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { Suspense, useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Search, X, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 import { useDebounce } from "../../hooks/useDebounce";
-import { SearchDropdownContent } from "./SearchDropdownContent";
 import { useSearchOverlayState } from "./useSearchOverlayState";
+import { lazyWithRetry } from "../../utils/lazyWithRetry";
+import type { SearchDropdownContentProps } from "./SearchDropdownContent";
+
+const SearchDropdownContent = lazyWithRetry<SearchDropdownContentProps>(
+  () => import("./SearchDropdownContent"),
+  "SearchDropdownContent",
+  { fallbackToNull: true }
+);
 
 const ROTATING_HINTS = [
   { key: "search.hint_1", fallback: "Robe de soirée luxe & Caftan" },
@@ -51,7 +58,7 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
     fallbackProducts,
     saveSearchTerm,
     clearRecentSearches,
-  } = useSearchOverlayState(debouncedQuery);
+  } = useSearchOverlayState(debouncedQuery, isOverlayActive);
 
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -219,39 +226,41 @@ export const AdvancedSearchbar: React.FC<AdvancedSearchbarProps> = ({
                 </button>
               </div>
 
-              <SearchDropdownContent
-                query={localQuery}
-                localQuery={localQuery}
-                loading={isSearching}
-                isSearching={isSearching}
-                filteredStores={matchedStores}
-                suggestions={suggestions}
-                results={results}
-                filteredResults={results}
-                recentSearches={recentSearches}
-                trendingProducts={fallbackProducts}
-                fallbackProducts={fallbackProducts}
-                onSelectTerm={(term) => {
-                  setLocalQuery(term);
-                  setSearchQuery(term);
-                  setShowDropdown(false);
-                  setIsFocused(false);
-                  navigate("/shop");
-                }}
-                onClearRecent={clearRecentSearches}
-                onSelectStore={(storeId) => {
-                  navigate(`/store/${storeId}`);
-                  setShowDropdown(false);
-                  setIsFocused(false);
-                }}
-                onSelectProduct={(productId, name) => {
-                  saveSearchTerm(name);
-                  setShowDropdown(false);
-                  setIsFocused(false);
-                  navigate(`/product/${productId}`);
-                }}
-                onSubmitSearch={handleSearchSubmit}
-              />
+              <Suspense fallback={null}>
+                <SearchDropdownContent
+                  query={localQuery}
+                  localQuery={localQuery}
+                  loading={isSearching}
+                  isSearching={isSearching}
+                  filteredStores={matchedStores}
+                  suggestions={suggestions}
+                  results={results}
+                  filteredResults={results}
+                  recentSearches={recentSearches}
+                  trendingProducts={fallbackProducts}
+                  fallbackProducts={fallbackProducts}
+                  onSelectTerm={(term) => {
+                    setLocalQuery(term);
+                    setSearchQuery(term);
+                    setShowDropdown(false);
+                    setIsFocused(false);
+                    navigate("/shop");
+                  }}
+                  onClearRecent={clearRecentSearches}
+                  onSelectStore={(storeId) => {
+                    navigate(`/store/${storeId}`);
+                    setShowDropdown(false);
+                    setIsFocused(false);
+                  }}
+                  onSelectProduct={(productId, name) => {
+                    saveSearchTerm(name);
+                    setShowDropdown(false);
+                    setIsFocused(false);
+                    navigate(`/product/${productId}`);
+                  }}
+                  onSubmitSearch={handleSearchSubmit}
+                />
+              </Suspense>
             </div>
           </div>
         )}

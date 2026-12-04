@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { OlmaLogo } from "./Navbar";
@@ -9,7 +9,13 @@ import { apiGet } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { FooterBottomBar } from "./Layout/FooterBottomBar";
 import { FooterNewsletterColumn } from "./Layout/FooterNewsletterColumn";
-import { MonthlyUpdatesModal } from "./Layout/MonthlyUpdatesModal";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
+
+const MonthlyUpdatesModal = lazyWithRetry(
+  () => import("./Layout/MonthlyUpdatesModal"),
+  "MonthlyUpdatesModal",
+  { fallbackToNull: true }
+);
 
 const SOCIAL_LINKS = [
   { href: "https://facebook.com/olmart.dz", label: "Facebook Olmart", icon: "facebook" as const, size: 16 },
@@ -32,19 +38,22 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
 
   useEffect(() => {
     let cancelled = false;
-    apiGet<{ supportEmail?: string }>("/api/v1/public/settings")
-      .then((data) => {
-        if (!cancelled && data?.supportEmail) setSupportEmail(data.supportEmail);
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          safeLogger.warn("Notice: could not load dynamic support email, using standard fallback", {
-            err: error instanceof Error ? error.message : String(error),
-          });
-        }
-      });
+    const timer = window.setTimeout(() => {
+      apiGet<{ supportEmail?: string }>("/api/v1/public/settings")
+        .then((data) => {
+          if (!cancelled && data?.supportEmail) setSupportEmail(data.supportEmail);
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            safeLogger.warn("Notice: could not load dynamic support email, using standard fallback", {
+              err: error instanceof Error ? error.message : String(error),
+            });
+          }
+        });
+    }, 900);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -248,7 +257,11 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
         <FooterBottomBar supportEmail={supportEmail} />
       </footer>
 
-      <MonthlyUpdatesModal isOpen={isUpdatesOpen} onClose={() => setIsUpdatesOpen(false)} />
+      {isUpdatesOpen && (
+        <Suspense fallback={null}>
+          <MonthlyUpdatesModal isOpen={isUpdatesOpen} onClose={() => setIsUpdatesOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

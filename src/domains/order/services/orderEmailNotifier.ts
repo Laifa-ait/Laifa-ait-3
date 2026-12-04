@@ -59,7 +59,7 @@ export interface OrderEmailSubOrder {
   parcelIndex?: number;
   parcelCount?: number;
   shippingTotal?: number;
-  items: Array<{ name?: string; quantity?: number; price?: number; [key: string]: unknown }>;
+  items: ReadonlyArray<{ name?: string; quantity?: number; price?: number }>;
   total: number;
 }
 

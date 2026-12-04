@@ -10,20 +10,12 @@ interface ReviewsProps {
     averageRating: number;
     totalRatingSum: number;
   };
-  userCanReview?: boolean;
-  submittingReview?: boolean;
-  newReviewText?: string;
-  setNewReviewText?: (text: string) => void;
-  newReviewStars?: number;
-  setNewReviewStars?: (stars: number) => void;
-  onSubmit?: (e: React.FormEvent) => void;
 }
 
 export const ProductReviews: React.FC<ReviewsProps> = ({ comments, stats }) => {
   const { t } = useTranslation();
   const [filterStar, setFilterStar] = React.useState<number | null>(null);
 
-  // Strictly compute real stats from database or real comments
   const aggregatedStats = useMemo(() => {
     if (stats && typeof stats.reviewCount === "number" && stats.reviewCount > 0) {
       return {
@@ -49,40 +41,41 @@ export const ProductReviews: React.FC<ReviewsProps> = ({ comments, stats }) => {
   const hasReviews = aggregatedStats.count > 0;
 
   return (
-    <div className="space-y-4 pt-1">
-      {/* Title Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg sm:text-xl font-bold text-zinc-950">
-          {t("product.reviews_title") && !t("product.reviews_title").startsWith("product.")
-            ? t("product.reviews_title")
-            : "Avis Clients"}
-          {hasReviews ? ` (${aggregatedStats.count})` : ""}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-[#141414] tracking-tight">
+          {t("product.reviews_title", { defaultValue: "Avis clients" })}
+          {hasReviews ? (
+            <span className="text-[#63605B] font-semibold ms-1.5 tabular-nums">
+              ({aggregatedStats.count})
+            </span>
+          ) : null}
         </h2>
       </div>
 
-      {/* Real Review Summary if reviews exist */}
       {hasReviews ? (
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-zinc-50 border border-zinc-100">
-          <div className="flex items-baseline gap-2">
-            <Star className="w-5 h-5 fill-amber-500 text-amber-500 shrink-0 self-center" />
-            <span className="text-2xl font-black text-zinc-950 tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F5] border border-[#E7E3DC]">
+          <div className="flex items-center gap-2">
+            <Star className="w-5 h-5 fill-[#C89B3C] text-[#C89B3C] shrink-0" />
+            <span className="text-2xl font-black text-[#141414] tabular-nums">
               {aggregatedStats.average.toFixed(1)}
             </span>
-            <span className="text-xs text-zinc-400 font-medium">
-              ({aggregatedStats.count} avis)
+            <span className="text-xs text-[#63605B] font-medium tabular-nums">
+              / 5 · {aggregatedStats.count}{" "}
+              {t("product.reviews_count", { defaultValue: "avis" })}
             </span>
           </div>
 
-          <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map((s) => (
+          <div className="flex gap-1.5">
+            {[5, 4, 3, 2, 1].map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setFilterStar(filterStar === s ? null : s)}
-                className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                className={`h-8 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer border tabular-nums ${
                   filterStar === s
-                    ? "bg-emerald-600 text-white border-emerald-600"
-                    : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300"
+                    ? "bg-[#141414] text-white border-[#141414]"
+                    : "bg-white text-[#63605B] border-[#E7E3DC] hover:border-[#141414]/40 hover:text-[#141414]"
                 }`}
               >
                 {s}★
@@ -91,21 +84,24 @@ export const ProductReviews: React.FC<ReviewsProps> = ({ comments, stats }) => {
           </div>
         </div>
       ) : (
-        /* Real Honest Empty State */
-        <div className="py-8 px-4 rounded-2xl bg-zinc-50/70 border border-zinc-100 text-center space-y-1.5">
-          <MessageSquare className="w-8 h-8 text-zinc-300 mx-auto mb-2" />
-          <p className="text-sm font-semibold text-zinc-700">
-            Aucun avis pour le moment
+        <div className="py-7 px-4 rounded-2xl bg-[#FAF8F5] border border-[#E7E3DC] text-center space-y-1.5">
+          <div className="w-10 h-10 rounded-xl bg-white border border-[#E7E3DC] flex items-center justify-center mx-auto mb-2.5">
+            <MessageSquare className="w-4.5 h-4.5 text-[#8C8881]" strokeWidth={1.75} />
+          </div>
+          <p className="text-sm font-bold text-[#141414]">
+            {t("product.no_reviews_title", { defaultValue: "Aucun avis pour le moment" })}
           </p>
-          <p className="text-xs text-zinc-400 max-w-sm mx-auto">
-            Soyez le premier à donner votre avis après l'achat de cet article !
+          <p className="text-xs text-[#63605B] max-w-sm mx-auto">
+            {t("product.no_reviews_desc", {
+              defaultValue:
+                "Soyez le premier à partager votre expérience après votre commande.",
+            })}
           </p>
         </div>
       )}
 
-      {/* Real Comments List */}
       {hasReviews && filteredComments.length > 0 && (
-        <div className="space-y-3 pt-2">
+        <div className="space-y-4 pt-1">
           {filteredComments.map((comment) => (
             <ProductReviewItem
               key={comment.id}
@@ -116,7 +112,9 @@ export const ProductReviews: React.FC<ReviewsProps> = ({ comments, stats }) => {
                     <Star
                       key={star}
                       className={`w-3.5 h-3.5 ${
-                        star <= Math.round(score) ? "fill-amber-500 text-amber-500" : "fill-zinc-200 text-zinc-200"
+                        star <= Math.round(score)
+                          ? "fill-[#C89B3C] text-[#C89B3C]"
+                          : "fill-[#E7E3DC] text-[#E7E3DC]"
                       }`}
                     />
                   ))}

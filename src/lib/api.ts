@@ -1,4 +1,4 @@
-import { auth } from "./firebase";
+import { auth } from "./firebaseAuth";
 import { getAppCheckTokenHeader } from "./appCheck";
 
 let cachedCsrfToken: string | null = null;

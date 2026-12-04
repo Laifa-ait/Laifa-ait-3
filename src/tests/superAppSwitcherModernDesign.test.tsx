@@ -57,9 +57,10 @@ describe('SuperAppSwitcherModal & BentoGrid Modern Design Tests', () => {
     });
 
     // Check titles
-    expect(container?.textContent).toContain('Olma Marketplace');
+    expect(container?.textContent).toContain('Olmart Marketplace');
     expect(container?.textContent).toContain('Olma Immo');
-    expect(container?.textContent).toContain('Olma Bricolage & Pro');
+    expect(container?.textContent).toContain('Olma Artisans');
+    expect(container?.textContent).toContain('Olma Auto');
     expect(container?.textContent).toContain('Boutiques Officielles');
 
     // Check badges
@@ -69,10 +70,10 @@ describe('SuperAppSwitcherModal & BentoGrid Modern Design Tests', () => {
     expect(container?.textContent).toContain('Certifié');
 
     // Check metrics
-    expect(container?.textContent).toContain('150K+ Produits');
-    expect(container?.textContent).toContain('2 800+ Biens');
-    expect(container?.textContent).toContain('950+ Artisans');
-    expect(container?.textContent).toContain('420+ Boutiques');
+    expect(container?.textContent).toContain('Catalogue National');
+    expect(container?.textContent).toContain('Location & Vente');
+    expect(container?.textContent).toContain('Artisans & Devis');
+    expect(container?.textContent).toContain('Annuaire Boutiques');
 
     // Check active indicator on Immo
     expect(container?.textContent).toContain('Actif');
@@ -80,7 +81,7 @@ describe('SuperAppSwitcherModal & BentoGrid Modern Design Tests', () => {
 
     // Check click trigger
     const marketplaceBtn = Array.from(container?.querySelectorAll('button') || []).find(
-      (btn) => btn.textContent?.includes('Olma Marketplace')
+      (btn) => btn.textContent?.includes('Olmart Marketplace')
     );
     expect(marketplaceBtn).toBeDefined();
 
@@ -107,7 +108,7 @@ describe('SuperAppSwitcherModal & BentoGrid Modern Design Tests', () => {
     expect(container?.textContent).toContain(
       'Basculez instantanément entre vos univers avec votre compte unique'
     );
-    expect(container?.textContent).toContain('Compte Unique & Session Unifiée');
+    expect(container?.textContent).toContain('Compte Unique · Session Unifiée');
     expect(container?.textContent).toContain("69 Wilayas d'Algérie");
 
     // Close button test

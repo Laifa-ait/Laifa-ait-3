@@ -25,6 +25,7 @@
     "typecheck:node": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit",
     "format": "prettier --write \"{src,scripts}/**/*.{js,jsx,ts,tsx,css,md}\" server.ts app.ts",
     "backup:firestore": "tsx scripts/backup-firestore.ts",
+    "migrate:product-images": "tsx scripts/migrate-product-base64-images.ts",
     "check:translations": "tsx scripts/check-seller-translations.ts",
     "seed:real-estate": "tsx scripts/seed-real-estate.ts",
     "validate:assets": "node scripts/validate-assets.mjs",

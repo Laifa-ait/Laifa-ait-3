@@ -195,27 +195,26 @@ describe("Phase 03 — Accueil & Parcours de Recherche Automobile (Olma Auto V2)
   });
 
   describe("Zone 2 : AutoHeroShowroom UI & Accessibilité", () => {
-    it("renders hero showroom with integrated search bar and Lime 400 action button", async () => {
+    it("renders hero showroom with integrated real-time search bar and 69 wilayas selector", async () => {
       const { renderToString } = await import("react-dom/server");
       const html = renderToString(React.createElement(AutoHeroShowroom));
       expect(html).toContain("69 Wilayas");
-      expect(html).toContain("Rechercher marque ou modèle");
-      expect(html).toContain("Explorer");
-      expect(html).toContain("bg-[#D9F66F]");
-      expect(html).toContain("text-[#0B1730]");
-      expect(html).toContain("Toutes les 69 Wilayas");
+      expect(html).toContain("Rechercher une marque, un modèle");
+      expect(html).toContain("Estimer la Cote Argus");
+      expect(html).toContain("bg-[#111317]");
+      expect(html).toContain("Filtres");
     });
   });
 
   describe("T01 & T04 & T05 : Rendu d'état vide, Paramètres URL & Cibles tactiles >= 44px", () => {
-    it("T01 : renders AutoHome native app feed with segmented sorting and brand selector", async () => {
+    it("T01 : renders AutoHome showroom feed with sorting selector and Safia charter", async () => {
       const { renderToString } = await import("react-dom/server");
       const { AutoHome } = await import("../pages/Auto/AutoHome");
       const html = renderToString(React.createElement(AutoHome));
-      expect(html).toContain("annonce");
-      expect(html).toContain("Récents");
-      expect(html).toContain("Km min");
-      expect(html).toContain("Contact direct vendeur");
+      expect(html).toContain("Véhicules disponibles");
+      expect(html).toContain("Plus récentes");
+      expect(html).toContain("Kilométrage croissant");
+      expect(html).toContain("Transparence administrative Safia");
     });
 
     it("T04 : formats URL search params deterministically", () => {
@@ -228,7 +227,7 @@ describe("Phase 03 — Accueil & Parcours de Recherche Automobile (Olma Auto V2)
       expect(params.toString()).toBe("brand=Volkswagen&model=Golf&wilayaId=16&maxPrice=4000000");
     });
 
-    it("T05 : verifies interactive elements have min-h-[44px] touch target class", async () => {
+    it("T05 : verifies interactive search controls maintain >= 44px touch targets (h-11 / min-h-[44px])", async () => {
       const { renderToString } = await import("react-dom/server");
       const heroHtml = renderToString(React.createElement(AutoHeroShowroom));
       expect(heroHtml).toContain("min-h-[44px]");

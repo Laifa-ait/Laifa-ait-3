@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { Menu, ShoppingBag, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -6,9 +6,15 @@ import { useCart } from "../context/CartContext";
 import { useShop } from "../context/ShopContext";
 import { useUI } from "../context/UIContext";
 import { AdvancedSearchbar as Searchbar } from "./Search/AdvancedSearchbar";
-import { SuperAppSwitcherModal } from "./common/SuperAppSwitcherModal";
 import { NavbarTopUtilityBar } from "./Layout/NavbarTopUtilityBar";
 import { NavbarDesktopActions } from "./Layout/NavbarDesktopActions";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
+
+const SuperAppSwitcherModal = lazyWithRetry(
+  () => import("./common/SuperAppSwitcherModal"),
+  "SuperAppSwitcherModal",
+  { fallbackToNull: true }
+);
 
 export interface OlmaLogoProps {
   className?: string;
@@ -193,10 +199,14 @@ export const Navbar: React.FC = () => {
         </div>
       </nav>
 
-      <SuperAppSwitcherModal
-        isOpen={isSwitcherOpen}
-        onClose={() => setIsSwitcherOpen(false)}
-      />
+      {isSwitcherOpen && (
+        <Suspense fallback={null}>
+          <SuperAppSwitcherModal
+            isOpen={isSwitcherOpen}
+            onClose={() => setIsSwitcherOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

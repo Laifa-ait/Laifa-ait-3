@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { auth } from "../lib/firebase";
+import { auth } from "../lib/firebaseAuth";
 import { onAuthStateChanged } from "firebase/auth";
 import { apiPost } from "../lib/api";
 import { UserAffinityAccumulator } from "../services/UserAffinityAccumulator";

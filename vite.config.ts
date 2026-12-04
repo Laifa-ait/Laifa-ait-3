@@ -35,15 +35,24 @@ export default defineConfig(({mode, command}) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              // 1. Core React Engine first so CJS/React runtime helpers stay in vendor-react
+              // Keep lazy error-monitoring SDK strictly isolated in its own async chunk
+              if (id.includes('@sentry')) {
+                return 'vendor-sentry';
+              }
+              if (id.includes('@tanstack/react-query') || id.includes('query-core')) {
+                return 'vendor-query';
+              }
+              // 1. Core React Engine + JSX runtime so CJS/React helpers stay in vendor-react
               if (
-                id.includes('/react/') ||
-                id.includes('/react-dom/') ||
-                id.includes('/react-router/') ||
-                id.includes('/react-router-dom/') ||
-                id.includes('/scheduler/') ||
-                id.includes('/react-is/') ||
-                id.includes('/use-sync-external-store/')
+                id.includes('node_modules/react/') ||
+                id.includes('node_modules/react-dom/') ||
+                id.includes('node_modules/react-router/') ||
+                id.includes('node_modules/react-router-dom/') ||
+                id.includes('node_modules/scheduler/') ||
+                id.includes('node_modules/react-is/') ||
+                id.includes('node_modules/use-sync-external-store/') ||
+                id.includes('react/jsx-runtime') ||
+                id.includes('react-jsx-runtime')
               ) {
                 return 'vendor-react';
               }
@@ -60,10 +69,7 @@ export default defineConfig(({mode, command}) => {
               if (id.includes('@firebase/app') || id.includes('firebase/app')) {
                 return 'vendor-firebase-app';
               }
-              // 3. State Management, Query, Icons, i18n & Error monitoring
-              if (id.includes('@tanstack/react-query') || id.includes('query-core')) {
-                return 'vendor-query';
-              }
+              // 3. State Management, Icons, i18n & Animation
               if (id.includes('zustand')) {
                 return 'vendor-zustand';
               }
@@ -72,12 +78,6 @@ export default defineConfig(({mode, command}) => {
               }
               if (id.includes('i18next') || id.includes('react-i18next')) {
                 return 'vendor-i18n';
-              }
-              if (id.includes('@sentry')) {
-                return 'vendor-sentry';
-              }
-              if (id.includes('/motion/') || id.includes('framer-motion')) {
-                return 'vendor-motion';
               }
             }
           }

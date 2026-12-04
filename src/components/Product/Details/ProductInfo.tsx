@@ -25,6 +25,7 @@ interface InfoProps {
   onSelectSize: (s: string) => void;
   isColorOutOfStock: (c: string) => boolean;
   isSizeOutOfStock: (s: string) => boolean;
+  isOutOfStock?: boolean;
   buyBoxNode?: React.ReactNode;
 }
 
@@ -38,6 +39,7 @@ export const ProductInfo: React.FC<InfoProps> = ({
   onSelectSize,
   isColorOutOfStock,
   isSizeOutOfStock,
+  isOutOfStock = false,
   buyBoxNode,
 }) => {
   const navigate = useNavigate();
@@ -84,7 +86,9 @@ export const ProductInfo: React.FC<InfoProps> = ({
         });
         if (!res.ok) throw new Error("Unfollow failed");
         setIsFollowing(false);
-        toast.success(t("product.details.unfollow_success") || "Désabonnement réussi.");
+        toast.success(
+          t("product.details.unfollow_success", { defaultValue: "Désabonnement réussi." })
+        );
       } else {
         await apiPost(`/api/v1/auth/following/${encodeURIComponent(shop.id)}`, {
           sellerId: shop.id,
@@ -93,11 +97,15 @@ export const ProductInfo: React.FC<InfoProps> = ({
           location: shop.wilaya || "Algérie",
         });
         setIsFollowing(true);
-        toast.success(t("product.details.follow_success") || "Boutique suivie !");
+        toast.success(
+          t("product.details.follow_success", { defaultValue: "Boutique suivie !" })
+        );
       }
     } catch (err) {
       console.error("Error toggling follow:", err);
-      toast.error(t("product.details.error_action") || "Erreur lors de l'action.");
+      toast.error(
+        t("product.details.error_action", { defaultValue: "Erreur lors de l'action." })
+      );
     } finally {
       setFollowLoading(false);
       setShowConfirm(false);
@@ -120,7 +128,9 @@ export const ProductInfo: React.FC<InfoProps> = ({
   const getTranslatedMaterials = useCallback((): string | null => {
     if (!product.materials || product.materials.length === 0) return null;
     return product.materials
-      .map((m) => (MATERIAL_TRANSLATIONS[m]?.[currentLang] ? MATERIAL_TRANSLATIONS[m][currentLang] : m))
+      .map((m) =>
+        MATERIAL_TRANSLATIONS[m]?.[currentLang] ? MATERIAL_TRANSLATIONS[m][currentLang] : m
+      )
       .join(", ");
   }, [product.materials, currentLang]);
 
@@ -147,16 +157,15 @@ export const ProductInfo: React.FC<InfoProps> = ({
   const detailedAttributes = useDetailedAttributes(product);
 
   return (
-    <div className="space-y-6" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="space-y-5" dir={isRTL ? "rtl" : "ltr"}>
       <ConfirmModal
         isOpen={showConfirm}
         onClose={() => setShowConfirm(false)}
         onConfirm={executeFollowToggle}
-        title={t("product.details.unfollow_confirm_title") || "Se désabonner"}
-        message={
-          t("product.details.unfollow_confirm_message") ||
-          "Voulez-vous vraiment ne plus suivre cette boutique ?"
-        }
+        title={t("product.details.unfollow_confirm_title", { defaultValue: "Se désabonner" })}
+        message={t("product.details.unfollow_confirm_message", {
+          defaultValue: "Voulez-vous vraiment ne plus suivre cette boutique ?",
+        })}
       />
 
       <ProductHeaderBento
@@ -166,6 +175,7 @@ export const ProductInfo: React.FC<InfoProps> = ({
         bilingualMode={bilingualMode}
         onToggleBilingualMode={() => setBilingualMode((prev) => !prev)}
         currentLang={currentLang}
+        isOutOfStock={isOutOfStock}
       />
 
       <ProductVariantsStuds
@@ -181,6 +191,14 @@ export const ProductInfo: React.FC<InfoProps> = ({
 
       {buyBoxNode}
 
+      <ProductSellerAlcove
+        shop={shop}
+        product={product}
+        isFollowing={isFollowing}
+        followLoading={followLoading}
+        onFollowToggle={handleFollowToggle}
+      />
+
       <ProductAccordionsBento
         product={product}
         shop={shop}
@@ -195,17 +213,12 @@ export const ProductInfo: React.FC<InfoProps> = ({
         detailedAttributes={detailedAttributes}
       />
 
-      <ProductSellerAlcove
-        shop={shop}
-        product={product}
-        isFollowing={isFollowing}
-        followLoading={followLoading}
-        onFollowToggle={handleFollowToggle}
-      />
-
       <ProductSizeGuideModal
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
+        productCategory={product.category}
+        productSubcategory={product.subcategory}
+        productGender={product.gender}
       />
     </div>
   );

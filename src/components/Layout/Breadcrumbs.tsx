@@ -33,14 +33,14 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
       <script type="application/ld+json">
         {JSON.stringify(jsonLd)}
       </script>
-      <ol className="flex items-center flex-wrap gap-1.5 text-xs sm:text-sm font-medium text-zinc-500">
+      <ol className="flex items-center flex-wrap gap-1.5 text-xs sm:text-sm font-medium text-[#63605B]">
         <li>
           <Link
             to="/"
-            className="flex items-center gap-1 hover:text-orange-600 transition-colors py-1 px-1.5 rounded-lg hover:bg-white/50"
+            className="flex items-center gap-1 hover:text-[#9F1239] transition-colors py-1 px-1.5 rounded-lg hover:bg-white/70"
           >
             <Home className="w-3.5 h-3.5" />
-            <span className="sr-only">{t("Accueil", "Accueil")}</span>
+            <span className="sr-only">{t("Accueil", { defaultValue: "Accueil" })}</span>
           </Link>
         </li>
 
@@ -48,19 +48,19 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
           const isLast = idx === items.length - 1;
           return (
             <React.Fragment key={idx}>
-              <li className="shrink-0 text-zinc-300">
+              <li className="shrink-0 text-[#C8C3BA]">
                 <ChevronRight className={`w-3.5 h-3.5 ${isRtl ? "rotate-180" : ""}`} />
               </li>
               <li className="flex items-center min-w-0">
                 {!isLast && item.link ? (
                   <Link
                     to={item.link}
-                    className="hover:text-orange-600 transition-colors py-1 px-1.5 rounded-lg hover:bg-white/50 truncate max-w-[120px] sm:max-w-[200px]"
+                    className="hover:text-[#9F1239] transition-colors py-1 px-1.5 rounded-lg hover:bg-white/70 truncate max-w-[120px] sm:max-w-[200px]"
                   >
                     {item.label}
                   </Link>
                 ) : (
-                  <span className="text-zinc-800 font-semibold truncate max-w-[150px] sm:max-w-[300px] px-1.5">
+                  <span className="text-[#141414] font-semibold truncate max-w-[150px] sm:max-w-[300px] px-1.5">
                     {item.label}
                   </span>
                 )}

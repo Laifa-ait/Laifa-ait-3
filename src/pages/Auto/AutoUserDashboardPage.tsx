@@ -9,10 +9,18 @@ import { autoClient } from "../../domains/auto/auto.client";
 import { VehicleSellerPrivateDto } from "../../domains/auto/auto.types";
 import { formatPriceMillions } from "../../domains/auto/auto.utils";
 
-export const AutoUserDashboardPage: React.FC = () => {
+export interface AutoUserDashboardPageProps {
+  defaultTab?: "listings" | "favorites" | "garage";
+}
+
+export const AutoUserDashboardPage: React.FC<AutoUserDashboardPageProps> = ({ defaultTab }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const initialTab = searchParams.get("tab") === "favorites" ? "favorites" : "listings";
+  const tabParamInit = searchParams.get("tab");
+  const initialTab: "listings" | "favorites" =
+    tabParamInit === "favorites" || (!tabParamInit && defaultTab === "favorites")
+      ? "favorites"
+      : "listings";
   const [activeTab, setActiveTab] = useState<"listings" | "favorites">(initialTab);
   const [sellerListings, setSellerListings] = useState<VehicleSellerPrivateDto[]>([]);
   const [loading, setLoading] = useState(true);

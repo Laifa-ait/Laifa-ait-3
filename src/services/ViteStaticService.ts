@@ -111,7 +111,7 @@ export async function setupViteAndStaticServing(app: Express): Promise<void> {
 
   app.use(express.static(path.join(process.cwd(), "public")));
   const assetsDir = path.join(distPath, "assets");
-  app.use("/assets", express.static(assetsDir, { maxAge: "1h" }));
+  app.use("/assets", express.static(assetsDir, { maxAge: "1y", immutable: true }));
 
   app.get("/assets/:filename", (req, res, next) => {
     try {

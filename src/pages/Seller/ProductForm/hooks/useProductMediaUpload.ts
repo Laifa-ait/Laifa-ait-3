@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthUser as User } from "../../../../domains/user/user.types";
-import { uploadFileWithProgress } from "../../../../services/storage.service";
+import { uploadFileStrictWithProgress } from "../../../../services/storage.service";
 import toast from "react-hot-toast";
 import { ProductFormData } from "../../../../types/seller";
 import { compressClientImage } from "../../../../utils/imageUtils";
@@ -105,23 +105,33 @@ export function useProductMediaUpload(
       if (type === "image") {
         uploadFile = await compressClientImage(file);
       }
-      const fileExt = file.name.split(".").pop() || "jpg";
-      const fileName = `${currentUser.uid}_${Date.now()}_${generateClientUUID().substring(0, 8)}.${type === "image" ? "webp" : fileExt}`;
+      const effectiveContentType =
+        (uploadFile instanceof File ? uploadFile.type : file.type) ||
+        (type === "image" ? "image/jpeg" : "video/mp4");
+      const imageExtByMime: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif",
+      };
+      const rawExt = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const safeExt = type === "image" ? imageExtByMime[effectiveContentType] || "jpg" : rawExt || "mp4";
+      const fileName = `${currentUser.uid}_${Date.now()}_${generateClientUUID().substring(0, 8)}.${safeExt}`;
       const storagePath = `products/${type}s/${fileName}`;
-      const downloadURL = await new Promise<string>((resolve, reject) => {
-        const cancel = uploadFileWithProgress(
-          storagePath,
-          uploadFile as Blob,
-          (progress) => {
+
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const downloadURL = await Promise.race<string>([
+        uploadFileStrictWithProgress(storagePath, uploadFile as Blob, {
+          contentType: effectiveContentType,
+          onProgress: (progress) => {
             setUploadProgress((prev) => ({ ...prev, [uploadKey]: Math.round(progress) }));
           },
-          (err) => reject(err),
-          (url) => resolve(url)
-        );
-        setTimeout(() => {
-          cancel();
-          reject(new Error("TIMEOUT_STORAGE"));
-        }, 60000);
+        }),
+        new Promise<never>((_, reject) => {
+          timeoutId = setTimeout(() => reject(new Error("TIMEOUT_STORAGE")), 60000);
+        }),
+      ]).finally(() => {
+        if (timeoutId) clearTimeout(timeoutId);
       });
 
       if (type === "image" && index !== undefined) {

@@ -4,6 +4,7 @@ import { safeLogger } from "../utils/logger";
 import { PRODUCT_STATUSES } from "../domains/product/product.status";
 import { TrendingSearchesService } from "./TrendingSearchesService";
 import { withFirestoreDeadline } from "../utils/firestoreTimeout";
+import { projectProductForCard } from "../domains/product/productCardProjection";
 import {
   ALGERIAN_SYNONYM_GROUPS,
   normalizeAlgerianSearchText,
@@ -155,7 +156,7 @@ export class ProductSearchService {
 
       const offset = (page - 1) * limitVal;
       return {
-        products: filtered.slice(offset, offset + limitVal),
+        products: filtered.slice(offset, offset + limitVal).map(projectProductForCard),
         stores: [], total: filtered.length, page, limit: limitVal,
         hasMore: offset + limitVal < filtered.length,
       };
@@ -256,7 +257,7 @@ export class ProductSearchService {
     const totalCount = finalProducts.length;
     const offset = (page - 1) * limitVal;
     return {
-      products: finalProducts.slice(offset, offset + limitVal),
+      products: finalProducts.slice(offset, offset + limitVal).map(projectProductForCard),
       stores: matchedStores.slice(0, 5),
       total: totalCount, page, limit: limitVal,
       hasMore: offset + limitVal < totalCount,

@@ -69,18 +69,18 @@ describe("Audit Olma Auto & Nouvelles Pages / Boutons", () => {
   describe("2. Page Estimation Argus (AutoEstimationPage)", () => {
     it("renders estimation page with car controls and direct CTAs", () => {
       const html = renderToString(React.createElement(AutoEstimationPage));
-      expect(html).toContain("Cote Argus Automobile en Algérie");
-      expect(html).toContain("Valeur marchande estimée");
-      expect(html).toContain("Caractéristiques techniques à évaluer");
-      expect(html).toContain("Étape 03 : Déposer");
+      expect(html).toContain("Simulateur Cote Argus Algérie");
+      expect(html).toContain("Valeur médiane estimée sur le marché");
+      expect(html).toContain("Caractéristiques du véhicule");
+      expect(html).toContain("Publier à ce prix");
     });
   });
 
   describe("3. Page Comparateur de Véhicules (AutoComparePage)", () => {
     it("renders vehicle comparator table with side-by-side specs", () => {
       const html = renderToString(React.createElement(AutoComparePage));
-      expect(html).toContain("Comparateur de Véhicules");
-      expect(html).toContain("Retour aux véhicules");
+      expect(html).toContain("Comparateur Technique");
+      expect(html).toContain("Explorer le showroom");
     });
   });
 
@@ -138,10 +138,10 @@ describe("Audit Olma Auto & Nouvelles Pages / Boutons", () => {
 
       expect(html).toContain("Toyota");
       expect(html).toContain("Hilux");
-      expect(html).toContain("Comparer ce véhicule");
+      expect(html).toContain("Ajouter au comparateur");
       expect(html).toContain("Ajouter aux favoris");
-      expect(html).toContain("Contact direct vendeur");
-      expect(html).toContain("Voir l&#x27;annonce");
+      expect(html).toContain("Carte grise Safia");
+      expect(html).toContain("/auto/vehicules/v-test-100");
     });
   });
 });

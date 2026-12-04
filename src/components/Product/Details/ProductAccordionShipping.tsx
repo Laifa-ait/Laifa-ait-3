@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "motion/react";
-import { Truck, ChevronDown, MapPin, Clock } from "lucide-react";
+import { Truck, ChevronDown, MapPin, Clock, RotateCcw } from "lucide-react";
 import { Product } from "../../../domains/product/product.types";
 import { Shop } from "../../../domains/seller/shop.types";
 import { formatPrice } from "../../../utils/format";
@@ -26,15 +26,17 @@ export const ProductAccordionShipping: React.FC<ProductAccordionShippingProps> =
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-zinc-900 hover:text-emerald-700 transition-colors cursor-pointer border-none bg-transparent"
+        className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-[#141414] hover:text-[#9F1239] transition-colors cursor-pointer border-none bg-transparent"
       >
         <span className="flex items-center gap-2.5">
-          <Truck className="w-4 h-4 text-emerald-600" />
-          <span>{t("Livraison & Retours")}</span>
+          <Truck className="w-4 h-4 text-[#9F1239]" />
+          <span>
+            {t("product.details.shipping_returns", { defaultValue: "Livraison & Retours" })}
+          </span>
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-zinc-700" : ""
+          className={`w-4 h-4 text-[#8C8881] transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-[#141414]" : ""
           }`}
         />
       </button>
@@ -47,40 +49,61 @@ export const ProductAccordionShipping: React.FC<ProductAccordionShippingProps> =
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="pb-4 pt-1 space-y-2.5 text-xs text-zinc-600 divide-y divide-zinc-100">
+            <div className="pb-4 pt-1 space-y-2.5 text-xs text-[#63605B] divide-y divide-[#F0EDE7]">
               <div className="pt-1">
-                <p className="font-bold text-zinc-900">
-                  {t("Livraison sur les 69 Wilayas d'Algérie")}
+                <p className="font-bold text-[#141414]">
+                  {t("product.details.delivery_69_title", {
+                    defaultValue: "Livraison 69 Wilayas",
+                  })}
                 </p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">
+                <p className="text-xs text-[#63605B] mt-0.5 tabular-nums">
                   {product.deliveryPrice !== undefined && product.deliveryPrice !== null
                     ? Number(product.deliveryPrice) === 0
-                      ? "Livraison gratuite offerte !"
-                      : `Frais de livraison estimés : ${formatPrice(Number(product.deliveryPrice))}`
-                    : t("Paiement sécurisé en espèces à la livraison (COD).")}
+                      ? t("product.details.free_shipping", {
+                          defaultValue: "Livraison gratuite offerte",
+                        })
+                      : `${t("product.details.estimated_shipping", {
+                          defaultValue: "Frais de livraison estimés",
+                        })} : ${formatPrice(Number(product.deliveryPrice))}`
+                    : t("product.details.cod_desc", {
+                        defaultValue:
+                          "Paiement sécurisé en espèces à la réception de votre colis.",
+                      })}
                 </p>
               </div>
 
               {(product.wilaya || shop?.wilaya) && (
-                <div className="flex gap-2 items-center pt-2 text-[11px]">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <div className="flex gap-2 items-center pt-2.5 text-xs">
+                  <MapPin className="w-3.5 h-3.5 text-[#9F1239] shrink-0" />
                   <span>
-                    {t("Expédié depuis")} : <span className="font-semibold text-zinc-800">{product.wilaya || shop?.wilaya}</span>
+                    {t("product.details.shipped_from", { defaultValue: "Expédié depuis" })} :{" "}
+                    <span className="font-semibold text-[#141414]">
+                      {product.wilaya || shop?.wilaya}
+                    </span>
                   </span>
                 </div>
               )}
 
               {(product.preparationTime || shop?.avgPreparationTime) && (
-                <div className="flex gap-2 items-center pt-2 text-[11px]">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <div className="flex gap-2 items-center pt-2.5 text-xs">
+                  <Clock className="w-3.5 h-3.5 text-[#141414] shrink-0" />
                   <span>
-                    {t("Préparation")} : <span className="font-semibold text-zinc-800">{product.preparationTime || shop?.avgPreparationTime || "24-48h"}</span>
+                    {t("product.details.preparation", { defaultValue: "Préparation" })} :{" "}
+                    <span className="font-semibold text-[#141414] tabular-nums">
+                      {product.preparationTime || shop?.avgPreparationTime || "24–48h"}
+                    </span>
                   </span>
                 </div>
               )}
 
-              <div className="pt-2 text-[11px] text-zinc-500">
-                {t("Retours acceptés sous 48h en cas de non-conformité ou produit défectueux.")}
+              <div className="flex gap-2 items-start pt-2.5 text-xs text-[#63605B]">
+                <RotateCcw className="w-3.5 h-3.5 text-[#141414] shrink-0 mt-0.5" />
+                <span>
+                  {t("product.details.return_policy", {
+                    defaultValue:
+                      "Retours acceptés sous 48h en cas de non-conformité ou défaut constaté.",
+                  })}
+                </span>
               </div>
             </div>
           </motion.div>

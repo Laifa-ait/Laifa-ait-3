@@ -108,7 +108,9 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
             <source media="(max-width: 640px)" srcSet={mobileImageUrl} />
           )}
           <img
-            loading="eager"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "low"}
+            decoding="async"
             src={imgError ? defaultHeroImg : desktopImageUrl || defaultHeroImg}
             alt={title || t("home.hero.banner_alt")}
             style={{ objectFit: imageFit, objectPosition: imagePosition }}

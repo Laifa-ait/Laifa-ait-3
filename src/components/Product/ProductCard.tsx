@@ -113,10 +113,11 @@ export const ProductCard = React.memo(
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             onError={(e) => {
               const target = e.currentTarget as HTMLImageElement;
-              if (target.dataset.fallbackApplied !== "1") {
+              const stage = target.dataset.fallbackApplied;
+              if (!stage) {
                 target.dataset.fallbackApplied = "1";
                 target.src = fallbackImg;
-              } else if (target.dataset.fallbackApplied !== "2") {
+              } else if (stage === "1") {
                 target.dataset.fallbackApplied = "2";
                 target.src = "/images/placeholders/product.svg";
               }

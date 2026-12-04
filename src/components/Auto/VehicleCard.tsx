@@ -18,13 +18,19 @@ import { BrandImageLogo } from "../../domains/auto/data/brandLogosMap";
 
 export interface VehicleCardProps {
   vehicle: VehicleCatalogItemDto;
+  isFavorite?: boolean;
+  onToggleFavorite?: (id: string) => void;
 }
 
-export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle }) => {
+export const VehicleCard: React.FC<VehicleCardProps> = ({
+  vehicle,
+  isFavorite: isFavoriteProp,
+  onToggleFavorite: onToggleFavoriteProp,
+}) => {
   const { isFavorite, toggleFavorite } = useVehicleFavorites();
   const { isCompared, toggleCompare } = useVehicleComparison();
 
-  const liked = isFavorite(vehicle.id);
+  const liked = typeof isFavoriteProp === "boolean" ? isFavoriteProp : isFavorite(vehicle.id);
   const compared = isCompared(vehicle.id);
 
   const fallbackImg = buildVehicleStudioSvgDataUri(
@@ -37,7 +43,11 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle }) => {
   const handleToggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleFavorite(vehicle.id);
+    if (onToggleFavoriteProp) {
+      onToggleFavoriteProp(vehicle.id);
+    } else {
+      toggleFavorite(vehicle.id);
+    }
   };
 
   const handleToggleCompare = (e: React.MouseEvent) => {

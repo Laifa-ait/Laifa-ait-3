@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Heart, Share2, Play } from "lucide-react";
+import { Heart, Share2, ChevronLeft, ChevronRight, Package, Maximize2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { getOptimizedImageUrl } from "../../../utils/imageUtils";
 import { ImageMagnifier } from "../ImageMagnifier";
+import { ProductGalleryThumbnails } from "./ProductGalleryThumbnails";
 
 interface GalleryProps {
   images: string[];
@@ -16,6 +18,7 @@ interface GalleryProps {
   isWishlisted?: boolean;
   onToggleWishlist?: () => void;
   onShare?: () => void;
+  discountPercent?: number | null;
 }
 
 export const ProductGallery: React.FC<GalleryProps> = ({
@@ -30,54 +33,77 @@ export const ProductGallery: React.FC<GalleryProps> = ({
   isWishlisted,
   onToggleWishlist,
   onShare,
+  discountPercent,
 }) => {
-  const handleDragEnd = (_event: unknown, info: { offset: { x: number; y: number } }) => {
-    const swipeThreshold = 50;
-    if (info.offset.x < -swipeThreshold) {
-      if (selectedIndex < images.length - 1) {
-        onSelectImage(selectedIndex + 1);
-        setShowVideo(false);
-      }
-    } else if (info.offset.x > swipeThreshold) {
-      if (selectedIndex > 0) {
-        onSelectImage(selectedIndex - 1);
-        setShowVideo(false);
-      }
+  const { t } = useTranslation();
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
+
+  const safeImages = images && images.length > 0 ? images : [];
+  const activeUrl = safeImages[selectedIndex] || "";
+  const isCurrentBroken = !activeUrl || Boolean(failedUrls[activeUrl]);
+  const noImageLabel = t("product.details.no_image", { defaultValue: "Visuel produit" });
+
+  useEffect(() => {
+    setFailedUrls({});
+  }, [images]);
+
+  const markBroken = (url: string) => {
+    if (!url) return;
+    setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  };
+
+  const goPrev = () => {
+    if (selectedIndex > 0) {
+      onSelectImage(selectedIndex - 1);
+      setShowVideo(false);
     }
   };
 
-  const safeImages = images && images.length > 0 ? images : ["/placeholder.png"];
+  const goNext = () => {
+    if (selectedIndex < safeImages.length - 1) {
+      onSelectImage(selectedIndex + 1);
+      setShowVideo(false);
+    }
+  };
+
+  const handleDragEnd = (_event: unknown, info: { offset: { x: number; y: number } }) => {
+    if (info.offset.x < -45) goNext();
+    else if (info.offset.x > 45) goPrev();
+  };
 
   return (
-    <div className="relative w-full">
-      {/* Zara-Style Mobile Hero Stage (Rounded card on mobile & desktop matching reference design) */}
+    <div className="w-full space-y-3">
       <div
         onContextMenu={(e) => e.preventDefault()}
-        className="relative w-full aspect-[3/4] sm:aspect-[4/5] bg-white rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-[0_12px_40px_rgba(5,150,105,0.08)] border border-emerald-100/90 select-none group"
+        className="relative w-full aspect-square sm:aspect-[4/5] bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E7E3DC] shadow-[0_8px_30px_rgba(20,20,20,0.04)] select-none group"
       >
-        {/* Floating Actions on Top Right (Wishlist, Share) */}
+        {discountPercent && discountPercent > 0 && !showVideo ? (
+          <div className="absolute top-3.5 start-3.5 z-20 px-2.5 py-1 rounded-lg bg-[#9F1239] text-white text-[11px] font-extrabold tracking-wide tabular-nums shadow-xs">
+            -{discountPercent}%
+          </div>
+        ) : null}
+
         {(onToggleWishlist || onShare) && (
-          <div className="absolute top-3.5 end-3.5 flex items-center gap-2 z-20 pointer-events-auto">
+          <div className="absolute top-3.5 end-3.5 flex items-center gap-2 z-20">
             {onToggleWishlist && (
               <button
                 type="button"
                 onClick={onToggleWishlist}
-                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full backdrop-blur-md border shadow-[0_4px_16px_rgba(15,23,42,0.08)] flex items-center justify-center transition-all active:scale-90 cursor-pointer ${
+                className={`w-10 h-10 rounded-full backdrop-blur-md border flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs ${
                   isWishlisted
-                    ? "bg-rose-50 border-rose-200 text-rose-600"
-                    : "bg-white/95 hover:bg-white border-slate-200 text-slate-700 hover:text-rose-600"
+                    ? "bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]"
+                    : "bg-white/95 hover:bg-white border-[#E7E3DC] text-[#141414] hover:text-[#9F1239]"
                 }`}
                 aria-label="Ajouter aux favoris"
               >
-                <Heart className={`w-4.5 h-4.5 ${isWishlisted ? "fill-rose-600" : ""}`} />
+                <Heart className={`w-4 h-4 ${isWishlisted ? "fill-[#9F1239]" : ""}`} />
               </button>
             )}
-
             {onShare && (
               <button
                 type="button"
                 onClick={onShare}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-700 hover:text-slate-950 shadow-[0_4px_16px_rgba(15,23,42,0.08)] flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+                className="w-10 h-10 rounded-full bg-white/95 hover:bg-white backdrop-blur-md border border-[#E7E3DC] text-[#141414] hover:text-[#9F1239] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
                 aria-label="Partager"
               >
                 <Share2 className="w-4 h-4" />
@@ -86,53 +112,8 @@ export const ProductGallery: React.FC<GalleryProps> = ({
           </div>
         )}
 
-        {/* Floating Vertical Thumbnail Dock on Left (Clean dock prevents shadow clipping) */}
-        {safeImages.length > 1 && (
-          <div className="absolute top-3.5 start-3.5 z-20 flex flex-col gap-2 p-1.5 rounded-2xl bg-white/85 backdrop-blur-md border border-white/70 shadow-[0_8px_25px_rgba(15,23,42,0.06)] max-h-[70%] overflow-y-auto scrollbar-none pointer-events-auto">
-            {safeImages.slice(0, 5).map((img, i) => {
-              const isSelected = selectedIndex === i && !showVideo;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    onSelectImage(i);
-                    setShowVideo(false);
-                  }}
-                  className={`w-11 h-13 sm:w-13 sm:h-15 rounded-xl overflow-hidden bg-white transition-all duration-200 cursor-pointer shrink-0 border ${
-                    isSelected
-                      ? "border-emerald-600 ring-2 ring-emerald-500/30 scale-102 shadow-xs"
-                      : "border-black/5 opacity-75 hover:opacity-100 hover:scale-102"
-                  }`}
-                >
-                  <img
-                    src={getOptimizedImageUrl(img, 150)}
-                    alt={`${productName} - thumbnail ${i + 1}`}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </button>
-              );
-            })}
-
-            {productVideoUrl && (
-              <button
-                type="button"
-                onClick={() => setShowVideo(true)}
-                className={`w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-white flex items-center justify-center cursor-pointer shrink-0 border ${
-                  showVideo ? "border-emerald-600 ring-2 ring-emerald-500/30" : "border-black/5 opacity-75 hover:opacity-100"
-                }`}
-                aria-label="Voir la vidéo"
-              >
-                <Play className="w-4 h-4 text-emerald-600 fill-emerald-600" />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Video Mode */}
         {showVideo && productVideoUrl ? (
-          <div className="absolute inset-0 z-20 bg-black flex items-center justify-center">
+          <div className="absolute inset-0 z-30 bg-[#141414] flex items-center justify-center">
             <video
               key={productVideoUrl}
               src={`/api/v1/proxy-video?url=${encodeURIComponent(productVideoUrl)}`}
@@ -142,64 +123,128 @@ export const ProductGallery: React.FC<GalleryProps> = ({
               muted
               loop
               preload="metadata"
-              className="w-full h-full object-contain bg-black"
+              className="w-full h-full object-contain bg-[#141414]"
             />
             <button
+              type="button"
               onClick={() => setShowVideo(false)}
-              className="absolute top-4 end-4 w-9 h-9 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center transition-colors z-30 cursor-pointer"
+              aria-label="Fermer la vidéo"
+              className="absolute top-3.5 end-3.5 w-9 h-9 bg-black/70 hover:bg-black text-white rounded-full flex items-center justify-center transition-colors z-40 cursor-pointer"
             >
               ✕
             </button>
           </div>
         ) : null}
 
-        {/* Desktop View with ImageMagnifier */}
-        <div className="hidden lg:flex w-full h-full bg-white items-center justify-center">
-          <ImageMagnifier
-            src={getOptimizedImageUrl(safeImages[selectedIndex], 1200)}
-            alt={productName}
-            className="w-full h-full cursor-zoom-in"
-            imageClassName="w-full h-full object-cover object-center select-none pointer-events-none"
-            onClick={onOpenLightbox}
-          />
-        </div>
+        {isCurrentBroken ? (
+          <div className="w-full h-full flex flex-col items-center justify-center bg-[#F4F1EC] px-6 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-white border border-[#E7E3DC] flex items-center justify-center mb-3 shadow-xs">
+              <Package className="w-7 h-7 text-[#63605B]" strokeWidth={1.5} />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#63605B]">
+              {noImageLabel}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="hidden lg:flex w-full h-full bg-white items-center justify-center p-2">
+              <ImageMagnifier
+                src={getOptimizedImageUrl(activeUrl, 1200)}
+                alt={productName}
+                fallbackLabel={noImageLabel}
+                className="w-full h-full rounded-2xl"
+                imageClassName="w-full h-full object-contain object-center select-none pointer-events-none"
+                onClick={onOpenLightbox}
+              />
+            </div>
 
-        {/* Mobile Swipe-enabled View (Fills the entire frame completely edge to edge) */}
-        <div className="lg:hidden w-full h-full relative overflow-hidden flex items-center justify-center bg-white">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={selectedIndex}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              src={getOptimizedImageUrl(safeImages[selectedIndex], 900)}
-              draggable="true"
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.8}
-              onDragEnd={handleDragEnd}
-              className="w-full h-full object-cover object-center select-none pointer-events-auto"
-              alt={productName}
-              onClick={onOpenLightbox}
-            />
-          </AnimatePresence>
-        </div>
+            <div className="lg:hidden w-full h-full relative overflow-hidden flex items-center justify-center bg-white p-2">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeUrl}
+                  initial={{ opacity: 0.25 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0.25 }}
+                  transition={{ duration: 0.18 }}
+                  src={getOptimizedImageUrl(activeUrl, 900)}
+                  draggable="true"
+                  drag={safeImages.length > 1 ? "x" : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.5}
+                  onDragEnd={handleDragEnd}
+                  onError={() => markBroken(activeUrl)}
+                  className="w-full h-full object-contain object-center select-none pointer-events-auto"
+                  alt={productName}
+                  onClick={onOpenLightbox}
+                />
+              </AnimatePresence>
+            </div>
+          </>
+        )}
 
-        {/* Pagination Dots */}
-        {safeImages.length > 1 && (
-          <div className="absolute bottom-4 sm:bottom-6 start-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 pointer-events-none">
-            {safeImages.map((_, idx) => (
-               <div
-                 key={idx}
-                 className={`h-1.5 rounded-full transition-all duration-300 ${
-                  selectedIndex === idx ? "bg-emerald-600 w-6 shadow-xs" : "bg-slate-300 w-1.5"
-                 }`}
-               />
-            ))}
+        {safeImages.length > 1 && !showVideo && (
+          <>
+            {selectedIndex > 0 && (
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Image précédente"
+                className="hidden sm:flex absolute start-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-[#E7E3DC] text-[#141414] items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            )}
+            {selectedIndex < safeImages.length - 1 && (
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Image suivante"
+                className="hidden sm:flex absolute end-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-[#E7E3DC] text-[#141414] items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </>
+        )}
+
+        {!showVideo && (safeImages.length > 1 || !isCurrentBroken) && (
+          <div className="absolute bottom-3 inset-x-3 flex items-center justify-between z-20 pointer-events-none">
+            {safeImages.length > 1 ? (
+              <span className="px-2.5 py-1 rounded-lg bg-[#141414]/75 backdrop-blur-sm text-white text-[11px] font-semibold tabular-nums">
+                {selectedIndex + 1} / {safeImages.length}
+              </span>
+            ) : (
+              <span />
+            )}
+
+            {!isCurrentBroken && (
+              <button
+                type="button"
+                onClick={onOpenLightbox}
+                aria-label="Agrandir l'image"
+                className="pointer-events-auto w-8 h-8 rounded-lg bg-white/90 hover:bg-white border border-[#E7E3DC] text-[#141414] flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         )}
       </div>
+
+      <ProductGalleryThumbnails
+        images={safeImages}
+        selectedIndex={selectedIndex}
+        productName={productName}
+        showVideo={showVideo}
+        productVideoUrl={productVideoUrl}
+        failedUrls={failedUrls}
+        onSelectImage={(i) => {
+          onSelectImage(i);
+          setShowVideo(false);
+        }}
+        onSelectVideo={() => setShowVideo(true)}
+        onMarkBroken={markBroken}
+      />
     </div>
   );
 };

@@ -20,12 +20,12 @@ export interface OlmaAutoSearchBarProps {
 }
 
 export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
-  query,
-  onQueryChange,
+  query = "",
+  onQueryChange = () => {},
   wilayaId,
-  onWilayaChange,
-  activeFilterCount,
-  onOpenFilters,
+  onWilayaChange = () => {},
+  activeFilterCount = 0,
+  onOpenFilters = () => {},
   onSelectBrandModel,
   vehicles = [],
   variant = "light",
@@ -44,7 +44,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const trimmed = query.trim();
+  const trimmed = (query ?? "").trim();
 
   const brandSuggestions = useMemo(() => {
     if (!trimmed) return [];
@@ -89,7 +89,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
             }}
             placeholder="Rechercher une marque, un modèle (Golf 8, Clio 5, Tucson)..."
             aria-label="Rechercher un véhicule en temps réel"
-            className="w-full h-11 pl-10 pr-9 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
+            className="w-full h-11 min-h-[44px] pl-10 pr-9 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
           />
           {query && (
             <button
@@ -117,7 +117,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
               value={wilayaId || ""}
               onChange={(e) => onWilayaChange(e.target.value ? Number(e.target.value) : undefined)}
               aria-label="Filtrer par Wilaya"
-              className="w-full h-11 pl-9 pr-7 rounded-xl bg-[#F6F7F9] border border-transparent hover:border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer appearance-none"
+              className="w-full h-11 min-h-[44px] pl-9 pr-7 rounded-xl bg-[#F6F7F9] border border-transparent hover:border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer appearance-none"
             >
               <option value="">69 Wilayas</option>
               {WILAYAS_69.map((w) => (
@@ -131,7 +131,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
           <button
             type="button"
             onClick={onOpenFilters}
-            className={`relative h-11 px-4 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer shrink-0 border ${
+            className={`relative h-11 min-h-[44px] px-4 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer shrink-0 border ${
               activeFilterCount > 0
                 ? "bg-[#111317] text-white border-[#111317]"
                 : "bg-[#F6F7F9] text-[#111317] border-transparent hover:border-[#E2E5EB]"

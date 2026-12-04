@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -119,11 +118,14 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
       onTouchEnd={handleTouchEnd}
       className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[470px] lg:min-h-[490px] relative rounded-3xl overflow-hidden group shadow-[0_24px_60px_-20px_rgba(20,20,20,0.28)] border border-[#E5E2DC] select-none touch-pan-y bg-[#141414]"
     >
-      <motion.div
-        animate={{ x: `${totalPercent}%` }}
-        transition={{ type: "spring", stiffness: 220, damping: 28, mass: 0.8 }}
-        className="absolute inset-0 h-full flex flex-row"
-        style={{ width: `${activeBanners.length * 100}%` }}
+      <div
+        className={`absolute inset-0 h-full flex flex-row will-change-transform ${
+          touchStartX !== null ? "transition-none" : "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        }`}
+        style={{
+          width: `${activeBanners.length * 100}%`,
+          transform: `translate3d(${totalPercent}%, 0, 0)`,
+        }}
       >
         {activeBanners.map((banner, index) => (
           <BentoHeroSlide
@@ -135,7 +137,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
             lang={lang}
           />
         ))}
-      </motion.div>
+      </div>
 
       {activeBanners.length > 1 && (
         <>

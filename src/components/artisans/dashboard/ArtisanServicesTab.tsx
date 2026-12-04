@@ -42,6 +42,7 @@ export const ArtisanServicesTab: React.FC<ArtisanServicesTabProps> = ({
     setSaving(true);
     try {
       const res = await addArtisanService({
+        artisanId: profile.id,
         title: title.trim(),
         description: description.trim(),
         priceStartingFrom: startingPrice ? Number(startingPrice) : undefined,

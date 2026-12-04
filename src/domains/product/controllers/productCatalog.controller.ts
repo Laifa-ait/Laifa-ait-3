@@ -7,6 +7,7 @@ import { safeLogger } from "../../../utils/logger";
 import { getCategoryQueryAliases } from "../../../utils/categoryCanonical";
 import { withFirestoreDeadline, isFirestoreQuotaError, isFirestoreAdminCircuitOpen } from "../../../utils/firestoreTimeout";
 import { projectPublicStoreProfile } from "./publicStoreProjection";
+import { projectProductForCard } from "../productCardProjection";
 
 const cache = new NodeCache({ stdTTL: 300, maxKeys: 1000, useClones: true });
 
@@ -17,13 +18,16 @@ export function clearProductCatalogCache(): void {
 export const productCatalogRouter = Router();
 
 productCatalogRouter.get("/api/v1/public/home-endless-grid", async (req, res) => {
-  res.setHeader("Cache-Control", "no-cache, must-revalidate");
   const queryLimit = Math.min(Math.max(req.query.limit ? parseInt(String(req.query.limit), 10) : 12, 1), 50);
   const queryOffset = req.query.offset ? Math.max(parseInt(String(req.query.offset), 10), 0) : 0;
   const lastDocId = req.query.lastDocId ? String(req.query.lastDocId).trim() : null;
 
   // Cache first page (offset 0, no lastDocId) for 300 seconds (5 minutes) regardless of limit (12 or 24)
   const isFirstPage = queryOffset === 0 && !lastDocId;
+  res.setHeader(
+    "Cache-Control",
+    isFirstPage ? "public, max-age=60, stale-while-revalidate=300" : "no-cache, must-revalidate"
+  );
   const cacheKey = `home_endless_grid_page_1_l${queryLimit}`;
   if (isFirstPage) {
     const cached = cache.get<{ products: Product[]; nextCursor: string | null }>(cacheKey);
@@ -100,7 +104,7 @@ productCatalogRouter.get("/api/v1/public/home-endless-grid", async (req, res) =>
       products = products.slice(queryOffset, queryOffset + queryLimit);
     }
 
-    const payload = { products, nextCursor };
+    const payload = { products: products.map(projectProductForCard), nextCursor };
     if (isFirstPage && products.length > 0) {
       cache.set(cacheKey, payload, 300);
     }

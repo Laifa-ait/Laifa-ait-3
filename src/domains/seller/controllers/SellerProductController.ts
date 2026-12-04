@@ -5,6 +5,7 @@ import { clearProductCatalogCache } from "../../product/controllers/productCatal
 import { clearProductStoreCache } from "../../product/controllers/productStore.controller";
 import { clearProductSearchCache } from "../../../services/ProductSearchService";
 import { parseCatalogPageLimit, querySellerProductsPaginated } from "../services/sellerCatalogQuery.service";
+import { validateProductMediaPayload } from "../../product/productMediaValidator";
 import { safeLogger } from "../../../utils/logger";
 
 const router = Router();
@@ -60,6 +61,11 @@ router.post("/api/v1/seller/products", authenticateToken, authorizeSeller, async
       if (!protectedFields.has(key)) {
         safeProductData[key] = value;
       }
+    }
+
+    const mediaCheck = validateProductMediaPayload(safeProductData);
+    if (!mediaCheck.isValid) {
+      return res.status(400).json({ error: mediaCheck.error || "Média produit invalide." });
     }
 
     const shopName = (pData?.shopName || uData?.shopName || uData?.storeName || uData?.displayName || "Boutique Olmart") as string;
@@ -201,6 +207,13 @@ router.put("/api/v1/seller/products/:id", authenticateToken, authorizeSeller, as
       if (!protectedUpdateFields.has(key)) {
         safeUpdate[key] = value;
       }
+    }
+
+    const updateMediaCheck = validateProductMediaPayload(safeUpdate, {
+      existingProduct: (existing || {}) as Record<string, unknown>,
+    });
+    if (!updateMediaCheck.isValid) {
+      return res.status(400).json({ error: updateMediaCheck.error || "Média produit invalide." });
     }
 
     if (isAdminUser) {

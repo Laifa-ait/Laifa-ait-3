@@ -22,8 +22,8 @@ import { formatPrice } from "../../utils/format";
 import { getOptimizedImageUrl } from "../../utils/imageUtils";
 import { safeLogger } from "../../utils/logger";
 
-export const GlobalSearchModal: React.FC = () => {
-  const [open, setOpen] = useState(false);
+export const GlobalSearchModal: React.FC<{ initialOpen?: boolean }> = ({ initialOpen = false }) => {
+  const [open, setOpen] = useState(initialOpen);
   const [search, setSearch] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [stores, setStores] = useState<SearchStoreResult[]>([]);

@@ -15,6 +15,9 @@ vi.mock("../middlewares/auth", () => {
     authorizeSeller: (req: Request, res: Response, next: NextFunction) => {
       next();
     },
+    require2FA: (_req: Request, _res: Response, next: NextFunction) => {
+      next();
+    },
   };
 });
 

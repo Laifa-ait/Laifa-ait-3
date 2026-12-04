@@ -2,6 +2,7 @@ import { admin, db } from "../config/firebase-admin";
 import { CouponService } from "../domains/marketing/coupon.service";
 import { safeLogger } from "../utils/logger";
 import { withFirestoreDeadline } from "../utils/firestoreTimeout";
+import { projectProductForCard } from "../domains/product/productCardProjection";
 
 interface FirestoreDocSnapshot {
   id: string;
@@ -154,7 +155,9 @@ export class CoreService {
           .filter((d) => d && (d.stock === undefined || d.stock > 0));
         productsLoaded = productsLoaded.sort((a, b) => (b.sellerTrustScore ?? 50) - (a.sellerTrustScore ?? 50));
         const topTier = productsLoaded.filter((p) => (p.sellerTrustScore ?? 100) >= 75).slice(0, 8);
-        const featuredProducts = topTier.length >= 4 ? topTier : productsLoaded.slice(0, 8);
+        const featuredProducts = (topTier.length >= 4 ? topTier : productsLoaded.slice(0, 8)).map(
+          projectProductForCard
+        );
         const sellers = sellersSnap.docs.map((doc: FirestoreDocSnapshot) => ({ id: doc.id, ...doc.data() }));
         safeLogger.info("/api/v1/public/home-data processed", { durationMs: Date.now() - startTime });
         const result = { categories, sections, banners, tags, featuredProducts, sellers };

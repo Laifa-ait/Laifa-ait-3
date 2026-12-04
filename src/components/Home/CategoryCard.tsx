@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { CategoryCardData, getCategoryTheme } from "./categoryThemes";
@@ -40,11 +39,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
   const CategoryIcon = theme.icon;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.35, delay: Math.min(index * 0.03, 0.24) }}
+    <article
       onClick={() => onSelect(card.key)}
       className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#141414] cursor-pointer select-none border border-[#E5E2DC] hover:border-[#9F1239]/60 shadow-[0_8px_24px_-12px_rgba(20,20,20,0.16)] hover:shadow-[0_20px_40px_-14px_rgba(20,20,20,0.28)] hover:-translate-y-0.5 transition-all duration-300 ${
         isGridMode
@@ -107,6 +102,6 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
           </span>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };

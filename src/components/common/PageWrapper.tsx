@@ -1,6 +1,5 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { motion } from "motion/react";
 
 export const PageWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
@@ -9,13 +8,8 @@ export const PageWrapper: React.FC<{ children: React.ReactNode }> = ({ children 
   if (isDashboard) return <>{children}</>;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-    >
+    <div className="animate-[fade-in_0.25s_cubic-bezier(0.16,1,0.3,1)_forwards]">
       {children}
-    </motion.div>
+    </div>
   );
 };

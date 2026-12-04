@@ -134,14 +134,12 @@ describe("Audit Page d'Accueil & Layout — Zéro Code Dur, Traductions Trilingu
             <MobileUserCard
               currentUser={null}
               userProfile={null}
-              onClose={() => {}}
               onNavigate={() => {}}
             />
-            <MobileMenuServices onClose={() => {}} onNavigate={() => {}} />
+            <MobileMenuServices onNavigate={() => {}} />
             <MobileCategoriesAccordion
               categories={SAMPLE_MOBILE_CATEGORIES}
               onNavigate={() => {}}
-              onClose={() => {}}
             />
           </div>
         </MemoryRouter>
@@ -192,14 +190,12 @@ describe("Audit Page d'Accueil & Layout — Zéro Code Dur, Traductions Trilingu
             <MobileUserCard
               currentUser={null}
               userProfile={null}
-              onClose={() => {}}
               onNavigate={() => {}}
             />
-            <MobileMenuServices onClose={() => {}} onNavigate={() => {}} />
+            <MobileMenuServices onNavigate={() => {}} />
             <MobileCategoriesAccordion
               categories={SAMPLE_MOBILE_CATEGORIES}
               onNavigate={() => {}}
-              onClose={() => {}}
             />
           </div>
         </MemoryRouter>

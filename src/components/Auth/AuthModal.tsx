@@ -4,8 +4,8 @@ import { X, Mail, Lock, User, Eye, EyeOff, Loader2, LogIn, UserPlus } from 'luci
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
-export const AuthModal: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const AuthModal: React.FC<{ initialOpen?: boolean }> = ({ initialOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

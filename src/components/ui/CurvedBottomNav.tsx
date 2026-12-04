@@ -1,5 +1,4 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback, useId } from "react";
-import { motion, AnimatePresence } from "motion/react";
 
 export interface CurvedNavItem<T = string> {
   id: T;
@@ -19,12 +18,7 @@ export interface CurvedBottomNavProps<T = string> {
   accentColor?: string;
 }
 
-const SPRING_TRANSITION = {
-  type: "spring" as const,
-  stiffness: 350,
-  damping: 26,
-  mass: 0.8,
-};
+const SPRING_CSS_TIMING = "transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1)";
 
 export function CurvedBottomNav<T = string>({
   items,
@@ -96,12 +90,17 @@ export function CurvedBottomNav<T = string>({
 
           <mask id={maskId}>
             <rect x="-100" y="0" width="3000" height="200" fill="white" />
-            <motion.g animate={{ x: activeCenterX }} transition={SPRING_TRANSITION}>
+            <g
+              style={{
+                transform: `translateX(${activeCenterX}px)`,
+                transition: SPRING_CSS_TIMING,
+              }}
+            >
               <path
                 d="M -46 -4 L -46 0 C -32 0, -22 32, 0 32 C 22 32, 32 0, 46 0 L 46 -4 Z"
                 fill="black"
               />
-            </motion.g>
+            </g>
           </mask>
         </defs>
 
@@ -126,7 +125,12 @@ export function CurvedBottomNav<T = string>({
           mask={`url(#${maskId})`}
         />
 
-        <motion.g animate={{ x: activeCenterX }} transition={SPRING_TRANSITION}>
+        <g
+          style={{
+            transform: `translateX(${activeCenterX}px)`,
+            transition: SPRING_CSS_TIMING,
+          }}
+        >
           <path
             d="M -46 0 C -32 0, -22 32, 0 32 C 22 32, 32 0, 46 0"
             fill="none"
@@ -134,35 +138,27 @@ export function CurvedBottomNav<T = string>({
             strokeWidth="1.2"
             strokeOpacity="0.9"
           />
-        </motion.g>
+        </g>
       </svg>
 
       {/* Active Floating Bubble (Ruby Crimson) */}
-      <motion.div
-        className="absolute -top-5 w-[54px] h-[54px] rounded-full flex items-center justify-center border-[3.5px] border-white pointer-events-none z-20 shadow-[0_8px_20px_rgba(159,18,57,0.34)]"
+      <div
+        className="absolute -top-5 w-[54px] h-[54px] rounded-full flex items-center justify-center border-[3.5px] border-white pointer-events-none z-20 shadow-[0_8px_20px_rgba(159,18,57,0.34)] will-change-transform"
         style={{
           background: `linear-gradient(135deg, #BE123C 0%, ${accentColor} 58%, #881337 100%)`,
+          transform: `translate3d(${activeCenterX - 27}px, 0, 0)`,
+          transition: SPRING_CSS_TIMING,
         }}
-        animate={{
-          x: activeCenterX - 27,
-        }}
-        transition={SPRING_TRANSITION}
       >
-        <AnimatePresence mode="wait">
-          {ActiveIcon && (
-            <motion.div
-              key={String(activeId)}
-              initial={{ scale: 0, rotate: -20, opacity: 0 }}
-              animate={{ scale: 1, rotate: 0, opacity: 1 }}
-              exit={{ scale: 0, rotate: 20, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 480, damping: 24 }}
-              className="text-white flex items-center justify-center drop-shadow-xs"
-            >
-              <ActiveIcon className="w-5 h-5 stroke-[2.4]" />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+        {ActiveIcon && (
+          <div
+            key={String(activeId)}
+            className="text-white flex items-center justify-center drop-shadow-xs animate-[fade-in_0.2s_ease-out_forwards]"
+          >
+            <ActiveIcon className="w-5 h-5 stroke-[2.4]" />
+          </div>
+        )}
+      </div>
 
       <div className="relative z-10 flex items-center justify-around h-[64px] w-full px-2">
         {items.map((item) => {
@@ -180,14 +176,10 @@ export function CurvedBottomNav<T = string>({
               aria-label={item.ariaLabel || item.label || String(item.id)}
               className="relative flex-1 h-full flex flex-col items-center justify-center bg-transparent border-none cursor-pointer focus:outline-none select-none transition-transform active:scale-90"
             >
-              <motion.div
-                animate={{
-                  opacity: isActive ? 0 : 0.9,
-                  scale: isActive ? 0.3 : 1,
-                  y: isActive ? -8 : 0,
-                }}
-                transition={SPRING_TRANSITION}
-                className="relative flex items-center justify-center text-[#57534E] hover:text-[#9F1239] transition-colors"
+              <div
+                className={`relative flex items-center justify-center text-[#57534E] hover:text-[#9F1239] transition-all duration-300 ${
+                  isActive ? "opacity-0 scale-50 -translate-y-2" : "opacity-90 scale-100 translate-y-0"
+                }`}
               >
                 <Icon className="w-5 h-5 stroke-[2]" />
 
@@ -196,7 +188,7 @@ export function CurvedBottomNav<T = string>({
                     {item.badge}
                   </span>
                 )}
-              </motion.div>
+              </div>
             </button>
           );
         })}

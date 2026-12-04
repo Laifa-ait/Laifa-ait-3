@@ -32,13 +32,42 @@ const InstallPrompt = lazyWithRetry(
 const App = () => {
   const { i18n } = useTranslation();
   const [deferredReady, setDeferredReady] = useState(false);
+  const [isGlobalSearchMounted, setIsGlobalSearchMounted] = useState(false);
 
   // Instant real-time Firestore synchronization for translations (deferred internally after first paint)
   useTranslationRealtimeSync();
 
+  // Mount GlobalSearchModal (59 KB) strictly on demand when user presses Ctrl/Cmd+K or fires open-global-search
   useEffect(() => {
-    const timer = setTimeout(() => setDeferredReady(true), 450);
-    return () => clearTimeout(timer);
+    if (isGlobalSearchMounted) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsGlobalSearchMounted(true);
+      }
+    };
+    const handleCustomOpen = () => setIsGlobalSearchMounted(true);
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("open-global-search", handleCustomOpen);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("open-global-search", handleCustomOpen);
+    };
+  }, [isGlobalSearchMounted]);
+
+  // Schedule low-priority overlays after idle/first paint so they never compete with LCP
+  useEffect(() => {
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof winWithIdle.requestIdleCallback === "function") {
+      const id = winWithIdle.requestIdleCallback(() => setDeferredReady(true), { timeout: 2200 });
+      return () => winWithIdle.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setDeferredReady(true), 1400);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -73,13 +102,15 @@ const App = () => {
         }}
       />
       <AppRouter />
-      {deferredReady && (
-        <Suspense fallback={null}>
-          <GlobalSearchModal />
-          <DataConsentBanner />
-          <InstallPrompt />
-        </Suspense>
-      )}
+      <Suspense fallback={null}>
+        {isGlobalSearchMounted && <GlobalSearchModal initialOpen />}
+        {deferredReady && (
+          <>
+            <DataConsentBanner />
+            <InstallPrompt />
+          </>
+        )}
+      </Suspense>
     </ErrorBoundary>
   );
 };

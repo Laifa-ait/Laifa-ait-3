@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { Bell, CheckCheck, Inbox } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -57,15 +56,10 @@ export const NotificationCenter: React.FC = () => {
         )}
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.15 }}
-            className="absolute end-0 mt-2 w-80 sm:w-96 bg-white border border-[#E5E2DC] rounded-2xl shadow-xl z-50 overflow-hidden flex flex-col"
-          >
+      {isOpen && (
+        <div
+          className="absolute end-0 mt-2 w-80 sm:w-96 bg-white border border-[#E5E2DC] rounded-2xl shadow-xl z-50 overflow-hidden flex flex-col animate-[fade-in_0.15s_ease-out_forwards]"
+        >
             <div className="px-4 py-3 border-b border-[#F1EFEA] flex items-center justify-between bg-[#F7F6F4]">
               <div className="flex items-center gap-2">
                 <h4 className="font-bold text-[#141414] text-xs uppercase tracking-wider">
@@ -159,9 +153,8 @@ export const NotificationCenter: React.FC = () => {
                   : t("Voir mon tableau de bord →")}
               </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 };

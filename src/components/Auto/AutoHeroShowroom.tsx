@@ -5,13 +5,22 @@ import { AUTO_STUDIO_IMAGES } from "../../domains/auto/autoAssets";
 import { OlmaAutoSearchBar, OlmaAutoSearchBarProps } from "./OlmaAutoSearchBar";
 
 export interface AutoHeroShowroomProps {
-  searchProps: Omit<OlmaAutoSearchBarProps, "variant">;
-  totalCount: number;
+  searchProps?: Omit<OlmaAutoSearchBarProps, "variant">;
+  totalCount?: number;
 }
 
+const DEFAULT_SEARCH_PROPS: Omit<OlmaAutoSearchBarProps, "variant"> = {
+  query: "",
+  onQueryChange: () => {},
+  onWilayaChange: () => {},
+  activeFilterCount: 0,
+  onOpenFilters: () => {},
+  vehicles: [],
+};
+
 export const AutoHeroShowroom: React.FC<AutoHeroShowroomProps> = ({
-  searchProps,
-  totalCount,
+  searchProps = DEFAULT_SEARCH_PROPS,
+  totalCount = 0,
 }) => {
   return (
     <section className="relative bg-[#111317] text-white overflow-hidden border-b border-white/10">

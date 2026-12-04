@@ -28,15 +28,15 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-zinc-900 hover:text-emerald-700 transition-colors cursor-pointer border-none bg-transparent"
+        className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-[#141414] hover:text-[#9F1239] transition-colors cursor-pointer border-none bg-transparent"
       >
         <span className="flex items-center gap-2.5">
-          <FileText className="w-4 h-4 text-emerald-600" />
-          <span>{t("Description")}</span>
+          <FileText className="w-4 h-4 text-[#9F1239]" />
+          <span>{t("product.details.description", { defaultValue: "Description" })}</span>
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-zinc-700" : ""
+          className={`w-4 h-4 text-[#8C8881] transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-[#141414]" : ""
           }`}
         />
       </button>
@@ -49,46 +49,49 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="pb-4 pt-1 space-y-3 text-zinc-600 text-xs sm:text-sm">
+            <div className="pb-4 pt-1 space-y-3 text-[#63605B] text-xs sm:text-sm">
               {bilingualMode ? (
                 <div className="space-y-3 text-start">
                   {(product.translations?.["ar"]?.description || product.description) && (
                     <div className="space-y-1 text-right" dir="rtl">
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-[#9F1239] bg-[#FFF1F2] px-2 py-0.5 rounded uppercase tracking-wider">
                         العربية
                       </span>
-                      <p className="text-zinc-800 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-medium mt-1">
+                      <p className="text-[#141414] text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-normal mt-1">
                         {product.translations?.["ar"]?.description || product.description}
                       </p>
                     </div>
                   )}
                   {(product.description || product.translations?.["fr"]?.description) && (
-                    <div className="space-y-1 text-left border-t border-zinc-100 pt-3" dir="ltr">
-                      <span className="text-[10px] font-bold text-zinc-600 bg-zinc-100 px-2 py-0.5 rounded uppercase tracking-wider">
+                    <div className="space-y-1 text-left border-t border-[#F0EDE7] pt-3" dir="ltr">
+                      <span className="text-[10px] font-bold text-[#63605B] bg-[#FAF8F5] px-2 py-0.5 rounded uppercase tracking-wider">
                         Français
                       </span>
-                      <p className="text-zinc-800 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-medium mt-1">
+                      <p className="text-[#141414] text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-normal mt-1">
                         {product.description || product.translations?.["fr"]?.description}
                       </p>
                     </div>
                   )}
                 </div>
               ) : (
-                <p className="text-zinc-700 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-medium">
+                <p className="text-[#4A4742] text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
                   {product.description}
                 </p>
               )}
+
               {isClothing && (
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                    {t("Coupe standard / Regular Fit")}
+                <div className="flex items-center justify-between pt-2.5 border-t border-[#F0EDE7]">
+                  <span className="text-[10px] font-bold text-[#8C8881] uppercase tracking-wider">
+                    {t("Coupe standard / Regular Fit", {
+                      defaultValue: "Coupe standard / Regular Fit",
+                    })}
                   </span>
                   <button
                     type="button"
                     onClick={onOpenSizeGuide}
-                    className="text-xs font-semibold text-emerald-700 hover:underline uppercase tracking-wider flex items-center gap-1 cursor-pointer border-none bg-transparent"
+                    className="text-xs font-semibold text-[#9F1239] hover:underline uppercase tracking-wider flex items-center gap-1 cursor-pointer border-none bg-transparent"
                   >
-                    {t("Guide des tailles")}
+                    {t("product.details.size_guide", { defaultValue: "Guide des tailles" })}
                   </button>
                 </div>
               )}
