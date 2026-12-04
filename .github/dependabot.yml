@@ -23,9 +23,25 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "04:00"
+    target-branch: "main"
     labels:
       - "ci"
       - "dependencies"
     commit-message:
       prefix: "ci"
+      include: "scope"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+    target-branch: "main"
+    labels:
+      - "docker"
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "build"
       include: "scope"

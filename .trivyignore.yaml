@@ -1,0 +1,3 @@
+# Trivy vulnerability exception registry (fail-closed by default: 0 active exceptions).
+# Governance & expiration policy: see docs/TRIVY_EXCEPTIONS_POLICY.md
+vulnerabilities: []
