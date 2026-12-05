@@ -26,9 +26,30 @@ export PREVIOUS_REVISION="$(gcloud run services describe "${PROD_SERVICE}" \
   --region="${PROD_REGION}" \
   --format='value(status.traffic[0].revisionName)')"
 echo "PREVIOUS_REVISION=${PREVIOUS_REVISION}"
+
+# 3. Vérifier si le trafic est déjà figé sur une révision précise (latestRevision != True)
+export TRAFFIC_ROWS="$(gcloud run services describe "${PROD_SERVICE}" \
+  --project="${PROD_PROJECT}" \
+  --region="${PROD_REGION}" \
+  --flatten="status.traffic" \
+  --format='csv[no-heading](status.traffic.latestRevision,status.traffic.percent,status.traffic.revisionName)')"
+echo "TRAFFIC_ROWS=${TRAFFIC_ROWS}"
+
+export TRAFFIC_USES_LATEST="$(gcloud run services describe "${PROD_SERVICE}" \
+  --project="${PROD_PROJECT}" \
+  --region="${PROD_REGION}" \
+  --format='value(status.traffic[0].latestRevision)')"
+export TRAFFIC_ENTRY_COUNT="$(printf '%s\n' "${TRAFFIC_ROWS}" | grep -c . || true)"
+
+if [[ "${TRAFFIC_ENTRY_COUNT}" -ne 1 || "${TRAFFIC_USES_LATEST}" != "True" ]]; then
+  echo "ALERTE: Le trafic Cloud Run est figé ou fractionné (latestRevision=${TRAFFIC_USES_LATEST:-<vide>}, entrées=${TRAFFIC_ENTRY_COUNT})." >&2
+  echo "Un déploiement créera une nouvelle révision qui ne recevra aucun trafic (0 %) même si Cloud Build est vert." >&2
+  echo "Décider explicitement du routage (voir section 4 : rétablissement via --to-latest) avant de poursuivre." >&2
+  exit 1
+fi
 ```
 
-Vérifier que `${PREVIOUS_REVISION}` est non vide avant de continuer.
+Vérifier que `${PREVIOUS_REVISION}` est non vide **et** que la vérification ci-dessus confirme un routage unique sur `latestRevision=True` (`100 %`) avant de continuer.
 
 ---
 
@@ -114,6 +135,55 @@ gcloud run services describe "${PROD_SERVICE}" \
 
 curl -sS "${PROD_URL}/api/v1/health/ready"
 ```
+
+### Piège Cloud Run après un rollback (`--to-revisions` fige le trafic)
+
+**ATTENTION :** `gcloud run services update-traffic --to-revisions="${PREVIOUS_REVISION}=100"` bascule le routage en mode `latestRevision: false` et **fige 100 % du trafic sur `${PREVIOUS_REVISION}`**.
+
+Conséquence critique : tous les déploiements suivants créeront bien de nouvelles révisions dans Cloud Run et afficheront un build **vert** dans Cloud Build, mais **aucune de ces nouvelles révisions ne recevra de trafic** (0 %) tant que le routage reste figé sur `${PREVIOUS_REVISION}`.
+
+### Règle de blocage du trigger prod après rollback
+
+**Le trigger Cloud Build de production (`7e88a7ea-0187-4d4f-b521-0f2bbaca0da6`) DOIT rester désactivé** (aucun déclenchement automatique sur push) tant que :
+1. le correctif n'a pas été déployé sur une nouvelle révision prête,
+2. le routage n'a pas été explicitement rétabli vers la dernière révision (`--to-latest`), **et**
+3. `/api/v1/health/ready` n'a pas été vérifié avec `"status":"ready"`, `"firebase":"ok"`, `"frontend":"ok"` **et** `"commit":"<FIX_COMMIT_SHA>"` égal au SHA exact attendu.
+
+### Procédure exacte pour rétablir le routage vers la dernière révision après un rollback
+
+Une fois le correctif fusionné sur `main` (`export FIX_COMMIT_SHA="$(git rev-parse origin/main)"`) et déployé manuellement (nouvelle révision prête) :
+
+```bash
+# 1. Confirmer que la nouvelle révision prête porte bien le bon commit et FIREBASE_DATABASE_ID
+gcloud run services describe "${PROD_SERVICE}" \
+  --project="${PROD_PROJECT}" \
+  --region="${PROD_REGION}" \
+  --format="yaml(status.latestReadyRevisionName,status.traffic,spec.template.spec.containers[0].env)"
+
+# 2. Rétablir le routage automatique à 100 % vers la dernière révision (latestRevision: true)
+gcloud run services update-traffic "${PROD_SERVICE}" \
+  --project="${PROD_PROJECT}" \
+  --region="${PROD_REGION}" \
+  --to-latest
+
+# 3. Vérifier que status.traffic indique bien latestRevision: true et percent: 100
+gcloud run services describe "${PROD_SERVICE}" \
+  --project="${PROD_PROJECT}" \
+  --region="${PROD_REGION}" \
+  --format="yaml(status.latestReadyRevisionName,status.traffic)"
+
+# 4. Vérifier que la prod sert effectivement le commit attendu (FIX_COMMIT_SHA)
+PROD_URL="$(gcloud run services describe "${PROD_SERVICE}" \
+  --project="${PROD_PROJECT}" \
+  --region="${PROD_REGION}" \
+  --format='value(status.url)')"
+READY_JSON="$(curl -fsS "${PROD_URL}/api/v1/health/ready")"
+echo "${READY_JSON}"
+echo "${READY_JSON}" | jq -e --arg sha "${FIX_COMMIT_SHA}" \
+  '.status == "ready" and .firebase == "ok" and .frontend == "ok" and .commit == $sha'
+```
+
+Ne réactiver le trigger prod automatique qu'après confirmation que `status.traffic` affiche `latestRevision: true` (`percent: 100`) **et** que `/api/v1/health/ready` renvoie exactement `"commit": "${FIX_COMMIT_SHA}"`.
 
 ---
 
