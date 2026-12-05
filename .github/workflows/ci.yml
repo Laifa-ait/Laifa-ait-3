@@ -129,7 +129,7 @@ jobs:
     name: "Docker Build & Runtime Smoke Verification"
     needs: [lint-typecheck-test-build]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
 
@@ -140,19 +140,65 @@ jobs:
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
-      - name: Build Docker Image (Verify Dockerfile Build Integrity)
+      - name: Resolve Production Docker Build-Args (Single Source of Truth)
+        id: prod-args
+        run: node scripts/resolve-docker-build-args.mjs --env=production --format=github-output
+
+      - name: Build Production Docker Image (Exact Cloud Build Args)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           push: false
           load: true
-          tags: olmart-web:test-build
+          tags: olmart-web:test-prod
+          build-args: ${{ steps.prod-args.outputs.build_args }}
+
+      - name: Verify Production Client Bundle & Container ENV Match config/firestore-databases.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp_dist="$(mktemp -d)"
+          cid="$(docker create olmart-web:test-prod)"
+          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; rm -rf "${tmp_dist}"' EXIT
+          docker cp "${cid}:/app/dist" "${tmp_dist}/dist"
+          node scripts/verify-client-bundle-config.mjs --env=production --dist-dir="${tmp_dist}/dist"
+          img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' olmart-web:test-prod)"
+          grep -qxF "FIREBASE_PROJECT_ID=${{ steps.prod-args.outputs.project_id }}" <<< "${img_env}"
+          grep -qxF "FIREBASE_DATABASE_ID=${{ steps.prod-args.outputs.database_id }}" <<< "${img_env}"
+          echo "PASS: Production container ENV matches project=${{ steps.prod-args.outputs.project_id }}, database=${{ steps.prod-args.outputs.database_id }}."
+
+      - name: Resolve Staging Docker Build-Args (Single Source of Truth)
+        id: staging-args
+        run: node scripts/resolve-docker-build-args.mjs --env=staging --format=github-output
+
+      - name: Build Staging Docker Image (Exact Cloud Build Args)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: olmart-web:test-staging
+          build-args: ${{ steps.staging-args.outputs.build_args }}
+
+      - name: Verify Staging Client Bundle & Container ENV Match config/firestore-databases.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp_dist="$(mktemp -d)"
+          cid="$(docker create olmart-web:test-staging)"
+          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; rm -rf "${tmp_dist}"' EXIT
+          docker cp "${cid}:/app/dist" "${tmp_dist}/dist"
+          node scripts/verify-client-bundle-config.mjs --env=staging --dist-dir="${tmp_dist}/dist"
+          img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' olmart-web:test-staging)"
+          grep -qxF "FIREBASE_PROJECT_ID=${{ steps.staging-args.outputs.project_id }}" <<< "${img_env}"
+          grep -qxF "FIREBASE_DATABASE_ID=${{ steps.staging-args.outputs.database_id }}" <<< "${img_env}"
+          echo "PASS: Staging container ENV matches project=${{ steps.staging-args.outputs.project_id }}, database=${{ steps.staging-args.outputs.database_id }}."
 
       - name: Verify npm Toolchain Stripped from Production Runtime Image
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm --entrypoint sh olmart-web:test-build -c \
+          docker run --rm --entrypoint sh olmart-web:test-prod -c \
             '! command -v npm && ! command -v npx && ! command -v corepack && node -v'
 
       - name: Proof 1 — Fail-Closed Startup When FIREBASE_DATABASE_ID Is Empty in Production
@@ -168,7 +214,7 @@ jobs:
             -e FIREBASE_DATABASE_ID="" \
             -e VITE_FIREBASE_DATABASE_ID="" \
             -e CSRF_SECRET="${EPHEMERAL_CSRF_SECRET}" \
-            olmart-web:test-build 2>&1)"
+            olmart-web:test-prod 2>&1)"
           exit_code=$?
           set -e
           echo "${fail_logs}"
@@ -196,11 +242,9 @@ jobs:
             -p 18080:8080 \
             -e NODE_ENV=production \
             -e PORT=8080 \
-            -e FIREBASE_PROJECT_ID=demo-olmart-test \
-            -e FIREBASE_DATABASE_ID="(default)" \
             -e FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 \
             -e CSRF_SECRET="${EPHEMERAL_CSRF_SECRET}" \
-            olmart-web:test-build
+            olmart-web:test-prod
 
           for attempt in $(seq 1 15); do
             running="$(docker inspect -f '{{.State.Running}}' "${CONTAINER_NAME}" 2>/dev/null || echo false)"
