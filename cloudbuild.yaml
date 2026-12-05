@@ -5,10 +5,18 @@ steps:
     args:
       - '-c'
       - >-
-        node -e "const cfg = require('./config/firestore-databases.json').production;
-        const fs = require('fs');
+        node -e "const fs = require('fs');
+        const cfg = require('./config/firestore-databases.json').production;
+        if (!cfg || !String(cfg.projectId || '').trim() || !String(cfg.databaseId || '').trim()) {
+          console.error('ERROR: Missing production projectId or databaseId in config/firestore-databases.json');
+          process.exit(1);
+        }
+        const projectId = String(cfg.projectId).trim();
+        const databaseId = String(cfg.databaseId).trim();
         fs.writeFileSync('/workspace/.firestore-prod.env',
-        'PROD_FIREBASE_PROJECT_ID=' + cfg.projectId + '\nPROD_FIREBASE_DATABASE_ID=' + cfg.databaseId + '\n');"
+          'PROD_FIREBASE_PROJECT_ID=' + JSON.stringify(projectId) + '\n' +
+          'PROD_FIREBASE_DATABASE_ID=' + JSON.stringify(databaseId) + '\n');
+        console.log('Resolved production Firestore config: projectId=' + projectId + ' databaseId=' + databaseId);"
   - name: gcr.io/cloud-builders/docker
     args:
       - '-c'
@@ -26,19 +34,24 @@ steps:
       - |
         set -euo pipefail
         source /workspace/.firestore-prod.env
+        if [[ -z "$${PROD_FIREBASE_PROJECT_ID:-}" || -z "$${PROD_FIREBASE_DATABASE_ID:-}" ]]; then
+          echo "ERROR: PROD_FIREBASE_PROJECT_ID or PROD_FIREBASE_DATABASE_ID is empty after sourcing /workspace/.firestore-prod.env" >&2
+          exit 1
+        fi
+        echo "Building production image with project=$${PROD_FIREBASE_PROJECT_ID}, database=$${PROD_FIREBASE_DATABASE_ID}"
         docker build \
           --cache-from "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:latest" \
           --build-arg="APP_ENV=production" \
-          --build-arg="VITE_FIREBASE_PROJECT_ID=${PROD_FIREBASE_PROJECT_ID}" \
-          --build-arg="VITE_FIREBASE_AUTH_DOMAIN=${PROD_FIREBASE_PROJECT_ID}.firebaseapp.com" \
+          --build-arg="VITE_FIREBASE_PROJECT_ID=$${PROD_FIREBASE_PROJECT_ID}" \
+          --build-arg="VITE_FIREBASE_AUTH_DOMAIN=$${PROD_FIREBASE_PROJECT_ID}.firebaseapp.com" \
           --build-arg="VITE_FIREBASE_API_KEY=AIzaSyCsGYo1B0vavSQbKdFvu0-7jfzILFHvejA" \
           --build-arg="VITE_FIREBASE_APP_ID=1:76420360525:web:d6781ea77ef0c2257aef04" \
-          --build-arg="VITE_FIREBASE_STORAGE_BUCKET=${PROD_FIREBASE_PROJECT_ID}.firebasestorage.app" \
+          --build-arg="VITE_FIREBASE_STORAGE_BUCKET=$${PROD_FIREBASE_PROJECT_ID}.firebasestorage.app" \
           --build-arg="VITE_FIREBASE_MESSAGING_SENDER_ID=76420360525" \
           --build-arg="VITE_FIREBASE_MEASUREMENT_ID=G-XQW5YY2C36" \
-          --build-arg="VITE_FIREBASE_DATABASE_ID=${PROD_FIREBASE_DATABASE_ID}" \
-          --build-arg="FIREBASE_PROJECT_ID=${PROD_FIREBASE_PROJECT_ID}" \
-          --build-arg="FIREBASE_DATABASE_ID=${PROD_FIREBASE_DATABASE_ID}" \
+          --build-arg="VITE_FIREBASE_DATABASE_ID=$${PROD_FIREBASE_DATABASE_ID}" \
+          --build-arg="FIREBASE_PROJECT_ID=$${PROD_FIREBASE_PROJECT_ID}" \
+          --build-arg="FIREBASE_DATABASE_ID=$${PROD_FIREBASE_DATABASE_ID}" \
           -t "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA" \
           -t "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:latest" \
           -f Dockerfile \
@@ -57,10 +70,15 @@ steps:
       - |
         set -euo pipefail
         source /workspace/.firestore-prod.env
+        if [[ -z "$${PROD_FIREBASE_PROJECT_ID:-}" || -z "$${PROD_FIREBASE_DATABASE_ID:-}" ]]; then
+          echo "ERROR: PROD_FIREBASE_PROJECT_ID or PROD_FIREBASE_DATABASE_ID is empty before Deploy" >&2
+          exit 1
+        fi
+        echo "Deploying production Cloud Run service $_SERVICE_NAME with FIREBASE_DATABASE_ID=$${PROD_FIREBASE_DATABASE_ID}"
         gcloud run services update "$_SERVICE_NAME" \
           --image="$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA" \
           --update-secrets=CSRF_SECRET=CSRF_SECRET:latest \
-          --update-env-vars="DEPLOYED_COMMIT_SHA=$COMMIT_SHA,FIREBASE_DATABASE_ID=${PROD_FIREBASE_DATABASE_ID}" \
+          --update-env-vars="DEPLOYED_COMMIT_SHA=$COMMIT_SHA,FIREBASE_DATABASE_ID=$${PROD_FIREBASE_DATABASE_ID}" \
           --update-labels="managed-by=gcp-cloud-build-deploy-cloud-run,gcb-trigger-id=$_TRIGGER_ID,gcb-trigger-region=$LOCATION,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID" \
           --region="$_DEPLOY_REGION" \
           --quiet
