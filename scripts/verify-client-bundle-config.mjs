@@ -39,7 +39,7 @@ function escapeRegex(str) {
 }
 
 function hasCompiledEnvPair(jsContent, key, value) {
-  const re = new RegExp(`["']?${escapeRegex(key)}["']?\\s*:\\s*["']${escapeRegex(value)}["']`);
+  const re = new RegExp(`["'\`]?${escapeRegex(key)}["'\`]?\\s*:\\s*["'\`]${escapeRegex(value)}["'\`]`);
   return re.test(jsContent);
 }
 
