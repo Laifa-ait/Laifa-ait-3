@@ -90,11 +90,11 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
-  docker-build-verification:
-    name: "Docker Build, Trivy Security Scan & SBOM"
+  docker-runtime-smoke:
+    name: "Docker Build & Runtime Smoke Verification"
     needs: [lint-typecheck-test-build]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: read
 
@@ -113,6 +113,117 @@ jobs:
           load: true
           tags: olmart-web:test-build
 
+      - name: Verify npm Toolchain Stripped from Production Runtime Image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint sh olmart-web:test-build -c \
+            '! command -v npm && ! command -v npx && ! command -v corepack && node -v'
+
+      - name: Proof 1 — Fail-Closed Startup When FIREBASE_DATABASE_ID Is Empty in Production
+        shell: bash
+        run: |
+          set -euo pipefail
+          EPHEMERAL_CSRF_SECRET="$(openssl rand -hex 32)"
+          set +e
+          fail_logs="$(timeout 20s docker run --rm \
+            -e NODE_ENV=production \
+            -e PORT=8080 \
+            -e FIREBASE_PROJECT_ID=demo-olmart-test \
+            -e FIREBASE_DATABASE_ID="" \
+            -e VITE_FIREBASE_DATABASE_ID="" \
+            -e CSRF_SECRET="${EPHEMERAL_CSRF_SECRET}" \
+            olmart-web:test-build 2>&1)"
+          exit_code=$?
+          set -e
+          echo "${fail_logs}"
+          echo "Fail-closed container exit code: ${exit_code}"
+          if [[ "${exit_code}" -eq 0 || "${exit_code}" -eq 124 ]]; then
+            echo "ERROR: Container did not fail closed with empty FIREBASE_DATABASE_ID (exit=${exit_code})." >&2
+            exit 1
+          fi
+          if ! grep -q "FIREBASE_DATABASE_ID must be explicitly configured in production" <<< "${fail_logs}"; then
+            echo "ERROR: Container exited (${exit_code}) without expected FIREBASE_DATABASE_ID fail-closed error." >&2
+            exit 1
+          fi
+          echo "PASS: Container refused to start in production when FIREBASE_DATABASE_ID is empty."
+
+      - name: Proof 2 — Healthy Container Boot & /api/v1/health/live Probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          EPHEMERAL_CSRF_SECRET="$(openssl rand -hex 32)"
+          CONTAINER_NAME="olmart-runtime-smoke-${GITHUB_RUN_ID:-local}"
+          live_body="$(mktemp)"
+          trap 'rm -f "${live_body}"; docker rm -f "${CONTAINER_NAME}" >/dev/null 2>&1 || true' EXIT
+
+          docker run -d --name "${CONTAINER_NAME}" \
+            -p 18080:8080 \
+            -e NODE_ENV=production \
+            -e PORT=8080 \
+            -e FIREBASE_PROJECT_ID=demo-olmart-test \
+            -e FIREBASE_DATABASE_ID="(default)" \
+            -e FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 \
+            -e CSRF_SECRET="${EPHEMERAL_CSRF_SECRET}" \
+            olmart-web:test-build
+
+          for attempt in $(seq 1 15); do
+            running="$(docker inspect -f '{{.State.Running}}' "${CONTAINER_NAME}" 2>/dev/null || echo false)"
+            if [[ "${running}" != "true" ]]; then
+              echo "ERROR: Container exited prematurely during startup:" >&2
+              docker logs "${CONTAINER_NAME}" >&2 || true
+              exit 1
+            fi
+            live_code="$(curl -sS -o "${live_body}" -w '%{http_code}' --max-time 5 http://127.0.0.1:18080/api/v1/health/live || true)"
+            echo "Attempt ${attempt}/15 — /api/v1/health/live HTTP ${live_code:-000}"
+            if [[ "${live_code}" == "200" ]] && jq -e '.status == "alive"' "${live_body}" >/dev/null; then
+              cat "${live_body}"
+              echo ""
+              echo "PASS: Production container booted cleanly without npm and passed /api/v1/health/live."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "ERROR: Container failed to pass /api/v1/health/live within 30s." >&2
+          docker logs "${CONTAINER_NAME}" >&2 || true
+          exit 1
+
+  docker-trivy-sbom:
+    name: "Security Scan (Trivy FS/Image & SBOM)"
+    needs: [lint-typecheck-test-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies (for .trivyignore.yaml expiry check)
+        run: npm ci
+
+      - name: Check .trivyignore.yaml Exception Expirations (Warn at 7d, Fail if Expired)
+        run: node scripts/check-trivyignore-expiry.mjs --warn-days=7
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build Docker Image for Security Scanning
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: olmart-web:security-scan
+
       - name: Trivy Filesystem Security Scan (HIGH/CRITICAL Blocking)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -128,7 +239,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'image'
-          image-ref: 'olmart-web:test-build'
+          image-ref: 'olmart-web:security-scan'
           format: 'table'
           exit-code: '1'
           severity: 'HIGH,CRITICAL'
@@ -137,7 +248,7 @@ jobs:
       - name: Generate CycloneDX SBOM for Built Container Image
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          image: 'olmart-web:test-build'
+          image: 'olmart-web:security-scan'
           format: 'cyclonedx-json'
           output-file: 'sbom-container.cdx.json'
           upload-artifact: false
@@ -248,7 +359,7 @@ jobs:
 
   cloud-run-health-check:
     name: "Post-Deployment Cloud Run Health & Live E2E Verification"
-    needs: [lint-typecheck-test-build, docker-build-verification, firestore-concurrency-emulator, e2e-tests]
+    needs: [lint-typecheck-test-build, docker-runtime-smoke, firestore-concurrency-emulator, e2e-tests]
     if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20

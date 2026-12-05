@@ -25,7 +25,9 @@ vulnerabilities:
     statement: "Faux positif / aucun correctif amont — impact limité au build, propriétaire @Laifa-ait"
 ```
 
-## 3. Gouvernance et revue
+## 3. Gouvernance, dérive dans le temps et revue
+- **Découplage CI :** Les scans Trivy et la génération SBOM tournent dans le job dédié non-bloquant pour la protection de branche `Security Scan (Trivy FS/Image & SBOM)` (`docker-trivy-sbom`), séparé du job obligatoire `Docker Build & Runtime Smoke Verification` (`docker-runtime-smoke`). Aucun job obligatoire ne dépend de `docker-trivy-sbom` via `needs:`.
+- **Détection de dérive planifiée :** Le workflow `.github/workflows/trivy-scheduled-scan.yml` exécute quotidiennement (06:00 UTC) les mêmes scans Trivy `fs` et `image` (`HIGH,CRITICAL`, `exit-code: 1`) ainsi que `scripts/check-trivyignore-expiry.mjs --warn-days=7 --fail-on-warn`, déclenchant une alerte GitHub 7 jours avant l'expiration de toute exception de `.trivyignore.yaml`.
 - Toute modification de `.trivyignore.yaml` passe obligatoirement par une Pull Request dédiée avec revue.
 - Aucun `continue-on-error: true`, aucun abaissement de seuil vers `CRITICAL` seul et aucun `--ignore-unfixed` global n'est autorisé.
-- Les SBOM CycloneDX générés (`sbom-cyclonedx`) sont conservés en artefact CI pendant 30 jours pour traçabilité et réponse à incident.
+- Les SBOM CycloneDX générés (`sbom-cyclonedx` / `sbom-cyclonedx-scheduled`) sont conservés en artefact CI pendant 30 jours pour traçabilité et réponse à incident.
