@@ -159,8 +159,8 @@ jobs:
           set -euo pipefail
           tmp_dist="$(mktemp -d)"
           cid="$(docker create olmart-web:test-prod)"
-          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; rm -rf "${tmp_dist}"' EXIT
-          docker cp "${cid}:/app/dist" "${tmp_dist}/dist"
+          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; chmod -R u+w "${tmp_dist}" 2>/dev/null || true; rm -rf "${tmp_dist}"' EXIT
+          docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
           node scripts/verify-client-bundle-config.mjs --env=production --dist-dir="${tmp_dist}/dist"
           img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' olmart-web:test-prod)"
           grep -qxF "FIREBASE_PROJECT_ID=${{ steps.prod-args.outputs.project_id }}" <<< "${img_env}"
@@ -186,8 +186,8 @@ jobs:
           set -euo pipefail
           tmp_dist="$(mktemp -d)"
           cid="$(docker create olmart-web:test-staging)"
-          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; rm -rf "${tmp_dist}"' EXIT
-          docker cp "${cid}:/app/dist" "${tmp_dist}/dist"
+          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; chmod -R u+w "${tmp_dist}" 2>/dev/null || true; rm -rf "${tmp_dist}"' EXIT
+          docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
           node scripts/verify-client-bundle-config.mjs --env=staging --dist-dir="${tmp_dist}/dist"
           img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' olmart-web:test-staging)"
           grep -qxF "FIREBASE_PROJECT_ID=${{ steps.staging-args.outputs.project_id }}" <<< "${img_env}"
