@@ -6,7 +6,7 @@
   1. Le graphe exact des parents et plages semver déclarées (`prod` vs `dev` vs absent).
   2. L'API npm Security Advisories (`POST /-/npm/v1/security/advisories/bulk`) sur l'ensemble des 1 477 paquets résolus (prod + dev).
   3. Les deux contrôles CI bloquants : `npm run audit:ci` (`npm audit --omit=dev --audit-level=high`) et **Trivy `fs` / `image`** (`severity: HIGH,CRITICAL`, `exit-code: 1`).
-- **Résultat :** **31 overrides supprimés sur 34** (-91 %), **3 overrides conservés**, **0 vulnérabilité HIGH ou CRITICAL** sur l'ensemble du graphe (prod + dev).
+- **Résultat :** **31 overrides supprimés sur 34** (-91 %), **3 overrides conservés**, **0 vulnérabilité HIGH ou CRITICAL** sur l'ensemble du graphe (prod + dev). `npm audit` complet après nettoyage remonte **6 advisories uniques** sur **4 paquets racines** (`@opentelemetry/core`, `glob`, `minimatch`, `uuid`), soit **24 paquets affectés** au total, tous de sévérité **`MODERATE`**.
 
 ---
 
@@ -38,7 +38,7 @@ Aucun de ces advisories n'est `HIGH` ni `CRITICAL` ; ils ne bloquent ni `audit:c
 
 | Paquet | Ancien override | Portée | Versions sans override | Advisory sans override | Risque créé par l'ancien override | Décision |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `glob` | `^14.0.7` | DEV | `10.5.0` (`rimraf@5.0.10`, `archiver-utils@5.0.2`, `exegesis@4.3.0`, `firebase-tools@15.38.1`) | `GHSA-3g3m-2fjr-6pw4` (MODERATE, DEV uniquement, `AbortSignal`) | **Saut de 4 majeures (`10 -> 14`)** cassant les signatures internes de `rimraf@5` et `archiver-utils@5`. | **Supprimé** |
+| `glob` | `^14.0.7` | DEV | `10.5.0` (`rimraf@5.0.10`, `archiver-utils@5.0.2`, `exegesis@4.3.0`, `firebase-tools@15.38.1`) | `GHSA-3g3m-2fjr-6pw4` (`AbortSignal`), `GHSA-c6wh-w8c3-cv3g` (pattern `ignore` absolu avec accolades) — tous deux MODERATE, DEV uniquement | **Saut de 4 majeures (`10 -> 14`)** cassant les signatures internes de `rimraf@5` et `archiver-utils@5`. | **Supprimé** |
 | `minimatch` | `^11.0.10` | DEV | `3.1.5`, `5.1.9`, `6.2.3`, `9.0.9`, `10.2.6`, `11.0.10` (`eslint@9`, plugins ESLint, `rimraf`, `firebase-tools`) | `GHSA-g3hv-75wg-m249`, `GHSA-c859-jr93-m5j4` (MODERATE, DEV uniquement) | **Saut jusqu'à 8 majeures (`3 -> 11`)** sur ESLint et ses plugins (export CJS/ESM et options modifiés). | **Supprimé** |
 | `uuid` | `^11.1.1` | PROD + DEV | `9.0.1` (`google-gax@4.6.1`, `gaxios@6.7.1`, `teeny-request`) | `GHSA-w5hq-g745-h8pq` (MODERATE, `<11.1.1`, dépassement buffer `v3/v5/v6` — non utilisé par le SDK GCP qui utilise `v4`) | **Saut de 2 majeures (`9 -> 11`)** avec changement de contrat CJS/ESM. À résoudre proprement par montée de `firebase-admin` vers `^14.5.1` dans un lot dédié. | **Supprimé** |
 | `@opentelemetry/core` | `^2.12.0` | PROD + DEV | `2.10.0` / `2.12.0` (PROD, **0 advisory**), `1.30.1` (DEV sous `@google-cloud/pubsub@5.3.1`) | `GHSA-8988-4f7v-96qf` (MODERATE, DEV uniquement sur `1.30.1`) | **Saut de majeure (`1 -> 2`)** sur `@google-cloud/pubsub` (dev) et écrasement de la version exacte `2.10.0` attendue par `@opentelemetry/sdk-trace-base`. | **Supprimé** |
