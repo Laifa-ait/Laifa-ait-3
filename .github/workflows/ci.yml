@@ -62,6 +62,9 @@ jobs:
       - name: Validate Image Assets
         run: npm run validate:assets
 
+      - name: Validate Cloud Build Templates (No Unescaped/Undefined Substitutions)
+        run: npm run validate:cloudbuild
+
       - name: Build Application (SPA + Server)
         run: npm run build
 

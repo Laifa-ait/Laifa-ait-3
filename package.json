@@ -29,6 +29,7 @@
     "check:translations": "tsx scripts/check-seller-translations.ts",
     "seed:real-estate": "tsx scripts/seed-real-estate.ts",
     "validate:assets": "node scripts/validate-assets.mjs",
+    "validate:cloudbuild": "node scripts/validate-cloudbuild.mjs",
     "lint:firestore-rules": "tsx scripts/lint-firestore-rules-coherence.ts",
     "audit:ci": "npm audit --omit=dev --audit-level=high"
   },
