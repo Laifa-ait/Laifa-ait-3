@@ -1,14 +1,9 @@
 import { Router, Request, Response } from "express";
 import { z } from "zod";
 import { db, admin } from "../../config/firebase-admin";
-import { getFirestore } from "firebase-admin/firestore";
 import { safeLogger } from "../../utils/logger";
 import { authenticateToken } from "../../middlewares/auth";
 import { sponsorshipTrackLimiter } from "../../middlewares/rateLimiters";
-import {
-  PRODUCTION_FIRESTORE_DATABASE_ID,
-  TEST_FIRESTORE_DATABASE_ID,
-} from "../../config/firestoreDatabase";
 
 export const analyticsRouter = Router();
 
@@ -66,18 +61,7 @@ export const isBillingOrQuotaError = (err: unknown): boolean => {
   );
 };
 
-export const getTargetDb = () => {
-  if (db) return db;
-  if (admin.apps.length > 0) {
-    const isTestEnv = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
-    const dbId =
-      process.env.FIREBASE_DATABASE_ID ||
-      process.env.VITE_FIREBASE_DATABASE_ID ||
-      (isTestEnv ? TEST_FIRESTORE_DATABASE_ID : PRODUCTION_FIRESTORE_DATABASE_ID);
-    return dbId && dbId !== "(default)" ? getFirestore(admin.app(), dbId) : admin.app().firestore();
-  }
-  return undefined;
-};
+export const getTargetDb = (): admin.firestore.Firestore | undefined => db;
 
 // POST analytics track
 analyticsRouter.post("/api/v1/analytics/track", async (req: Request, res: Response) => {
