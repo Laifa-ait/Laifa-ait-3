@@ -1,4 +1,12 @@
 steps:
+  - name: node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+    id: Resolve production build args
+    entrypoint: node
+    args:
+      - scripts/resolve-docker-build-args.mjs
+      - --env=production
+      - --write-build-args=/workspace/.docker-build-args.prod
+      - --write-deploy-env=/workspace/.firestore-prod.env
   - name: gcr.io/cloud-builders/docker
     args:
       - '-c'
@@ -9,30 +17,26 @@ steps:
     id: Pull
     entrypoint: /bin/bash
   - name: gcr.io/cloud-builders/docker
-    args:
-      - build
-      - '--cache-from'
-      - >-
-        $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:latest
-      - '--build-arg=VITE_FIREBASE_PROJECT_ID=original-micron-7sjh2'
-      - '--build-arg=VITE_FIREBASE_AUTH_DOMAIN=original-micron-7sjh2.firebaseapp.com'
-      - '--build-arg=VITE_FIREBASE_API_KEY=AIzaSyCsGYo1B0vavSQbKdFvu0-7jfzILFHvejA'
-      - '--build-arg=VITE_FIREBASE_APP_ID=1:76420360525:web:d6781ea77ef0c2257aef04'
-      - '--build-arg=VITE_FIREBASE_STORAGE_BUCKET=original-micron-7sjh2.firebasestorage.app'
-      - '--build-arg=VITE_FIREBASE_MESSAGING_SENDER_ID=76420360525'
-      - '--build-arg=VITE_FIREBASE_MEASUREMENT_ID=G-XQW5YY2C36'
-      - '--build-arg=VITE_FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915'
-      - '--build-arg=FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915'
-      - '-t'
-      - >-
-        $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA
-      - '-t'
-      - >-
-        $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:latest
-      - .
-      - '-f'
-      - Dockerfile
     id: Build
+    entrypoint: /bin/bash
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        source /workspace/.firestore-prod.env
+        mapfile -t BUILD_ARGS < /workspace/.docker-build-args.prod
+        if [[ -z "$${PROD_FIREBASE_PROJECT_ID:-}" || -z "$${PROD_FIREBASE_DATABASE_ID:-}" || "$${#BUILD_ARGS[@]}" -eq 0 ]]; then
+          echo "ERROR: Resolved production build args or Firestore config is empty" >&2
+          exit 1
+        fi
+        echo "Building production image with project=$${PROD_FIREBASE_PROJECT_ID}, database=$${PROD_FIREBASE_DATABASE_ID} ($${#BUILD_ARGS[@]} build-args)"
+        docker build \
+          --cache-from "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:latest" \
+          "$${BUILD_ARGS[@]}" \
+          -t "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA" \
+          -t "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:latest" \
+          -f Dockerfile \
+          .
   - name: gcr.io/cloud-builders/docker
     args:
       - push
@@ -40,21 +44,25 @@ steps:
       - $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME
     id: Push
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    args:
-      - run
-      - services
-      - update
-      - $_SERVICE_NAME
-      - >-
-        --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA
-      - '--update-secrets=CSRF_SECRET=CSRF_SECRET:latest'
-      - '--update-env-vars=DEPLOYED_COMMIT_SHA=$COMMIT_SHA,FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915'
-      - >-
-        --update-labels=managed-by=gcp-cloud-build-deploy-cloud-run,gcb-trigger-id=$_TRIGGER_ID,gcb-trigger-region=$LOCATION,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID
-      - '--region=$_DEPLOY_REGION'
-      - '--quiet'
     id: Deploy
-    entrypoint: gcloud
+    entrypoint: /bin/bash
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        source /workspace/.firestore-prod.env
+        if [[ -z "$${PROD_FIREBASE_PROJECT_ID:-}" || -z "$${PROD_FIREBASE_DATABASE_ID:-}" ]]; then
+          echo "ERROR: PROD_FIREBASE_PROJECT_ID or PROD_FIREBASE_DATABASE_ID is empty before Deploy" >&2
+          exit 1
+        fi
+        echo "Deploying production Cloud Run service $_SERVICE_NAME with FIREBASE_DATABASE_ID=$${PROD_FIREBASE_DATABASE_ID}"
+        gcloud run services update "$_SERVICE_NAME" \
+          --image="$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA" \
+          --update-secrets=CSRF_SECRET=CSRF_SECRET:latest \
+          --update-env-vars="DEPLOYED_COMMIT_SHA=$COMMIT_SHA,FIREBASE_DATABASE_ID=$${PROD_FIREBASE_DATABASE_ID}" \
+          --update-labels="managed-by=gcp-cloud-build-deploy-cloud-run,gcb-trigger-id=$_TRIGGER_ID,gcb-trigger-region=$LOCATION,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID" \
+          --region="$_DEPLOY_REGION" \
+          --quiet
 images:
   - >-
     $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA

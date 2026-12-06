@@ -3,6 +3,10 @@ import { getFirestore } from "firebase-admin/firestore";
 import fs from "fs";
 import path from "path";
 import { safeLogger } from "../utils/logger";
+import {
+  PRODUCTION_FIRESTORE_DATABASE_ID,
+  TEST_FIRESTORE_DATABASE_ID,
+} from "./firestoreDatabase";
 
 export enum FirebaseInitState {
   INITIALIZING = "INITIALIZING",
@@ -134,7 +138,7 @@ const setupFirestore = () => {
     const configDatabaseId =
       explicitDatabaseId ||
       (typeof firebaseConfig.firestoreDatabaseId === "string" ? firebaseConfig.firestoreDatabaseId : undefined) ||
-      (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
+      (isTestEnv ? TEST_FIRESTORE_DATABASE_ID : PRODUCTION_FIRESTORE_DATABASE_ID);
 
     const effectiveDatabaseId = configDatabaseId;
 

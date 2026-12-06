@@ -216,11 +216,14 @@ describe("Audit Review Remediations (C-3, H-7, C-1/H-2, H-11/M-3, M-9, M-12, M-1
       expect(pkg.engines?.node).toBe(">=22.18.0");
     });
 
-    it("H-3: impose FIREBASE_DATABASE_ID en production (fail-closed) et unifie la cible sur ai-studio-217f6d79-c758-4e14-845d-737228cd3915", () => {
+    it("H-3: impose FIREBASE_DATABASE_ID en production (fail-closed) et aligne firebase.json sur config/firestore-databases.json", () => {
       const adminCfg = fs.readFileSync(path.join(process.cwd(), "src/config/firebase-admin.ts"), "utf8");
       const fbJson = fs.readFileSync(path.join(process.cwd(), "firebase.json"), "utf8");
+      const dbCfg = JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), "config/firestore-databases.json"), "utf8")
+      ) as { production: { databaseId: string } };
       expect(adminCfg).toContain("FIREBASE_DATABASE_ID must be explicitly configured in production");
-      expect(fbJson).toContain('"database": "ai-studio-217f6d79-c758-4e14-845d-737228cd3915"');
+      expect(fbJson).toContain(`"database": "${dbCfg.production.databaseId}"`);
     });
 
     it("H-9: n'expose plus error.message sur HTTP 500 dans aucun fichier de src/domains/", () => {

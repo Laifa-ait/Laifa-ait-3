@@ -93,7 +93,7 @@ Le serveur Express écoute sur le port `3000` (`0.0.0.0`) et prend également en
    ```
 3. **Variables Firebase principales (Client & Admin)** :
    * `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
-   * `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID=(default)`, `FIREBASE_STORAGE_BUCKET`
+   * `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID`, `FIREBASE_STORAGE_BUCKET` — la source unique des identifiants de base Firestore par environnement est `config/firestore-databases.json` (`ai-studio-217f6d79-c758-4e14-845d-737228cd3915` en production `original-micron-7sjh2`, `(default)` en staging `olmart-staging-e2e` et en test)
    * `FIREBASE_SERVICE_ACCOUNT_KEY` (ou identité managée ADC sur Cloud Run)
 
 ---

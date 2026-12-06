@@ -3,7 +3,9 @@
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS builder
 WORKDIR /app
 
-# Client build arguments and environment variables (with public Firebase web app defaults)
+# Client build arguments and environment variables (public Firebase web app config;
+# database ID resolves from single source of truth config/firestore-databases.json)
+ARG APP_ENV=production
 ARG VITE_FIREBASE_PROJECT_ID=original-micron-7sjh2
 ARG VITE_FIREBASE_AUTH_DOMAIN=original-micron-7sjh2.firebaseapp.com
 ARG VITE_FIREBASE_API_KEY=AIzaSyCsGYo1B0vavSQbKdFvu0-7jfzILFHvejA
@@ -11,9 +13,10 @@ ARG VITE_FIREBASE_APP_ID=1:76420360525:web:d6781ea77ef0c2257aef04
 ARG VITE_FIREBASE_STORAGE_BUCKET=original-micron-7sjh2.firebasestorage.app
 ARG VITE_FIREBASE_MESSAGING_SENDER_ID=76420360525
 ARG VITE_FIREBASE_MEASUREMENT_ID=G-XQW5YY2C36
-ARG VITE_FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915
-ARG FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915
+ARG VITE_FIREBASE_DATABASE_ID=
+ARG FIREBASE_DATABASE_ID=
 
+ENV APP_ENV=$APP_ENV
 ENV VITE_FIREBASE_PROJECT_ID=$VITE_FIREBASE_PROJECT_ID
 ENV VITE_FIREBASE_AUTH_DOMAIN=$VITE_FIREBASE_AUTH_DOMAIN
 ENV VITE_FIREBASE_API_KEY=$VITE_FIREBASE_API_KEY
@@ -21,18 +24,19 @@ ENV VITE_FIREBASE_APP_ID=$VITE_FIREBASE_APP_ID
 ENV VITE_FIREBASE_STORAGE_BUCKET=$VITE_FIREBASE_STORAGE_BUCKET
 ENV VITE_FIREBASE_MESSAGING_SENDER_ID=$VITE_FIREBASE_MESSAGING_SENDER_ID
 ENV VITE_FIREBASE_MEASUREMENT_ID=$VITE_FIREBASE_MEASUREMENT_ID
-ENV VITE_FIREBASE_DATABASE_ID=$VITE_FIREBASE_DATABASE_ID
-ENV FIREBASE_DATABASE_ID=$FIREBASE_DATABASE_ID
 
 # Copy package files and install all dependencies deterministically from package-lock.json
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 
-# Copy the rest of the application files
+# Copy the rest of the application files (includes config/firestore-databases.json)
 COPY . .
 
-# Run build
-RUN npm run build
+# Resolve database ID from single source of truth config/firestore-databases.json if not overridden
+RUN RESOLVED_DB_ID="${VITE_FIREBASE_DATABASE_ID:-$(node -p "const c = require('./config/firestore-databases.json'); if (!c[process.env.APP_ENV]) throw new Error('Invalid APP_ENV'); c[process.env.APP_ENV].databaseId")}" && \
+    VITE_FIREBASE_DATABASE_ID="$RESOLVED_DB_ID" \
+    FIREBASE_DATABASE_ID="${FIREBASE_DATABASE_ID:-$RESOLVED_DB_ID}" \
+    npm run build
 
 # Stage 2: Production stage
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
@@ -40,8 +44,9 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=8080
-ARG FIREBASE_DATABASE_ID=ai-studio-217f6d79-c758-4e14-845d-737228cd3915
-ENV FIREBASE_PROJECT_ID=original-micron-7sjh2
+ARG FIREBASE_PROJECT_ID=original-micron-7sjh2
+ARG FIREBASE_DATABASE_ID=
+ENV FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
 ENV FIREBASE_DATABASE_ID=$FIREBASE_DATABASE_ID
 
 # Copy package files and install only production dependencies deterministically
@@ -52,10 +57,11 @@ RUN npm ci --omit=dev --no-audit --no-fund
 COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/dist-server ./dist-server
 COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/config ./config
 COPY --from=builder --chown=node:node /app/server.ts ./server.ts
 
-# Security Hardening: Revoke write permissions on static assets to prevent tampering/injection
-RUN chmod -R a-w dist dist-server public
+# Security Hardening: Revoke write permissions on static assets and config to prevent tampering
+RUN chmod -R a-w dist dist-server public config
 
 # Set non-root user
 USER node
