@@ -51,7 +51,8 @@ ENV FIREBASE_DATABASE_ID=$FIREBASE_DATABASE_ID
 
 # Copy package files and install only production dependencies deterministically
 COPY package*.json ./
-RUN npm ci --omit=dev --no-audit --no-fund
+RUN npm ci --omit=dev --no-audit --no-fund && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 
 # Copy built assets and assets required at runtime from builder with node ownership
 COPY --from=builder --chown=node:node /app/dist ./dist
