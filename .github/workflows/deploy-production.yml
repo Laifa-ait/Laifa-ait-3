@@ -1,0 +1,347 @@
+name: Olmart Production Deploy (CI-Gated)
+
+on:
+  workflow_run:
+    workflows: ["Olmart CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: 'Type DEPLOY_PRODUCTION to confirm manual production deployment of a CI-green main commit'
+        type: string
+        required: true
+        default: ''
+      target_sha:
+        description: 'Optional 40-char commit SHA on main (defaults to HEAD of main; must have a green Olmart CI run)'
+        type: string
+        required: false
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  PROD_PROJECT: original-micron-7sjh2
+  PROD_REGION: europe-west1
+  PROD_SERVICE: laifa-ait-git
+  AR_HOSTNAME: europe-west1-docker.pkg.dev
+  AR_REPOSITORY: cloud-run-source-deploy
+  AR_REPO_NAME: laifa-ait-laifa-ait
+
+jobs:
+  deploy-production:
+    name: "Deploy Production Cloud Run (CI-Gated via WIF)"
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event == 'push') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main' &&
+       inputs.confirm_production_deploy == 'DEPLOY_PRODUCTION')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+
+    steps:
+      - name: Resolve & Verify Target Commit SHA (Strict CI Gate)
+        id: resolve-sha
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          INPUT_TARGET_SHA: ${{ inputs.target_sha }}
+          DEFAULT_MAIN_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${EVENT_NAME}" == "workflow_run" ]]; then
+            target_sha="${WORKFLOW_RUN_SHA}"
+            echo "Triggered by green Olmart CI push run #${WORKFLOW_RUN_ID} on main (${target_sha})."
+          else
+            target_sha="${INPUT_TARGET_SHA:-${DEFAULT_MAIN_SHA}}"
+            if [[ ! "${target_sha}" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "ERROR: target_sha must be a full 40-character lowercase hex SHA (received '${target_sha}')." >&2
+              exit 1
+            fi
+
+            echo "Manual workflow_dispatch requested for main commit ${target_sha}; verifying green Olmart CI run..."
+            green_run_id="$(gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&head_sha=${target_sha}&status=completed&per_page=20" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success" and (.event == "push" or .event == "workflow_dispatch"))] | .[0].id // empty')"
+
+            if [[ -z "${green_run_id}" ]]; then
+              echo "ERROR: Refusing to deploy ${target_sha} — no completed green Olmart CI run found on main for this SHA." >&2
+              exit 1
+            fi
+            echo "Verified green Olmart CI run ID=${green_run_id} for commit ${target_sha}."
+          fi
+
+          if [[ ! "${target_sha}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: Resolved target_sha is invalid ('${target_sha}')." >&2
+            exit 1
+          fi
+
+          printf 'target_sha=%s\n' "${target_sha}" >> "${GITHUB_OUTPUT}"
+
+      - name: Verify WIF Configuration Variables (Fail-Closed)
+        shell: bash
+        env:
+          GCP_WIF_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_DEPLOY_SA: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GCP_WIF_PROVIDER}" || -z "${GCP_DEPLOY_SA}" ]]; then
+            echo "ERROR: Missing required GitHub repository/environment variables for Workload Identity Federation:" >&2
+            echo "  - GCP_WORKLOAD_IDENTITY_PROVIDER (empty=${GCP_WIF_PROVIDER:+no}${GCP_WIF_PROVIDER:-yes})" >&2
+            echo "  - GCP_DEPLOY_SERVICE_ACCOUNT (empty=${GCP_DEPLOY_SA:+no}${GCP_DEPLOY_SA:-yes})" >&2
+            echo "Follow docs/GCP_WIF_DEPLOY_SETUP.md to provision least-privilege WIF and configure these variables." >&2
+            exit 1
+          fi
+          echo "PASS: WIF repository/environment variables are configured."
+
+      - name: Checkout Verified Production Commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ steps.resolve-sha.outputs.target_sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Resolve Production Docker Build-Args (Single Source of Truth)
+        id: prod-args
+        run: node scripts/resolve-docker-build-args.mjs --env=production --format=github-output
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation (OIDC)
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Setup Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+        with:
+          project_id: original-micron-7sjh2
+
+      - name: Pre-Deploy Guard — Cloud Run Traffic Must Route 100% to Latest Revision
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          prev_rev="$(gcloud run services describe "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --format='value(status.traffic[0].revisionName)')"
+          echo "Current served revision before deploy: ${prev_rev:-<none>}"
+          printf 'previous_revision=%s\n' "${prev_rev}" >> "${GITHUB_OUTPUT}"
+
+          ./scripts/preflight-prod-traffic.sh \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --service="${PROD_SERVICE}"
+
+      - name: Configure Docker Authentication for Artifact Registry
+        run: gcloud auth configure-docker "${AR_HOSTNAME}" --quiet
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build Production Docker Image (Local Load for Pre-Push Verification)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: |
+            ${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:${{ steps.resolve-sha.outputs.target_sha }}
+            ${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:latest
+          build-args: ${{ steps.prod-args.outputs.build_args }}
+
+      - name: Verify Production Client Bundle & Container ENV Before Push
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
+          EXPECTED_PROJECT_ID: ${{ steps.prod-args.outputs.project_id }}
+          EXPECTED_DATABASE_ID: ${{ steps.prod-args.outputs.database_id }}
+        run: |
+          set -euo pipefail
+          image_ref="${AR_HOSTNAME}/${PROD_PROJECT}/${AR_REPOSITORY}/${AR_REPO_NAME}/${PROD_SERVICE}:${TARGET_SHA}"
+          tmp_dist="$(mktemp -d)"
+          cid="$(docker create "${image_ref}")"
+          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; chmod -R u+w "${tmp_dist}" 2>/dev/null || true; rm -rf "${tmp_dist}"' EXIT
+
+          docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
+          node scripts/verify-client-bundle-config.mjs --env=production --dist-dir="${tmp_dist}/dist"
+
+          img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "${image_ref}")"
+          grep -qxF "FIREBASE_PROJECT_ID=${EXPECTED_PROJECT_ID}" <<< "${img_env}"
+          grep -qxF "FIREBASE_DATABASE_ID=${EXPECTED_DATABASE_ID}" <<< "${img_env}"
+          echo "PASS: Pre-push verification succeeded (project=${EXPECTED_PROJECT_ID}, database=${EXPECTED_DATABASE_ID})."
+
+      - name: Push Verified Production Image to Artifact Registry
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
+        run: |
+          set -euo pipefail
+          image_base="${AR_HOSTNAME}/${PROD_PROJECT}/${AR_REPOSITORY}/${AR_REPO_NAME}/${PROD_SERVICE}"
+          docker push "${image_base}:${TARGET_SHA}"
+          docker push "${image_base}:latest"
+
+      - name: Deploy Verified Image to Production Cloud Run
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
+          PROD_DATABASE_ID: ${{ steps.prod-args.outputs.database_id }}
+          GH_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PROD_DATABASE_ID}" ]]; then
+            echo "ERROR: Resolved PROD_DATABASE_ID is empty before Cloud Run deploy." >&2
+            exit 1
+          fi
+          image_ref="${AR_HOSTNAME}/${PROD_PROJECT}/${AR_REPOSITORY}/${AR_REPO_NAME}/${PROD_SERVICE}:${TARGET_SHA}"
+          echo "Deploying ${image_ref} to ${PROD_SERVICE} (${PROD_PROJECT}/${PROD_REGION}) with FIREBASE_DATABASE_ID=${PROD_DATABASE_ID}"
+
+          gcloud run services update "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --image="${image_ref}" \
+            --update-secrets=CSRF_SECRET=CSRF_SECRET:latest \
+            --update-env-vars="DEPLOYED_COMMIT_SHA=${TARGET_SHA},FIREBASE_DATABASE_ID=${PROD_DATABASE_ID}" \
+            --update-labels="managed-by=github-actions-wif-deploy,commit-sha=${TARGET_SHA},gh-run-id=${GH_RUN_ID}" \
+            --quiet
+
+      - name: Post-Deploy Verification (Whitelist Env Inspection, Health & Firestore Data-Path Guard)
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
+          EXPECTED_DATABASE_ID: ${{ steps.prod-args.outputs.database_id }}
+          PREVIOUS_REVISION: ${{ steps.preflight.outputs.previous_revision }}
+        run: |
+          set -euo pipefail
+
+          echo "=== 1. Revision & Traffic Summary (No Raw Env Dump) ==="
+          gcloud run services describe "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --format="yaml(status.latestReadyRevisionName,status.traffic,spec.template.spec.containers[0].image)"
+
+          echo "=== 2. Declared Environment Variable NAMES Only (Never Secret Values) ==="
+          env_names="$(gcloud run services describe "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --flatten="spec.template.spec.containers[0].env" \
+            --format='value(spec.template.spec.containers[0].env.name)')"
+          printf '%s\n' "${env_names}"
+
+          if printf '%s\n' "${env_names}" | grep -qx 'FIREBASE_SERVICE_ACCOUNT_KEY'; then
+            echo "INFO: FIREBASE_SERVICE_ACCOUNT_KEY present -> /api/v1/health/ready executes live Firestore ping."
+          else
+            echo "INFO: FIREBASE_SERVICE_ACCOUNT_KEY absent (ADC mode) -> /api/v1/health/ready does NOT ping Firestore; data-path guard below is authoritative."
+          fi
+
+          echo "=== 3. Non-Secret Whitelist Environment Values ==="
+          gcloud run services describe "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --flatten="spec.template.spec.containers[0].env" \
+            --filter="spec.template.spec.containers[0].env.name:(FIREBASE_DATABASE_ID OR DEPLOYED_COMMIT_SHA OR NODE_ENV OR APP_CHECK_ENFORCE OR APP_CHECK_MONITOR OR ENFORCE_CANONICAL_DOMAIN OR CANONICAL_DOMAIN)" \
+            --format='table(spec.template.spec.containers[0].env.name,spec.template.spec.containers[0].env.value)'
+
+          get_whitelisted_env() {
+            local key="$1"
+            gcloud run services describe "${PROD_SERVICE}" \
+              --project="${PROD_PROJECT}" \
+              --region="${PROD_REGION}" \
+              --flatten="spec.template.spec.containers[0].env" \
+              --filter="spec.template.spec.containers[0].env.name=${key}" \
+              --format='value(spec.template.spec.containers[0].env.value)' | head -n 1 | tr -d '\r'
+          }
+
+          deployed_db_id="$(get_whitelisted_env FIREBASE_DATABASE_ID)"
+          deployed_sha="$(get_whitelisted_env DEPLOYED_COMMIT_SHA)"
+          enforce_canonical="$(get_whitelisted_env ENFORCE_CANONICAL_DOMAIN)"
+          canonical_domain="$(get_whitelisted_env CANONICAL_DOMAIN)"
+          app_check_enforce="$(get_whitelisted_env APP_CHECK_ENFORCE)"
+
+          if [[ "${deployed_db_id}" != "${EXPECTED_DATABASE_ID}" ]]; then
+            echo "ERROR: Deployed FIREBASE_DATABASE_ID='${deployed_db_id}' != expected '${EXPECTED_DATABASE_ID}'." >&2
+            echo "Rollback candidate: PREVIOUS_REVISION=${PREVIOUS_REVISION}" >&2
+            exit 1
+          fi
+          if [[ "${deployed_sha}" != "${TARGET_SHA}" ]]; then
+            echo "ERROR: Deployed DEPLOYED_COMMIT_SHA='${deployed_sha}' != expected '${TARGET_SHA}'." >&2
+            echo "Rollback candidate: PREVIOUS_REVISION=${PREVIOUS_REVISION}" >&2
+            exit 1
+          fi
+
+          prod_url="$(gcloud run services describe "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --format='value(status.url)' | tr -d '\r')"
+
+          echo "=== 4. /api/v1/health/live & /api/v1/health/ready Probes ==="
+          live_ok=false
+          for attempt in $(seq 1 12); do
+            if curl -fsS --max-time 10 "${prod_url}/api/v1/health/live" | jq -e '.status == "alive"' >/dev/null; then
+              live_ok=true
+              break
+            fi
+            echo "Waiting for /api/v1/health/live (attempt ${attempt}/12)..."
+            sleep 5
+          done
+          if [[ "${live_ok}" != "true" ]]; then
+            echo "ERROR: /api/v1/health/live failed after 60s. Rollback candidate: ${PREVIOUS_REVISION}" >&2
+            exit 1
+          fi
+
+          ready_ok=false
+          for attempt in $(seq 1 12); do
+            ready_json="$(curl -fsS --max-time 10 "${prod_url}/api/v1/health/ready" || true)"
+            if [[ -n "${ready_json}" ]] && jq -e --arg sha "${TARGET_SHA}" \
+              '.status == "ready" and .firebase == "ok" and .frontend == "ok" and .commit == $sha' >/dev/null <<< "${ready_json}"; then
+              echo "${ready_json}"
+              ready_ok=true
+              break
+            fi
+            echo "Waiting for /api/v1/health/ready commit=${TARGET_SHA} (attempt ${attempt}/12)..."
+            sleep 5
+          done
+          if [[ "${ready_ok}" != "true" ]]; then
+            echo "ERROR: /api/v1/health/ready failed or commit mismatch after 60s. Rollback candidate: ${PREVIOUS_REVISION}" >&2
+            exit 1
+          fi
+
+          echo "=== 5. Firestore Data-Path Guard (GET /api/v1/products?limit=1) ==="
+          if [[ "${enforce_canonical}" == "true" && -n "${canonical_domain}" ]]; then
+            data_base_url="https://${canonical_domain}"
+          else
+            data_base_url="${prod_url}"
+          fi
+
+          if [[ "${app_check_enforce}" == "true" ]]; then
+            echo "NOTICE: APP_CHECK_ENFORCE=true is enabled on ${PROD_SERVICE}."
+            echo "Automated curl without an App Check token is rejected by design (HTTP 401)."
+            echo "Complete the mandatory browser verification (Case B in docs/PROD_FIRST_DEPLOY_RUNBOOK.md) on ${data_base_url}."
+          else
+            products_json="$(curl -fsS --max-time 15 "${data_base_url}/api/v1/products?limit=1")"
+            jq -e '(.products | type == "array") and (.products | length >= 1) and (.products[0].id | type == "string" and length > 0)' >/dev/null <<< "${products_json}"
+            echo "PASS: Firestore data-path read verified on ${data_base_url}/api/v1/products?limit=1."
+          fi
+
+          echo "SUCCESS: Production deployment of ${TARGET_SHA} verified (previous revision: ${PREVIOUS_REVISION:-<none>})."
