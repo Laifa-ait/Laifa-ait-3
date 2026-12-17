@@ -38,7 +38,13 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
   profile,
   onSettingsChange,
 }) => {
-  const defaultEnabled = activeModel === "atelier-collage";
+  const isGalleryDocked =
+    activeModel === "atelier-collage" &&
+    (settings.textFrame?.placement === "docked-below" || settings.textFrame?.placement === "docked-above");
+  const isBentoCentered =
+    activeModel === "bento-hero" &&
+    (profile.textPosition9 === "center" || profile.textPosition9 === "top-center" || profile.textPosition9 === "bottom-center");
+  const defaultEnabled = (activeModel === "atelier-collage" && !isGalleryDocked) || isBentoCentered;
   const resolved = resolveHeroTextFrame(settings, theme, profile, defaultEnabled);
   const [isOpen, setIsOpen] = useState<boolean>(defaultEnabled || resolved.enabled);
   const [activeTab, setActiveTab] = useState<HeroTextFrameTabId>("fond");

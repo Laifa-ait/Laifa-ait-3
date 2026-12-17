@@ -20,6 +20,7 @@ interface StudioColumnsLayoutProps {
   showLeftSidebar: boolean;
   showRightSidebar: boolean;
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   selectedSectionId: string | null;
   navMode: StudioNavMode;
   onSelectNavMode: (mode: StudioNavMode) => void;
@@ -67,6 +68,7 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
   showLeftSidebar,
   showRightSidebar,
   sections,
+  puckData,
   selectedSectionId,
   navMode,
   onSelectNavMode,
@@ -115,11 +117,11 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
   const shouldRenderRight = showRightSidebar || mobileColumn === "inspector";
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-w-0 min-h-0">
+    <div className="flex-1 h-full flex flex-col md:flex-row overflow-hidden min-w-0 min-h-0">
       {shouldRenderLeft && (
         <div
-          className={`h-full min-w-0 ${
-            mobileColumn === "tree" ? "block w-full flex-1 md:flex-none" : "hidden"
+          className={`h-full min-w-0 min-h-0 overflow-hidden ${
+            mobileColumn === "tree" ? "flex flex-col w-full flex-1 md:flex-none" : "hidden"
           } ${showLeftSidebar ? "md:block md:w-[272px] lg:w-[280px] md:shrink-0" : "md:hidden"}`}
         >
           <SectionTreePanel
@@ -151,16 +153,17 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
       <div
         data-testid="studio-canvas-column"
         data-mobile-split-active={isMobileSplitActive ? "true" : "false"}
-        className={`min-w-0 overflow-hidden transition-[height] duration-200 ${
+        className={`min-w-0 min-h-0 overflow-hidden transition-[height] duration-200 ${
           mobileColumn === "canvas"
-            ? "block w-full flex-1 h-full"
+            ? "flex flex-col w-full flex-1 h-full"
             : isMobileSplitActive
-            ? "block w-full h-[38vh] min-h-[210px] max-h-[310px] shrink-0 border-b-2 border-slate-300 shadow-xs md:h-full md:max-h-none md:min-h-0 md:flex-1 md:border-b-0 md:shadow-none"
-            : "hidden md:block md:h-full md:flex-1"
+            ? "flex flex-col w-full h-[38vh] min-h-[210px] max-h-[310px] shrink-0 border-b-2 border-slate-300 shadow-xs md:h-full md:max-h-none md:min-h-0 md:flex-1 md:border-b-0 md:shadow-none"
+            : "hidden md:flex md:flex-col md:h-full md:flex-1"
         }`}
       >
         <StudioPreview
           sections={sections}
+          puckData={puckData}
           theme={currentTheme}
           products={products}
           catalogStatus={catalogStatus}

@@ -35,20 +35,20 @@ export const MapControlsOverlay: React.FC<MapControlsOverlayProps> = ({
           <button
             type="button"
             onClick={onRecenter}
-            className="p-2 rounded-xl bg-white/95 backdrop-blur-md text-[#1E3A8A] shadow-md border border-slate-200 hover:bg-[#1E3A8A] hover:text-white transition-all cursor-pointer group active:scale-95"
+            className="p-2 rounded-full bg-white/95 backdrop-blur-md text-[#1565F6] shadow-[0_6px_16px_-4px_rgba(13,43,91,0.16)] border border-white hover:bg-[#0D2B5B] hover:text-white transition-colors duration-150 cursor-pointer group active:scale-95"
             title={recenterTitle}
           >
-            <LocateFixed className="w-4 h-4 text-[#1E3A8A] group-hover:text-white" />
+            <LocateFixed className="w-4 h-4 text-[#1565F6] group-hover:text-white" />
           </button>
         )}
 
         <button
           type="button"
           onClick={onToggleMapType}
-          className="px-2.5 py-2 rounded-xl bg-white/95 backdrop-blur-md text-slate-800 shadow-md border border-slate-200 hover:bg-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-2 rounded-full bg-white/95 backdrop-blur-md text-[#0B1A33] shadow-[0_6px_16px_-4px_rgba(13,43,91,0.16)] border border-white hover:bg-[#F4F8FE] text-xs font-semibold transition-colors duration-150 flex items-center gap-1.5 cursor-pointer active:scale-95"
           title="Basculer vue satellite / plan"
         >
-          <Layers className="w-4 h-4 text-[#1E3A8A]" />
+          <Layers className="w-4 h-4 text-[#1565F6]" />
           <span className="text-[11px] hidden sm:inline">
             {mapTypeId === 'roadmap' ? 'Satellite' : 'Plan'}
           </span>
@@ -58,7 +58,7 @@ export const MapControlsOverlay: React.FC<MapControlsOverlayProps> = ({
           <button
             type="button"
             onClick={onToggleFullscreen}
-            className="p-2 rounded-xl bg-[#1E3A8A] text-white shadow-md hover:bg-blue-900 transition-all cursor-pointer active:scale-95"
+            className="p-2 rounded-full bg-[#0D2B5B] text-white shadow-[0_6px_16px_-4px_rgba(13,43,91,0.32)] hover:bg-[#081E42] transition-colors duration-150 cursor-pointer active:scale-95"
             title={isFullscreen ? 'Quitter le plein écran' : 'Agrandir la carte'}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -68,12 +68,12 @@ export const MapControlsOverlay: React.FC<MapControlsOverlayProps> = ({
 
       {/* Vertical zoom buttons (if available) */}
       {(onZoomIn || onZoomOut) && (
-        <div className="flex flex-col rounded-xl overflow-hidden shadow-md border border-stone-200/80 bg-white/95 backdrop-blur-md pointer-events-auto mt-1">
+        <div className="flex flex-col rounded-2xl overflow-hidden shadow-[0_6px_16px_-4px_rgba(13,43,91,0.16)] border border-white bg-white/95 backdrop-blur-md pointer-events-auto mt-1">
           {onZoomIn && (
             <button
               type="button"
               onClick={onZoomIn}
-              className="p-2 text-stone-700 hover:bg-stone-100 transition-colors border-b border-stone-200/60 flex items-center justify-center cursor-pointer active:scale-95"
+              className="p-2 text-[#0B1A33] hover:bg-[#EDF2FA] hover:text-[#1565F6] transition-colors border-b border-[#E8EFF8] flex items-center justify-center cursor-pointer active:scale-95"
               title="Zoomer (+)"
             >
               <Plus className="w-4 h-4" />
@@ -83,7 +83,7 @@ export const MapControlsOverlay: React.FC<MapControlsOverlayProps> = ({
             <button
               type="button"
               onClick={onZoomOut}
-              className="p-2 text-stone-700 hover:bg-stone-100 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
+              className="p-2 text-[#0B1A33] hover:bg-[#EDF2FA] hover:text-[#1565F6] transition-colors flex items-center justify-center cursor-pointer active:scale-95"
               title="Dézoomer (-)"
             >
               <Minus className="w-4 h-4" />

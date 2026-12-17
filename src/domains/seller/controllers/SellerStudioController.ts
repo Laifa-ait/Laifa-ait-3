@@ -10,23 +10,82 @@ import {
 } from "../validators/storeLayout.schema";
 import { safeLogger } from "../../../utils/logger";
 import { isSafeStudioUrl, sanitizeStudioPayloadDeep } from "../../../security/studioCyberSecurity";
+import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
 
 const router = Router();
+
+const QUOTA_EXCEEDED_USER_MSG =
+  "Quota d'écriture Firebase atteint temporairement. Vos modifications restent sauvegardées localement dans votre navigateur.";
+const TIMEOUT_USER_MSG =
+  "Le serveur de base de données met trop de temps à répondre. Veuillez réessayer dans un instant.";
+
+function isFirestoreQuotaError(error: unknown, message: string): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return (
+    code === 8 ||
+    code === "resource-exhausted" ||
+    message.includes("RESOURCE_EXHAUSTED") ||
+    message.includes("Quota limit exceeded") ||
+    message.includes("Quota exceeded")
+  );
+}
+
+function isFirestoreTimeoutError(error: unknown, message: string): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return (
+    error instanceof FirestoreTimeoutError ||
+    code === 4 ||
+    code === "deadline-exceeded" ||
+    code === "FIRESTORE_TIMEOUT" ||
+    /DEADLINE_EXCEEDED|Délai dépassé/i.test(message)
+  );
+}
+
+function parseServerRevisionFromMsg(msg: string): number | undefined {
+  const match = msg.match(/(?:serveur\s+rév\.|rév\.\s+serveur)\s*#(\d+)/i);
+  if (!match) return undefined;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function sendStudioError(res: Response, routeLabel: string, error: unknown, fallbackMsg: string, defaultStatus = 400): Response {
+  const msg = error instanceof Error ? error.message : fallbackMsg;
+  if (isFirestoreTimeoutError(error, msg)) {
+    safeLogger.warn(`[SellerStudioController] ${routeLabel} Firestore timeout (504)`, { error: msg });
+    return res.status(504).json({ error: TIMEOUT_USER_MSG, code: "FIRESTORE_TIMEOUT" });
+  }
+  if (isFirestoreQuotaError(error, msg)) {
+    safeLogger.warn(`[SellerStudioController] ${routeLabel} Firestore quota exceeded (429)`);
+    return res.status(429).json({ error: QUOTA_EXCEEDED_USER_MSG, code: "QUOTA_EXCEEDED" });
+  }
+  if (msg.includes("CONFLICT_NEWER_VERSION") || msg.includes("Conflit de révision") || msg.includes("Conflit de version") || msg.includes("déjà utilisé")) {
+    const serverRevision = parseServerRevisionFromMsg(msg);
+    safeLogger.warn(`[SellerStudioController] ${routeLabel} conflict (409)`, { error: msg, ...(serverRevision !== undefined ? { serverRevision } : {}) });
+    return res.status(409).json({
+      error: msg,
+      code: msg.includes("déjà utilisé") ? "CONFLICT_SLUG_TAKEN" : "CONFLICT_NEWER_VERSION",
+      ...(serverRevision !== undefined ? { serverRevision } : {}),
+    });
+  }
+  safeLogger.error(`[SellerStudioController] ${routeLabel} error`, { error: msg });
+  if (msg.includes("Violation d'accès")) {
+    return res.status(403).json({ error: msg });
+  }
+  if (msg.includes("introuvable")) {
+    return res.status(routeLabel.includes("rollback") ? 404 : 403).json({ error: msg });
+  }
+  return res.status(defaultStatus).json({ error: defaultStatus === 500 ? fallbackMsg : msg });
+}
 
 // GET /api/v1/seller/studio
 router.get("/api/v1/seller/studio", authenticateToken, authorizeSeller, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const sellerId = req.user?.uid;
-    if (!sellerId) {
-      return res.status(401).json({ error: "Non authentifié" });
-    }
-
+    if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
     const data = await StoreLayoutService.getOrInitStudioData(sellerId);
     return res.json({ success: true, data });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Erreur interne lors du chargement du Studio";
-    safeLogger.error("[SellerStudioController] GET /studio error", { error: msg });
-    return res.status(500).json({ error: "Erreur interne lors du chargement du Studio." });
+    return sendStudioError(res, "GET /studio", error, "Erreur interne lors du chargement du Studio.", 500);
   }
 });
 
@@ -39,22 +98,16 @@ router.put(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const sellerId = req.user?.uid;
-      if (!sellerId) {
-        return res.status(401).json({ error: "Non authentifié" });
-      }
-
+      if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
       const updatedConfig = await StoreLayoutService.updateStoreConfig(sellerId, req.body);
       return res.json({ success: true, data: updatedConfig });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Erreur lors de la mise à jour de la boutique";
-      safeLogger.error("[SellerStudioController] PUT /store/config error", { error: msg });
-      const statusCode = msg.includes("déjà utilisé") ? 409 : 400;
-      return res.status(statusCode).json({ error: msg });
+      return sendStudioError(res, "PUT /store/config", error, "Erreur lors de la mise à jour de la boutique");
     }
   }
 );
 
-// PATCH /api/v1/seller/store/profile (Atomically updates store config, users, and publicProfiles via backend)
+// PATCH /api/v1/seller/store/profile
 router.patch(
   "/api/v1/seller/store/profile",
   authenticateToken,
@@ -62,9 +115,7 @@ router.patch(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const sellerId = req.user?.uid;
-      if (!sellerId) {
-        return res.status(401).json({ error: "Non authentifié" });
-      }
+      if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
 
       const cleanBody = sanitizeStudioPayloadDeep(req.body || {}) as Record<string, unknown>;
       const { shopName, shopDescription, wilaya, commune, logoUrl, bannerUrl, legalStatus, avgPreparationTime, returnPolicy } = cleanBody;
@@ -87,12 +138,9 @@ router.patch(
         ...(typeof avgPreparationTime === "string" ? { avgPreparationTime: avgPreparationTime.slice(0, 80) } : {}),
         ...(typeof returnPolicy === "string" ? { returnPolicy: returnPolicy.slice(0, 3000) } : {}),
       });
-
       return res.json({ success: true, data: updatedConfig });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Erreur de mise à jour du profil boutique";
-      safeLogger.error("[SellerStudioController] PATCH /store/profile error", { error: msg });
-      return res.status(400).json({ error: msg });
+      return sendStudioError(res, "PATCH /store/profile", error, "Erreur de mise à jour du profil boutique");
     }
   }
 );
@@ -106,29 +154,18 @@ router.put(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const sellerId = req.user?.uid;
-      if (!sellerId) {
-        return res.status(401).json({ error: "Non authentifié" });
-      }
+      if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
 
-      const savedDraft = await StoreLayoutService.saveDraftLayout(
-        sellerId,
-        req.body.sections,
-        {
-          expectedRevision: req.body.expectedRevision,
-          expectedUpdatedAt: req.body.expectedUpdatedAt,
-          forceOverwrite: req.body.forceOverwrite,
-        }
-      );
+      const savedDraft = await StoreLayoutService.saveDraftLayout(sellerId, req.body.sections, {
+        puckData: req.body.puckData ?? undefined,
+        puckSchemaVersion: req.body.puckSchemaVersion,
+        expectedRevision: req.body.expectedRevision,
+        expectedUpdatedAt: req.body.expectedUpdatedAt,
+        forceOverwrite: req.body.forceOverwrite,
+      });
       return res.json({ success: true, data: savedDraft });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Erreur lors de la sauvegarde du brouillon";
-      safeLogger.error("[SellerStudioController] PUT /layout/draft error", { error: msg });
-      const statusCode = msg.includes("CONFLICT_NEWER_VERSION")
-        ? 409
-        : msg.includes("Violation d'accès") || msg.includes("introuvable")
-        ? 403
-        : 400;
-      return res.status(statusCode).json({ error: msg });
+      return sendStudioError(res, "PUT /layout/draft", error, "Erreur lors de la sauvegarde du brouillon");
     }
   }
 );
@@ -142,9 +179,7 @@ router.post(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const sellerId = req.user?.uid;
-      if (!sellerId) {
-        return res.status(401).json({ error: "Non authentifié" });
-      }
+      if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
 
       const publishedLayout = await StoreLayoutService.publishLayout(
         sellerId,
@@ -153,15 +188,7 @@ router.post(
       );
       return res.json({ success: true, data: publishedLayout });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Erreur lors de la publication";
-      safeLogger.error("[SellerStudioController] POST /layout/publish error", { error: msg });
-      const statusCode =
-        msg.includes("CONFLICT_NEWER_VERSION") || msg.includes("Conflit de révision")
-          ? 409
-          : msg.includes("Violation d'accès")
-          ? 403
-          : 400;
-      return res.status(statusCode).json({ error: msg });
+      return sendStudioError(res, "POST /layout/publish", error, "Erreur lors de la publication");
     }
   }
 );
@@ -175,9 +202,7 @@ router.post(
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const sellerId = req.user?.uid;
-      if (!sellerId) {
-        return res.status(401).json({ error: "Non authentifié" });
-      }
+      if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
 
       const restoredLayout = await StoreLayoutService.rollbackLayout(
         sellerId,
@@ -186,16 +211,7 @@ router.post(
       );
       return res.json({ success: true, data: restoredLayout });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Erreur lors de la restauration";
-      safeLogger.error("[SellerStudioController] POST /layout/rollback error", { error: msg });
-      const statusCode = msg.includes("introuvable")
-        ? 404
-        : msg.includes("CONFLICT_NEWER_VERSION") || msg.includes("Conflit de version")
-        ? 409
-        : msg.includes("Violation d'accès")
-        ? 403
-        : 400;
-      return res.status(statusCode).json({ error: msg });
+      return sendStudioError(res, "POST /layout/rollback", error, "Erreur lors de la restauration");
     }
   }
 );

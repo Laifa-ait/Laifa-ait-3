@@ -14,7 +14,7 @@ const PrivacyPolicy = lazyWithRetry(() => import("../pages/Public/PrivacyPolicy"
 const TermsOfService = lazyWithRetry(() => import("../pages/Public/TermsOfService").then((m) => m.TermsOfService), "TermsOfService");
 const RefundPolicy = lazyWithRetry(() => import("../pages/Public/RefundPolicy").then((m) => m.RefundPolicy), "RefundPolicy");
 const Support = lazyWithRetry(() => import("../pages/Public/Support").then((m) => m.Support), "Support");
-const MobileCategories = lazyWithRetry(() => import("../components/MobileCategories"), "MobileCategories");
+const MobileCategories = lazyWithRetry(() => import("../components/MobileCategories"));
 
 const StoreProfile = lazyWithRetry(() => import("../pages/Public/StoreProfile"), "StoreProfile");
 const ProductFilterPage = lazyWithRetry(() => import("../pages/Public/ProductFilterPage"), "ProductFilterPage");

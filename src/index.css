@@ -5,10 +5,10 @@
      TYPOGRAPHY TOKENS (2+1 Editorial Rule: Playfair Display + Plus Jakarta Sans + JetBrains Mono)
      ======================================================== */
   --font-sans:
-    "Plus Jakarta Sans", "Cairo", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Playfair Display", "Cormorant Garamond", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-arabic: "Cairo", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, sans-serif;
 
   /* ========================================================
      COLOR TOKENS — MAISON OLMART (Obsidian, Alabaster & Ruby Crimson 60-30-10)
@@ -94,6 +94,15 @@
       transform: translateY(0);
     }
   }
+
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 :root {
@@ -150,9 +159,40 @@ body {
 
 html[dir="rtl"],
 [dir="rtl"] {
-  --font-sans: "Cairo", sans-serif;
-  --font-display: "Cairo", sans-serif;
-  font-family: "Cairo", sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cairo", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --oa-font-display: "Cairo", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Preserve cursive Arabic ligatures: letter-spacing breaks connected Arabic glyphs */
+html[dir="rtl"] *:not([dir="ltr"]):not(code):not(pre),
+[dir="rtl"] *:not([dir="ltr"]):not(code):not(pre) {
+  letter-spacing: 0 !important;
+}
+
+/* Balanced vertical rhythm for Arabic headings, buttons, and body copy */
+html[dir="rtl"] body {
+  line-height: 1.6;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4 {
+  font-family: var(--font-display);
+  line-height: 1.38;
+}
+
+html[dir="rtl"] button,
+html[dir="rtl"] a,
+html[dir="rtl"] label,
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea {
+  line-height: 1.45;
 }
 
 .font-display {
@@ -218,6 +258,11 @@ html[dir="rtl"],
 }
 
 @import "./components/OlmaImmo/styles/theme.css";
+@import "../design-system/generated/global.vars.css";
+@import "../design-system/generated/marketplace.vars.css";
+@import "../design-system/generated/auto.vars.css";
+@import "../design-system/generated/artisan.vars.css";
+@import "../design-system/generated/immo.vars.css";
 
 /* Harmonize Buyer & Seller Dashboards with Maison Olmart Palette (Obsidian & Ruby Crimson) */
 #buyer-dashboard-root [class~="text-[#1a73e8]"],

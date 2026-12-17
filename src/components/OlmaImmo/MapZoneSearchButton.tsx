@@ -14,9 +14,9 @@ export const MapZoneSearchButton: React.FC<MapZoneSearchButtonProps> = ({ onSear
         e.stopPropagation();
         onSearchZone();
       }}
-      className="absolute top-16 left-1/2 -translate-x-1/2 z-30 flex items-center bg-[#1E3A8A] text-white px-4 py-2 rounded-full border border-white/20 text-xs font-bold shadow-2xl hover:bg-blue-900 transition-all cursor-pointer pointer-events-auto"
+      className="olma-soft-navy-cta absolute top-16 left-1/2 -translate-x-1/2 z-30 flex items-center text-white px-4 py-2 rounded-full border border-white/20 text-xs font-bold transition-[transform,box-shadow] duration-150 active:scale-95 cursor-pointer pointer-events-auto"
     >
-      <MapPin className="w-3.5 h-3.5 text-[#F59E0B] me-1.5" />
+      <MapPin className="w-3.5 h-3.5 text-[#60A5FA] me-1.5" />
       <span>Rechercher dans cette zone</span>
     </button>
   );

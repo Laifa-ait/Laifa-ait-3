@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "motion/react";
 import { LayoutGrid, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -17,6 +18,7 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { userProfile, currentUser } = useAuth();
@@ -50,8 +52,8 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
   if (role === "seller" || capabilities.includes("seller")) {
     roleShortcuts.push({
       id: "seller",
-      title: "Mon Espace Vendeur",
-      subtitle: "Commandes & Produits Marketplace",
+      title: t("superapp.role.seller.title", "Mon Espace Vendeur"),
+      subtitle: t("superapp.role.seller.sub", "Commandes & Produits Marketplace"),
       route: "/dashboard/seller",
       badge: "Boutique",
       iconName: "Briefcase",
@@ -60,8 +62,8 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
   if (role === "property_owner" || capabilities.includes("property_owner")) {
     roleShortcuts.push({
       id: "owner",
-      title: "Mon Espace Bailleur",
-      subtitle: "Mes Biens & Réservations",
+      title: t("superapp.role.owner.title", "Mon Espace Bailleur"),
+      subtitle: t("superapp.role.owner.sub", "Mes Biens & Réservations"),
       route: "/immo/owner",
       badge: "Bailleur",
       iconName: "Building2",
@@ -70,8 +72,8 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
   if (role === "artisan" || capabilities.includes("artisan")) {
     roleShortcuts.push({
       id: "artisan",
-      title: "Mon Espace Artisan",
-      subtitle: "Devis & Interventions Pro",
+      title: t("superapp.role.artisan.title", "Mon Espace Artisan"),
+      subtitle: t("superapp.role.artisan.sub", "Devis & Interventions Pro"),
       route: "/artisans/dashboard",
       badge: "Artisan",
       iconName: "Wrench",
@@ -80,8 +82,8 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
   if (role === "admin" || role === "superadmin") {
     roleShortcuts.push({
       id: "admin",
-      title: "Console Super-Admin",
-      subtitle: "Modération & Écosystème Global",
+      title: t("superapp.role.admin.title", "Console Super-Admin"),
+      subtitle: t("superapp.role.admin.sub", "Modération & Écosystème Global"),
       route: "/dashboard/admin",
       badge: "Admin",
       iconName: "ShieldCheck",
@@ -137,24 +139,24 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5 border-b border-[#E5E2DC] bg-[#F7F6F4]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#141414] flex items-center justify-center text-white shadow-xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#141414] flex items-center justify-center text-white shadow-xs shrink-0">
                   <LayoutGrid className="w-5 h-5 text-[#FDA4AF]" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-display font-bold text-[#141414] tracking-tight flex items-center gap-2">
-                    <span>Écosystème Olmart</span>
-                    <span className="text-[11px] font-semibold text-[#9F1239]">· Super-App DZ</span>
+                  <h3 className="text-base sm:text-lg font-display font-bold text-[#141414] tracking-tight flex items-center gap-2 flex-wrap">
+                    <span>{t("superapp.title", "Écosystème Olmart")}</span>
+                    <span className="text-[11px] font-semibold text-[#9F1239]">· {t("superapp.tag", "Super-App DZ")}</span>
                   </h3>
                   <p className="text-xs text-[#57534E] font-medium">
-                    Basculez instantanément entre vos univers avec votre compte unique
+                    {t("superapp.subtitle", "Basculez instantanément entre vos univers avec votre compte unique")}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Fermer"
-                className="w-9 h-9 rounded-full bg-white hover:bg-[#EFECE6] text-[#57534E] hover:text-[#141414] flex items-center justify-center transition-colors cursor-pointer border border-[#E5E2DC]"
+                aria-label={t("superapp.close", "Fermer")}
+                className="w-9 h-9 rounded-full bg-white hover:bg-[#EFECE6] text-[#57534E] hover:text-[#141414] flex items-center justify-center transition-colors cursor-pointer border border-[#E5E2DC] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -178,9 +180,11 @@ export const SuperAppSwitcherModal: React.FC<SuperAppSwitcherModalProps> = ({
             {/* Footer */}
             <div className="px-5 sm:px-6 py-3.5 border-t border-[#E5E2DC] bg-[#F7F6F4] flex items-center justify-between text-xs text-[#57534E]">
               <span className="font-semibold text-[#141414]">
-                Compte Unique · Session Unifiée
+                {t("superapp.footer_left", "Compte Unique · Session Unifiée")}
               </span>
-              <span className="text-[#9F1239] font-bold">69 Wilayas d'Algérie</span>
+              <span className="text-[#9F1239] font-bold">
+                {t("superapp.footer_right", "69 Wilayas d'Algérie")}
+              </span>
             </div>
           </motion.div>
         </div>

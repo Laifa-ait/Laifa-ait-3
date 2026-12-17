@@ -50,9 +50,9 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
       <div className="flex items-center justify-between gap-4">
         <Link
           to="/immo"
-          className="inline-flex items-center gap-2 text-xs font-bold text-stone-700 hover:text-[#1E3A8A] bg-white border border-slate-200 px-4 py-2.5 rounded-xl shadow-2xs hover:shadow-xs transition-all"
+          className="olma-soft-raised inline-flex items-center gap-2 text-xs font-semibold text-[#0B1A33] hover:text-[#1565F6] px-4 py-2.5 rounded-full transition-colors duration-150"
         >
-          <ArrowLeft className="w-4 h-4 text-[#1E3A8A] rtl:rotate-180" />
+          <ArrowLeft className="w-4 h-4 text-[#1565F6] rtl:rotate-180" />
           <span>{t('immo_action_explore_listings', 'Explorer les annonces')}</span>
         </Link>
 
@@ -60,7 +60,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           <button
             type="button"
             onClick={onShare}
-            className="p-2.5 bg-white border border-slate-200 text-stone-700 hover:bg-slate-50 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center justify-center hover:scale-105 active:scale-95"
+            className="olma-soft-raised p-2.5 text-[#0B1A33] hover:text-[#1565F6] rounded-full transition-[transform,color] duration-150 cursor-pointer flex items-center justify-center hover:scale-105 active:scale-95"
             title={t('immo_action_share', "Partager l'annonce")}
             aria-label={t('immo_action_share', "Partager l'annonce")}
           >
@@ -77,7 +77,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
       </div>
 
       {/* Main title & Price card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="olma-soft-card rounded-[24px] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2.5 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <PropertyBadge type="listingType" value={property.listingType} size="md" />
@@ -86,13 +86,12 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
               {propertyTypeLabel}
             </OlmaPill>
 
-            {/* Papiers Fonciers DZ Official Badges (groupés proprement) */}
             {legalPapersList.slice(0, 2).map((paperType) => (
               <PropertyBadge key={paperType} type="legalPaper" value={paperType} size="md" />
             ))}
 
             {legalPapersList.length > 2 && (
-              <span className="px-2.5 py-1 bg-blue-50 text-[#1E3A8A] border border-blue-200 rounded-full text-xs font-semibold">
+              <span className="px-2.5 py-1 bg-[#E7F0FD] text-[#1565F6] rounded-full text-xs font-semibold">
                 +{legalPapersList.length - 2} {t('immo_other_titles', 'autres titres')}
               </span>
             )}
@@ -101,13 +100,13 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
               <PropertyBadge type="verified" size="md" />
             )}
 
-            <span className="px-3 py-1 bg-stone-50 text-stone-500 text-xs rounded-full flex items-center gap-1.5 border border-stone-200">
-              <Eye className="w-3.5 h-3.5 text-stone-400" />
+            <span className="px-3 py-1 bg-[#EDF2FA] text-[#52637A] text-xs rounded-full flex items-center gap-1.5 font-medium tabular-nums">
+              <Eye className="w-3.5 h-3.5 text-[#1565F6]" />
               <span>{property.viewsCount || 1} {t('immo_views', 'vues')}</span>
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1E3A8A] font-['Playfair_Display',serif] leading-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1A33] tracking-tight leading-tight">
             {property.title}
           </h1>
 
@@ -121,8 +120,8 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           />
         </div>
 
-        <div className="bg-[#1E3A8A] text-white px-7 py-5 rounded-2xl shadow-md shrink-0 text-left lg:text-right rtl:lg:text-left border border-blue-900">
-          <span className="block text-[10px] text-amber-300 uppercase font-bold tracking-widest mb-1">
+        <div className="olma-soft-navy-cta text-white px-6 py-4 rounded-[20px] shrink-0 text-left lg:text-right rtl:lg:text-left border border-white/15">
+          <span className="block text-[10px] text-[#93C5FD] uppercase font-bold tracking-widest mb-1">
             {t('immo_price_requested', 'Prix demandé')}
           </span>
           <PropertyPrice
@@ -133,7 +132,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
             size="xl"
           />
           {property.pricePeriod && (
-            <span className="block text-[11px] text-stone-300 font-medium mt-1">
+            <span className="block text-[11px] text-[#CBD5E1] font-medium mt-1">
               {t('immo_immediate_availability', 'Disponibilité immédiate')}
             </span>
           )}

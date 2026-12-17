@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   X, Layers, FileText, Palette, Image as ImageIcon, Settings,
   Store, Sparkles, ShoppingBag, ClipboardList, ArrowLeft,
-  ListChecks, PanelTop, Check, Lock, Compass, ArrowRight, Loader2, AlertCircle,
+  ListChecks, PanelTop, Check, Compass, ArrowRight, Loader2, AlertCircle,
 } from "lucide-react";
 import { StudioNavMode } from "./studio.types";
 import { STUDIO_JOURNEY_STEPS } from "./studioSidebarSteps";
@@ -33,7 +33,6 @@ export const StudioMobileMenu: React.FC<StudioMobileMenuProps> = ({
     mode,
     setMode,
     activeStep,
-    unlockedStep,
     completedSteps,
     isSavingStep,
     saveStepError,
@@ -64,7 +63,7 @@ export const StudioMobileMenu: React.FC<StudioMobileMenuProps> = ({
               {shopName}
             </span>
             <span className="block text-[11px] text-slate-500">
-              {mode === "guided" ? `Parcours Guidé · ${activeStep}/4` : "Accès Libre"}
+              {mode === "guided" ? `Check-list · ${activeStep}/4` : "Accès Libre"}
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -75,7 +74,7 @@ export const StudioMobileMenu: React.FC<StudioMobileMenuProps> = ({
               className="px-2 py-1 rounded-md border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
             >
               <Compass className="w-3 h-3" />
-              <span>{mode === "guided" ? "Libre" : "Guidé"}</span>
+              <span>{mode === "guided" ? "Libre" : "Check-list"}</span>
             </button>
             <button
               type="button"
@@ -94,24 +93,20 @@ export const StudioMobileMenu: React.FC<StudioMobileMenuProps> = ({
               {STUDIO_JOURNEY_STEPS.map((st) => {
                 const isCurrent = activeStep === st.step;
                 const isDone = completedSteps.includes(st.step);
-                const isLocked = st.step > unlockedStep && !isDone;
                 return (
                   <div
                     key={st.step}
                     className={`rounded-lg border ${
                       isCurrent ? "border-slate-900 bg-slate-50/60" : "border-slate-200 bg-white"
-                    } ${isLocked ? "opacity-60" : ""}`}
+                    }`}
                   >
                     <button
                       type="button"
-                      disabled={isLocked}
                       onClick={() => {
                         selectStep(st.step);
                         onClose();
                       }}
-                      className={`w-full px-3 py-2.5 flex items-center gap-2.5 text-left ${
-                        isLocked ? "cursor-not-allowed" : "cursor-pointer"
-                      }`}
+                      className="w-full px-3 py-2.5 flex items-center gap-2.5 text-left cursor-pointer hover:bg-slate-50"
                     >
                       <span
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-semibold ${
@@ -119,10 +114,10 @@ export const StudioMobileMenu: React.FC<StudioMobileMenuProps> = ({
                             ? "bg-slate-900 text-white"
                             : isDone
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-slate-100 text-slate-500"
+                            : "bg-slate-100 text-slate-600"
                         }`}
                       >
-                        {isDone && !isCurrent ? <Check className="w-3 h-3" /> : isLocked ? <Lock className="w-2.5 h-2.5" /> : st.step}
+                        {isDone && !isCurrent ? <Check className="w-3 h-3" /> : st.step}
                       </span>
                       <div className="min-w-0 flex-1">
                         <span className="block text-[12.5px] font-semibold text-slate-900 truncate">{st.title}</span>

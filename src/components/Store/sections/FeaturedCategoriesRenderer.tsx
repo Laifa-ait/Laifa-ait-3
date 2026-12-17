@@ -18,6 +18,8 @@ import {
   useCategoryContainerDevice,
   resolveCategoryDeviceProfile,
 } from "./category/categoryResponsiveHelper";
+import { resolveCategoryDesign } from "./category/categoryStyleUtils";
+import type { CustomPageTheme } from "../../../domains/seller/customPage.types";
 
 interface FeaturedCategoriesRendererProps {
   settings: Record<string, unknown>;
@@ -60,7 +62,7 @@ export const FeaturedCategoriesRenderer: React.FC<FeaturedCategoriesRendererProp
   const cardSize = deviceProfile.cardSize;
   const aspectRatio = deviceProfile.aspectRatio;
   const borderRadius = String(settings.borderRadius || "md");
-  const hoverEffect = String(settings.hoverEffect || "zoom");
+  const hoverEffect = String(settings.hoverEffect || "lift");
   const textPosition = String(
     settings.textPosition || (layout === "overlay" || layout === "bento" || layout === "glass-dock" ? "overlay-bottom" : "below")
   );
@@ -75,16 +77,12 @@ export const FeaturedCategoriesRenderer: React.FC<FeaturedCategoriesRendererProp
   const bubbleRing = String(settings.bubbleRing || "gradient");
   const pillShowImage = settings.pillShowImage !== false;
   const columnsDesktop = Number(settings.columnsDesktop ?? 4);
-  const columnsTablet =
-    typeof settings.columnsTablet === "number"
-      ? settings.columnsTablet
-      : columnsDesktop <= 2
-      ? 2
-      : 3;
+  const columnsTablet = typeof settings.columnsTablet === "number" ? settings.columnsTablet : undefined;
   const columnsMobile = Number(settings.columnsMobile ?? (layout === "pills" || layout === "mesh-3d" ? 1 : 2));
   const gapSize = String(settings.gapSize || "normal");
   const imagePosition = (settings.imagePosition as CategoryImagePosition) || "center";
   const imageFit = (settings.imageFit as CategoryImageFit) || "cover";
+  const design = resolveCategoryDesign({}, theme as CustomPageTheme, cardSkin, activeDevice);
 
   const getCountLabel = (cat: CategoryItem) => {
     if (Array.isArray(cat.productIds) && cat.productIds.length > 0) {
@@ -107,11 +105,13 @@ export const FeaturedCategoriesRenderer: React.FC<FeaturedCategoriesRendererProp
   const hoverImgClass = hoverEffect === "zoom" ? "group-hover:scale-[1.03]" : "";
 
   const hoverCardClass =
-    hoverEffect === "none"
-      ? ""
+    hoverEffect === "lift"
+      ? "hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)]"
       : hoverEffect === "glow"
-      ? "hover:border-slate-900 hover:shadow-xs"
-      : "hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.1)]";
+      ? design.isDarkSurface
+        ? "hover:border-white/75 hover:ring-1 hover:ring-white/30"
+        : "hover:border-slate-900 hover:ring-1 hover:ring-slate-900/15"
+      : "";
 
   const effectiveOverlay =
     layout === "overlay" || textPosition === "overlay-bottom" || textPosition === "overlay-center";
@@ -150,7 +150,9 @@ export const FeaturedCategoriesRenderer: React.FC<FeaturedCategoriesRendererProp
     previewViewport: activeDevice,
     imagePosition,
     imageFit,
-    primaryColor: theme.primaryColor,
+    design,
+    primaryColor: design.badgeBgColor,
+    textColor: design.cardTextColor,
     sectionId: "standalone",
     getCountLabel,
     onCardClick: () => {},

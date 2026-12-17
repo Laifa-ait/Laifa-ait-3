@@ -125,41 +125,41 @@ export const ShortTermBookingCalendar: React.FC<ShortTermBookingCalendarProps> =
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 shadow-xl border border-slate-200 space-y-5 font-sans">
+    <div className="olma-soft-card rounded-[24px] p-5 space-y-5 font-sans">
       {/* Header Price Banner */}
-      <div className="flex items-baseline justify-between pb-4 border-b border-slate-100">
+      <div className="flex items-baseline justify-between pb-4 border-b border-[#E3EAF5]">
         <div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold text-[#1E3A8A]">
+            <span className="text-2xl font-extrabold text-[#1565F6] tabular-nums">
               {nightlyPrice.toLocaleString('fr-DZ')} DA
             </span>
-            <span className="text-xs font-semibold text-slate-500">/ nuit</span>
+            <span className="text-xs font-semibold text-[#52637A]">/ nuit</span>
           </div>
-          <p className="text-[11px] text-slate-600 font-semibold mt-0.5 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#F59E0B]" />
+          <p className="text-[11px] text-[#475870] font-semibold mt-0.5 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[#1565F6]" />
             Séjour de courte durée
           </p>
         </div>
 
         <div className="text-right">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-[#1E3A8A] text-[11px] font-bold rounded-lg border border-blue-200">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#1E3A8A]" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#E7F0FD] text-[#1565F6] text-[11px] font-bold rounded-full border border-[#CFE0FB]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#1565F6]" />
             Garantie Olma
           </span>
         </div>
       </div>
 
       {/* Date Range Display Box */}
-      <div className="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+      <div className="grid grid-cols-2 gap-2 bg-[#F7F9FC] border border-[#E3EAF5] rounded-2xl p-2.5">
         <div className="px-2">
-          <span className="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Arrivée</span>
-          <span className="text-xs font-bold text-[#1E3A8A]">
+          <span className="block text-[10px] uppercase tracking-wider font-bold text-[#52637A]">Arrivée</span>
+          <span className="text-xs font-bold text-[#0B1A33]">
             {startDate ? new Date(startDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Choisir la date'}
           </span>
         </div>
-        <div className="px-2 border-s border-slate-200">
-          <span className="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Départ</span>
-          <span className="text-xs font-bold text-[#1E3A8A]">
+        <div className="px-2 border-s border-[#E3EAF5]">
+          <span className="block text-[10px] uppercase tracking-wider font-bold text-[#52637A]">Départ</span>
+          <span className="text-xs font-bold text-[#0B1A33]">
             {endDate ? new Date(endDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Choisir la date'}
           </span>
         </div>
@@ -205,15 +205,15 @@ export const ShortTermBookingCalendar: React.FC<ShortTermBookingCalendarProps> =
         type="button"
         disabled={!startDate || !endDate || totalNights <= 0}
         onClick={handleConfirmReservation}
-        className="w-full py-3.5 px-4 bg-[#F59E0B] hover:bg-amber-600 text-slate-900 rounded-2xl font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] flex items-center justify-center gap-2"
+        className="olma-soft-navy-cta w-full py-3.5 px-4 rounded-full font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] flex items-center justify-center gap-2"
       >
-        <CalendarIcon className="w-4 h-4 text-slate-900" />
+        <CalendarIcon className="w-4 h-4 text-[#93C5FD]" />
         <span>
           {!startDate ? 'Choisir vos dates' : !endDate ? 'Choisir la date de départ' : 'Vérifier & Réserver'}
         </span>
       </button>
 
-      <p className="text-[10px] text-center text-slate-500 font-medium">
+      <p className="text-[10px] text-center text-[#52637A] font-medium">
         Aucun montant n'est débité immédiatement. La demande est soumise à la confirmation du propriétaire.
       </p>
     </div>

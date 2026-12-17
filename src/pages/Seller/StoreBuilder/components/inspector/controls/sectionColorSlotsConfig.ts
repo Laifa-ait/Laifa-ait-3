@@ -1,5 +1,6 @@
-import type { CustomPageSectionStyles, CustomPageTheme } from "../../../../../../domains/seller/customPage.types";
+import type { CustomPageSectionStyles, CustomPageTheme, HeroLayoutModelId } from "../../../../../../domains/seller/customPage.types";
 import { DEFAULT_MODERN_THEME } from "../../../constants/studioThemeDefaults";
+import { getHeroModelCapabilities } from "../../../constants/heroBannerModels";
 
 export type SectionColorFieldKey =
   | "backgroundColor"
@@ -35,7 +36,7 @@ export interface ColorSlotGroup {
 }
 
 const CARD_SECTIONS = new Set<string>([
-  "featured_categories", "curated_collections", "new_arrivals", "featured_products",
+  "promo_carousel", "featured_categories", "curated_collections", "new_arrivals", "featured_products",
   "best_sellers", "product_grid", "brand_story", "showcase_video",
   "verified_reviews", "delivery_info", "return_policy", "faq_accordion", "contact_footer",
 ]);
@@ -56,11 +57,20 @@ const BUTTON_SECTIONS = new Set<string>([
 
 export function buildSectionColorGroups(
   sectionType: string | undefined,
-  theme?: CustomPageTheme
+  theme?: CustomPageTheme,
+  settings?: Record<string, unknown>
 ): ColorSlotGroup[] {
+  const isHero = sectionType === "hero_banner";
+  const explicitHeroLayout =
+    typeof settings?.heroLayout === "string" && settings.heroLayout.trim()
+      ? (settings.heroLayout as HeroLayoutModelId)
+      : undefined;
+  const heroCaps = isHero && explicitHeroLayout ? getHeroModelCapabilities(explicitHeroLayout) : null;
   const hasCards = !sectionType || CARD_SECTIONS.has(sectionType);
   const hasPrices = !sectionType || PRICE_SECTIONS.has(sectionType);
-  const hasOverlay = !sectionType || OVERLAY_SECTIONS.has(sectionType);
+  const hasOverlay = heroCaps ? heroCaps.supportsOverlayControls : !sectionType || OVERLAY_SECTIONS.has(sectionType);
+  const hasBadges = heroCaps ? heroCaps.supportsBadgeAndSecondaryCta : true;
+  const hasIcons = !isHero;
   const hasButtons = !sectionType || BUTTON_SECTIONS.has(sectionType);
 
   const primary = theme?.primaryColor || DEFAULT_MODERN_THEME.primaryColor;
@@ -70,6 +80,16 @@ export function buildSectionColorGroups(
   const canvas = theme?.canvasColor || DEFAULT_MODERN_THEME.canvasColor || "#F8FAFC";
   const border = theme?.borderColor || DEFAULT_MODERN_THEME.borderColor || "#E2E8F0";
 
+  const badgeGroupItems: ColorSlotItem[] = [
+    ...(hasBadges
+      ? [
+          { key: "badgeBgColor" as const, label: "Fond des badges", fallback: primary, heroSyncKey: "badgeBgColor" },
+          { key: "badgeTextColor" as const, label: "Texte des badges", fallback: "#FFFFFF", heroSyncKey: "badgeTextColor" },
+        ]
+      : []),
+    ...(hasIcons ? [{ key: "iconColor" as const, label: "Icônes & étoiles", fallback: accent }] : []),
+  ];
+
   return [
     {
       id: "surface",
@@ -78,7 +98,7 @@ export function buildSectionColorGroups(
         { key: "backgroundColor", label: "Fond de la section", fallback: canvas, heroSyncKey: "bannerBgColor" },
         { key: "sectionBorderColor", label: "Bordure de la section", fallback: border, heroSyncKey: "bannerBorderColor" },
         { key: "dividerColor", label: "Séparateur bas", fallback: primary },
-        ...(hasOverlay ? [{ key: "overlayColor" as const, label: "Voile photo / vidéo", fallback: "#090D16" }] : []),
+        ...(hasOverlay ? [{ key: "overlayColor" as const, label: "Voile photo / vidéo", fallback: "#090D16", heroSyncKey: "overlayColor" }] : []),
       ],
     },
     {
@@ -105,15 +125,9 @@ export function buildSectionColorGroups(
           },
         ]
       : []),
-    {
-      id: "badges",
-      title: "4. Badges & Icônes",
-      items: [
-        { key: "badgeBgColor", label: "Fond des badges", fallback: primary, heroSyncKey: "badgeBgColor" },
-        { key: "badgeTextColor", label: "Texte des badges", fallback: "#FFFFFF", heroSyncKey: "badgeTextColor" },
-        { key: "iconColor", label: "Icônes & étoiles", fallback: accent },
-      ],
-    },
+    ...(badgeGroupItems.length > 0
+      ? [{ id: "badges", title: hasIcons ? "4. Badges & Icônes" : "4. Badges", items: badgeGroupItems }]
+      : []),
     ...(hasButtons
       ? [
           {

@@ -1,0 +1,15 @@
+# Trivy vulnerability exception registry.
+# Governance & strict expiration policy: see docs/TRIVY_EXCEPTIONS_POLICY.md
+# All 31 bundled npm CLI CVEs were eliminated by stripping npm/npx/corepack/yarn from the runtime image.
+# The 3 entries below cover Alpine base-layer OS packages in the latest official library/node:22.23.5-alpine
+# digest (published 2026-11-12) pending the next upstream Node Alpine rebuild tracked by Dependabot (docker).
+vulnerabilities:
+  - id: CVE-2026-140044
+    expired_at: 2026-12-18
+    statement: "BusyBox httpd docroot info disclosure in base image busybox 1.37.0-r31. Not reachable: BusyBox httpd is never invoked (CMD is node dist/server.cjs). Awaiting upstream library/node:22-alpine digest rebuild via Dependabot. Owner: @Laifa-ait"
+  - id: CVE-2026-107494
+    expired_at: 2026-12-18
+    statement: "Alpine OpenSSL QUIC frame queueing DoS in libssl3/libcrypto3 3.5.9-r0. Not reachable: Node.js uses its statically linked OpenSSL and Cloud Run terminates TLS/HTTP3 at GFE before container ingress. Awaiting upstream library/node:22-alpine rebuild via Dependabot. Owner: @Laifa-ait"
+  - id: CVE-2026-124709
+    expired_at: 2026-12-18
+    statement: "Alpine OpenSSL QUIC memory leak in libssl3/libcrypto3 3.5.9-r0. Not reachable: Node.js uses its statically linked OpenSSL and Cloud Run terminates TLS/HTTP3 at GFE before container ingress. Awaiting upstream library/node:22-alpine rebuild via Dependabot. Owner: @Laifa-ait"

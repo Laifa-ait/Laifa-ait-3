@@ -167,5 +167,5 @@ export const PropertyVisitCreateSchema = z.object({
 });
 
 export const PropertyVisitUpdateStatusSchema = z.object({
-  status: z.enum(['pending', 'accepted', 'declined', 'cancelled']),
+  status: z.enum(['pending', 'accepted', 'declined', 'cancelled', 'completed']),
 });

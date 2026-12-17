@@ -47,8 +47,10 @@ export interface StudioStoreState {
   unlockedStudioStep: 1 | 2 | 3 | 4;
   completedStudioSteps: number[];
   sectionStepProgress: Record<string, SectionStepProgressEntry>;
+  activeCustomPageId: string | null;
 
   selectSection: (sectionId: string | null, subElement?: string | null) => void;
+  setActiveCustomPageId: (pageId: string | null) => void;
   hoverElement: (sectionId: string | null, subElement?: string | null) => void;
   clearHover: () => void;
   setViewport: (viewport: StudioViewport) => void;

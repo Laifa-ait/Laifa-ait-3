@@ -11,7 +11,6 @@ import { MapPin } from 'lucide-react';
 import { ResidenceLocationPickerMap } from './ResidenceLocationPickerMap';
 import { AlgeriaPlaceSearchBar } from './AlgeriaPlaceSearchBar';
 import { AlgeriaPlaceResult } from '../../../services/algeriaPlaceSearch';
-import { AlgerianTerritoryExplainerModal } from '../common/AlgerianTerritoryExplainer';
 import { AdminTerritorySelectorGrid } from './AdminTerritorySelectorGrid';
 
 interface ManualLocationPickerProps {
@@ -21,7 +20,6 @@ interface ManualLocationPickerProps {
 
 export const ManualLocationPicker: React.FC<ManualLocationPickerProps> = ({ location, onChange }) => {
   const [isManualTextEntry, setIsManualTextEntry] = useState(false);
-  const [isTerritoryModalOpen, setIsTerritoryModalOpen] = useState(false);
 
   // Async Location Data (Dairas & Communes loaded on-demand per Wilaya)
   const {
@@ -144,13 +142,6 @@ export const ManualLocationPicker: React.FC<ManualLocationPickerProps> = ({ loca
         onDairaChange={handleDairaChange}
         onCommuneSelect={handleCommuneSelect}
         onCommuneTextChange={handleCommuneTextChange}
-        onOpenTerritoryModal={() => setIsTerritoryModalOpen(true)}
-      />
-
-      {/* Modal explicateur territorial */}
-      <AlgerianTerritoryExplainerModal
-        isOpen={isTerritoryModalOpen}
-        onClose={() => setIsTerritoryModalOpen(false)}
       />
 
       {/* Address */}

@@ -24,7 +24,10 @@ vi.mock('../context/UIContext', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'fr', changeLanguage: vi.fn() } }),
+  useTranslation: () => ({
+    t: (k: string, defaultValue?: string) => (typeof defaultValue === 'string' ? defaultValue : k),
+    i18n: { language: 'fr', changeLanguage: vi.fn() },
+  }),
 }));
 
 vi.mock('../hooks/useOnlineStatus', () => ({ useOnlineStatus: () => true }));

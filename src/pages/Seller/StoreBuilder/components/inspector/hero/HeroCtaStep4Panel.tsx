@@ -146,7 +146,7 @@ export const HeroCtaStep4Panel: React.FC<HeroCtaStep4PanelProps> = ({
             </p>
           </div>
 
-          {(activeModel === "atelier-collage" || activeModel === "cinema-full") && (
+          {(activeModel === "atelier-collage" || activeModel === "cinema-full" || activeModel === "bento-hero") && (
             <HeroTextFrameControls
               activeModel={activeModel}
               settings={s}
@@ -157,6 +157,7 @@ export const HeroCtaStep4Panel: React.FC<HeroCtaStep4PanelProps> = ({
           )}
 
           <HeroCtaButtonControls
+            activeModel={activeModel}
             settings={s} theme={theme} products={products}
             supportsBadgeAndSecondaryCta={supportsBadgeAndSecondaryCta}
             inputClass={inputClass} onSettingsChange={onSettingsChange}

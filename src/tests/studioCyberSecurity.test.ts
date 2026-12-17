@@ -183,7 +183,7 @@ describe("Bouclier Cyber-Sécurité Studio & Vitrine (Anti-Hacker Defense Suite)
       columns: 4,
       hasCustomLayout: false,
       hasCustomCardSize: false,
-      hasCustomAspectRatio: false,
+      hasCustomAspectRatio: false, hasCustomColumns: false,
     });
 
     const tabletProfile = resolveCategoryDeviceProfile(multiDeviceSettings, "tablet");

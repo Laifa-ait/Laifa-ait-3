@@ -123,7 +123,7 @@ export const AutoGpsLocator: React.FC<AutoGpsLocatorProps> = ({ location, onChan
       {/* Map Preview & Fine-Tuning of detected GPS point */}
       {hasDetected && (
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#1E3A8A] block">
+          <label className="text-xs font-bold text-[#0B1A33] block">
             Ajuster le repère sur la carte (Glisser la carte / Vue Satellite)
           </label>
           <ResidenceLocationPickerMap
@@ -146,13 +146,13 @@ export const AutoGpsLocator: React.FC<AutoGpsLocatorProps> = ({ location, onChan
       {/* Wilaya / Commune / Address fields complementing the GPS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-stone-600 mb-1">
+          <label className="block text-xs font-semibold text-[#52637A] mb-1">
             Wilaya ({ALGERIA_WILAYAS.length} disponibles) *
           </label>
           <select
             value={location.wilaya || ''}
             onChange={handleWilayaChange}
-            className="w-full bg-white border border-stone-200 text-stone-800 text-xs font-bold rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+            className="w-full bg-white border border-[#DDE6F4] text-[#0B1A33] text-xs font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#1565F6] min-h-[44px]"
           >
             <option value="" disabled>Sélectionnez la Wilaya</option>
             {ALGERIA_WILAYAS.map((w) => (
@@ -165,14 +165,14 @@ export const AutoGpsLocator: React.FC<AutoGpsLocatorProps> = ({ location, onChan
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-medium text-stone-600">
+            <label className="block text-xs font-semibold text-[#52637A]">
               Commune {availableCommunes.length > 0 ? `(${availableCommunes.length})` : ''} *
             </label>
             {location.wilaya && availableCommunes.length > 0 && (
               <button
                 type="button"
                 onClick={() => setIsManualTextEntry(!isManualTextEntry)}
-                className="text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-[#1565F6] hover:text-[#0D2B5B] font-semibold flex items-center gap-1 cursor-pointer"
               >
                 {isManualTextEntry ? (
                   <>
@@ -195,7 +195,7 @@ export const AutoGpsLocator: React.FC<AutoGpsLocatorProps> = ({ location, onChan
               onChange={handleCommuneSelect}
               required
               disabled={!location.wilaya}
-              className="w-full bg-white border border-stone-200 text-stone-800 text-xs font-bold rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-emerald-500 min-h-[44px] disabled:bg-stone-100 disabled:text-stone-400 cursor-pointer"
+              className="w-full bg-white border border-[#DDE6F4] text-[#0B1A33] text-xs font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#1565F6] min-h-[44px] disabled:bg-[#EDF2FA] disabled:text-[#7889A0] cursor-pointer"
             >
               <option value="" disabled>
                 {location.wilaya
@@ -207,7 +207,7 @@ export const AutoGpsLocator: React.FC<AutoGpsLocatorProps> = ({ location, onChan
                   {c.name} {c.postal_code ? `(${c.postal_code})` : ''} {c.name_ar ? `• ${c.name_ar}` : ''}
                 </option>
               ))}
-              <option value="__custom__">✍️ Autre commune / saisie manuelle...</option>
+              <option value="__custom__">Autre commune / saisie manuelle...</option>
             </select>
           ) : (
             <input
@@ -224,20 +224,20 @@ export const AutoGpsLocator: React.FC<AutoGpsLocatorProps> = ({ location, onChan
                   ...(coords ? { lat: Number(coords.lat.toFixed(6)), lng: Number(coords.lng.toFixed(6)) } : {}),
                 });
               }}
-              className="w-full bg-white border border-stone-200 text-stone-800 text-xs font-medium rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+              className="w-full bg-white border border-[#DDE6F4] text-[#0B1A33] text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#1565F6] min-h-[44px]"
             />
           )}
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-stone-600 mb-1">Précision adresse / Résidence / Bâtiment</label>
+        <label className="block text-xs font-semibold text-[#52637A] mb-1">Précision adresse / Résidence / Bâtiment</label>
         <input
           type="text"
           placeholder="Ex: Résidence Les Palmiers, Rue Capitaine Si Lahcène..."
           value={location.address || ''}
           onChange={(e) => onChange({ ...location, address: e.target.value })}
-          className="w-full bg-white border border-stone-200 text-stone-800 text-xs font-medium rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+          className="w-full bg-white border border-[#DDE6F4] text-[#0B1A33] text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#1565F6] min-h-[44px]"
         />
       </div>
     </div>

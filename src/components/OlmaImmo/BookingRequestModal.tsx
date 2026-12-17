@@ -113,16 +113,16 @@ export const BookingRequestModal: React.FC<BookingRequestModalProps> = ({
 
   const handleGoToMyBookings = () => {
     onClose();
-    navigate('/immo/my-bookings');
+    navigate('/immo/profile?tab=stays');
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-900/70 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-[#faf8f5] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#e8e2d4] relative animate-scale-up font-sans">
+    <div className="fixed inset-0 z-50 bg-[#0B1A33]/65 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="bg-[#F7F9FC] rounded-[26px] max-w-lg w-full p-6 shadow-2xl border border-[#DDE6F4] relative animate-scale-up font-sans">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 p-2 rounded-full hover:bg-zinc-100 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer transition-colors"
+          className="absolute top-4 right-4 text-[#52637A] hover:text-[#0B1A33] p-2 rounded-full hover:bg-[#EDF2FA] min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -142,78 +142,78 @@ export const BookingRequestModal: React.FC<BookingRequestModalProps> = ({
         ) : (
           <form onSubmit={handleSubmitBooking} className="space-y-5">
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-slate-500 flex items-center gap-1">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-[#52637A] flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Récapitulatif de votre séjour
               </span>
-              <h3 className="text-xl font-bold text-[#1E3A8A] font-['Playfair_Display',serif]">
+              <h3 className="text-xl font-extrabold text-[#0B1A33] tracking-tight">
                 Confirmer la réservation
               </h3>
             </div>
 
             {/* Property Summary Header */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3">
+            <div className="bg-white border border-[#E3EAF5] rounded-2xl p-3.5 flex items-center gap-3">
               {propertyImage ? (
-                <img loading="lazy" decoding="async" src={propertyImage} alt={propertyTitle} className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0" />
+                <img loading="lazy" decoding="async" src={propertyImage} alt={propertyTitle} className="w-14 h-14 rounded-2xl object-cover border border-[#E3EAF5] shrink-0" />
               ) : (
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#1E3A8A] shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-[#E7F0FD] border border-[#CFE0FB] flex items-center justify-center text-[#1565F6] shrink-0">
                   <Building2 className="w-6 h-6" />
                 </div>
               )}
               <div className="min-w-0">
-                <h4 className="text-sm font-bold text-[#1E3A8A] truncate">{propertyTitle}</h4>
-                <p className="text-xs text-zinc-500 font-medium">{propertyLocation}</p>
+                <h4 className="text-sm font-bold text-[#0B1A33] truncate">{propertyTitle}</h4>
+                <p className="text-xs text-[#52637A] font-medium">{propertyLocation}</p>
               </div>
             </div>
 
             {/* Dates & Guests Grid */}
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-white border border-slate-200 rounded-2xl p-3">
-                <span className="text-[10px] uppercase font-bold text-zinc-400 block">Dates</span>
-                <span className="font-bold text-[#1E3A8A] block mt-0.5">{formatDateLabel(startDate)}</span>
-                <span className="text-[11px] text-zinc-500 font-medium">au {formatDateLabel(endDate)} ({totalNights} nuit{totalNights > 1 ? 's' : ''})</span>
+              <div className="bg-white border border-[#E3EAF5] rounded-2xl p-3">
+                <span className="text-[10px] uppercase font-bold text-[#52637A] block">Dates</span>
+                <span className="font-bold text-[#0B1A33] block mt-0.5">{formatDateLabel(startDate)}</span>
+                <span className="text-[11px] text-[#52637A] font-medium">au {formatDateLabel(endDate)} ({totalNights} nuit{totalNights > 1 ? 's' : ''})</span>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-3">
-                <span className="text-[10px] uppercase font-bold text-zinc-400 block">Voyageurs</span>
-                <span className="font-bold text-[#1E3A8A] block mt-0.5">
+              <div className="bg-white border border-[#E3EAF5] rounded-2xl p-3">
+                <span className="text-[10px] uppercase font-bold text-[#52637A] block">Voyageurs</span>
+                <span className="font-bold text-[#0B1A33] block mt-0.5">
                   {guests.adults} adulte{guests.adults > 1 ? 's' : ''}
                 </span>
-                <span className="text-[11px] text-zinc-500 font-medium">
+                <span className="text-[11px] text-[#52637A] font-medium">
                   {guests.children > 0 ? `${guests.children} enfant${guests.children > 1 ? 's' : ''}` : 'Aucun enfant'}
                 </span>
               </div>
             </div>
 
             {/* Detailed Price Calculation Box */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs text-slate-800">
+            <div className="bg-white border border-[#E3EAF5] rounded-2xl p-4 space-y-2 text-xs text-[#33465E]">
               <div className="flex justify-between">
                 <span>Prix du séjour ({totalNights} nuit{totalNights > 1 ? 's' : ''})</span>
-                <span className="font-semibold">{subtotal.toLocaleString('fr-DZ')} DA</span>
+                <span className="font-semibold tabular-nums">{subtotal.toLocaleString('fr-DZ')} DA</span>
               </div>
 
               <div className="flex justify-between">
                 <span>Frais de ménage</span>
-                <span className="font-semibold">{cleaningFee.toLocaleString('fr-DZ')} DA</span>
+                <span className="font-semibold tabular-nums">{cleaningFee.toLocaleString('fr-DZ')} DA</span>
               </div>
 
               <div className="flex justify-between">
                 <span>Frais de service Olma</span>
-                <span className="font-semibold">{serviceFee.toLocaleString('fr-DZ')} DA</span>
+                <span className="font-semibold tabular-nums">{serviceFee.toLocaleString('fr-DZ')} DA</span>
               </div>
 
-              <div className="pt-2 border-t border-slate-200 flex justify-between text-base font-extrabold text-[#1E3A8A]">
+              <div className="pt-2 border-t border-[#E3EAF5] flex justify-between text-base font-extrabold text-[#0B1A33]">
                 <span>Total</span>
-                <span className="text-[#1E3A8A]">{totalPriceDZD.toLocaleString('fr-DZ')} DA</span>
+                <span className="text-[#1565F6] tabular-nums">{totalPriceDZD.toLocaleString('fr-DZ')} DA</span>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 px-4 bg-[#F59E0B] hover:bg-amber-600 text-slate-900 rounded-2xl font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer disabled:opacity-50 min-h-[48px] flex items-center justify-center gap-2"
+              className="olma-soft-navy-cta w-full py-3.5 px-4 rounded-full font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 min-h-[48px] flex items-center justify-center gap-2"
             >
-              <span>{isSubmitting ? 'Transmissions de la demande...' : 'Envoyer la demande de réservation'}</span>
-              <ArrowRight className="w-4 h-4 text-slate-900" />
+              <span>{isSubmitting ? 'Transmission de la demande...' : 'Envoyer la demande de réservation'}</span>
+              <ArrowRight className="w-4 h-4 text-[#93C5FD]" />
             </button>
           </form>
         )}

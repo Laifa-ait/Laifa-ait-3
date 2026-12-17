@@ -80,7 +80,7 @@ describe('OLM-IMMO 2.2 — Primitives Suite: Price, Location, Meta, Favorite', (
       });
 
       expect(document.getElementById('price-light')?.innerHTML).toContain('text-white');
-      expect(document.getElementById('price-mineral')?.innerHTML).toContain('text-[#0D281E]');
+      expect(document.getElementById('price-mineral')?.innerHTML).toContain('text-[#0B1A33]');
     });
   });
 

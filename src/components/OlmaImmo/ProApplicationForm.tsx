@@ -65,36 +65,36 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
         <button
           type="button"
           onClick={() => setAccountType('agency')}
-          className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+          className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer ${
             accountType === 'agency'
-              ? 'bg-blue-50/70 border-[#1E3A8A] text-[#1E3A8A]'
-              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              ? 'olma-soft-active-pill text-[#1565F6]'
+              : 'bg-white border-[#DDE6F4] text-[#52637A] hover:bg-[#F7F9FC]'
           }`}
         >
-          <Building2 className="w-5 h-5 mb-1.5 text-[#1E3A8A]" />
-          <p className="text-xs font-bold">{t("Agence Immobilière")}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">{t("Pour les agences avec agrément et registre")}</p>
+          <Building2 className={`w-5 h-5 mb-1.5 ${accountType === 'agency' ? 'text-[#1565F6]' : 'text-[#52637A]'}`} />
+          <p className="text-xs font-bold text-[#0B1A33]">{t("Agence Immobilière")}</p>
+          <p className="text-[11px] text-[#52637A] mt-0.5">{t("Pour les agences avec agrément et registre")}</p>
         </button>
 
         <button
           type="button"
           onClick={() => setAccountType('pro')}
-          className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+          className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer ${
             accountType === 'pro'
-              ? 'bg-blue-50/70 border-[#1E3A8A] text-[#1E3A8A]'
-              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              ? 'olma-soft-active-pill text-[#1565F6]'
+              : 'bg-white border-[#DDE6F4] text-[#52637A] hover:bg-[#F7F9FC]'
           }`}
         >
-          <Briefcase className="w-5 h-5 mb-1.5 text-[#1E3A8A]" />
-          <p className="text-xs font-bold">{t("Agent / Courtier Pro")}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">{t("Pour les professionnels indépendants")}</p>
+          <Briefcase className={`w-5 h-5 mb-1.5 ${accountType === 'pro' ? 'text-[#1565F6]' : 'text-[#52637A]'}`} />
+          <p className="text-xs font-bold text-[#0B1A33]">{t("Agent / Courtier Pro")}</p>
+          <p className="text-[11px] text-[#52637A] mt-0.5">{t("Pour les professionnels indépendants")}</p>
         </button>
       </div>
 
       {/* Company & Register Info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
+          <label className="block text-xs font-bold text-[#0B1A33] mb-1">
             {t("Nom de l'agence ou Raison Sociale *")}
           </label>
           <input
@@ -103,12 +103,12 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
             placeholder={t("Ex: Agence Immobilière El Bahdja")}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+            className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
+          <label className="block text-xs font-bold text-[#0B1A33] mb-1">
             {t("N° Registre du Commerce *")}
           </label>
           <input
@@ -117,7 +117,7 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
             value={tradeRegisterNumber}
             onChange={(e) => setTradeRegisterNumber(e.target.value)}
             placeholder="Ex: 16/00-1234567B19"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+            className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
           />
         </div>
       </div>
@@ -125,7 +125,7 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
       {/* Optional Agency License & NIF */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
+          <label className="block text-xs font-bold text-[#0B1A33] mb-1">
             {accountType === 'agency' ? t("N° Agrément Immobilier (Optionnel)") : t("N° Agrément Immobilier (Optionnel)")}
           </label>
           <input
@@ -133,12 +133,12 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
             value={agencyLicenseNumber}
             onChange={(e) => setAgencyLicenseNumber(e.target.value)}
             placeholder="Ex: AGR-2023-987"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+            className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
+          <label className="block text-xs font-bold text-[#0B1A33] mb-1">
             {t("NIF / Numéro Fiscal (Optionnel)")}
           </label>
           <input
@@ -146,7 +146,7 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
             value={taxIdentificationNumber}
             onChange={(e) => setTaxIdentificationNumber(e.target.value)}
             placeholder="Ex: 001916012345678"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+            className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
           />
         </div>
       </div>
@@ -154,11 +154,11 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
       {/* Wilaya & Phone */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t("Wilaya principale *")}</label>
+          <label className="block text-xs font-bold text-[#0B1A33] mb-1">{t("Wilaya principale *")}</label>
           <select
             value={wilaya}
             onChange={(e) => setWilaya(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+            className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
           >
             <option value="Alger">16 - Alger</option>
             <option value="Oran">31 - Oran</option>
@@ -174,50 +174,50 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t("Téléphone Professionnel *")}</label>
+          <label className="block text-xs font-bold text-[#0B1A33] mb-1">{t("Téléphone Professionnel *")}</label>
           <input
             type="tel"
             required
             value={contactPhone}
             onChange={(e) => setContactPhone(e.target.value)}
             placeholder={t("Ex: 0550 12 34 56")}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+            className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
           />
         </div>
       </div>
 
       {/* Address */}
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1">{t("Adresse du bureau / Siège")}</label>
+        <label className="block text-xs font-bold text-[#0B1A33] mb-1">{t("Adresse du bureau / Siège")}</label>
         <input
           type="text"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           placeholder={t("Ex: 12 Rue Didouche Mourad, Alger")}
-          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A]"
+          className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors"
         />
       </div>
 
       {/* Bio */}
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1">{t("Présentation de l'activité (Optionnel)")}</label>
+        <label className="block text-xs font-bold text-[#0B1A33] mb-1">{t("Présentation de l'activité (Optionnel)")}</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t("Décrivez brièvement vos zones d'intervention, spécialités...")}
-          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-[#1E3A8A] h-20 resize-none"
+          className="w-full bg-[#F7F9FC] border border-[#DDE6F4] rounded-xl px-3.5 py-2.5 text-xs text-[#0B1A33] placeholder:text-[#7889A0] focus:outline-none focus:border-[#1565F6] focus:bg-white transition-colors h-20 resize-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full py-3.5 px-5 bg-[#1E3A8A] hover:bg-blue-900 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+        className="w-full py-3.5 px-5 olma-soft-navy-cta disabled:opacity-50 text-white rounded-full text-xs font-bold tracking-wide transition-colors flex items-center justify-center gap-2 cursor-pointer"
       >
         {isSubmitting ? (
-          <Loader2 className="w-4 h-4 animate-spin text-[#F59E0B]" />
+          <Loader2 className="w-4 h-4 animate-spin text-white" />
         ) : (
-          <Send className="w-4 h-4 text-[#F59E0B]" />
+          <Send className="w-4 h-4 text-white" />
         )}
         <span>{isSubmitting ? t("Soumission en cours...") : t("Soumettre ma candidature Pro")}</span>
       </button>

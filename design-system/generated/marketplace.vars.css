@@ -1,0 +1,29 @@
+:root {
+  --ds-mkt-color-primary: #9f1239;
+  --ds-mkt-color-primary-hover: #881337;
+  --ds-mkt-color-on-primary: #ffffff;
+  --ds-mkt-color-accent: #be123c;
+  --ds-mkt-color-accent-tint: #fff1f2;
+  --ds-mkt-color-obsidian: #141414;
+  --ds-mkt-color-obsidian-soft: #262626;
+  --ds-mkt-color-on-obsidian: #ffffff;
+  --ds-mkt-color-surface: #ffffff;
+  --ds-mkt-color-canvas: #f7f6f4;
+  --ds-mkt-color-surface-muted: #f1efea;
+  --ds-mkt-color-on-surface: #141414;
+  --ds-mkt-color-on-surface-secondary: #57534e;
+  --ds-mkt-color-border-default: #e5e2dc;
+  --ds-mkt-color-border-strong: #cfcac0;
+  --ds-mkt-spacing-xs: 4px;
+  --ds-mkt-spacing-sm: 8px;
+  --ds-mkt-spacing-md: 16px;
+  --ds-mkt-spacing-lg: 24px;
+  --ds-mkt-spacing-xl: 32px;
+  --ds-mkt-spacing-2xl: 48px;
+  --ds-mkt-rounded-sm: 6px;
+  --ds-mkt-rounded-md: 8px;
+  --ds-mkt-rounded-lg: 12px;
+  --ds-mkt-rounded-xl: 16px;
+  --ds-mkt-rounded-full: 9999px;
+}
+

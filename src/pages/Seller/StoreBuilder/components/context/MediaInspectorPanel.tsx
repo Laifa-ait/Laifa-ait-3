@@ -72,9 +72,8 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
   const selectedUsages = selectedMedia ? (usageIndex.get((selectedMedia.url || "").trim()) || []) : [];
 
   const handleCopy = (url: string) => {
-    if (navigator.clipboard) navigator.clipboard.writeText(url);
+    if (navigator.clipboard) void navigator.clipboard.writeText(url);
     setCopiedUrl(url);
-    if (onSelectMediaUrl) onSelectMediaUrl(url);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopiedUrl(null), 2000);
   };
@@ -163,7 +162,7 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
             <span>{Math.max(0, Math.min(100, Math.round(uploadProgress)))}%</span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-            <div className="h-full bg-[var(--studio-primary)] transition-all duration-200" style={{ width: `${Math.max(5, Math.min(100, uploadProgress))}%` }} />
+            <div className="h-full bg-[var(--studio-primary)] transition-[width] duration-200" style={{ width: `${Math.max(5, Math.min(100, uploadProgress))}%` }} />
           </div>
         </div>
       )}
@@ -201,7 +200,7 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
         <MediaSelectedInspector
           key={selectedMedia.id} selectedMedia={selectedMedia} allMedia={enrichedGallery}
           selectedUsages={selectedUsages} copiedUrl={copiedUrl} dims={localOverrides[selectedMedia.id]?.dims}
-          deletingId={deletingId} onCopy={handleCopy}
+          deletingId={deletingId} onCopy={handleCopy} onApplyToSection={onSelectMediaUrl}
           onDetectedDimensions={(id, dims) => setLocalOverrides((prev) => ({ ...prev, [id]: { ...prev[id], dims } }))}
           onSaveRenameOrFolder={handleSaveRenameOrFolder}
           onConfirmDelete={onDeleteMedia ? executeDelete : undefined} onReplaceUrl={onReplaceMediaUrl}
@@ -220,7 +219,7 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
               <MediaCard
                 key={item.id} item={item} isSelected={selectedMediaId === item.id} isCopied={copiedUrl === item.url}
                 inUseCount={(usageIndex.get((item.url || "").trim()) || []).length}
-                onSelect={() => { setSelectedMediaId(item.id); if (onSelectMediaUrl) onSelectMediaUrl(item.url); }}
+                onSelect={() => setSelectedMediaId(item.id)}
                 onCopy={handleCopy}
               />
             ))}

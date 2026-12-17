@@ -25,7 +25,7 @@ export const MapCategoryFilterBar: React.FC<MapCategoryFilterBarProps> = ({
       className="absolute top-3 left-3 max-w-[calc(100%-120px)] sm:max-w-[calc(100%-160px)] z-30 flex items-center pointer-events-none"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="pointer-events-auto bg-white/95 backdrop-blur-md px-1.5 py-1.5 rounded-2xl border border-[#d8d2c4] shadow-md flex items-center gap-1 max-w-full overflow-x-auto scrollbar-none">
+      <div className="pointer-events-auto bg-white/95 backdrop-blur-md px-1.5 py-1.5 rounded-full border border-white/90 shadow-[0_8px_22px_-6px_rgba(13,43,91,0.16)] flex items-center gap-1 max-w-full overflow-x-auto scrollbar-none">
         {filterButtons.map((btn) => {
           const Icon = btn.icon;
           const isSelected = activeFilter === btn.id;
@@ -37,13 +37,13 @@ export const MapCategoryFilterBar: React.FC<MapCategoryFilterBarProps> = ({
                 e.stopPropagation();
                 onFilterChange(btn.id);
               }}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-[background-color,color,box-shadow] duration-150 flex items-center gap-1.5 shrink-0 cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-xs'
-                  : 'bg-slate-50/80 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'bg-[#0D2B5B] text-white border-[#0D2B5B] shadow-xs'
+                  : 'bg-[#F4F8FE] hover:bg-[#E7F0FD] text-[#0B1A33] border-white'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#F59E0B]' : 'text-slate-500'}`} />
+              <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#60A5FA]' : 'text-[#1565F6]'}`} />
               <span className="whitespace-nowrap">{btn.label}</span>
             </button>
           );

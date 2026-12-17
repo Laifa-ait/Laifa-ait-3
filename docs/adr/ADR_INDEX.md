@@ -35,8 +35,8 @@ La marketplace Olmart cible un déploiement national en Algérie avec des contra
 L'interface utilisateur de la marketplace doit s'afficher de manière extrêmement véloce, y compris sur les réseaux mobiles 3G/4G algériens, tout en offrant une expérience interactive, fluide, et entièrement bilingue.
 
 ### Décisions
-1.  **React 18+ (Vite) :** Framework de composants déclaratifs offrant un temps de chargement initial minimal et une modularité élevée des composants graphiques (limités à 250 lignes par fichier).
-2.  **Tailwind CSS :** Moteur de style utilitaire pour un design sur mesure et performant, éliminant les lenteurs associées aux lourdes bibliothèques de composants externes pré-conçues.
+1.  **React 19 (Vite 8) :** Framework de composants déclaratifs offrant un temps de chargement initial minimal et une modularité élevée des composants graphiques (limités à 250 lignes par fichier).
+2.  **Tailwind CSS v4 & `@google/design.md` :** Moteur de style utilitaire couplé au Design System officiel (`DESIGN.md` + 4 déclinaisons verticales) compilé via `scripts/design-system.mjs`.
 
 ### Justifications Techniques
 *   **Performance Réseau :** Vite assemble l'application en modules légers avec élimination des codes morts (Tree-shaking). Tailwind CSS génère un fichier de styles minifié extrêmement compact (souvent < 50 Ko en production).
@@ -48,7 +48,7 @@ L'interface utilisateur de la marketplace doit s'afficher de manière extrêmeme
 
 ---
 
-## 📌 ADR 003 : INTÉGRATION DE GEMINI-3.5-FLASH POUR L'ASSISTANCE À L'ARBITRAGE DES LITIGES ET LA MODÉRATION
+## 📌 ADR 003 : INTÉGRATION DE GEMINI 2.5 FLASH POUR L'ASSISTANCE À L'ARBITRAGE DES LITIGES ET LA MODÉRATION
 
 ### Statut
 **Accepté & Validé**
@@ -57,11 +57,11 @@ L'interface utilisateur de la marketplace doit s'afficher de manière extrêmeme
 La gestion des litiges entre acheteurs et vendeurs (non-conformité, défauts) génère un volume d'interactions textuelles et d'éléments de preuve photographiques qu'un opérateur humain peine à traiter instantanément, créant des goulots d'étranglement opérationnels.
 
 ### Décisions
-1.  **Utilisation de l'API Gemini (Modèle 3.5-flash) côté serveur :** Analyse sémantique des réclamations et des images jointes pour générer une synthèse objective et impartiale d'aide à la décision.
+1.  **Utilisation de l'API Gemini (`gemini-2.5-flash` via `@google/genai`, avec chaîne de repli dans `src/config/gemini.ts`) côté serveur :** Analyse sémantique des réclamations et des images jointes pour générer une synthèse objective et impartiale d'aide à la décision.
 2.  **Rapport d'Arbitrage Invisible (Strict Confidentiality) :** Consignation du rapport généré par l'IA exclusivement sous l'attribut `aiSummary` de Firestore, visible uniquement de la console d'administration d'Olmart.
 
 ### Justifications Techniques
-*   **Rapidité d'Analyse (Low Latency) :** Le modèle Gemini-3.5-flash offre un excellent compromis entre temps de latence d'inférence (généralement < 2s) et précision d'interprétation contextuelle de dossiers complexes.
+*   **Rapidité d'Analyse (Low Latency) :** Le modèle `gemini-2.5-flash` offre un excellent compromis entre temps de latence d'inférence et précision d'interprétation contextuelle de dossiers complexes.
 *   **Sécurisation contre le social engineering :** En masquant l'analyse de l'IA aux parties impliquées (acheteur et vendeur), on neutralise tout risque de chantage ou de contournement des règles de la plateforme par des marchands ou acheteurs malveillants.
 
 ### Conséquences
@@ -114,3 +114,16 @@ La confiance des acheteurs dans les transactions en ligne est un frein historiqu
 *   En cas de litige déclaré avant l'expiration du délai de 72 heures, le compte à rebours est suspendu de manière atomique (la commande passe à l'état `DISPUTED`), gelant les fonds en séquestre jusqu'au verdict d'arbitrage rendu par l'administrateur.
 
 ---
+
+## 📌 ADR 006 : MOTEUR PUCK SÉCURISÉ POUR STUDIO 3.2 & CIRCUIT-BREAKER QUOTA FIRESTORE
+
+### Statut
+**Accepté & Validé**
+
+### Contexte
+L'extension d'Olmart Studio aux pages personnalisées riches exigeait un moteur d'édition par blocs maintenable sans réécrire un page-builder propriétaire, tandis que l'exploitation sur le palier gratuit/staging Firestore imposait une protection explicite contre les pics de lectures et les erreurs `8 RESOURCE_EXHAUSTED`.
+
+### Décisions
+1.  **Moteur Puck (`@puckeditor/core`) encapsulé :** Intégré dans `src/pages/Seller/StoreBuilder/engine/` derrière les adaptateurs métier Olmart (`product`, `section`, `theme`) et verrouillé côté serveur par `src/security/puckLayoutValidator.ts` et `src/security/puckRichTextSanitizer.ts`.
+2.  **Circuit-Breaker Quota & Cache Produit LRU :** Centralisé dans `src/utils/firestoreTimeout.ts`, `src/domains/product/controllers/productCatalog.controller.ts` (lots de 30 IDs, fallback *stale-if-error*, `HTTP 503` + `Retry-After`) et `src/workers/productPublisher.ts` (auto-pause en cas d'épuisement quota).
+3.  **Source Unique des Bases Firestore :** Appairage strict projet/base déclaré dans `config/firestore-databases.json` et contrôlé au boot (`src/config/firestoreDatabase.ts`) ainsi qu'en CI (`npm run validate:cloudbuild`).

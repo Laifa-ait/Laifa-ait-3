@@ -142,6 +142,8 @@ describe("Chantier 3 — Manipulation Directe sur le Canevas Central (+ Insérer
   });
 
   it("2. Le clic direct sur une image ou un bouton du canevas ouvre instantanément le sélecteur de photo ou l'éditeur de bouton (même en mode Guidé)", async () => {
+    useStudioStore.getState().setStudioExperienceMode("guided");
+
     const CanvasAndInspectorHarness: React.FC = () => {
       const [sections, setSections] = useState<CustomPageSection[]>(INITIAL_SECTIONS);
       const selectedSection = sections[0];
@@ -244,7 +246,3 @@ describe("Chantier 3 — Manipulation Directe sur le Canevas Central (+ Insérer
     expect(scheme1Btn?.textContent).toContain("1 • Fond Clair");
   });
 });
-
-
-
-

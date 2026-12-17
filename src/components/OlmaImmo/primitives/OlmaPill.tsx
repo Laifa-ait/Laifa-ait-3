@@ -2,15 +2,15 @@ import React from 'react';
 import { cn } from '../../../lib/utils';
 
 export type OlmaPillVariant =
-  | 'neutral'   // Gris pierre / surface douce
-  | 'brand'     // Bleu roi (#1E3A8A)
-  | 'accent'    // Ambre vif (#F59E0B)
-  | 'highlight' // Ambre clair / doré
+  | 'neutral'   // Surface neutre douce
+  | 'brand'     // Marine nuit (#0D2B5B)
+  | 'accent'    // Cobalt vif (#1565F6)
+  | 'highlight' // Bleu doux (#E7F0FD)
   | 'success'   // Vert émeraude
-  | 'warning'   // Ambre
+  | 'warning'   // Ambre sémantique
   | 'danger'    // Rose/Rouge
-  | 'info'      // Bleu méditerranéen
-  | 'dark';     // Fond sombre profond
+  | 'info'      // Bleu cobalt info
+  | 'dark';     // Fond marine profond
 
 export type OlmaPillSize = 'sm' | 'md';
 
@@ -28,16 +28,16 @@ const variantStyles: Record<OlmaPillVariant, { pill: string; dot: string }> = {
     dot: 'bg-[var(--olma-text-muted)]',
   },
   brand: {
-    pill: 'bg-[var(--olma-brand-primary)] text-white border border-blue-900/30',
-    dot: 'bg-[#F59E0B]',
+    pill: 'bg-[var(--olma-brand-primary)] text-white border border-[#0D2B5B]/20',
+    dot: 'bg-[#60A5FA]',
   },
   accent: {
-    pill: 'bg-[var(--olma-brand-accent)] text-slate-950 font-bold border border-[#F59E0B]/40',
-    dot: 'bg-slate-950',
+    pill: 'bg-[var(--olma-brand-accent)] text-white font-bold border border-[var(--olma-brand-accent)]/30',
+    dot: 'bg-white',
   },
   highlight: {
-    pill: 'bg-amber-100 text-amber-900 border border-amber-300/60 font-bold',
-    dot: 'bg-amber-500',
+    pill: 'bg-[var(--olma-brand-accent-soft)] text-[var(--olma-brand-accent)] border border-[#CFE0FB] font-bold',
+    dot: 'bg-[var(--olma-brand-accent)]',
   },
   success: {
     pill: 'bg-[var(--olma-semantic-success-light)] text-[var(--olma-semantic-success)] border border-[var(--olma-semantic-success)]/20',
@@ -93,7 +93,7 @@ export const OlmaPill: React.FC<OlmaPillProps> = ({
           aria-hidden="true"
         />
       )}
-      <span>{children}</span>
+      <span className="inline-flex items-center gap-1.5">{children}</span>
     </Component>
   );
 };

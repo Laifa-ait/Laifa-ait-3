@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { VehicleCatalogItemDto, VehicleFilterParams } from "../domains/auto/auto.types";
 import { VehicleBodyType } from "../domains/auto/auto.utils";
 import { autoClient } from "../domains/auto/auto.client";
@@ -7,6 +8,7 @@ import { inferVehicleBodyType } from "../domains/auto/ephemeralAutoPresets";
 import { useEphemeralAutoStudio } from "./useEphemeralAutoStudio";
 
 export function useAutoCatalog() {
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const { ephemeralVehicles } = useEphemeralAutoStudio();
 
@@ -31,21 +33,34 @@ export function useAutoCatalog() {
     limit: 24,
   });
 
-  const fetchVehicles = useCallback(async (params: VehicleFilterParams) => {
-    setLoading(true);
-    try {
-      const res = await autoClient.getPublicListings(params);
-      setApiVehicles(res.items || []);
-    } catch {
-      setApiVehicles([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void fetchVehicles(filters);
-  }, [filters, fetchVehicles]);
+    let cancelled = false;
+    const loadListings = async () => {
+      setLoading(true);
+      try {
+        const res = await queryClient.fetchQuery({
+          queryKey: ["auto-public-listings", filters],
+          queryFn: () => autoClient.getPublicListings(filters),
+          staleTime: 2 * 60 * 1000,
+        });
+        if (!cancelled) {
+          setApiVehicles(res.items || []);
+        }
+      } catch {
+        if (!cancelled) {
+          setApiVehicles([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+    void loadListings();
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, queryClient]);
 
   const allSourceVehicles = useMemo(() => {
     const existingIds = new Set(apiVehicles.map((v) => v.id));

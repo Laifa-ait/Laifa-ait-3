@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   WILAYAS_69,
   searchWilayas,
@@ -210,7 +211,16 @@ describe("Phase 03 — Accueil & Parcours de Recherche Automobile (Olma Auto V2)
     it("T01 : renders AutoHome showroom feed with sorting selector and Safia charter", async () => {
       const { renderToString } = await import("react-dom/server");
       const { AutoHome } = await import("../pages/Auto/AutoHome");
-      const html = renderToString(React.createElement(AutoHome));
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const html = renderToString(
+        React.createElement(
+          QueryClientProvider,
+          { client: queryClient },
+          React.createElement(AutoHome)
+        )
+      );
       expect(html).toContain("Véhicules disponibles");
       expect(html).toContain("Plus récentes");
       expect(html).toContain("Kilométrage croissant");

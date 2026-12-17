@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from "react";
 import { AlertCircle, Check } from "lucide-react";
-import { CustomPageTheme, HeroBannerSettings, HeroShadowToken } from "../../../../../../domains/seller/customPage.types";
+import { CustomPageTheme, HeroBannerSettings, HeroLayoutModelId, HeroShadowToken } from "../../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../../domains/product/product.types";
 import { validateCinematicDestination } from "../../../../../../components/Store/sections/CinematicBanner/cinematicBanner.utils";
 import { useStudioStore } from "../../../store/useStudioStore";
 
 interface HeroCtaButtonControlsProps {
+  activeModel?: HeroLayoutModelId;
   settings: Partial<HeroBannerSettings>;
   theme: CustomPageTheme;
   products: Product[];
@@ -28,6 +29,7 @@ const CTA_STYLE_OPTIONS: Array<{
 ];
 
 export const HeroCtaButtonControls: React.FC<HeroCtaButtonControlsProps> = ({
+  activeModel,
   settings: s,
   theme,
   products,
@@ -60,7 +62,7 @@ export const HeroCtaButtonControls: React.FC<HeroCtaButtonControlsProps> = ({
     products
   );
 
-  const activeStyle = s.ctaStyle || "solid";
+  const activeStyle = s.ctaStyle || (activeModel === "cinema-full" ? "pill" : "solid");
   const isMinimalStyle = activeStyle === "minimal";
   const isTransparentBg = activeStyle === "outline" || isMinimalStyle;
   const rawRadius = typeof s.ctaBorderRadiusPx === "number" ? s.ctaBorderRadiusPx : activeStyle === "pill" ? 999 : activeStyle === "sharp" ? 0 : 8;
@@ -141,8 +143,8 @@ export const HeroCtaButtonControls: React.FC<HeroCtaButtonControlsProps> = ({
                 <input type="color" data-testid="hero-cta-bg-color" value={s.ctaBgColor || theme.buttonColor || "#0F172A"} onChange={(e) => onSettingsChange("ctaBgColor", e.target.value)} className="w-5 h-5 rounded cursor-pointer" />
               </label>
             )}
-            <label className="h-8 px-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between text-[11px] font-medium text-slate-700"><span>Texte</span><input type="color" data-testid="hero-cta-text-color" value={s.ctaTextColor || theme.buttonTextColor || "#FFFFFF"} onChange={(e) => onSettingsChange("ctaTextColor", e.target.value)} className="w-5 h-5 rounded cursor-pointer" /></label>
-            <label className="h-8 px-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between text-[11px] font-medium text-slate-700"><span>{isMinimalStyle ? "Trait" : "Bord"}</span><input type="color" data-testid="hero-cta-border-color" value={s.ctaBorderColor || theme.primaryColor || "#0F172A"} onChange={(e) => onSettingsChange("ctaBorderColor", e.target.value)} className="w-5 h-5 rounded cursor-pointer" /></label>
+            <label className="h-8 px-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between text-[11px] font-medium text-slate-700"><span>Texte</span><input type="color" data-testid="hero-cta-text-color" value={s.ctaTextColor || (isTransparentBg ? (s.titleColor || theme.secondaryColor || "#0F172A") : (theme.buttonTextColor || "#FFFFFF"))} onChange={(e) => onSettingsChange("ctaTextColor", e.target.value)} className="w-5 h-5 rounded cursor-pointer" /></label>
+            <label className="h-8 px-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between text-[11px] font-medium text-slate-700"><span>{isMinimalStyle ? "Trait" : "Bord"}</span><input type="color" data-testid="hero-cta-border-color" value={s.ctaBorderColor || (isTransparentBg ? (s.titleColor || theme.primaryColor || "#0F172A") : (theme.primaryColor || "#0F172A"))} onChange={(e) => onSettingsChange("ctaBorderColor", e.target.value)} className="w-5 h-5 rounded cursor-pointer" /></label>
           </div>
 
           {!isMinimalStyle && (

@@ -23,10 +23,17 @@ function getParsedAllowedOrigins(): string[] {
   return list;
 }
 
+const isAiStudioSharedPreview = (): boolean =>
+  !process.env.VITEST && /^ais-pre-/i.test(String(process.env.K_SERVICE || ""));
+
 function isAllowedPreviewOrigin(origin: string): boolean {
   try {
     const url = new URL(origin);
     const hostname = url.hostname.toLowerCase();
+    const previewAllowed =
+      process.env.NODE_ENV !== "production" ||
+      process.env.ALLOW_PREVIEW_ORIGINS === "true" ||
+      isAiStudioSharedPreview();
     const isAiStudioConsole =
       hostname === "ai.studio" ||
       hostname === "aistudio.google.com" ||
@@ -34,19 +41,14 @@ function isAllowedPreviewOrigin(origin: string): boolean {
       hostname.endsWith(".aistudio.google.com");
 
     if (isAiStudioConsole && url.protocol === "https:") {
-      return process.env.NODE_ENV !== "production" || process.env.ALLOW_PREVIEW_ORIGINS === "true";
+      return previewAllowed;
     }
 
     if (hostname.endsWith(".run.app") && url.protocol === "https:") {
-      const isAiStudioCloudRun = /^ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/.test(hostname);
-      if (
-        (isAiStudioCloudRun && (process.env.NODE_ENV !== "production" || process.env.ALLOW_PREVIEW_ORIGINS === "true")) ||
-        process.env.NODE_ENV !== "production" ||
-        process.env.ALLOW_PREVIEW_ORIGINS === "true"
-      ) {
-        return true;
+      if (isAiStudioSharedPreview()) {
+        return /^ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/.test(hostname);
       }
-      return false;
+      return process.env.NODE_ENV !== "production" || process.env.ALLOW_PREVIEW_ORIGINS === "true";
     }
 
     if (process.env.NODE_ENV === "production") {
@@ -247,7 +249,8 @@ const helmetDev = helmet({
 
 export function helmetMiddleware(req: Request, res: Response, next: NextFunction) {
   if (process.env.NODE_ENV === "production") {
-    return process.env.ALLOW_PREVIEW_ORIGINS === "true" ? helmetProdPreview(req, res, next) : helmetProdStrict(req, res, next);
+    const allowPreview = process.env.ALLOW_PREVIEW_ORIGINS === "true" || isAiStudioSharedPreview();
+    return allowPreview ? helmetProdPreview(req, res, next) : helmetProdStrict(req, res, next);
   }
   return helmetDev(req, res, next);
 }

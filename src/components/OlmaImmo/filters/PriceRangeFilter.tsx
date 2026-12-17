@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Coins, AlertCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Banknote, AlertCircle } from 'lucide-react';
 import { ListingType } from '../../../types/realEstate';
 import { OlmaInput } from '../primitives/OlmaInput';
 
@@ -18,36 +19,42 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
   onChange,
   idPrefix = 'price',
 }) => {
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language?.startsWith('ar');
+  const currency = t('immo_currency_da', 'DA');
+
   const [localMin, setLocalMin] = useState<string>(minPrice ? String(minPrice) : '');
   const [localMax, setLocalMax] = useState<string>(maxPrice ? String(maxPrice) : '');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const minStr = minPrice ? String(minPrice) : '';
-    const maxStr = maxPrice ? String(maxPrice) : '';
-    setLocalMin(minStr);
-    setLocalMax(maxStr);
+    setLocalMin(minPrice ? String(minPrice) : '');
+    setLocalMax(maxPrice ? String(maxPrice) : '');
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
-      setError('Le prix minimum ne peut pas dépasser le prix maximum');
+      setError(
+        t('immo_filter_err_min_gt_max', 'Le prix minimum ne peut pas dépasser le prix maximum')
+      );
     } else {
       setError(null);
     }
-  }, [minPrice, maxPrice]);
+  }, [minPrice, maxPrice, t]);
 
   const validateAndPropagate = (minStr: string, maxStr: string) => {
     const minVal = minStr.trim() === '' ? undefined : Number(minStr);
     const maxVal = maxStr.trim() === '' ? undefined : Number(maxStr);
 
     if (minVal !== undefined && (isNaN(minVal) || minVal < 0)) {
-      setError('Le prix minimum doit être un montant valide (>= 0)');
+      setError(t('immo_filter_err_min_invalid', 'Le prix minimum doit être un montant valide'));
       return;
     }
     if (maxVal !== undefined && (isNaN(maxVal) || maxVal < 0)) {
-      setError('Le prix maximum doit être un montant valide (> 0)');
+      setError(t('immo_filter_err_max_invalid', 'Le prix maximum doit être un montant valide'));
       return;
     }
     if (minVal !== undefined && maxVal !== undefined && minVal > maxVal) {
-      setError('Le prix minimum ne peut pas dépasser le prix maximum');
+      setError(
+        t('immo_filter_err_min_gt_max', 'Le prix minimum ne peut pas dépasser le prix maximum')
+      );
       return;
     }
 
@@ -67,11 +74,12 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
     validateAndPropagate(localMin, val);
   };
 
-  const formatPeriodLabel = () => {
-    if (listingType === 'rent_short') return 'par nuit';
-    if (listingType === 'rent_long') return 'par mois';
-    return 'montant total';
-  };
+  const periodLabel =
+    listingType === 'rent_short'
+      ? t('immo_filter_period_night', 'par nuit')
+      : listingType === 'rent_long'
+      ? t('immo_filter_period_month', 'par mois')
+      : t('immo_filter_period_sale', 'vente');
 
   const getCentimesHelper = (daStr: string) => {
     const val = Number(daStr);
@@ -79,31 +87,35 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
     const millionsCentimes = val / 10000;
     if (millionsCentimes >= 1000) {
       const milliards = (millionsCentimes / 1000).toFixed(millionsCentimes % 1000 === 0 ? 0 : 2);
-      return `≈ ${milliards} Milliard${Number(milliards) > 1 ? 's' : ''} cts`;
+      return isAr
+        ? `≈ ${milliards} مليار سنتيم`
+        : `≈ ${milliards} Milliard${Number(milliards) > 1 ? 's' : ''} cts`;
     }
-    return `≈ ${Math.round(millionsCentimes).toLocaleString('fr-FR')} Millions cts`;
+    return isAr
+      ? `≈ ${Math.round(millionsCentimes).toLocaleString('fr-FR')} مليون سنتيم`
+      : `≈ ${Math.round(millionsCentimes).toLocaleString('fr-FR')} Millions cts`;
   };
 
   const presets =
     listingType === 'rent_long'
       ? [
-          { label: '< 50K', min: undefined, max: 50000 },
-          { label: '50K - 100K', min: 50000, max: 100000 },
-          { label: '100K - 200K', min: 100000, max: 200000 },
-          { label: '> 200K', min: 200000, max: undefined },
+          { label: isAr ? `أقل من 50K ${currency}` : '< 50K', min: undefined, max: 50000 },
+          { label: '50K – 100K', min: 50000, max: 100000 },
+          { label: '100K – 200K', min: 100000, max: 200000 },
+          { label: isAr ? `أكثر من 200K ${currency}` : '> 200K', min: 200000, max: undefined },
         ]
       : listingType === 'rent_short'
       ? [
-          { label: '< 8K /nuit', min: undefined, max: 8000 },
-          { label: '8K - 15K', min: 8000, max: 15000 },
-          { label: '15K - 30K', min: 15000, max: 30000 },
-          { label: '> 30K /nuit', min: 30000, max: undefined },
+          { label: isAr ? `أقل من 8K ${t('immo_period_night', '/ nuit')}` : '< 8K / nuit', min: undefined, max: 8000 },
+          { label: '8K – 15K', min: 8000, max: 15000 },
+          { label: '15K – 30K', min: 15000, max: 30000 },
+          { label: isAr ? `أكثر من 30K ${t('immo_period_night', '/ nuit')}` : '> 30K / nuit', min: 30000, max: undefined },
         ]
       : [
-          { label: '< 15M DA', min: undefined, max: 15000000 },
-          { label: '15M - 35M', min: 15000000, max: 35000000 },
-          { label: '35M - 60M', min: 35000000, max: 60000000 },
-          { label: '> 60M DA', min: 60000000, max: undefined },
+          { label: isAr ? `أقل من 15M ${currency}` : '< 15M DA', min: undefined, max: 15000000 },
+          { label: '15M – 35M', min: 15000000, max: 35000000 },
+          { label: '35M – 60M', min: 35000000, max: 60000000 },
+          { label: isAr ? `أكثر من 60M ${currency}` : '> 60M DA', min: 60000000, max: undefined },
         ];
 
   const handleApplyPreset = (min?: number, max?: number) => {
@@ -116,20 +128,21 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
 
   return (
     <div className="space-y-3 w-full">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-          <Coins className="w-3.5 h-3.5 text-amber-600" />
-          <span>Budget DZD ({formatPeriodLabel()})</span>
-        </label>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <span className="text-xs font-bold text-[#0B1A33] flex items-center gap-1.5">
+          <Banknote className="w-4 h-4 text-[#1565F6]" />
+          <span>
+            {t('immo_filter_budget_title', 'Budget en DA')} ({periodLabel})
+          </span>
+        </span>
         {error && (
           <span className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
-            <AlertCircle className="w-3 h-3" />
+            <AlertCircle className="w-3.5 h-3.5" />
             {error}
           </span>
         )}
       </div>
 
-      {/* Quick budget presets */}
       <div className="flex flex-wrap gap-1.5">
         {presets.map((preset) => {
           const isSelected =
@@ -142,10 +155,10 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
               onClick={() =>
                 isSelected ? handleApplyPreset(undefined, undefined) : handleApplyPreset(preset.min, preset.max)
               }
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all border cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors border cursor-pointer tabular-nums ${
                 isSelected
-                  ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-2xs'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  ? 'olma-soft-active-pill border-[#1565F6] text-[#1565F6]'
+                  : 'bg-[#F7F9FC] text-[#475870] border-[#DDE6F4] hover:bg-white hover:border-[#B8CBE6]'
               }`}
             >
               {preset.label}
@@ -154,22 +167,22 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
         })}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <div>
           <OlmaInput
             id={`${idPrefix}-min`}
-            label="Prix Min (DA)"
-            placeholder="Ex: 5 000 000"
+            label={t('immo_filter_min', 'Minimum')}
+            placeholder="0"
             value={localMin}
             onChange={handleMinChange}
             size="md"
-            radius="xl"
+            radius="2xl"
             fullWidth
-            rightIcon={<span className="text-[11px] font-bold text-slate-400">DA</span>}
+            rightIcon={<span className="text-[11px] font-bold text-[#52637A]">{currency}</span>}
             error={error && localMin && localMax && Number(localMin) > Number(localMax) ? error : undefined}
           />
           {localMin && getCentimesHelper(localMin) && (
-            <p className="text-[10px] font-medium text-emerald-700 mt-1 px-1">
+            <p className="text-[10px] font-medium text-[#1565F6] mt-1 px-1 tabular-nums">
               {getCentimesHelper(localMin)}
             </p>
           )}
@@ -177,17 +190,17 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
         <div>
           <OlmaInput
             id={`${idPrefix}-max`}
-            label="Prix Max (DA)"
-            placeholder="Ex: 25 000 000"
+            label={t('immo_filter_max', 'Maximum')}
+            placeholder={t('immo_filter_unlimited', 'Illimité')}
             value={localMax}
             onChange={handleMaxChange}
             size="md"
-            radius="xl"
+            radius="2xl"
             fullWidth
-            rightIcon={<span className="text-[11px] font-bold text-slate-400">DA</span>}
+            rightIcon={<span className="text-[11px] font-bold text-[#52637A]">{currency}</span>}
           />
           {localMax && getCentimesHelper(localMax) && (
-            <p className="text-[10px] font-medium text-emerald-700 mt-1 px-1">
+            <p className="text-[10px] font-medium text-[#1565F6] mt-1 px-1 tabular-nums">
               {getCentimesHelper(localMax)}
             </p>
           )}

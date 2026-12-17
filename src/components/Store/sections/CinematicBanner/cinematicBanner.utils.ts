@@ -170,10 +170,10 @@ export function resolveCinematicBannerConfig(
         baseOv.titleSizePx = tokenToTitlePx(tok, dev);
       }
     }
-    const respMap = (rawSettings as Record<string, unknown>)?.responsive as Record<string, { titleFontSizePx?: number } | undefined> | undefined;
-    if (typeof respMap?.[dev]?.titleFontSizePx === "number") {
-      baseOv.titleSizePx = respMap[dev]?.titleFontSizePx;
-    }
+    const respMap = (rawSettings as Record<string, unknown>)?.responsive as Record<string, { titleFontSizePx?: number; bodyFontSizePx?: number; textAlignment?: "left" | "center" | "right" } | undefined> | undefined;
+    if (typeof respMap?.[dev]?.titleFontSizePx === "number") baseOv.titleSizePx = respMap[dev]?.titleFontSizePx;
+    if (typeof respMap?.[dev]?.bodyFontSizePx === "number") baseOv.subtitleSizePx = respMap[dev]?.bodyFontSizePx;
+    if (respMap?.[dev]?.textAlignment && !legacyDevCfg?.textAlign) baseOv.textAlign = respMap[dev]?.textAlignment;
     if (legacyImgUrl) baseOv.imageSrc = legacyImgUrl;
     return baseOv;
   };

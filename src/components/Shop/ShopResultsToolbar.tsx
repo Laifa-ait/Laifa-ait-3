@@ -45,7 +45,7 @@ export const ShopResultsToolbar: React.FC<ShopResultsToolbarProps> = ({
             onClick={onClearWilaya}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium transition-colors cursor-pointer"
           >
-            <span>Wilaya : {activeWilaya}</span>
+            <span>{t("shop.wilaya_label", "Wilaya :")} {activeWilaya}</span>
             <X className="w-3 h-3" />
           </button>
         )}
@@ -56,7 +56,7 @@ export const ShopResultsToolbar: React.FC<ShopResultsToolbarProps> = ({
             onClick={onClearSearch}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium transition-colors cursor-pointer"
           >
-            <span>Recherche : &ldquo;{searchQuery}&rdquo;</span>
+            <span>{t("shop.search_label", "Recherche :")} &ldquo;{searchQuery}&rdquo;</span>
             <X className="w-3 h-3" />
           </button>
         )}
@@ -74,22 +74,22 @@ export const ShopResultsToolbar: React.FC<ShopResultsToolbarProps> = ({
       </div>
 
       {/* Right: Sort Select + Grid/List Switcher */}
-      <div className="flex items-center gap-2.5 ml-auto">
+      <div className="flex items-center gap-2.5 ms-auto">
         <div className="relative min-w-[165px]">
           <select
             aria-label={t("sort_products", "Trier les produits")}
-            className="w-full pl-3.5 pr-9 py-2 bg-[#fbfaf8] border border-zinc-200 hover:border-zinc-400 rounded-xl outline-none font-sans font-semibold text-xs appearance-none cursor-pointer text-[#1A1836] transition-colors"
+            className="w-full ps-3.5 pe-9 py-2 bg-[#fbfaf8] border border-zinc-200 hover:border-zinc-400 rounded-xl outline-none font-sans font-semibold text-xs appearance-none cursor-pointer text-[#1A1836] transition-colors"
             value={sortOption}
             onChange={(e) => onSortChange(e.target.value)}
           >
             <option value="quality">{t("sort_relevance", "Pertinence")}</option>
             <option value="recent">{t("newest", "Nouveautés")}</option>
-            <option value="sales-desc">Meilleures ventes</option>
-            <option value="rating-desc">Mieux notés</option>
+            <option value="sales-desc">{t("shop.best_sellers", "Meilleures ventes")}</option>
+            <option value="rating-desc">{t("shop.top_rated", "Mieux notés")}</option>
             <option value="price-asc">{t("price_asc", "Prix croissant")}</option>
             <option value="price-desc">{t("price_desc", "Prix décroissant")}</option>
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500 pointer-events-none" />
+          <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500 pointer-events-none" />
         </div>
 
         <div className="flex items-center gap-1 p-1 bg-[#f7f5f0] rounded-xl border border-zinc-200">

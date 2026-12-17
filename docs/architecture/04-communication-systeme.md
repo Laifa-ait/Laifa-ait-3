@@ -25,12 +25,12 @@ flowchart LR
     SDK <-->|2. JWT & Sessions| Auth
 
     %% Client to Backend
-    UI -->|3. API Calls avec Header Bearer JWT| API
+    UI -->|3. API Calls (Bearer JWT + App Check + CSRF)| API
     
     %% Backend to Firebase Admin
-    API -->|4. Utilise| Admin
-    Admin <-->|5. Verify Token & RBAC| Auth
-    Admin <-->|6. CRUD & ACID Transactions| DB
+    API -->|4. Utilise (Circuit-Breaker Quota & Deadlines)| Admin
+    Admin <-->|5. Verify Token, App Check & RBAC| Auth
+    Admin <-->|6. CRUD & ACID Transactions (config/firestore-databases.json)| DB
     Admin <-->|7. Sign URLs / Manage files| Storage
 
     %% Styles

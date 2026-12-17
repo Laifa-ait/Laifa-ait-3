@@ -21,65 +21,60 @@ interface CarouselDesignAndPresetTabProps {
 }
 
 const renderCarouselStyleSvg = (id: PromoCarouselStyleVariant, isSelected: boolean) => {
-  const stroke = isSelected ? "var(--studio-primary)" : "var(--studio-muted)";
-  const fillPrimary = isSelected ? "var(--studio-primary)" : "var(--studio-border-strong)";
-  const fillSoft = isSelected ? "var(--studio-highlight-soft)" : "var(--studio-border)";
-  const fillCard = "var(--studio-white)";
-
+  const s = isSelected ? "var(--studio-primary)" : "var(--studio-muted)";
+  const p = isSelected ? "var(--studio-primary)" : "var(--studio-border-strong)";
+  const soft = isSelected ? "var(--studio-highlight-soft)" : "var(--studio-border)";
+  const card = "var(--studio-white)";
   if (id === "floating_glass") {
     return (
       <svg viewBox="0 0 56 36" className="w-12 h-8 shrink-0">
-        <rect x="2" y="2" width="52" height="32" rx="4" fill={fillSoft} stroke={stroke} strokeWidth="1.4" />
-        <rect x="9" y="9" width="38" height="18" rx="3.5" fill={fillCard} stroke={fillPrimary} strokeWidth="1.4" />
-        <rect x="14" y="13" width="18" height="2.5" rx="1" fill={fillPrimary} />
-        <rect x="14" y="18" width="26" height="2" rx="1" fill={stroke} />
+        <rect x="2" y="2" width="52" height="32" rx="4" fill={soft} stroke={s} strokeWidth="1.4" />
+        <rect x="9" y="9" width="38" height="18" rx="3.5" fill={card} stroke={p} strokeWidth="1.4" />
+        <rect x="14" y="13" width="18" height="2.5" rx="1" fill={p} />
+        <rect x="14" y="18" width="26" height="2" rx="1" fill={s} />
       </svg>
     );
   }
   if (id === "split_magazine") {
     return (
       <svg viewBox="0 0 56 36" className="w-12 h-8 shrink-0">
-        <rect x="2" y="2" width="23" height="32" rx="3.5" fill={fillCard} stroke={stroke} strokeWidth="1.4" />
-        <rect x="6" y="8" width="15" height="3" rx="1" fill={fillPrimary} />
-        <rect x="6" y="14" width="13" height="2" rx="1" fill={stroke} />
-        <rect x="6" y="24" width="12" height="4" rx="1.5" fill={fillPrimary} />
-        <rect x="28" y="2" width="26" height="32" rx="3.5" fill={fillSoft} stroke={stroke} strokeWidth="1.4" />
+        <rect x="2" y="2" width="23" height="32" rx="3.5" fill={card} stroke={s} strokeWidth="1.4" />
+        <rect x="6" y="8" width="15" height="3" rx="1" fill={p} />
+        <rect x="6" y="14" width="13" height="2" rx="1" fill={s} />
+        <rect x="6" y="24" width="12" height="4" rx="1.5" fill={p} />
+        <rect x="28" y="2" width="26" height="32" rx="3.5" fill={soft} stroke={s} strokeWidth="1.4" />
       </svg>
     );
   }
   if (id === "offer_spotlight") {
     return (
       <svg viewBox="0 0 56 36" className="w-12 h-8 shrink-0">
-        <rect x="2" y="2" width="52" height="32" rx="4" fill={fillSoft} stroke={stroke} strokeWidth="1.4" />
-        <circle cx="44" cy="11" r="6" fill={fillPrimary} />
-        <rect x="6" y="21" width="32" height="9" rx="2.5" fill={fillPrimary} />
+        <rect x="2" y="2" width="52" height="32" rx="4" fill={soft} stroke={s} strokeWidth="1.4" />
+        <circle cx="44" cy="11" r="6" fill={p} />
+        <rect x="6" y="21" width="32" height="9" rx="2.5" fill={p} />
       </svg>
     );
   }
   if (id === "lookbook_peek") {
     return (
       <svg viewBox="0 0 56 36" className="w-12 h-8 shrink-0">
-        <rect x="2" y="3" width="39" height="30" rx="4" fill={fillPrimary} />
-        <rect x="44" y="6" width="10" height="24" rx="3" fill={fillSoft} stroke={stroke} strokeWidth="1.3" />
+        <rect x="2" y="3" width="39" height="30" rx="4" fill={p} />
+        <rect x="44" y="6" width="10" height="24" rx="3" fill={soft} stroke={s} strokeWidth="1.3" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 56 36" className="w-12 h-8 shrink-0">
-      <rect x="2" y="2" width="52" height="32" rx="4" fill={fillSoft} stroke={stroke} strokeWidth="1.4" />
-      <rect x="6" y="17" width="24" height="3" rx="1" fill={fillPrimary} />
-      <rect x="6" y="22" width="16" height="2" rx="1" fill={stroke} />
-      <rect x="6" y="26" width="14" height="4" rx="1.5" fill={fillPrimary} />
+      <rect x="2" y="2" width="52" height="32" rx="4" fill={soft} stroke={s} strokeWidth="1.4" />
+      <rect x="6" y="17" width="24" height="3" rx="1" fill={p} />
+      <rect x="6" y="22" width="16" height="2" rx="1" fill={s} />
+      <rect x="6" y="26" width="14" height="4" rx="1.5" fill={p} />
     </svg>
   );
 };
 
 export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProps> = ({
-  mode,
-  settings,
-  products,
-  onSettingsChange,
-  onSwitchToSlides,
+  mode, settings, products, onSettingsChange, onSwitchToSlides,
 }) => {
   if (mode === "presets") {
     return (
@@ -98,6 +93,27 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
   const contentPosition = (settings.contentPosition as BannerContentPosition) || "bottom-left";
   const textAlignment = (settings.textAlignment as "left" | "center" | "right") || "left";
   const verticalAlignment = (settings.verticalAlignment as "top" | "center" | "bottom") || "bottom";
+
+  const handleGlobalPositionChange = (
+    pos: BannerContentPosition,
+    h: "left" | "center" | "right",
+    v: "top" | "center" | "bottom"
+  ) => {
+    const rawSlides = Array.isArray(settings.slides) ? (settings.slides as Array<Record<string, unknown>>) : null;
+    const hasSlideOverrides = Boolean(rawSlides?.some((sl) => Boolean(sl.contentPosition)));
+    const cleanedSlides = hasSlideOverrides && rawSlides
+      ? rawSlides.map((sl) => {
+          const { contentPosition: _ignored, ...rest } = sl;
+          return rest;
+        })
+      : undefined;
+    onSettingsChange({
+      contentPosition: pos,
+      textAlignment: h,
+      verticalAlignment: v,
+      ...(cleanedSlides ? { slides: cleanedSlides } : {}),
+    });
+  };
 
   return (
     <div className="space-y-4 select-none">
@@ -149,12 +165,12 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
             <span>Hauteur du Carrousel</span>
           </span>
           <div className="grid grid-cols-4 gap-1">
-            {[
+            {([
               { id: "sm", label: "Compact" },
               { id: "md", label: "Standard" },
               { id: "lg", label: "Grand" },
               { id: "xl", label: "Cinéma" },
-            ].map((h) => (
+            ] as const).map((h) => (
               <button
                 key={h.id}
                 type="button"
@@ -173,15 +189,11 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
 
         <label className="block space-y-1">
           <div className="flex justify-between text-[11px] font-semibold text-slate-700">
-            <span>Contraste du voile sombre (Lisibilité)</span>
+            <span>Contraste du voile photo (Lisibilité)</span>
             <span className="font-mono font-bold text-[var(--studio-primary)] tabular-nums">{overlayOpacity}%</span>
           </div>
           <input
-            type="range"
-            min={0}
-            max={85}
-            step={5}
-            value={overlayOpacity}
+            type="range" min={0} max={85} step={5} value={overlayOpacity}
             onChange={(e) => onSettingsChange("overlayOpacity", Number(e.target.value))}
             className="w-full accent-[var(--studio-primary)] cursor-pointer"
           />
@@ -193,13 +205,7 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
         horizontalFallback={textAlignment}
         verticalFallback={verticalAlignment}
         label="Position globale du texte & bouton"
-        onChange={(pos, h, v) =>
-          onSettingsChange({
-            contentPosition: pos,
-            textAlignment: h,
-            verticalAlignment: v,
-          })
-        }
+        onChange={handleGlobalPositionChange}
       />
 
       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -209,12 +215,7 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
         </span>
         <label className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer">
           <span>Défilement automatique</span>
-          <input
-            type="checkbox"
-            checked={settings.autoplay !== false}
-            onChange={(e) => onSettingsChange("autoplay", e.target.checked)}
-            className="accent-[var(--studio-primary)]"
-          />
+          <input type="checkbox" checked={settings.autoplay !== false} onChange={(e) => onSettingsChange("autoplay", e.target.checked)} className="accent-[var(--studio-primary)]" />
         </label>
         {settings.autoplay !== false && (
           <label className="block space-y-1">
@@ -222,25 +223,20 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
               <span>Durée par diapositive</span>
               <span className="font-mono font-bold text-[var(--studio-primary)] tabular-nums">{Number(settings.intervalSec || 5)}s</span>
             </div>
-            <input
-              type="range"
-              min={2}
-              max={12}
-              step={1}
-              value={Number(settings.intervalSec || 5)}
-              onChange={(e) => onSettingsChange("intervalSec", Number(e.target.value))}
-              className="w-full accent-[var(--studio-primary)] cursor-pointer"
-            />
+            <input type="range" min={2} max={12} step={1} value={Number(settings.intervalSec || 5)} onChange={(e) => onSettingsChange("intervalSec", Number(e.target.value))} className="w-full accent-[var(--studio-primary)] cursor-pointer" />
           </label>
         )}
         <label className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer">
           <span>Afficher les flèches de navigation</span>
-          <input
-            type="checkbox"
-            checked={settings.showArrows !== false}
-            onChange={(e) => onSettingsChange("showArrows", e.target.checked)}
-            className="accent-[var(--studio-primary)]"
-          />
+          <input data-testid="promo-toggle-arrows" type="checkbox" checked={settings.showArrows !== false} onChange={(e) => onSettingsChange("showArrows", e.target.checked)} className="accent-[var(--studio-primary)]" />
+        </label>
+        <label className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer">
+          <span>Afficher les points de pagination</span>
+          <input data-testid="promo-toggle-dots" type="checkbox" checked={settings.showDots !== false} onChange={(e) => onSettingsChange("showDots", e.target.checked)} className="accent-[var(--studio-primary)]" />
+        </label>
+        <label className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer">
+          <span>Afficher le compteur (01/03)</span>
+          <input data-testid="promo-toggle-counter" type="checkbox" checked={settings.showSlideCounter !== false} onChange={(e) => onSettingsChange("showSlideCounter", e.target.checked)} className="accent-[var(--studio-primary)]" />
         </label>
       </div>
     </div>

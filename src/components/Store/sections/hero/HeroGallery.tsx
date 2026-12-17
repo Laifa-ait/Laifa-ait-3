@@ -38,7 +38,14 @@ export const HeroGallery: React.FC<HeroArchitecturalStyleProps> = ({
 }) => {
   const layout = resolveHeroGalleryLayout(settings, theme, profile);
   const textFrame = resolveHeroTextFrame(settings, theme, profile, true);
-  const hasCustomDockedFrame = Boolean(settings.textFrame) && textFrame.enabled;
+  const tf = settings.textFrame;
+  const hasCustomDockedFrame = Boolean(
+    tf && tf.enabled !== false && (
+      tf.enabled === true || tf.bgColor !== undefined || tf.opacity !== undefined ||
+      tf.fillMode !== undefined || tf.borderWidthPx !== undefined || tf.shadow !== undefined ||
+      tf.paddingXPx !== undefined || tf.paddingYPx !== undefined || tf.borderRadiusPx !== undefined
+    )
+  );
   const posFlex = resolvePosition9FlexClasses(profile.textPosition9);
   const cleanTitle = sanitizeHeroTitle(settings.title, settings.spotlightProductTitle);
   const borderRadiusCss = resolveHeroBorderRadiusCss(settings, profile);
@@ -70,21 +77,16 @@ export const HeroGallery: React.FC<HeroArchitecturalStyleProps> = ({
   const dockedCaptionBlock = !settings.hideAllText && layout.useDockedCaption && (
     <div
       data-testid="hero-gallery-docked-caption"
-      className={`flex flex-col w-full ${layout.dockedAlignClass} ${
-        hasCustomDockedFrame ? "" : layout.isMobile ? "px-1.5 py-2.5" : "px-2 py-3"
-      }`}
+      className={`flex flex-col w-full ${layout.dockedAlignClass} ${hasCustomDockedFrame ? "" : layout.isMobile ? "px-1.5 py-2.5" : "px-2 py-3"}`}
     >
       {hasCustomDockedFrame ? (
-        <div
-          data-testid="hero-text-frame-card"
-          data-text-frame-enabled="true"
-          className="w-full transition-all"
-          style={textFrame.frameStyle}
-        >
+        <div data-testid="hero-text-frame-card" data-text-frame-enabled="true" className="w-full transition-all" style={textFrame.frameStyle}>
           {textBlockNode}
         </div>
       ) : (
-        textBlockNode
+        <div className="w-full transition-all" style={{ maxWidth: textFrame.frameStyle.maxWidth, transform: textFrame.frameStyle.transform }}>
+          {textBlockNode}
+        </div>
       )}
     </div>
   );

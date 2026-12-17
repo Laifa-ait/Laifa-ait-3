@@ -128,7 +128,7 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
     expect(settings.imageFilterPreset).toBe("bw-art");
   });
 
-  it("3. Matrice de Sélecteurs de Couleur par Élément (SectionElementColorMatrix) & Schéma 4 Étapes sur toutes les sections", async () => {
+  it("3. Matrice de Sélecteurs de Couleur par Élément & Presets rapides directs dans SectionStyleTab (sans gadgets de coins)", async () => {
     let styles: CustomPageSectionStyles = {};
     const handleStylesChange = (fieldOrPatch: keyof CustomPageSectionStyles | Partial<CustomPageSectionStyles>, val?: unknown) => {
       styles = typeof fieldOrPatch === "object" ? { ...styles, ...fieldOrPatch } : { ...styles, [fieldOrPatch]: val };
@@ -138,10 +138,14 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
       root.render(<SectionStyleTab sectionType="featured_products" styles={styles} theme={DEFAULT_STUDIO_THEME} onStylesChange={handleStylesChange} />);
     });
 
-    await act(async () => { (container.querySelector('[data-testid="style-step-tab-1"]') as HTMLButtonElement).click(); });
     expect(container.querySelector('[data-testid="section-element-color-matrix"]')).not.toBeNull();
-    await act(async () => { (container.querySelector('[data-testid="section-toggle-corner-colors"]') as HTMLButtonElement).click(); });
-    expect(styles.useCornerColors).toBe(true);
+    expect(container.querySelector('[data-testid="section-corners-shadows-box"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="section-toggle-corner-colors"]')).toBeNull();
+    expect(container.querySelector('[data-testid="section-toggle-per-corner-radius"]')).toBeNull();
+
+    await act(async () => { (container.querySelector('[data-testid="section-style-preset-elevated"]') as HTMLButtonElement).click(); });
+    expect(styles.borderRadius).toBe("lg");
+    expect(styles.shadow).toBe("floating");
 
     styles = {
       ...styles,
@@ -182,7 +186,7 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
     expect(container.querySelector('[data-testid="global-color-canvasColor"]')).not.toBeNull();
   });
 
-  it("5. Onglet Style -> 2. Bords (Arrondi des coins & Ombre Lumineuse) sur Hero Rose Poudré met à jour la bannière sans écrasement d'état", async () => {
+  it("5. Onglet Style (accès direct Arrondi des coins & Ombre Lumineuse) sur Hero Rose Poudré met à jour la bannière en 1 clic", async () => {
     useStudioStore.getState().setActiveInspectorTab("style");
     let heroSection: CustomPageSection<"hero_banner"> = {
       id: "sec_hero_rose", type: "hero_banner", title: "Hero Rose Poudré", isVisible: true, order: 0,
@@ -207,8 +211,6 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
       });
     };
 
-    await renderBoth();
-    await act(async () => { (container.querySelector('[data-testid="style-save-step-btn"]') as HTMLButtonElement).click(); });
     await renderBoth();
 
     const lgBtn = container.querySelector('[data-testid="section-radius-btn-lg"]') as HTMLButtonElement;

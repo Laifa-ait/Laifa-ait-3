@@ -26,18 +26,18 @@ export const DetailMobileActionBar: React.FC<DetailMobileActionBarProps> = ({
   return (
     <aside
       aria-label={t('immo_action_bar_aria', 'Actions rapides pour cette annonce')}
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] flex items-center justify-between gap-3 safe-bottom"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DCE5F2] px-4 py-3 shadow-[0_-6px_20px_rgba(13,43,91,0.08)] flex items-center justify-between gap-3 safe-bottom"
     >
       <div className="flex flex-col min-w-0">
-        <span className="text-[10px] uppercase font-bold tracking-wider text-stone-400">
+        <span className="text-[10px] uppercase font-bold tracking-wider text-[#52637A]">
           {property.listingType === 'sale' ? t('sale_price', 'Prix de vente') : t('rent_price', 'Loyer')}
         </span>
         <div className="flex items-baseline gap-1">
-          <span className="text-base font-extrabold text-[#1E3A8A] truncate">
+          <span className="text-base font-extrabold text-[#1565F6] truncate tabular-nums">
             {formatDZD(property.price)}
           </span>
           {property.pricePeriod && (
-            <span className="text-[10px] text-stone-500 font-medium">
+            <span className="text-[10.5px] text-[#52637A] font-medium">
               /{property.pricePeriod === 'month' ? t('period_month', 'mois') : property.pricePeriod === 'night' ? t('period_night', 'nuit') : property.pricePeriod}
             </span>
           )}
@@ -49,9 +49,9 @@ export const DetailMobileActionBar: React.FC<DetailMobileActionBarProps> = ({
           <a
             href={`tel:${contactPhone}`}
             aria-label={t('immo_action_call_contact_aria', 'Appeler le contact au {{phone}}', { phone: contactPhone })}
-            className="p-2.5 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 transition active:scale-95 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+            className="p-2.5 rounded-full bg-[#EDF2FA] hover:bg-[#E7F0FD] text-[#0D2B5B] border border-white transition-colors active:scale-95 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
           >
-            <Phone className="w-4 h-4 text-[#1E3A8A]" />
+            <Phone className="w-4 h-4 text-[#1565F6]" />
           </a>
         )}
 
@@ -59,16 +59,16 @@ export const DetailMobileActionBar: React.FC<DetailMobileActionBarProps> = ({
           type="button"
           onClick={onOpenDirectChat}
           aria-label={t('immo_action_msg_owner_aria', 'Envoyer un message au propriétaire')}
-          className="p-2.5 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 transition active:scale-95 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+          className="p-2.5 rounded-full bg-[#EDF2FA] hover:bg-[#E7F0FD] text-[#0D2B5B] border border-white transition-colors active:scale-95 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
         >
-          <MessageSquare className="w-4 h-4 text-[#1E3A8A]" />
+          <MessageSquare className="w-4 h-4 text-[#1565F6]" />
         </button>
 
         {isShortTerm ? (
           <button
             type="button"
             onClick={onOpenBookingModal}
-            className="px-4 py-2.5 bg-[#F59E0B] hover:bg-amber-600 text-slate-900 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95 cursor-pointer min-h-[44px]"
+            className="olma-soft-navy-cta px-4 py-2.5 text-white rounded-full text-xs font-bold transition-[transform,box-shadow] flex items-center gap-1.5 active:scale-95 cursor-pointer min-h-[44px]"
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>{t('immo_action_book', 'Réserver')}</span>
@@ -77,7 +77,7 @@ export const DetailMobileActionBar: React.FC<DetailMobileActionBarProps> = ({
           <button
             type="button"
             onClick={onOpenVisitModal}
-            className="px-4 py-2.5 bg-[#1E3A8A] hover:bg-blue-900 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95 cursor-pointer min-h-[44px]"
+            className="olma-soft-navy-cta px-4 py-2.5 text-white rounded-full text-xs font-bold transition-[transform,box-shadow] flex items-center gap-1.5 active:scale-95 cursor-pointer min-h-[44px]"
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>{t('immo_action_plan_visit', 'Planifier visite')}</span>

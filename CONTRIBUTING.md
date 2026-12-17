@@ -39,16 +39,23 @@ Tout code soumis doit respecter les **Règles Permanentes R4.6.16** :
 Avant de soumettre une Pull Request, exécutez l'ensemble des validations ci-dessous dans votre environnement :
 
 ```bash
-# 1. Vérification du formatage et du style de code
+# 1. Audit de sécurité des dépendances de production
+npm run audit:ci
+
+# 2. Vérification ESLint (0 warning, max 250 lignes), règles Firestore, traductions et design system
 npm run lint
+npm run lint:firestore-rules
+npm run check:translations
+npm run design:lint
 
-# 2. Vérification statique des types TypeScript
+# 3. Vérification statique des types TypeScript & templates Cloud Build
 npm run typecheck
+npm run validate:cloudbuild
 
-# 3. Exécution de la suite de tests avec émulateurs Firebase
-npm test
+# 4. Exécution des suites de tests (émulateurs / shards CI)
+npm run test:ci:shards
 
-# 4. Compilation et vérification des builds (SPA + Server)
+# 5. Compilation et vérification des builds (SPA + Server)
 npm run build
 ```
 

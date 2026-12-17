@@ -1,6 +1,9 @@
 import type { FirebaseApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken, type AppCheck } from "firebase/app-check";
 import { safeLogger } from "../utils/logger";
+import { withTimeout } from "./apiTimeout";
+
+const APP_CHECK_TOKEN_TIMEOUT_MS = 3_500;
 
 let appCheckInstance: AppCheck | null = null;
 
@@ -50,7 +53,11 @@ export async function getAppCheckTokenHeader(forceRefresh = false): Promise<stri
     return null;
   }
   try {
-    const result = await getToken(appCheckInstance, forceRefresh);
+    const result = await withTimeout(
+      getToken(appCheckInstance, forceRefresh),
+      APP_CHECK_TOKEN_TIMEOUT_MS,
+      "App Check token timeout"
+    );
     return result?.token || null;
   } catch (err: unknown) {
     safeLogger.warn("[Firebase AppCheck] ⚠️ Unable to retrieve client App Check token", {

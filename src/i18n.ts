@@ -6,12 +6,23 @@ import { HOME_TRANSLATIONS } from "./locales/homeTranslations";
 import { LAYOUT_TRANSLATIONS } from "./locales/layoutTranslations";
 import { MOBILE_MENU_TRANSLATIONS } from "./locales/mobileMenuTranslations";
 import { SUBCATEGORY_TRANSLATIONS } from "./locales/subcategoryTranslations";
+import { IMMO_CORE_TRANSLATIONS } from "./locales/immo/immoCoreTranslations";
+import { IMMO_DASHBOARD_TRANSLATIONS } from "./locales/immo/immoDashboardTranslations";
+import { IMMO_EDITOR_TRANSLATIONS } from "./locales/immo/immoEditorTranslations";
+import { SUPER_APP_TRANSLATIONS } from "./locales/superAppTranslations";
 
 type SupportedLng = "fr" | "ar" | "en";
 
 const normalizeLng = (lng?: string): SupportedLng => {
   const clean = (lng || "fr").split("-")[0];
   return clean === "ar" || clean === "en" ? clean : "fr";
+};
+
+const syncDocumentDirection = (lng?: string) => {
+  if (typeof document === "undefined") return;
+  const cleanLng = normalizeLng(lng);
+  document.documentElement.lang = cleanLng;
+  document.documentElement.dir = cleanLng === "ar" ? "rtl" : "ltr";
 };
 
 i18n
@@ -46,6 +57,18 @@ const injectCoreTranslations = (lng: string) => {
   }
   if (SUBCATEGORY_TRANSLATIONS[cleanLng]) {
     i18n.addResourceBundle(cleanLng, "translation", SUBCATEGORY_TRANSLATIONS[cleanLng], true, true);
+  }
+  if (IMMO_CORE_TRANSLATIONS[cleanLng]) {
+    i18n.addResourceBundle(cleanLng, "translation", IMMO_CORE_TRANSLATIONS[cleanLng], true, true);
+  }
+  if (IMMO_DASHBOARD_TRANSLATIONS[cleanLng]) {
+    i18n.addResourceBundle(cleanLng, "translation", IMMO_DASHBOARD_TRANSLATIONS[cleanLng], true, true);
+  }
+  if (IMMO_EDITOR_TRANSLATIONS[cleanLng]) {
+    i18n.addResourceBundle(cleanLng, "translation", IMMO_EDITOR_TRANSLATIONS[cleanLng], true, true);
+  }
+  if (SUPER_APP_TRANSLATIONS[cleanLng]) {
+    i18n.addResourceBundle(cleanLng, "translation", SUPER_APP_TRANSLATIONS[cleanLng], true, true);
   }
 };
 
@@ -98,32 +121,22 @@ export const ensureSecondaryTranslations = (lng?: string): Promise<void> => {
   return secondaryLoadPromise;
 };
 
-// Pre-inject lightweight storefront core dictionaries synchronously so above-the-fold renders with zero flash
-(["fr", "ar", "en"] as const).forEach(injectCoreTranslations);
+// Synchronize html[lang] and html[dir] immediately on startup & pre-inject core dictionaries
+syncDocumentDirection(i18n.language || "fr");
+injectCoreTranslations(i18n.language || "fr");
 
-// Load heavy domain-specific dictionaries (Artisan ~175 KB, Checkout, Product) after first paint or immediately on those routes
+// Load heavy domain-specific dictionaries (Artisan ~175 KB, Checkout, Product) strictly on routes that need them
 if (typeof window !== "undefined") {
   const pathname = window.location?.pathname || "/";
   const needsImmediateSecondary =
     pathname.startsWith("/artisan") ||
     pathname.startsWith("/bricolage") ||
+    pathname.startsWith("/services/bricolage") ||
     pathname.startsWith("/checkout") ||
     pathname.startsWith("/product");
 
   if (needsImmediateSecondary) {
     void ensureSecondaryTranslations(i18n.language);
-  } else {
-    const scheduleSecondary = () => {
-      void ensureSecondaryTranslations(i18n.language);
-    };
-    const winWithIdle = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-    };
-    if (typeof winWithIdle.requestIdleCallback === "function") {
-      winWithIdle.requestIdleCallback(scheduleSecondary, { timeout: 2500 });
-    } else {
-      window.setTimeout(scheduleSecondary, 1200);
-    }
   }
 }
 
@@ -137,13 +150,10 @@ i18n.on("loaded", (loaded) => {
 });
 
 i18n.on("languageChanged", (lng) => {
-  if (typeof document !== "undefined") {
-    const cleanLng = normalizeLng(lng);
-    document.documentElement.lang = cleanLng;
-    document.documentElement.dir = cleanLng === "ar" ? "rtl" : "ltr";
-    injectCoreTranslations(cleanLng);
-    applySecondaryToLng(cleanLng);
-  }
+  const cleanLng = normalizeLng(lng);
+  syncDocumentDirection(cleanLng);
+  injectCoreTranslations(cleanLng);
+  applySecondaryToLng(cleanLng);
 });
 
 export default i18n;

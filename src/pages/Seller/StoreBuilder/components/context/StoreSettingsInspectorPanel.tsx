@@ -20,8 +20,8 @@ type SettingsTab = "general" | "commerce" | "status_pixels";
 export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelProps> = ({
   storeConfig, onLiveChange, onSaveConfig,
 }) => {
-  const refs = useRef({ onLiveChange, fallbackSlug: storeConfig?.shopSlug });
-  refs.current = { onLiveChange, fallbackSlug: storeConfig?.shopSlug };
+  const refs = useRef({ onLiveChange, fallbackSlug: storeConfig?.shopSlug, existingOgImage: storeConfig?.seo?.ogImage });
+  refs.current = { onLiveChange, fallbackSlug: storeConfig?.shopSlug, existingOgImage: storeConfig?.seo?.ogImage };
   const hasMountedRef = useRef(false);
   const skipNextEmitRef = useRef(false);
   const lastSyncSigRef = useRef(`${storeConfig?.updatedAt || ""}|${storeConfig?.sellerId || ""}|${storeConfig?.shopName || ""}|${storeConfig?.shopSlug || ""}`);
@@ -55,13 +55,19 @@ export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelPr
   useEffect(() => {
     if (!hasMountedRef.current) { hasMountedRef.current = true; return; }
     if (skipNextEmitRef.current) { skipNextEmitRef.current = false; return; }
+    const safeShopName = sanitizeShopName(shopName);
     refs.current.onLiveChange?.({
-      shopName: sanitizeShopName(shopName),
+      shopName: safeShopName,
       ...resolveLiveShopSlugPatch(shopSlug, refs.current.fallbackSlug),
       shopDescription: shopDescription.trim(), wilaya, commune,
+      seo: {
+        metaTitle: metaTitle.trim() || `${safeShopName} | Olmart Algérie`,
+        metaDescription: shopDescription ? shopDescription.slice(0, 160) : `Découvrez les produits de ${safeShopName} sur Olmart Algérie`,
+        ...(refs.current.existingOgImage ? { ogImage: refs.current.existingOgImage } : {}),
+      },
       commerceConfig: commerce, storeStatus, pixelsConfig: pixels,
     });
-  }, [shopName, shopSlug, shopDescription, wilaya, commune, commerce, storeStatus, pixels]);
+  }, [shopName, shopSlug, shopDescription, wilaya, commune, metaTitle, commerce, storeStatus, pixels]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,6 +83,7 @@ export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelPr
         seo: {
           metaTitle: metaTitle.trim() || `${safeShopName} | Olmart Algérie`,
           metaDescription: shopDescription ? shopDescription.slice(0, 160) : `Découvrez les produits de ${safeShopName} sur Olmart Algérie`,
+          ...(storeConfig?.seo?.ogImage ? { ogImage: storeConfig.seo.ogImage } : {}),
         },
         commerceConfig: commerce, storeStatus, pixelsConfig: pixels,
       });
@@ -134,9 +141,14 @@ export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelPr
             </div>
             <div className="space-y-1">
               <label className="text-[11.5px] font-medium text-slate-700 block">Lien URL (slug)</label>
-              <div className="flex items-center">
-                <span className="h-9 px-2.5 bg-slate-50 border border-r-0 border-slate-200 rounded-l-lg text-[11.5px] text-slate-500 font-mono flex items-center">olmart.dz/</span>
-                <input type="text" value={shopSlug} onChange={(e) => { setSaveError(null); setShopSlug(e.target.value); }} placeholder="ma-boutique" className="flex-1 h-9 px-2.5 bg-white border border-slate-200 rounded-r-lg text-[12.5px] font-mono text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <div className="flex items-center min-w-0">
+                <span className="h-9 px-2.5 bg-slate-50 border border-r-0 border-slate-200 rounded-l-lg text-[11px] text-slate-500 font-mono flex items-center shrink-0">/store/</span>
+                <input
+                  type="text" value={shopSlug}
+                  onChange={(e) => { setSaveError(null); setShopSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
+                  placeholder="ma-boutique"
+                  className="min-w-0 flex-1 h-9 px-2.5 bg-white border border-slate-200 rounded-r-lg text-[12.5px] font-mono text-slate-900 focus:border-slate-900 focus:outline-none"
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2.5">

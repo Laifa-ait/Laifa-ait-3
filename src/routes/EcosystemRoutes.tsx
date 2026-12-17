@@ -18,7 +18,7 @@ const OlmaImmoHome = lazyWithRetry(() => import("../pages/OlmaImmo/OlmaImmoHome"
 const PropertyDetail = lazyWithRetry(() => import("../pages/OlmaImmo/PropertyDetail"), "PropertyDetail");
 const PropertyOwnerDashboard = lazyWithRetry(() => import("../pages/OlmaImmo/PropertyOwnerDashboard"), "PropertyOwnerDashboard");
 const PropertyEditor = lazyWithRetry(() => import("../pages/OlmaImmo/PropertyEditor"), "PropertyEditor");
-const MyBookings = lazyWithRetry(() => import("../pages/OlmaImmo/MyBookings"), "MyBookings");
+const OlmaImmoMapPage = lazyWithRetry(() => import("../pages/OlmaImmo/OlmaImmoMapPage"), "OlmaImmoMapPage");
 const OlmaImmoProfile = lazyWithRetry(() => import("../pages/OlmaImmo/OlmaImmoProfile"), "OlmaImmoProfile");
 
 // Olma Auto Pages
@@ -80,7 +80,8 @@ export const renderEcosystemRoutes = () => (
     <Route path="/immo/owner" element={<PageWrapper><PropertyOwnerDashboard /></PageWrapper>} />
     <Route path="/immo/publish" element={<PageWrapper><PropertyEditor /></PageWrapper>} />
     <Route path="/immo/edit/:id" element={<PageWrapper><PropertyEditor /></PageWrapper>} />
-    <Route path="/immo/my-bookings" element={<PageWrapper><MyBookings /></PageWrapper>} />
+    <Route path="/immo/map" element={<PageWrapper><OlmaImmoMapPage /></PageWrapper>} />
+    <Route path="/immo/my-bookings" element={<Navigate to="/immo/profile?tab=stays" replace />} />
     <Route path="/immo/profile" element={<PageWrapper><OlmaImmoProfile /></PageWrapper>} />
   </>
 );

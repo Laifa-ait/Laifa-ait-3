@@ -7,6 +7,30 @@ import { CHECKOUT_TRANSLATIONS } from "../locales/checkoutTranslations";
 // Configure React 19 act() environment globally for all hook and component tests
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
+// Polyfill ResizeObserver and matchMedia in jsdom for @dnd-kit/dom inside @puckeditor/core
+if (typeof globalThis.ResizeObserver === "undefined") {
+  class JsdomResizeObserver {
+    observe(): void { /* no-op */ }
+    unobserve(): void { /* no-op */ }
+    disconnect(): void { /* no-op */ }
+  }
+  (globalThis as unknown as { ResizeObserver: typeof JsdomResizeObserver }).ResizeObserver =
+    JsdomResizeObserver;
+}
+if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => { /* no-op */ },
+      removeListener: () => { /* no-op */ },
+      addEventListener: () => { /* no-op */ },
+      removeEventListener: () => { /* no-op */ },
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+}
+
 function loadRealLocaleDictionary(lang: "fr" | "ar" | "en"): Record<string, unknown> {
   try {
     const filePath = path.resolve(process.cwd(), "public", "locales", `${lang}.json`);

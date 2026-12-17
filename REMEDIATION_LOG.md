@@ -21,7 +21,7 @@
 | **H-06** | Élevé | Corrigé | Phase 3 | `src/domains/admin/routes/adminSystemTelemetryAndTranslations.routes.ts` | `audit_logs` retiré de la liste de purge danger zone (append-only) |
 | **H-07** | Élevé | Corrigé | Phase 3 | `ALLOW_TESTS_WITHOUT_EMULATOR=true npx vitest run src/tests/phase3AuthorizationSecurity.test.ts` → 18 passed | `GET /admin/users` : validation Zod `limit` (max 100), projection explicite sans PII |
 | **H-08** | Élevé | Corrigé | Phase 0 | `npx tsx scripts/cleanup-fake-data.ts` → `[DRY-RUN MODE] - 0 DELETED` | Obligation `--confirm` et `--i-know-this-is-production` |
-| **M-13** | Moyen | Corrigé | Phase 0 / Phase 6 | `grep -rn "ai-studio-217f6d79" src/ scripts/ Dockerfile cloudbuild.yaml firebase.json storage.rules` → 0 résultat | Identifiant d'aperçu purgé de tout le code et de l'infrastructure ; `(default)` par défaut et fail-closed prod sur `FIREBASE_DATABASE_ID` |
+| **M-13** | Moyen | Remplacé par H-3 | Phase 0 / PR1 | Source unique `config/firestore-databases.json` (prod `ai-studio-217f6d79-c758-4e14-845d-737228cd3915`, staging/test `(default)`) | **Correction historique** : `ai-studio-217f6d79-c758-4e14-845d-737228cd3915` est la base Firestore réelle de production (`original-micron-7sjh2`), et non un identifiant d'aperçu à purger. Fail-closed conservé en production si `FIREBASE_DATABASE_ID` est absent. |
 | **UI-01** | Élevé | Corrigé | Phase 4 | `FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 npx vitest run src/tests/heroBannerModelsAndResponsive.test.tsx` → 4 passed | Refonte architecturale du Hero Studio Vendeur en 5 composants isolés (`HeroFullBleed`, `HeroSplit`, `HeroArch`, `HeroGallery`, `HeroDiptych`) |
 | **UI-02** | Élevé | Corrigé | Phase 5 | `FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 npx vitest run src/tests/homePageTranslationsAndColors.test.tsx` → 2 passed | Éradication des textes en dur sur `Home.tsx` et ses sous-composants, synchronisation trilingue FR/AR/EN et unification chromatique Mindazzle Twilight |
 
@@ -30,11 +30,8 @@
 ## 🔬 Preuves d'Exécution Vérifiées
 
 ### Phase 0 — Rendre les accidents impossibles
-1. **Recherche identifiant projet de développement dans le code source :**
-```bash
-$ grep -rn "ai-studio-217f6d79" src/ scripts/ *.json *.ts *.js *.html .env*
-# Résultat : 0 occurrence
-```
+1. **Source unique de l'identifiant Firestore (`config/firestore-databases.json`) :**
+   La base de production confirmée est `ai-studio-217f6d79-c758-4e14-845d-737228cd3915` (projet `original-micron-7sjh2`), tandis que staging (`olmart-staging-e2e`) et les tests (`demo-olmart-test`) utilisent `(default)`. Aucune consigne de purge ne doit viser cet identifiant de production ; les doublons codés en dur ont été remplacés par une lecture centralisée de `config/firestore-databases.json`.
 2. **Rejet strict sans émulateur actif :**
 ```bash
 $ FIRESTORE_EMULATOR_HOST= ALLOW_TESTS_WITHOUT_EMULATOR= npx vitest run src/tests/adversarialHardeningAudit.test.ts
@@ -70,7 +67,7 @@ $ FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 npx vitest run src/tests/heroBannerMode
 |---|---|---|---|---|
 | **C-3** | Critique | Corrigé | `src/utils/money.ts`, `src/domains/order/services/orderPlacement.service.ts`, `src/domains/order/services/orderStatus.service.ts`, `src/domains/admin/services/adminProduct.service.ts`, `scripts/migrate-commission-rates.ts` | `calculateCommissionBreakdown(10_000, 5)` → `rate=0.05`, `commissionAmount=500`, `sellerEarned=9_500`; hiérarchie `resolveCommissionHierarchy` (vendeur > catégorie `settings/categories` > 10% global) ; fail-closed sur taux > 100% |
 | **H-7** | Élevé | Corrigé | `firestore.rules`, `src/tests/escrowConfirmationSecurity.test.ts` | Interdiction écriture client sur `confirmedByBuyer`, `confirmedByBuyerAt`, `deliveryPhoto`, `payoutAmount`, `sellerEarned`, `commissionAmount`, `commissionRateApplied`, `escrowReleasedAt`, `disputeStatus` + sous-collection append-only `orders/{orderId}/confirmations/{uid}` + suite de tests dédiée (`OrderStatusService` + rules) |
-| **H-3** | Élevé | Corrigé | `firebase.json`, `Dockerfile`, `cloudbuild.yaml`, `storage.rules`, `src/lib/firebase.ts`, `src/config/firebase-admin.ts`, `scripts/setup-firestore-backup.sh` | Alignement unifié sans split-brain sur la base active confirmée `ai-studio-217f6d79-c758-4e14-845d-737228cd3915` ; fail-closed en production (`NODE_ENV === "production"` hors Vitest) si `FIREBASE_DATABASE_ID` est absent ou si le mappage échoue. |
+| **H-3** | Élevé | Corrigé | `config/firestore-databases.json`, `src/config/firestoreDatabase.ts`, `firebase.json`, `Dockerfile`, `cloudbuild.yaml`, `.cloudbuild/staging.yaml`, `src/lib/firebase.ts`, `src/config/firebase-admin.ts`, `src/domains/marketing/analytics.routes.ts`, `scripts/backup-firestore.ts`, `scripts/setup-firestore-backup.sh` | Source unique `config/firestore-databases.json` alignant la production sur la base réelle `ai-studio-217f6d79-c758-4e14-845d-737228cd3915` et séparant explicitement staging (`olmart-staging-e2e` / `(default)`) ; fail-closed en production (`NODE_ENV === "production"` hors Vitest) si `FIREBASE_DATABASE_ID` est absent ou si le mappage échoue. |
 | **C-1 / H-2** | Élevé | Corrigé | `src/middlewares/security.ts` | Production stricte : `frame-ancestors` restreint à `'self'`, `olmart.dz`, `www.olmart.dz` (aperçu opt-in via `ALLOW_PREVIEW_ORIGINS=true`) ; suppression des schémas nus `ws:`/`wss:` de `connect-src` en production |
 | **H-11 / M-3** | Élevé | Corrigé | `src/domains/marketing/analytics.routes.ts`, `src/domains/seller/shopPublic.routes.ts`, `src/middlewares/rateLimiters.ts` | Suppression totale du parsing `x-forwarded-for` (analytics sponsorisé + garde brute-force VIP `verify-access`) au profit de `req.ip` ; `sponsorshipTrackLimiter` + `authenticateToken` |
 | **M-2** | Moyen | Corrigé | `src/domains/seller/shopPublic.routes.ts`, `src/middlewares/rateLimiters.ts`, `firestore.indexes.json` | Rate limiter anti-énumération `publicCouponsLimiter` (20 req / 5 min / IP), filtrage strict `isPublicShopCouponVisible`, borne Firestore `.limit(20)` + max 10 coupons publics retournés + index composite `coupons(sellerId, isActive)` |

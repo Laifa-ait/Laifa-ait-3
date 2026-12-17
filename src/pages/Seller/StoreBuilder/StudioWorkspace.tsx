@@ -1,18 +1,19 @@
-import React, { Suspense, lazy, useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import "./studio-tokens.css";
 import { StudioTopBar } from "./components/studio/StudioTopBar";
 import { StudioColumnsLayout } from "./components/studio/StudioColumnsLayout";
 import { MobileStudioColumn } from "./components/studio/MobileStudioNavigation";
 import { MobileStudioBar } from "./components/studio/MobileStudioBar";
 import { StudioRecoveryAndConflictBar } from "./components/studio/StudioRecoveryAndConflictBar";
-const StudioCommandPalette = lazy(() => import("./components/studio/StudioCommandPalette").then((m) => ({ default: m.StudioCommandPalette })));
+import { lazyWithRetry } from "../../../utils/lazyWithRetry";
 import { StudioNavMode } from "./components/studio/studio.types";
+const StudioCommandPalette = lazyWithRetry(() => import("./components/studio/StudioCommandPalette"), "StudioCommandPalette");
 import { SaveStatus, CatalogLoadStatus } from "./hooks/useSellerStudio";
-import { StudioLocalBackupData, areStudioValuesEqual } from "./hooks/studioBackupStorage";
+import { StudioLocalBackupData } from "./hooks/studioBackupStorage";
 import { useStudioWorkspaceEvents } from "./hooks/useStudioWorkspaceEvents";
+import { useStudioLiveConfigSync } from "./hooks/useStudioCustomPageAutoSave";
 import { applyMediaToSection } from "./utils/studioMediaHandler";
 import { replaceMediaUrlInSections } from "./utils/studioMediaValidation";
-import { buildPendingStoreConfigPatch, hasPendingStoreConfigChanges, extractSaveErrorMessage } from "./utils/studioConfigSanitizers";
 import { StudioMediaProvider } from "./context/StudioMediaContext";
 import { useStudioStore } from "./store/useStudioStore";
 import {
@@ -20,12 +21,15 @@ import {
   SellerStoreConfig, StoreLayoutVersion, StoreHistoryEntry, MediaFolderCategory, MediaGalleryItem,
 } from "../../../domains/seller/customPage.types";
 import { Product } from "../../../domains/product/product.types";
-import { DEFAULT_MODERN_THEME } from "./constants/studioThemeDefaults";
+import { PuckEditorAdapter } from "./engine/PuckEditorAdapter";
+import { resolveCustomPagePuckData } from "./engine/puckCustomPageHelper";
+import type { OlmartPuckData } from "./engine/puck.types";
 
 interface StudioWorkspaceProps {
   saveStatus: SaveStatus; lastSaveError?: string | null; isPublishing?: boolean;
   storeConfig?: SellerStoreConfig | null; draftLayout?: StoreLayoutVersion | null; publishedLayout?: StoreLayoutVersion | null;
-  sections: CustomPageSection[]; products?: Product[];
+  sections: CustomPageSection[]; puckData?: OlmartPuckData | Record<string, unknown> | null;
+  onPuckDataChange?: (nextData: OlmartPuckData, derivedSections: CustomPageSection[]) => void; products?: Product[];
   catalogStatus?: CatalogLoadStatus; catalogError?: string | null; catalogTruncated?: boolean;
   onReloadCatalog?: () => void | Promise<void>;
   historyList?: StoreHistoryEntry[]; mediaGallery?: MediaGalleryItem[];
@@ -42,7 +46,7 @@ interface StudioWorkspaceProps {
   reorderSections: (fromIndex: number, toIndex: number) => void;
   deleteSection: (id: string) => void; duplicateSection?: (id: string) => void;
   toggleVisibility: (id: string) => void;
-  saveStoreConfig: (updatedConfig: Partial<SellerStoreConfig>, options?: { skipUndoPush?: boolean }) => Promise<void>;
+  saveStoreConfig: (updatedConfig: Partial<SellerStoreConfig>, options?: { skipUndoPush?: boolean; silent?: boolean }) => Promise<void>;
   onSaveDraft?: () => unknown | Promise<unknown>;
   publishStudio: (changeSummary?: string) => boolean | void | Promise<boolean | void>;
   onRollback?: (versionNumber: number) => void;
@@ -53,7 +57,7 @@ interface StudioWorkspaceProps {
 
 export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const {
-    saveStatus, lastSaveError = null, isPublishing = false, storeConfig, draftLayout, publishedLayout, sections, products = [],
+    saveStatus, lastSaveError = null, isPublishing = false, storeConfig, draftLayout, publishedLayout, sections, puckData, onPuckDataChange, products = [],
     catalogStatus, catalogError, onReloadCatalog, historyList = [], mediaGallery = [],
     onUploadMedia, onDeleteMedia, isMediaUploading, mediaUploadProgress, mediaUploadError,
     selectedSectionId, setSelectedSectionId, recoverableBackup, onRestoreBackup, onDismissBackup,
@@ -69,122 +73,66 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const toggleInteractiveMode = useStudioStore((s) => s.toggleInteractiveMode);
   const storeSelectedSectionId = useStudioStore((s) => s.selectedSectionId);
   const selectSectionInStore = useStudioStore((s) => s.selectSection);
-  const studioExperienceMode = useStudioStore((s) => s.studioExperienceMode);
+  const activeCustomPageId = useStudioStore((s) => s.activeCustomPageId);
 
-  const [navMode, setNavMode] = useState<StudioNavMode>(() => (studioExperienceMode === "guided" ? "identity" : "sections"));
+  const [navMode, setNavMode] = useState<StudioNavMode>("sections");
   const [mobileColumn, setMobileColumn] = useState<MobileStudioColumn>("canvas");
-  const [liveThemeOverride, setLiveThemeOverride] = useState<CustomPageTheme | null>(null);
-  const [liveStorePatch, setLiveStorePatch] = useState<Partial<SellerStoreConfig> | null>(null);
-  const [configSaveError, setConfigSaveError] = useState<string | null>(null);
   const [showLeftSidebar, setShowLeftSidebar] = useState<boolean>(true);
   const [showRightSidebar, setShowRightSidebar] = useState<boolean>(true);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
-  const handleSelectSection = React.useCallback(
-    (id: string | null) => { selectSectionInStore(id); setSelectedSectionId(id); },
-    [selectSectionInStore, setSelectedSectionId]
-  );
+  const handleSelectSection = React.useCallback((id: string | null) => { selectSectionInStore(id); setSelectedSectionId(id); }, [selectSectionInStore, setSelectedSectionId]);
   const activeSectionId = storeSelectedSectionId ?? selectedSectionId;
   const selectedSection = sections.find((sec) => sec.id === activeSectionId) || null;
-  const currentTheme: CustomPageTheme = liveThemeOverride || liveStorePatch?.theme || storeConfig?.theme || DEFAULT_MODERN_THEME;
 
-  const effectiveStoreConfig = useMemo<SellerStoreConfig | null>(() => {
-    if (!storeConfig && !liveStorePatch && !liveThemeOverride) return null;
-    const base = (storeConfig || { shopName: "Ma Boutique", wilaya: "Alger" }) as SellerStoreConfig;
-    return { ...base, ...(liveStorePatch || {}), theme: currentTheme };
-  }, [storeConfig, liveStorePatch, liveThemeOverride, currentTheme]);
+  const {
+    currentTheme, effectiveStoreConfig, effectiveSaveStatus, effectiveLastSaveError,
+    setLiveThemeOverride, handleLiveStorePatch, handleCustomPagePuckChange,
+    persistStoreConfig, handleSaveStoreConfig, handleSaveTheme, resetTransientPatch,
+    flushPendingStoreConfig, applyThemePatch,
+  } = useStudioLiveConfigSync({ saveStatus, lastSaveError, storeConfig, activeCustomPageId, saveStoreConfig });
+
+  const activeCustomPage = useMemo(() => {
+    if (!activeCustomPageId || !effectiveStoreConfig?.customPages) return null;
+    return effectiveStoreConfig.customPages.find((cp) => cp.id === activeCustomPageId) || null;
+  }, [activeCustomPageId, effectiveStoreConfig?.customPages]);
+
+  const activeAdapterPuckData = useMemo(
+    () => (activeCustomPage ? resolveCustomPagePuckData(activeCustomPage, effectiveStoreConfig?.shopName) : puckData ?? draftLayout?.puckData),
+    [activeCustomPage, draftLayout?.puckData, effectiveStoreConfig?.shopName, puckData]
+  );
 
   useStudioWorkspaceEvents({
     sections, currentTheme, reorderSections, updateSection, duplicateSection, toggleVisibility,
-    deleteSection, addSection, setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen,
-    onSelectSection: handleSelectSection,
+    deleteSection, addSection, setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection: handleSelectSection,
   });
 
-  const pendingStorePatch = useMemo(() => buildPendingStoreConfigPatch(liveStorePatch, liveThemeOverride), [liveStorePatch, liveThemeOverride]);
-  const hasPendingConfigChanges = useMemo(() => hasPendingStoreConfigChanges(pendingStorePatch, storeConfig, areStudioValuesEqual), [pendingStorePatch, storeConfig]);
-  const effectiveSaveStatus: SaveStatus = configSaveError ? "error" : saveStatus === "saved" && hasPendingConfigChanges ? "unsaved" : saveStatus;
-  const effectiveLastSaveError = configSaveError ?? lastSaveError ?? null;
-
   const isPublished = Boolean(publishedLayout && publishedLayout.sections?.length > 0);
-  const handleLiveStorePatch = React.useCallback((patch: Partial<SellerStoreConfig>) => {
-    setConfigSaveError(null);
-    if (patch.theme) setLiveThemeOverride(patch.theme);
-    setLiveStorePatch((prev) => ({ ...(prev || {}), ...patch }));
-  }, []);
-
-  const persistStoreConfig = React.useCallback(async (payload: Partial<SellerStoreConfig>, options?: { skipUndoPush?: boolean }) => {
-    setConfigSaveError(null);
-    try {
-      await saveStoreConfig(payload, options);
-      setLiveStorePatch(null); setLiveThemeOverride(null);
-    } catch (err: unknown) {
-      setConfigSaveError(extractSaveErrorMessage(err, "Échec de l'enregistrement de la configuration."));
-      throw err;
-    }
-  }, [saveStoreConfig]);
-
-  const handleSaveStoreConfig = async (updatedConfig: Partial<SellerStoreConfig>) => {
-    const mergedPayload: Partial<SellerStoreConfig> = { ...pendingStorePatch, ...updatedConfig };
-    handleLiveStorePatch(mergedPayload);
-    await persistStoreConfig(mergedPayload);
-  };
-
-  const handleSaveTheme = async (updatedTheme: CustomPageTheme) => {
-    setLiveThemeOverride(updatedTheme);
-    setLiveStorePatch((prev) => ({ ...(prev || {}), theme: updatedTheme }));
-    await persistStoreConfig({ ...(liveStorePatch || {}), theme: updatedTheme });
-  };
-
-  const handleUndo = React.useCallback(() => { setConfigSaveError(null); setLiveThemeOverride(null); setLiveStorePatch(null); undo?.(); }, [undo]);
-  const handleRedo = React.useCallback(() => { setConfigSaveError(null); setLiveThemeOverride(null); setLiveStorePatch(null); redo?.(); }, [redo]);
-
-  const flushPendingStoreConfig = React.useCallback(async (): Promise<boolean> => {
-    if (!hasPendingConfigChanges) { setConfigSaveError(null); return true; }
-    try { await persistStoreConfig(pendingStorePatch); return true; } catch { return false; }
-  }, [hasPendingConfigChanges, pendingStorePatch, persistStoreConfig]);
-
-  const handleUnifiedSaveDraft = React.useCallback(async () => {
-    return (await flushPendingStoreConfig()) ? (onSaveDraft ? await onSaveDraft() : true) : false;
-  }, [flushPendingStoreConfig, onSaveDraft]);
-
-  const handleUnifiedPublish = React.useCallback(async (changeSummary?: string) => {
-    return (await flushPendingStoreConfig()) ? await publishStudio(changeSummary) : false;
-  }, [flushPendingStoreConfig, publishStudio]);
-
+  const handleUndo = React.useCallback(() => { resetTransientPatch(); undo?.(); }, [resetTransientPatch, undo]);
+  const handleRedo = React.useCallback(() => { resetTransientPatch(); redo?.(); }, [resetTransientPatch, redo]);
+  const handleUnifiedSaveDraft = React.useCallback(async () => ((await flushPendingStoreConfig()) ? (onSaveDraft ? await onSaveDraft() : true) : false), [flushPendingStoreConfig, onSaveDraft]);
+  const handleUnifiedPublish = React.useCallback(async (changeSummary?: string) => ((await flushPendingStoreConfig()) ? await publishStudio(changeSummary) : false), [flushPendingStoreConfig, publishStudio]);
   const handleApplyFullArchetype = async (newSections: CustomPageSection[], newTheme: CustomPageTheme) => {
-    setLiveThemeOverride(newTheme); setLiveStorePatch((prev) => ({ ...(prev || {}), theme: newTheme }));
+    applyThemePatch(newTheme);
     if (onReplaceSections) onReplaceSections(newSections, newTheme);
     if (newSections.length > 0) handleSelectSection(newSections[0].id);
     await persistStoreConfig({ theme: newTheme }, { skipUndoPush: Boolean(onReplaceSections) });
   };
-
-  const handleSelectNavMode = React.useCallback((mode: StudioNavMode) => {
-    setNavMode(mode); setShowRightSidebar(true); setMobileColumn(mode === "sections" ? "tree" : "inspector");
-  }, []);
-
+  const handleSelectNavMode = React.useCallback((mode: StudioNavMode) => { setNavMode(mode); setShowRightSidebar(true); setMobileColumn(mode === "sections" ? "tree" : "inspector"); }, []);
   const handleSelectMediaUrl = (url: string) => {
-    applyMediaToSection(selectedSection, url, updateSection, () => {
-      setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector");
-    });
+    applyMediaToSection(selectedSection, url, updateSection, () => { setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector"); });
   };
-
   const handleReplaceMediaInSections = async (oldUrl: string, newUrl: string): Promise<number> => {
     const { nextSections, updatedConfigPatch, replacedCount } = replaceMediaUrlInSections(sections, effectiveStoreConfig, oldUrl, newUrl);
     if (replacedCount === 0) return 0;
-    if (onReplaceSections) {
-      onReplaceSections(nextSections);
-    } else {
-      nextSections.forEach((sec, idx) => {
-        if (sec !== sections[idx]) updateSection(sec.id, { settings: sec.settings, styles: sec.styles });
-      });
-    }
+    if (onReplaceSections) onReplaceSections(nextSections);
+    else nextSections.forEach((sec, idx) => { if (sec !== sections[idx]) updateSection(sec.id, { settings: sec.settings, styles: sec.styles }); });
     if (updatedConfigPatch) await handleSaveStoreConfig(updatedConfigPatch);
     return replacedCount;
   };
 
   const mediaContextValue = useMemo(() => ({
-    mediaGallery, onUploadMedia, isUploading: isMediaUploading,
-    uploadProgress: mediaUploadProgress, uploadError: mediaUploadError,
+    mediaGallery, onUploadMedia, isUploading: isMediaUploading, uploadProgress: mediaUploadProgress, uploadError: mediaUploadError,
   }), [mediaGallery, onUploadMedia, isMediaUploading, mediaUploadProgress, mediaUploadError]);
 
   return (
@@ -192,7 +140,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
       <div className="flex flex-col flex-1 h-full bg-[var(--studio-background)] text-[var(--studio-black)] overflow-hidden select-none min-w-0 min-h-0">
         <div className="hidden md:block shrink-0">
           <StudioTopBar
-            viewport={viewport} setViewport={setViewport} saveStatus={effectiveSaveStatus} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
+            viewport={viewport} setViewport={setViewport} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
             shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
             versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} sectionCount={sections.length} productCount={products.length} sections={sections}
             products={products} catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSelectNavMode={handleSelectNavMode}
@@ -210,25 +158,35 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
           catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSaveDraft={handleUnifiedSaveDraft} onPublish={handleUnifiedPublish} onExitStudio={onExitStudio}
         />
         <StudioRecoveryAndConflictBar
-          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={sections.length} recoverableBackup={recoverableBackup} onRestoreBackup={onRestoreBackup}
-          onDismissBackup={onDismissBackup} onReloadServerVersion={onReloadServerVersion} onForceOverwriteDraft={onForceOverwriteDraft}
+          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={sections.length} serverRevision={draftLayout?.draftRevision}
+          recoverableBackup={recoverableBackup} onRestoreBackup={onRestoreBackup} onDismissBackup={onDismissBackup}
+          onReloadServerVersion={onReloadServerVersion} onForceOverwriteDraft={onForceOverwriteDraft}
           onRetrySave={() => { void handleUnifiedSaveDraft(); }}
         />
-        <StudioColumnsLayout
-          mobileColumn={mobileColumn} showLeftSidebar={showLeftSidebar} showRightSidebar={showRightSidebar} sections={sections}
-          selectedSectionId={activeSectionId} navMode={navMode} onSelectNavMode={handleSelectNavMode} setSelectedSectionId={handleSelectSection}
-          setNavMode={setNavMode} setShowRightSidebar={setShowRightSidebar} setMobileColumn={setMobileColumn} reorderSections={reorderSections}
-          toggleVisibility={toggleVisibility} deleteSection={deleteSection} duplicateSection={duplicateSection} addSection={addSection}
-          currentTheme={currentTheme} products={products} catalogStatus={catalogStatus} catalogError={catalogError}
-          catalogTruncated={props.catalogTruncated} onReloadCatalog={onReloadCatalog}
-          storeConfig={effectiveStoreConfig} viewport={viewport} setViewport={setViewport} setShowLeftSidebar={setShowLeftSidebar}
-          selectedSection={selectedSection} mediaGallery={mediaGallery} handleSelectMediaUrl={handleSelectMediaUrl}
-          onReplaceMediaUrl={handleReplaceMediaInSections} onUploadMedia={onUploadMedia} onDeleteMedia={onDeleteMedia}
-          isMediaUploading={isMediaUploading} mediaUploadProgress={mediaUploadProgress} mediaUploadError={mediaUploadError}
-          updateSection={updateSection} handleSaveTheme={handleSaveTheme} setLiveThemeOverride={setLiveThemeOverride}
-          onLiveStorePatch={handleLiveStorePatch} saveStoreConfig={handleSaveStoreConfig} handleApplyFullArchetype={handleApplyFullArchetype}
-          onReplaceSections={onReplaceSections} onSaveDraft={handleUnifiedSaveDraft} lastSaveError={effectiveLastSaveError}
-        />
+        <PuckEditorAdapter
+          key={activeCustomPage ? `custom-page-${activeCustomPage.id}` : "home-page"}
+          sections={activeCustomPage ? [] : sections} puckData={activeAdapterPuckData} theme={currentTheme} products={products}
+          storeConfig={effectiveStoreConfig} viewport={viewport} isInteractiveMode={isInteractiveMode}
+          selectedSectionId={activeSectionId} onSelectSection={handleSelectSection}
+          onPuckDataChange={activeCustomPage ? handleCustomPagePuckChange : onPuckDataChange}
+        >
+          <StudioColumnsLayout
+            mobileColumn={mobileColumn} showLeftSidebar={showLeftSidebar} showRightSidebar={showRightSidebar} sections={sections}
+            puckData={activeAdapterPuckData as Record<string, unknown> | null | undefined}
+            selectedSectionId={activeSectionId} navMode={navMode} onSelectNavMode={handleSelectNavMode} setSelectedSectionId={handleSelectSection}
+            setNavMode={setNavMode} setShowRightSidebar={setShowRightSidebar} setMobileColumn={setMobileColumn} reorderSections={reorderSections}
+            toggleVisibility={toggleVisibility} deleteSection={deleteSection} duplicateSection={duplicateSection} addSection={addSection}
+            currentTheme={currentTheme} products={products} catalogStatus={catalogStatus} catalogError={catalogError}
+            catalogTruncated={props.catalogTruncated} onReloadCatalog={onReloadCatalog}
+            storeConfig={effectiveStoreConfig} viewport={viewport} setViewport={setViewport} setShowLeftSidebar={setShowLeftSidebar}
+            selectedSection={selectedSection} mediaGallery={mediaGallery} handleSelectMediaUrl={handleSelectMediaUrl}
+            onReplaceMediaUrl={handleReplaceMediaInSections} onUploadMedia={onUploadMedia} onDeleteMedia={onDeleteMedia}
+            isMediaUploading={isMediaUploading} mediaUploadProgress={mediaUploadProgress} mediaUploadError={mediaUploadError}
+            updateSection={updateSection} handleSaveTheme={handleSaveTheme} setLiveThemeOverride={setLiveThemeOverride}
+            onLiveStorePatch={handleLiveStorePatch} saveStoreConfig={handleSaveStoreConfig} handleApplyFullArchetype={handleApplyFullArchetype}
+            onReplaceSections={onReplaceSections} onSaveDraft={handleUnifiedSaveDraft} lastSaveError={effectiveLastSaveError}
+          />
+        </PuckEditorAdapter>
         {isCommandPaletteOpen && (
           <Suspense fallback={null}><StudioCommandPalette
             isOpen={isCommandPaletteOpen} onClose={() => setIsCommandPaletteOpen(false)} onAddSection={addSection} onSetViewport={setViewport}

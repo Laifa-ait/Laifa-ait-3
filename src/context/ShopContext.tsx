@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, useCallback, useMemo, useRef, ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product } from "../domains/product/product.types";
 import { PRODUCT_HIERARCHY } from "../constants";
@@ -12,16 +12,30 @@ import { fetchWithClientCache, invalidateClientReadCache } from "../utils/client
 const CATEGORIES_CACHE_KEY = "settings:categories:v1";
 const CATEGORIES_CLIENT_TTL_MS = 15 * 60 * 1000;
 
+function isVerticalWithoutMarketplaceCategories(): boolean {
+  if (typeof window === "undefined") return false;
+  const p = window.location.pathname || "/";
+  return (
+    p.startsWith("/immo") ||
+    p.startsWith("/olma-immo") ||
+    p.startsWith("/auto") ||
+    p.startsWith("/artisans") ||
+    p.startsWith("/bricolage") ||
+    p.startsWith("/services/bricolage") ||
+    p === "/auth" ||
+    p === "/forgot-password" ||
+    p === "/verify-email"
+  );
+}
+
 interface ShopContextType {
   fetchFeaturedProducts: (nbLimit?: number) => Promise<Product[]>;
   fetchProductsByCategory: (category: string, nbLimit?: number) => Promise<Product[]>;
   fetchProductsByIds: (ids: string[]) => Promise<Product[]>;
   fetchRecommendedProducts: (nbLimit?: number) => Promise<Product[]>;
   fetchCrossSellProducts: (product: Product, nbLimit?: number) => Promise<Product[]>;
-  // Category Hierarchy
   categoryHierarchy: Record<string, Record<string, string[]>>;
   refreshHierarchy: () => Promise<void>;
-  // keep remaining for UI state
   activeCategory: string;
   setActiveCategory: (cat: string) => void;
   searchQuery: string;
@@ -40,6 +54,7 @@ const ShopContext = createContext<ShopContextType | undefined>(undefined);
 
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const queryClient = useQueryClient();
+  const hasFetchedRef = useRef(false);
   const [activeCategory, setActiveCategory] = useState("Tous");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSaleFilterActive, setIsSaleFilterActive] = useState(false);
@@ -49,7 +64,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [categoryHierarchy, setCategoryHierarchy] =
     useState<Record<string, Record<string, string[]>>>(PRODUCT_HIERARCHY);
 
-  const refreshHierarchy = async (forceRefresh = false) => {
+  const refreshHierarchy = useCallback(async (forceRefresh = false) => {
     try {
       if (forceRefresh) {
         invalidateClientReadCache(CATEGORIES_CACHE_KEY);
@@ -89,16 +104,18 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch (err) {
       safeLogger.warn("Hierarchy refresh fallback active", { err: err instanceof Error ? err.message : String(err) });
     }
-  };
+  }, []);
 
   React.useEffect(() => {
+    if (hasFetchedRef.current || isVerticalWithoutMarketplaceCategories()) return;
+    hasFetchedRef.current = true;
     const timer = setTimeout(() => {
       void refreshHierarchy(false);
     }, 650);
     return () => clearTimeout(timer);
-  }, []);
+  }, [refreshHierarchy]);
 
-  const fetchFeaturedProducts = async (nbLimit = 20): Promise<Product[]> => {
+  const fetchFeaturedProducts = useCallback(async (nbLimit = 20): Promise<Product[]> => {
     try {
       return await queryClient.fetchQuery({
         queryKey: queryKeys.products.featured(nbLimit, 0),
@@ -109,9 +126,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       safeLogger.error("fetchFeaturedProducts failed", { err: err instanceof Error ? err.message : String(err) });
       return [];
     }
-  };
+  }, [queryClient]);
 
-  const fetchProductsByCategory = async (category: string, nbLimit = 20): Promise<Product[]> => {
+  const fetchProductsByCategory = useCallback(async (category: string, nbLimit = 20): Promise<Product[]> => {
     try {
       return await queryClient.fetchQuery({
         queryKey: queryKeys.products.category(category || "", nbLimit),
@@ -122,13 +139,14 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       safeLogger.error("fetchProductsByCategory failed", { err: err instanceof Error ? err.message : String(err) });
       return [];
     }
-  };
+  }, [queryClient]);
 
-  const fetchProductsByIds = async (ids: string[]): Promise<Product[]> => {
+  const fetchProductsByIds = useCallback(async (ids: string[]): Promise<Product[]> => {
     if (!ids || ids.length === 0) return [];
     try {
+      const sortedIds = [...ids].sort();
       return await queryClient.fetchQuery({
-        queryKey: queryKeys.products.list({ ids: ids.sort() }),
+        queryKey: queryKeys.products.list({ ids: sortedIds }),
         queryFn: async () => {
           const res = await apiPost<{ products: Product[] }>("/api/v1/products/batch", { ids });
           return res?.products || [];
@@ -139,9 +157,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       safeLogger.error("fetchProductsByIds failed", { err: err instanceof Error ? err.message : String(err) });
       return [];
     }
-  };
+  }, [queryClient]);
 
-  const fetchCrossSellProducts = React.useCallback(async (currentProduct: Product, nbLimit = 4): Promise<Product[]> => {
+  const fetchCrossSellProducts = useCallback(async (currentProduct: Product, nbLimit = 4): Promise<Product[]> => {
     let targetCategory = "Accessoires";
     const catLower = (currentProduct.category || "").toLowerCase();
 
@@ -165,25 +183,17 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [queryClient]);
 
-  const fetchRecommendedProducts = async (nbLimit = 8): Promise<Product[]> => {
+  const fetchRecommendedProducts = useCallback(async (nbLimit = 8): Promise<Product[]> => {
     try {
       return await queryClient.fetchQuery({
         queryKey: ["products", "recommended", nbLimit],
         queryFn: async () => {
           const data = await apiGet<{ productIds: string[] }>("/api/v1/metadata/recommendations");
-          let recommendedIds: string[] = [];
-          if (data && Array.isArray(data.productIds)) {
-            recommendedIds = data.productIds;
-          }
-
+          const recommendedIds = Array.isArray(data?.productIds) ? data.productIds : [];
           if (recommendedIds.length > 0) {
-            const slicedIds = recommendedIds.slice(0, nbLimit);
-            const resolved = await fetchProductsByIds(slicedIds);
-            if (resolved.length > 0) {
-              return resolved;
-            }
+            const resolved = await fetchProductsByIds(recommendedIds.slice(0, nbLimit));
+            if (resolved.length > 0) return resolved;
           }
-
           return fetchFeaturedProducts(nbLimit);
         },
         staleTime: 5 * 60 * 1000,
@@ -192,35 +202,26 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       safeLogger.error("Error fetching recommended products", { err: err instanceof Error ? err.message : String(err) });
       return fetchFeaturedProducts(nbLimit);
     }
-  };
+  }, [queryClient, fetchProductsByIds, fetchFeaturedProducts]);
 
-  return (
-    <ShopContext.Provider
-      value={{
-        fetchFeaturedProducts,
-        fetchProductsByCategory,
-        fetchProductsByIds,
-        fetchRecommendedProducts,
-        fetchCrossSellProducts,
-        activeCategory,
-        setActiveCategory,
-        searchQuery,
-        setSearchQuery,
-        isSaleFilterActive,
-        setIsSaleFilterActive,
-        activeTag,
-        setActiveTag,
-        sortOption,
-        setSortOption,
-        activeWilaya,
-        setActiveWilaya,
-        categoryHierarchy,
-        refreshHierarchy,
-      }}
-    >
-      {children}
-    </ShopContext.Provider>
+  const value = useMemo<ShopContextType>(
+    () => ({
+      fetchFeaturedProducts, fetchProductsByCategory, fetchProductsByIds,
+      fetchRecommendedProducts, fetchCrossSellProducts,
+      activeCategory, setActiveCategory, searchQuery, setSearchQuery,
+      isSaleFilterActive, setIsSaleFilterActive, activeTag, setActiveTag,
+      sortOption, setSortOption, activeWilaya, setActiveWilaya,
+      categoryHierarchy, refreshHierarchy,
+    }),
+    [
+      fetchFeaturedProducts, fetchProductsByCategory, fetchProductsByIds,
+      fetchRecommendedProducts, fetchCrossSellProducts,
+      activeCategory, searchQuery, isSaleFilterActive, activeTag,
+      sortOption, activeWilaya, categoryHierarchy, refreshHierarchy,
+    ]
   );
+
+  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 };
 
 export const useShop = () => {

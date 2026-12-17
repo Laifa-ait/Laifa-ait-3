@@ -60,23 +60,23 @@ export const OlmaMapMarkers: React.FC<OlmaMapMarkersProps> = ({
           >
             {isHighlight ? (
               <div className="relative flex flex-col items-center">
-                <span className="absolute -inset-2 rounded-full bg-blue-500/30 animate-ping pointer-events-none" />
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-900 bg-[#F59E0B] px-2 py-0.5 rounded-full shadow-md mb-0.5 border border-amber-400 z-10">
-                  ★ Ce bien
+                <span className="absolute -inset-2 rounded-full bg-[#1565F6]/25 animate-ping pointer-events-none" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-white bg-[#1565F6] px-2 py-0.5 rounded-full shadow-md mb-0.5 border border-white/60 z-10">
+                  Ce bien
                 </span>
-                <div className="px-3.5 py-1.5 rounded-full text-xs font-black bg-[#1E3A8A] text-white border-2 border-white shadow-2xl flex items-center gap-1">
+                <div className="px-3.5 py-1.5 rounded-full text-xs font-bold tabular-nums bg-[#0D2B5B] text-white border-2 border-white shadow-2xl flex items-center gap-1">
                   <span>{formatPriceAlgeria(p.price, p.pricePeriod)}</span>
                 </div>
               </div>
             ) : (
               <div
-                className={`px-3 py-1.5 rounded-full text-xs font-bold shadow-lg transition-all border flex items-center gap-1 ${
+                className={`px-3 py-1.5 rounded-full text-xs font-bold tabular-nums shadow-lg transition-colors duration-150 border flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#1E3A8A] text-white border-white ring-4 ring-blue-900/30 shadow-2xl'
-                    : 'bg-white/95 text-slate-900 border-slate-300 hover:bg-[#1E3A8A] hover:text-white shadow-md'
+                    ? 'bg-[#0D2B5B] text-white border-white ring-4 ring-[#1565F6]/25 shadow-2xl'
+                    : 'bg-white/95 text-[#0B1A33] border-[#DCE5F2] hover:bg-[#0D2B5B] hover:text-white shadow-md'
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-[#F59E0B]' : 'bg-blue-600'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-[#60A5FA]' : 'bg-[#1565F6]'}`} />
                 <span>{formatPriceShort(p.price, p.pricePeriod)}</span>
               </div>
             )}

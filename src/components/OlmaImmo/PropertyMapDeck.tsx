@@ -49,34 +49,43 @@ export const PropertyMapDeck: React.FC<PropertyMapDeckProps> = ({
                   key={p.id}
                   data-card-id={p.id}
                   onClick={() => onSelectProperty(p.id)}
-                  className={`shrink-0 w-72 sm:w-80 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 border transition-all cursor-pointer shadow-lg hover:shadow-xl ${
+                  className={`shrink-0 w-64 sm:w-72 bg-white/95 backdrop-blur-md rounded-[20px] p-2.5 border transition-[transform,box-shadow,border-color] duration-150 cursor-pointer shadow-[0_12px_28px_-8px_rgba(13,43,91,0.18)] hover:shadow-xl ${
                     isSelected
-                      ? 'border-[#1E3A8A] ring-2 ring-[#1E3A8A] scale-[1.02]'
-                      : 'border-slate-200 hover:border-slate-400'
+                      ? 'border-[#1565F6] ring-2 ring-[#1565F6] scale-[1.02]'
+                      : 'border-white/90 hover:border-[#C3D2E6]'
                   }`}
                 >
-                  <div className="flex gap-3 items-center">
+                  <div className="flex gap-2.5 items-center">
                     <img
-                      src={p.images?.[0] || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&q=80'}
+                      src={p.images?.[0] || '/images/immo-property-placeholder.svg'}
                       alt={p.title}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-20 h-20 rounded-xl object-cover shrink-0"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!img.dataset.fallbackApplied) {
+                          img.dataset.fallbackApplied = '1';
+                          img.src = '/images/immo-property-placeholder.svg';
+                        }
+                      }}
+                      className="w-16 h-16 rounded-2xl object-cover object-center shrink-0 bg-[#E8EFF8]"
                     />
-                    <div className="flex-1 min-w-0 pr-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full inline-block">
+                    <div className="flex-1 min-w-0 pr-0.5">
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#1565F6] bg-[#E7F0FD] px-2 py-0.5 rounded-full inline-block">
                           {p.wilaya || p.location?.wilaya || 'Alger'}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-bold">
+                        <span className="text-[10px] text-[#52637A] font-semibold tabular-nums">
                           {idx + 1}/{properties.length}
                         </span>
                       </div>
-                      <h4 className="text-xs font-bold text-slate-900 truncate">
+                      <h4 className="text-[12.5px] font-bold text-[#0B1A33] truncate">
                         {p.title}
                       </h4>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <span className="text-xs font-black text-[#1E3A8A]">
-                          {p.price.toLocaleString('fr-DZ')} DZD
+                      <div className="flex items-center justify-between mt-1">
+                        <span className="text-[13px] font-extrabold text-[#1565F6] tabular-nums">
+                          {p.price.toLocaleString('fr-FR')} DZD
                         </span>
                         <button
                           type="button"
@@ -84,7 +93,7 @@ export const PropertyMapDeck: React.FC<PropertyMapDeckProps> = ({
                             e.stopPropagation();
                             navigate(`/immo/property/${p.id}`);
                           }}
-                          className="p-1.5 rounded-lg bg-[#1E3A8A] text-white hover:bg-blue-900 transition"
+                          className="p-1.5 rounded-full bg-[#0D2B5B] text-white hover:bg-[#081E42] transition-colors duration-150 cursor-pointer"
                           title="Voir le bien"
                         >
                           <ChevronRight className="w-3.5 h-3.5" />

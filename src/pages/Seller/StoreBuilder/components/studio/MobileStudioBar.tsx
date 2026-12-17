@@ -65,6 +65,7 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
   const [changeSummary, setChangeSummary] = useState("");
   const [localPublishing, setLocalPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishFailed, setPublishFailed] = useState(false);
 
   const readinessReport = useMemo(() => {
     if (!isPublishModalOpen) return undefined;
@@ -81,22 +82,25 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
 
   const effectivePublishing = isPublishing || localPublishing;
   const publishingLockRef = React.useRef(false);
+  const modalPublishError =
+    publishError ?? (publishFailed ? lastSaveError || "La publication a échoué. Vérifiez votre connexion ou les alertes puis réessayez." : null);
 
   const handleConfirmPublish = async () => {
     if (effectivePublishing || publishingLockRef.current) return;
     publishingLockRef.current = true;
     setPublishError(null);
+    setPublishFailed(false);
     try {
       const outcome = onPublish(changeSummary.trim() || undefined);
       if (outcome !== null && typeof outcome === "object" && "then" in outcome && typeof outcome.then === "function") {
         setLocalPublishing(true);
         const resolved = await outcome;
         if (resolved === false) {
-          setPublishError("La publication a échoué. Vérifiez votre connexion ou les alertes puis réessayez.");
+          setPublishFailed(true);
           return;
         }
       } else if (outcome === false) {
-        setPublishError("La publication a échoué. Veuillez réessayer.");
+        setPublishFailed(true);
         return;
       }
       setChangeSummary("");
@@ -155,12 +159,13 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
           isOpen={isPublishModalOpen}
           onClose={() => {
             setPublishError(null);
+            setPublishFailed(false);
             setIsPublishModalOpen(false);
           }}
           changeSummary={changeSummary}
           setChangeSummary={setChangeSummary}
           isPublishing={effectivePublishing}
-          publishError={publishError}
+          publishError={modalPublishError}
           readinessReport={readinessReport}
           onNavigateToFix={onSelectNavMode}
           onConfirm={() => void handleConfirmPublish()}

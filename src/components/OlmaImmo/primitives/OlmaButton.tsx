@@ -40,7 +40,7 @@ const variantStyles: Record<OlmaButtonVariant, string> = {
   ghost:
     'bg-transparent text-[var(--olma-text-secondary)] hover:text-[var(--olma-brand-primary)] hover:bg-[var(--olma-brand-primary-soft)] active:bg-blue-100 border border-transparent',
   accent:
-    'bg-[var(--olma-brand-accent)] text-slate-950 font-bold hover:bg-[var(--olma-brand-accent-hover)] active:bg-[var(--olma-brand-accent-hover)] hover:text-white shadow-xs border border-transparent',
+    'bg-[var(--olma-brand-accent)] text-white font-bold hover:bg-[var(--olma-brand-accent-hover)] active:bg-[var(--olma-brand-accent-hover)] shadow-xs border border-transparent',
   dark:
     'bg-[var(--olma-brand-primary-dark)] text-white hover:bg-[var(--olma-brand-primary)] active:bg-[var(--olma-brand-primary)] border border-white/10 shadow-xs',
   danger:
@@ -98,7 +98,7 @@ export const OlmaButton = React.forwardRef<
         aria-busy={loading ? 'true' : undefined}
         className={cn(
           'inline-flex items-center justify-center font-sans select-none tracking-tight leading-normal cursor-pointer',
-          'transition-all duration-200 ease-out motion-reduce:transition-none',
+          'transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out motion-reduce:transition-none',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--olma-brand-primary)] focus-visible:ring-offset-2',
           'active:scale-[0.98]',
           'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100',

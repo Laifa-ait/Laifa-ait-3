@@ -1,6 +1,5 @@
 import React from "react";
 import { Sparkles, Wand2 } from "lucide-react";
-import { BannerContentPosition } from "../../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../../domains/product/product.types";
 import {
   CAROUSEL_CAMPAIGN_PRESETS,
@@ -64,7 +63,6 @@ export const CarouselCampaignPresetsView: React.FC<CarouselCampaignPresetsViewPr
       highlightPrice: `${Number(p.price || 0).toLocaleString("fr-DZ")} DA`,
       ctaText: "Commander l'article",
       link: `/product/${p.id}`,
-      contentPosition: "bottom-left" as BannerContentPosition,
     }));
     onSettingsChange({ slides: generated });
     onSwitchToSlides();

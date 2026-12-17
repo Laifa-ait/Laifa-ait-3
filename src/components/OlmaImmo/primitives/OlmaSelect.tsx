@@ -103,7 +103,7 @@ export const OlmaSelect = React.forwardRef<HTMLSelectElement, OlmaSelectProps>(
         <div className="relative flex items-center w-full">
           {leftIcon && (
             <span
-              className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted)] pointer-events-none shrink-0"
+              className="absolute start-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted,#52637A)] pointer-events-none shrink-0"
               aria-hidden="true"
             >
               {leftIcon}
@@ -118,14 +118,14 @@ export const OlmaSelect = React.forwardRef<HTMLSelectElement, OlmaSelectProps>(
             aria-invalid={hasError ? 'true' : undefined}
             aria-describedby={describedByIds}
             className={cn(
-              'w-full bg-[var(--olma-surface-default)] text-[var(--olma-text-primary)]',
-              'border border-[var(--olma-border-default)] shadow-2xs cursor-pointer appearance-none',
-              'transition-all duration-150 ease-out motion-reduce:transition-none',
-              'focus:outline-hidden focus:border-[var(--olma-brand-primary)] focus:ring-2 focus:ring-[var(--olma-brand-primary)]/20',
-              'hover:border-[var(--olma-border-strong)]',
-              'disabled:opacity-50 disabled:bg-[var(--olma-surface-muted)] disabled:cursor-not-allowed disabled:hover:border-[var(--olma-border-default)]',
+              'w-full bg-[var(--olma-surface-default,#FFFFFF)] text-[var(--olma-text-primary,#0B1A33)] font-medium',
+              'border border-[var(--olma-border-default,#DDE6F4)] shadow-2xs cursor-pointer appearance-none',
+              'transition-[border-color,box-shadow,background-color] duration-150 ease-out motion-reduce:transition-none',
+              'focus:outline-hidden focus:border-[var(--olma-brand-primary,#1565F6)] focus:ring-2 focus:ring-[#1565F6]/15',
+              'hover:border-[var(--olma-border-strong,#B8CBE6)]',
+              'disabled:opacity-55 disabled:bg-[var(--olma-surface-muted,#F4F7FC)] disabled:cursor-not-allowed disabled:hover:border-[var(--olma-border-default,#DDE6F4)]',
               hasError &&
-                'border-[var(--olma-semantic-danger)] bg-rose-50/25 focus:border-[var(--olma-semantic-danger)] focus:ring-2 focus:ring-[var(--olma-semantic-danger)]/20',
+                'border-[var(--olma-semantic-danger,#E11D48)] bg-rose-50/25 focus:border-[var(--olma-semantic-danger,#E11D48)] focus:ring-2 focus:ring-rose-500/20',
               sizeConfig.select,
               radiusStyles[radius],
               leftIcon && sizeConfig.leftPadding,
@@ -142,7 +142,7 @@ export const OlmaSelect = React.forwardRef<HTMLSelectElement, OlmaSelectProps>(
           </select>
 
           <span
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted)] pointer-events-none shrink-0"
+            className="absolute end-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted,#52637A)] pointer-events-none shrink-0"
             aria-hidden="true"
           >
             <ChevronDown className="w-4 h-4" />

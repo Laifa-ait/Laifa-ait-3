@@ -814,6 +814,8 @@ export interface StoreCustomPageItem {
   isHome?: boolean;
   isPublished?: boolean;
   sectionIds?: string[];
+  puckData?: Record<string, unknown>;
+  puckSchemaVersion?: number;
   seoTitle?: string;
   seoDescription?: string;
   canonicalUrl?: string;
@@ -926,6 +928,8 @@ export interface StoreLayoutVersion {
   versionNumber: number;
   draftRevision?: number;
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown>;
+  puckSchemaVersion?: number;
   status: "draft" | "published";
   publishedAt?: string;
   updatedAt: string;

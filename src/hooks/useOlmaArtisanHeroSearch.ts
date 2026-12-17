@@ -6,9 +6,10 @@ import { ArtisanOffer } from "../types/artisanOffers";
 import { ArtisanFilterOptions } from "../components/artisans/filters/OlmaArtisanFilterModal";
 import { flattenInstantSearchItems } from "../components/artisans/hero/ArtisanInstantSearchPopup";
 import {
-  searchAlgerianLocations,
-  LocationSearchResult,
-} from "../data/algerianCommunesDatabase";
+  searchWilayasQuick,
+  searchAlgerianLocationsLazy,
+  type LocationSearchResult,
+} from "../data/algerianCommunesLazy";
 import { requestUserAlgerianWilaya } from "../utils/realEstateGeolocation";
 import { useArtisanInstantSearch } from "./useArtisanInstantSearch";
 
@@ -39,6 +40,7 @@ export function useOlmaArtisanHeroSearch({
   const [isInstantOpen, setIsInstantOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const filtersRef = useRef(filters);
+  const locationSeqRef = useRef(0);
   filtersRef.current = filters;
 
   const { result: instantResult, isSearching, activeIndex, setActiveIndex } =
@@ -94,6 +96,7 @@ export function useOlmaArtisanHeroSearch({
     setIsInstantOpen(false);
     const trimmed = val.trim();
     if (!trimmed) {
+      locationSeqRef.current++;
       setSuggestions([]);
       setIsSuggestionsOpen(false);
       if (filters.wilaya || filters.commune) {
@@ -102,10 +105,17 @@ export function useOlmaArtisanHeroSearch({
       return;
     }
     if (trimmed.length >= 2) {
-      const results = searchAlgerianLocations(trimmed, 8);
-      setSuggestions(results);
-      setIsSuggestionsOpen(results.length > 0);
+      const seq = ++locationSeqRef.current;
+      const quick = searchWilayasQuick(trimmed, 8);
+      setSuggestions(quick);
+      setIsSuggestionsOpen(quick.length > 0);
+      void searchAlgerianLocationsLazy(trimmed, 8).then((full) => {
+        if (seq !== locationSeqRef.current) return;
+        setSuggestions(full);
+        setIsSuggestionsOpen(full.length > 0);
+      });
     } else {
+      locationSeqRef.current++;
       setSuggestions([]);
       setIsSuggestionsOpen(false);
     }
@@ -154,13 +164,25 @@ export function useOlmaArtisanHeroSearch({
     setIsSuggestionsOpen(false);
     setIsInstantOpen(false);
     const cleanedQuery = whatTerm.trim() || undefined;
-    if (whereTerm.trim().length >= 2 && !filters.wilaya) {
-      const matches = searchAlgerianLocations(whereTerm.trim(), 1);
-      if (matches.length > 0) {
-        handleSelectSuggestion(matches[0]);
+    const trimmedWhere = whereTerm.trim();
+    if (trimmedWhere.length >= 2 && !filters.wilaya) {
+      const quick = searchWilayasQuick(trimmedWhere, 1);
+      if (quick.length > 0) {
+        handleSelectSuggestion(quick[0]);
         scrollToCatalog();
         return;
       }
+      void searchAlgerianLocationsLazy(trimmedWhere, 1).then((matches) => {
+        if (matches.length > 0) {
+          handleSelectSuggestion(matches[0]);
+        } else if (cleanedQuery !== filters.q) {
+          onFilterChange({ ...filters, q: cleanedQuery });
+        } else {
+          onSearchSubmit();
+        }
+        scrollToCatalog();
+      });
+      return;
     }
     if (cleanedQuery !== filters.q) {
       onFilterChange({ ...filters, q: cleanedQuery });
@@ -188,10 +210,7 @@ export function useOlmaArtisanHeroSearch({
   };
 
   const handleWhatKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Escape") {
-      setIsInstantOpen(false);
-      return;
-    }
+    if (e.key === "Escape") { setIsInstantOpen(false); return; }
     if (e.key === "ArrowDown" && isInstantOpen && flatInstantItems.length > 0) {
       e.preventDefault();
       setActiveIndex((prev) => (prev + 1) % flatInstantItems.length);

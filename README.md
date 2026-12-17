@@ -10,9 +10,10 @@
 
 Plateforme e-commerce et Super-App de niveau industriel dédiée au marché algérien, couvrant l'ensemble des **69 wilayas**. Le système intègre :
 * **Marketplace E-Commerce & Taxonomie Canonique** : Catalogue unifié avec navigation guidée par tiroir en 3 étapes (`Rayon` ➔ `Sous-catégorie` ➔ `Spécialité`), gouvernance des catégories en temps réel par l'administrateur (`/api/v1/admin/categories`), et paiement à la livraison (COD).
-* **Studio Vendeur 3.0 (Architecture type Shopify Online Store 2.0)** : Constructeur de boutique en temps réel avec *Setup Launchpad* (6 jalons), barre d'annonce promotionnelle, en-tête et menus personnalisables, sections & sous-blocs dynamiques, archétypes sectoriels, configuration COD/livraison gratuite (DZD), Mode Vacances/Pré-lancement et pixels marketing (**Meta Pixel**, **TikTok Pixel**, **GA4**).
+* **Studio Vendeur 3.2 (Moteur Hybride OS 2.0 + Puck Engine `@puckeditor/core`)** : Constructeur de boutique temps réel avec *Setup Launchpad*, identité de marque & aperçu OpenGraph, 14 thèmes signatures, 16 types de sections, 5 modèles architecturaux Hero Banner (`cinema-full`, `editorial-split`, `arch-palace`, `atelier-collage`, `bento-hero`), carrousel promotionnel, rayons synchronisés, pages personnalisées Puck sécurisées (`puckLayoutValidator` / `puckRichTextSanitizer`), auto-save résilient anti-conflit (`CONFLICT_NEWER_VERSION`) & timeouts anti-deadlock, configuration COD/livraison (DZD) et pixels marketing (**Meta Pixel**, **TikTok Pixel**, **GA4**).
+* **Design System Unifié (`@google/design.md`)** : Spécification maîtresse `DESIGN.md` et 4 déclinaisons verticales (`design-system/{marketplace,auto,artisan,immo}/DESIGN.md`) compilées via `scripts/design-system.mjs`.
 * **Univers Verticaux Dédiés** :
-  * **Olma Immo (`/immo`)** : Annonces immobilières vérifiées et planification de visites.
+  * **Olma Immo (`/immo` & `/immo/map`)** : Annonces immobilières vérifiées, carte interactive des 69 wilayas/communes, tableau de bord propriétaire & analytique.
   * **Olma Auto (`/auto`)** : Recherche de véhicules par marque (39 marques), annonces automobiles et pièces détachées.
   * **Olma Artisans & Bricolage (`/artisans`)** : Annuaire de professionnels et artisans qualifiés par wilaya.
 
@@ -31,15 +32,18 @@ L'application est structurée selon une approche modulaire guidée par le domain
 ├── vitest.config.ts        # Configuration des tests unitaires, d'intégration & de concurrence ACID
 ├── playwright.config.ts    # Configuration des parcours End-to-End (E2E) multi-univers
 ├── e2e/                    # Suites E2E Playwright (Checkout, Studio Vendeur, Immo, Auto & Artisans)
+├── config/                 # Sources de vérité déploiement : firestore-databases.json & docker-build-args.json
+├── design-system/          # Spécifications verticales DESIGN.md (marketplace, auto, artisan, immo) & tokens générés
 ├── src/
-│   ├── components/         # Composants UI modulaires (< 250 lignes) : Shop Drawer, Store Sections OS 2.0, Layout
+│   ├── components/         # Composants UI modulaires (< 250 lignes) : Shop Drawer, Store Sections OS 2.0, OlmaImmo, Layout
 │   ├── domains/            # Logique métier et contrôleurs isolés par domaine (product, seller, order, admin, etc.)
 │   ├── hooks/              # Hooks partagés pour la gestion d'état réactive
-│   ├── lib/                # Connecteurs Firebase Client & utilitaires d'appels API (/api/v1/* avec Bearer Token)
-│   ├── pages/              # Vues applicatives (Public, Seller/StoreBuilder Studio 3.0, Admin, Immo, Auto, Artisans)
-│   ├── tests/              # Tests unitaires, sécurité RBAC et concurrence Firestore (Vitest)
+│   ├── lib/                # Connecteurs Firebase Client, App Check & utilitaires d'appels API (/api/v1/* avec Bearer Token)
+│   ├── pages/              # Vues applicatives (Public, Seller/StoreBuilder Studio 3.2 + Puck, Admin, Immo, Auto, Artisans)
+│   ├── security/           # Validateurs de schéma Puck & assainissement HTML riche (puckLayoutValidator, puckRichTextSanitizer)
+│   ├── tests/              # Tests unitaires, sécurité RBAC, résilience Studio/Quota et concurrence Firestore (Vitest)
 │   ├── types/              # Interfaces et contrats TypeScript stricts (zéro `any`)
-│   └── utils/              # Taxonomie canonique (categoryCanonical.ts), traductions et helpers
+│   └── utils/              # Taxonomie canonique, circuit-breaker quota Firestore (firestoreTimeout.ts), deadlines & helpers
 ```
 
 ---
@@ -50,7 +54,8 @@ L'application est structurée selon une approche modulaire guidée par le domain
 * **Transactions Firestore ACID (`db.runTransaction`)** : Toute décrémentation de stock, validation de panier, publication de layout Studio 3.0 ou réservation d'URL (`shopSlug`) s'exécute obligatoirement dans une transaction Firestore atomique.
 * **Server-Controlled Authorization (RBAC)** : Les privilèges administrateur sont établis et vérifiés exclusivement côté serveur via Firebase Custom Claims. Aucune liste d'emails administrateur n'est exposée côté client (`VITE_*`).
 * **Herméticité aux IDOR & Compatibilité Iframe** : L'authentification transite explicitement par le header `Authorization: Bearer <token>`, avec vérification systématique `req.user.uid === resource.ownerId`.
-* **Sanitization Active** : Assainissement des entrées via `isomorphic-dompurify`, validation de schémas via **Zod 4**, et politique CSP stricte.
+* **Sanitization Active & App Check** : Assainissement des entrées via `isomorphic-dompurify` et `puckRichTextSanitizer`, validation de schémas via **Zod 4**, politique CSP stricte et attestation Firebase App Check (`X-Firebase-AppCheck`).
+* **Résilience Quota Firestore (`8 RESOURCE_EXHAUSTED`)** : Circuit-breaker global dans `src/utils/firestoreTimeout.ts`, cache LRU par produit + requêtes batchées par paquets de 30 sur `GET /api/v1/products?ids=...` (fallback *stale-if-error* et `HTTP 503` avec `Retry-After`) et mise en pause automatique du worker `productPublisher.ts` en cas d'épuisement de quota.
 
 ---
 
@@ -68,7 +73,7 @@ L'application est structurée selon une approche modulaire guidée par le domain
 ## 📋 Prérequis & Environnement Strict
 
 L'infrastructure CI et la production exigent des versions verrouillées pour prévenir toute dérive (`lockfile drift`) :
-* **Node.js** : `v22.23.2` (défini dans `.nvmrc`, plage `>=22.22.0 <23`)
+* **Node.js** : `v22.23.5` (défini dans `.nvmrc` et `package.json`)
 * **npm** : `10.9.4` (`packageManager` verrouillé dans `package.json`)
 * **Java Runtime (JRE)** : `17+` (requis uniquement pour l'exécution locale de la suite d'émulateurs Firebase)
 
@@ -93,7 +98,7 @@ Le serveur Express écoute sur le port `3000` (`0.0.0.0`) et prend également en
    ```
 3. **Variables Firebase principales (Client & Admin)** :
    * `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
-   * `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID=(default)`, `FIREBASE_STORAGE_BUCKET`
+   * `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID`, `FIREBASE_STORAGE_BUCKET` — la source unique des identifiants de base Firestore par environnement est `config/firestore-databases.json` (`ai-studio-217f6d79-c758-4e14-845d-737228cd3915` en production `original-micron-7sjh2`, `(default)` en staging `olmart-staging-e2e` et en test)
    * `FIREBASE_SERVICE_ACCOUNT_KEY` (ou identité managée ADC sur Cloud Run)
 
 ---
@@ -120,10 +125,16 @@ npm run dev
 | `npm run lint` | Vérifie l'ensemble du code avec ESLint (incluant la règle `max-lines <= 250` et zéro `any`) |
 | `npm run typecheck` | Vérifie le typage TypeScript strict (`tsc --noEmit`) |
 | `npm test` | Exécute la suite de tests unitaires et d'intégration via Vitest |
+| `npm run test:ci:shards` | Exécute les suites unitaires shardées (utilisé dans GitHub Actions CI) |
+| `npm run test:ci:emulator` | Exécute les suites Firestore/Storage sur émulateur Firebase |
 | `npm run test:concurrency` | Teste la résistance aux conditions de course sur les stocks Firestore (`db.runTransaction`) |
-| `npm run test:e2e` | Lance la suite de tests End-to-End Playwright (Checkout, Studio 3.0, Immo, Auto, Artisans) |
+| `npm run test:e2e` | Lance la suite de tests End-to-End Playwright (Checkout, Studio 3.2, Immo, Auto, Artisans) |
+| `npm run audit:ci` | Vérifie les vulnérabilités `HIGH`/`CRITICAL` sur les dépendances de production |
+| `npm run check:translations` | Vérifie la parité des clés de traduction vendeur (`fr`, `ar`, `en`) |
 | `npm run lint:firestore-rules` | Vérifie la cohérence et la sécurité des règles `firestore.rules` |
 | `npm run validate:assets` | Vérifie l'intégrité des images et ressources statiques du projet |
+| `npm run validate:cloudbuild` | Valide la cohérence de `cloudbuild.yaml`, `.cloudbuild/staging.yaml` et `config/firestore-databases.json` |
+| `npm run design:lint` | Valide les 5 spécifications `DESIGN.md` via `@google/design.md` |
 | `npm run format` | Formate les fichiers sources avec Prettier |
 
 ---

@@ -31,15 +31,12 @@ export function useStudioGuidedNavigation({
 
   const selectStep = useCallback(
     (step: 1 | 2 | 3 | 4) => {
-      const isDone = completedSteps.includes(step);
-      const isLocked = step > unlockedStep && !isDone;
-      if (isLocked) return;
       setSaveStepError(null);
       setActiveStudioStep(step);
       const meta = STUDIO_JOURNEY_STEPS.find((s) => s.step === step);
       if (meta) onSelectNavMode(meta.defaultNav);
     },
-    [completedSteps, onSelectNavMode, setActiveStudioStep, unlockedStep]
+    [onSelectNavMode, setActiveStudioStep]
   );
 
   const handleSaveAndAdvance = useCallback(async (): Promise<boolean> => {

@@ -169,12 +169,14 @@ export const PromoSlidesListEditor: React.FC<PromoSlidesListEditorProps> = ({
               slideIndex={safeIdx}
               totalSlides={slides.length}
               globalContentPosition={settings.contentPosition as BannerContentPosition | undefined}
+              globalOverlayOpacity={typeof settings.overlayOpacity === "number" ? settings.overlayOpacity : 45}
               sections={sections}
               products={products}
               inputClass={inputClass}
               onUpdateField={(patch) => updateRecordList("slides", safeIdx, patch)}
               onMove={handleMoveSlide}
               onDuplicate={() => {
+                if (slides.length >= 12) return;
                 const copy = { ...currentSlide, id: `slide_${Date.now()}` };
                 const next = [...slides];
                 next.splice(safeIdx + 1, 0, copy);

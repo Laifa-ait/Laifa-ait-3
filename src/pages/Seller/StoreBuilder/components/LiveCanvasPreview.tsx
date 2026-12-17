@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useMemo } from "react";
 import {
   CategoryItem, CollectionPageDesignConfig, CustomPageSection, CustomPageTheme, SellerStoreConfig, StoreCustomPageItem,
 } from "../../../../domains/seller/customPage.types";
@@ -13,17 +13,20 @@ import { PreviewControlToolbar, PreviewDevice, PreviewOrientation } from "./prev
 import { CanvasGridOverlay } from "./preview/CanvasGridOverlay";
 import { CanvasPageSwitcherBar } from "./preview/CanvasPageSwitcherBar";
 import { CanvasSectionInsertBar } from "./preview/CanvasSectionInsertBar";
-
-const PreviewQrModal = lazy(() => import("./preview/PreviewQrModal").then((m) => ({ default: m.PreviewQrModal })));
-const PreviewAuditModal = lazy(() => import("./preview/PreviewAuditModal").then((m) => ({ default: m.PreviewAuditModal })));
-const InteractiveCartSimulator = lazy(() => import("./preview/InteractiveCartSimulator").then((m) => ({ default: m.InteractiveCartSimulator })));
 import { useStudioStore } from "../store/useStudioStore";
 import { useCanvasPreviewEvents } from "../hooks/useCanvasPreviewEvents";
 import { CatalogLoadStatus } from "../hooks/studioCatalogLoader";
 import { DEFAULT_MODERN_THEME } from "../constants/studioThemeDefaults";
+import { StudioPuckCanvasArea } from "../engine/StudioPuckCanvasArea";
+import { lazyWithRetry } from "../../../../utils/lazyWithRetry";
+
+const PreviewQrModal = lazyWithRetry(() => import("./preview/PreviewQrModal"), "PreviewQrModal");
+const PreviewAuditModal = lazyWithRetry(() => import("./preview/PreviewAuditModal"), "PreviewAuditModal");
+const InteractiveCartSimulator = lazyWithRetry(() => import("./preview/InteractiveCartSimulator"), "InteractiveCartSimulator");
 
 interface LiveCanvasPreviewProps {
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   theme: CustomPageTheme;
   products: Product[];
   catalogStatus?: CatalogLoadStatus;
@@ -56,7 +59,7 @@ function getContainerWidthClass(device: PreviewDevice, orientation: PreviewOrien
 }
 
 export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
-  sections = [], theme, products = [], catalogStatus, storeConfig, viewport: propViewport, onViewportChange,
+  sections = [], puckData, theme, products = [], catalogStatus, storeConfig, viewport: propViewport, onViewportChange,
   selectedSectionId: propSelectedSectionId, shopSlug, shopName, isMobileSplitCompact = false, onSelectSection,
   showLeftSidebar = true, onToggleLeftSidebar, showRightSidebar = true, onToggleRightSidebar,
 }) => {
@@ -66,6 +69,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const setZoom = useStudioStore((s) => s.setZoom);
   const storeSelectedSectionId = useStudioStore((s) => s.selectedSectionId);
   const selectSectionInStore = useStudioStore((s) => s.selectSection);
+  const setActiveCustomPageId = useStudioStore((s) => s.setActiveCustomPageId);
   const isInteractiveMode = useStudioStore((s) => s.isInteractiveMode);
   const setIsInteractiveMode = useStudioStore((s) => s.setIsInteractiveMode);
   const device: PreviewDevice = propViewport ?? storeViewport;
@@ -86,48 +90,35 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
   useStoreFontLoader(theme, "studio-canvas");
 
+  useEffect(() => { setActiveCustomPageId(canvasViewMode === "custom-page" && activeCustomPage ? activeCustomPage.id : null); }, [canvasViewMode, activeCustomPage, setActiveCustomPageId]);
   useEffect(() => {
     if (!isFullscreen) return;
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setIsFullscreen(false); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isFullscreen]);
-
   useEffect(() => {
     if (!selectedSectionId || typeof document === "undefined") return;
     document.getElementById(`studio-section-${selectedSectionId}`)?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   }, [selectedSectionId, isMobileSplitCompact]);
-
-  useEffect(() => {
-    if (storeConfig?.collectionPageConfig) setLiveCollectionConfig(storeConfig.collectionPageConfig);
-  }, [storeConfig?.collectionPageConfig]);
-
+  useEffect(() => { if (storeConfig?.collectionPageConfig) setLiveCollectionConfig(storeConfig.collectionPageConfig); }, [storeConfig?.collectionPageConfig]);
   const allCategories = useMemo<CategoryItem[]>(() => {
-    const catSec = sections.find((s) => s.type === "featured_categories");
-    const raw = (catSec?.settings as { categories?: CategoryItem[] } | undefined)?.categories;
+    const raw = (sections.find((s) => s.type === "featured_categories")?.settings as { categories?: CategoryItem[] } | undefined)?.categories;
     return Array.isArray(raw) ? raw : [];
   }, [sections]);
-
-  const activeCategory = useMemo<CategoryItem | null>(() => {
-    if (activeCategoryOverride) return activeCategoryOverride;
-    if (!activeCategorySlug) return null;
-    return allCategories.find((c) => c.slug === activeCategorySlug || c.id === activeCategorySlug) || null;
-  }, [allCategories, activeCategorySlug, activeCategoryOverride]);
-
-  useEffect(() => {
-    if (propViewport && propViewport !== storeViewport) storeSetViewport(propViewport);
-  }, [propViewport, storeViewport, storeSetViewport]);
-
+  const activeCategory = useMemo<CategoryItem | null>(
+    () => activeCategoryOverride || (activeCategorySlug ? allCategories.find((c) => c.slug === activeCategorySlug || c.id === activeCategorySlug) || null : null),
+    [allCategories, activeCategorySlug, activeCategoryOverride]
+  );
+  useEffect(() => { if (propViewport && propViewport !== storeViewport) storeSetViewport(propViewport); }, [propViewport, storeViewport, storeSetViewport]);
   useEffect(() => {
     const handleSimulateCart = (e: Event) => {
-      const detail = (e as CustomEvent<{ product?: Product }>).detail;
-      const item = detail?.product || products[0];
+      const item = (e as CustomEvent<{ product?: Product }>).detail?.product || products[0];
       if (item) setSimulatedCart((prev) => [...prev, item]);
     };
     window.addEventListener("studio:simulate-cart-add", handleSimulateCart);
     return () => window.removeEventListener("studio:simulate-cart-add", handleSimulateCart);
   }, [products]);
-
   useCanvasPreviewEvents({
     setCanvasViewMode, setActiveCategorySlug, setActiveCategoryOverride, setActiveCustomPage,
     setLiveCollectionConfig, setIsAuditModalOpen, setIsQrModalOpen, setIsInteractiveMode,
@@ -136,8 +127,10 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const canvasStyle = useMemo(() => ({ isolation: "isolate" as const, ...buildStoreThemeCssVariables(theme, isDarkMode) }), [theme, isDarkMode]);
   const handleSelectSectionOnCanvas = React.useCallback((id: string) => { selectSectionInStore(id); onSelectSection(id); }, [selectSectionInStore, onSelectSection]);
   const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
-  const isCollectionView = canvasViewMode === "category" || canvasViewMode === "collection" || (canvasViewMode === "custom-page" && activeCustomPage?.templateId === "collection");
+  const isCollectionView = canvasViewMode === "category" || canvasViewMode === "collection";
   const displayedSections = canvasViewMode === "custom-page" && activeCustomPage?.sectionIds?.length ? sections.filter((s) => activeCustomPage.sectionIds?.includes(s.id)) : sections;
+  const hasPuckBlocks = Boolean(puckData && Array.isArray((puckData as { content?: unknown[] }).content) && (puckData as { content: unknown[] }).content.length > 0);
+  const showPuckEditorCanvas = (canvasViewMode === "home" && (displayedSections.length > 0 || hasPuckBlocks)) || (canvasViewMode === "custom-page" && Boolean(activeCustomPage));
 
   return (
     <div className={`flex flex-col min-h-0 min-w-0 flex-1 overflow-hidden ${isFullscreen ? "fixed inset-0 z-50 bg-[var(--studio-background)]" : "relative h-full"}`}>
@@ -165,10 +158,13 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
         />
       </div>
 
-      <div className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative flex flex-col items-center ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-4 pb-10 px-3 sm:px-6"}`}>
+      <div
+        data-testid="studio-canvas-scroll-container"
+        className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative flex flex-col items-center ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-4 pb-10 px-3 sm:px-6"}`}
+      >
         <CanvasGridOverlay showGrid={showGrid} />
         <div
-          className={`transition-transform duration-200 origin-top flex justify-center w-full ${zoom !== 1 ? "will-change-transform" : ""}`}
+          className={`shrink-0 transition-transform duration-200 origin-top flex justify-center w-full ${zoom !== 1 ? "will-change-transform" : ""}`}
           style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
         >
           <div
@@ -176,26 +172,23 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
             data-studio-preview-viewport={device} data-studio-interactive={isInteractiveMode ? "true" : undefined} style={canvasStyle}
           >
             <ArtisticAtmosphereLayer theme={theme} isDarkMode={isDarkMode} />
-
             <div className="relative z-10">
               <StoreCustomHeaderBar
                 storeConfig={storeConfig} theme={theme} shopName={shopName} isEditable={!isInteractiveMode}
                 onSelectHeader={() => window.dispatchEvent(new CustomEvent("studio:select-nav-mode", { detail: { mode: "header" } }))}
-                onNavigateView={(mode) => { setCanvasViewMode(mode); setActiveCategorySlug(null); }}
+                onNavigateView={(mode) => { setCanvasViewMode(mode); setActiveCategorySlug(null); setActiveCustomPage(null); }}
               />
 
               {isCollectionView ? (
                 <StoreCollectionPageView
                   activeCategory={activeCategory} allCategories={allCategories} products={products} theme={theme}
                   config={liveCollectionConfig || storeConfig?.collectionPageConfig}
-                  pageTitle={canvasViewMode === "custom-page" ? activeCustomPage?.title : undefined}
-                  pageSubtitle={canvasViewMode === "custom-page" ? activeCustomPage?.subtitle : undefined}
-                  pageBannerUrl={canvasViewMode === "custom-page" ? activeCustomPage?.bannerUrl : undefined}
+                  pageBannerUrl={storeConfig?.bannerUrl}
                   isStudioPreview={!isInteractiveMode} previewViewport={device}
                   onSelectCategory={(cat) => { if (cat) { setCanvasViewMode("category"); setActiveCategorySlug(cat.slug); } else { setCanvasViewMode("collection"); setActiveCategorySlug(null); } }}
                   onBackToHome={() => { setCanvasViewMode("home"); setActiveCategorySlug(null); }}
                 />
-              ) : displayedSections.length === 0 ? (
+              ) : !showPuckEditorCanvas && displayedSections.length === 0 ? (
                 <div className="p-14 text-center text-[var(--studio-muted)] space-y-3" data-testid="canvas-empty-state">
                   <Sparkles className="w-8 h-8 text-slate-400 mx-auto" />
                   <p className="font-bold text-sm text-[var(--studio-black)]">Votre page ne contient aucune section</p>
@@ -211,33 +204,35 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
               ) : (
                 <div className="flex flex-col" style={{ gap: `${sectionGapPx}px`, paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }}>
                   {canvasViewMode === "custom-page" && activeCustomPage && (
-                    <div className="mx-3 mt-3 px-4 py-3 rounded-xl border border-slate-200 bg-white/90 flex items-center justify-between" data-testid="canvas-custom-page-banner">
-                      <div>
-                        <span className="text-[11px] font-medium text-slate-500">Page personnalisée · /store/{shopSlug || "boutique"}/p/{activeCustomPage.slug}</span>
-                        <h2 className="text-base font-bold text-slate-900">{activeCustomPage.title}</h2>
+                    <div className="mx-3 mt-3 px-4 py-3 rounded-xl border border-slate-200 bg-white/95 flex items-center justify-between gap-2" data-testid="canvas-custom-page-banner">
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-medium text-[#005BD3]">Studio 3.1 · /store/{shopSlug || "boutique"}/p/{activeCustomPage.slug}</span>
+                        <h2 className="text-base font-bold text-slate-900 truncate">{activeCustomPage.title}</h2>
                       </div>
-                      <button type="button" onClick={() => { setCanvasViewMode("home"); setActiveCustomPage(null); }} className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Retour Accueil</button>
+                      <button type="button" onClick={() => { setCanvasViewMode("home"); setActiveCustomPage(null); }} className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap shrink-0">Retour Accueil</button>
                     </div>
                   )}
-                  {displayedSections.map((section, idx) => (
-                    <React.Fragment key={section.id}>
-                      <StoreSectionRenderer
-                        section={section} theme={theme} products={products}
-                        isEditable={!isInteractiveMode} isSelected={!isInteractiveMode && section.id === selectedSectionId}
-                        sectionIndex={idx} totalSections={displayedSections.length} previewViewport={device}
-                        onSelectSection={isInteractiveMode ? undefined : handleSelectSectionOnCanvas}
-                      />
-                      {!isInteractiveMode && (
-                        <div className="px-3">
-                          <CanvasSectionInsertBar
-                            afterIndex={idx}
-                            insertAtIndex={idx + 1}
-                            sectionTitle={section.title}
-                          />
-                        </div>
-                      )}
-                    </React.Fragment>
-                  ))}
+                  <StudioPuckCanvasArea
+                    isInteractiveMode={isInteractiveMode} sections={displayedSections}
+                    puckData={showPuckEditorCanvas ? puckData : null}
+                    theme={theme} products={products} storeConfig={storeConfig}
+                    previewViewport={device} sectionGapPx={sectionGapPx}
+                    fallbackCanvas={displayedSections.map((section, idx) => (
+                      <React.Fragment key={section.id}>
+                        <StoreSectionRenderer
+                          section={section} theme={theme} products={products}
+                          isEditable={!isInteractiveMode} isSelected={!isInteractiveMode && section.id === selectedSectionId}
+                          sectionIndex={idx} totalSections={displayedSections.length} previewViewport={device}
+                          onSelectSection={isInteractiveMode ? undefined : handleSelectSectionOnCanvas}
+                        />
+                        {!isInteractiveMode && (
+                          <div className="px-3">
+                            <CanvasSectionInsertBar afterIndex={idx} insertAtIndex={idx + 1} sectionTitle={section.title} />
+                          </div>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  />
                 </div>
               )}
             </div>

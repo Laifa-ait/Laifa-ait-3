@@ -30,7 +30,7 @@ erDiagram
     PRODUCTS {
         string id PK "Auto-généré"
         string sellerId FK "Réf. vers USERS(uid)"
-        string wilayaOriginCode "Code Wilaya d'expédition (01 à 58)"
+        string wilayaOriginCode "Code Wilaya d'expédition (01 à 69)"
         string name
         number price
         number stock
@@ -68,7 +68,7 @@ erDiagram
 ## Stratégie de Modélisation NoSQL (Olmart)
 
 1. **Collections Racine Favorites (Root Collections) :**
-   - `users`, `products`, `orders`, `reviews`.
+   - `users`, `shops` (incluant layouts Studio V3.2, brouillons révisionnés & pages Puck), `products`, `orders`, `reviews`, ainsi que les collections verticales (`properties` pour Olma Immo, `vehicles` pour Olma Auto, `artisans` pour Olma Artisans).
    - L'utilisation de collections racine avec des clés étrangères (`sellerId`, `buyerId`) est privilégiée par rapport aux sous-collections volumineuses, car cela permet une requête globale via des **Index Composites** (ex: récupérer tous les produits de la plateforme filtrés par catégorie, indépendamment du vendeur).
 
 2. **Dénormalisation vs Référence :**

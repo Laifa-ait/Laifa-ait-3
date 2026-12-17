@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { MediaFolderCategory, MediaGalleryItem } from "../../../../../domains/seller/customPage.types";
-import { AlertTriangle, Check, Copy, Edit3, Film, Folder, RefreshCw, Trash2 } from "lucide-react";
+import { AlertTriangle, Check, Copy, Edit3, Film, Folder, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 import { isSystemOrCatalogMedia } from "../../utils/studioMediaValidation";
 
 interface MediaSelectedInspectorProps {
@@ -11,6 +11,7 @@ interface MediaSelectedInspectorProps {
   dims?: string;
   deletingId: string | null;
   onCopy: (url: string) => void;
+  onApplyToSection?: (url: string) => void;
   onDetectedDimensions: (id: string, dims: string) => void;
   onSaveRenameOrFolder: (item: MediaGalleryItem, patch: { name?: string; folder?: MediaFolderCategory }) => Promise<void>;
   onConfirmDelete?: (id: string) => Promise<void>;
@@ -19,7 +20,7 @@ interface MediaSelectedInspectorProps {
 
 export const MediaSelectedInspector: React.FC<MediaSelectedInspectorProps> = ({
   selectedMedia, allMedia = [], selectedUsages, copiedUrl, dims, deletingId,
-  onCopy, onDetectedDimensions, onSaveRenameOrFolder, onConfirmDelete, onReplaceUrl,
+  onCopy, onApplyToSection, onDetectedDimensions, onSaveRenameOrFolder, onConfirmDelete, onReplaceUrl,
 }) => {
   const [isRenaming, setIsRenaming] = useState(false);
   const [renamingName, setRenamingName] = useState(selectedMedia.name || "");
@@ -141,6 +142,15 @@ export const MediaSelectedInspector: React.FC<MediaSelectedInspectorProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
+        {onApplyToSection && (
+          <button
+            type="button" data-testid="media-apply-to-section-btn"
+            onClick={() => onApplyToSection(selectedMedia.url)}
+            className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+          >
+            <ImagePlus className="w-3.5 h-3.5" /><span>Appliquer à la section active</span>
+          </button>
+        )}
         <button
           type="button" onClick={() => onCopy(selectedMedia.url)}
           className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 bg-white border border-[var(--studio-border)] rounded-lg text-xs font-bold text-[var(--studio-black)] cursor-pointer"

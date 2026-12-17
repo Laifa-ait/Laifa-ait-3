@@ -69,6 +69,7 @@ export interface CategoryDeviceProfile {
   hasCustomLayout: boolean;
   hasCustomCardSize: boolean;
   hasCustomAspectRatio: boolean;
+  hasCustomColumns: boolean;
 }
 
 export interface CategoryPreset {

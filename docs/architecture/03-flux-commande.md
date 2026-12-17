@@ -19,7 +19,7 @@ sequenceDiagram
     Front->>Gateway: POST /api/v1/orders { items, shippingAddress, paymentMethod: "COD" }
     
     %% Étape 2: Validation et Transaction ACID
-    Gateway->>Gateway: Valide la conformité Wilaya (01-58) et nettoie le mobile (+213)
+    Gateway->>Gateway: Valide la conformité Wilaya (01-69) et nettoie le mobile (+213)
     
     Gateway->>DB: db.runTransaction()
     activate DB

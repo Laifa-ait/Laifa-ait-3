@@ -66,8 +66,11 @@ import { trackPerformance } from "./utils/performance";
 import { isDynamicChunkLoadError, triggerStaleChunkReload } from "./utils/lazyWithRetry";
 
 if (typeof window !== "undefined") {
-  window.addEventListener("vite:preloadError", (event) => {
-    event.preventDefault();
+  window.addEventListener("vite:preloadError", () => {
+    // Do NOT call event.preventDefault(): suppressing Vite's preload rejection
+    // causes __vitePreload().catch(...) to resolve with `undefined`, which makes
+    // React.lazy throw Minified React error #306 instead of letting lazyWithRetry
+    // suspend during reload or retry cleanly.
     triggerStaleChunkReload();
   });
 }

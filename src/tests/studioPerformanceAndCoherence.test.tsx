@@ -184,4 +184,45 @@ describe("Studio Performance, RAM Optimization & Coherence Suite", () => {
     expect(wrapper?.className).not.toContain("transition-all");
     unmount();
   });
+
+  it("6. CanvasSectionFloatingDock remains clickable inside Puck (overlay-portal escape hatch + native drag guard)", () => {
+    const onAction = vi.fn();
+    const onSelectInspectorTab = vi.fn();
+    const parentPointerDown = vi.fn();
+
+    const { container, unmount } = renderInDom(
+      <div data-puck-component="sec_1">
+        <CanvasSectionFloatingDock
+          sectionId="sec_1"
+          sectionLabel="Bannière Principale"
+          isVisible={true}
+          onAction={onAction}
+          onSelectInspectorTab={onSelectInspectorTab}
+        />
+      </div>
+    );
+
+    const puckHost = container.querySelector('[data-puck-component="sec_1"]') as HTMLDivElement;
+    puckHost.addEventListener("pointerdown", parentPointerDown);
+
+    const dock = container.querySelector('[data-testid="canvas-section-floating-dock"]') as HTMLDivElement;
+    expect(dock.getAttribute("data-puck-overlay-portal")).toBe("true");
+
+    const contentBtn = container.querySelector('[data-testid="dock-open-content"]') as HTMLButtonElement;
+    const designBtn = container.querySelector('[data-testid="dock-open-design"]') as HTMLButtonElement;
+    const lockBtn = container.querySelector('[data-testid="dock-toggle-lock"]') as HTMLButtonElement;
+
+    act(() => {
+      contentBtn.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      contentBtn.click();
+      designBtn.click();
+      lockBtn.click();
+    });
+
+    expect(parentPointerDown).not.toHaveBeenCalled();
+    expect(onSelectInspectorTab).toHaveBeenNthCalledWith(1, "content", expect.anything());
+    expect(onSelectInspectorTab).toHaveBeenNthCalledWith(2, "style", expect.anything());
+    expect(onAction).toHaveBeenCalledWith("toggle-lock", expect.anything());
+    unmount();
+  });
 });

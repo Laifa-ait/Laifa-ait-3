@@ -13,6 +13,7 @@ import {
 interface SectionElementColorMatrixProps {
   sectionType?: string;
   styles: CustomPageSectionStyles;
+  settings?: Record<string, unknown>;
   theme?: CustomPageTheme;
   onStylesChange: (
     fieldOrPatch: keyof CustomPageSectionStyles | Partial<CustomPageSectionStyles>,
@@ -27,11 +28,12 @@ interface SectionElementColorMatrixProps {
 export const SectionElementColorMatrix: React.FC<SectionElementColorMatrixProps> = ({
   sectionType,
   styles,
+  settings,
   theme,
   onStylesChange,
   onSettingsChange,
 }) => {
-  const groups = buildSectionColorGroups(sectionType, theme);
+  const groups = buildSectionColorGroups(sectionType, theme, settings);
 
   const applyColorChange = (item: ColorSlotItem, nextValue: string | undefined) => {
     onStylesChange({ colorScheme: "custom", [item.key]: nextValue });
@@ -68,7 +70,11 @@ export const SectionElementColorMatrix: React.FC<SectionElementColorMatrixProps>
           </span>
           <div className="space-y-1">
             {group.items.map((item) => {
-              const rawVal = styles[item.key] || "";
+              const heroMirrorVal =
+                sectionType === "hero_banner" && item.heroSyncKey && typeof settings?.[item.heroSyncKey] === "string"
+                  ? (settings[item.heroSyncKey] as string)
+                  : "";
+              const rawVal = styles[item.key] || heroMirrorVal || "";
               const validHex = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(rawVal)
                 ? rawVal
                 : item.fallback;

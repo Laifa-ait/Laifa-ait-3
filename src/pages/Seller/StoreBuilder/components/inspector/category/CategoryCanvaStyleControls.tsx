@@ -34,6 +34,7 @@ const LOCKED_SIGNATURE_SKINS: Record<string, { title: string; desc: string }> = 
   polaroid: { title: "Tirage Polaroïd Studio", desc: "Cadre blanc asymétrique et ombre portée intégrée." },
   grid: { title: "Passe-partout Grille Prestige", desc: "Bordure fine et cadre intérieur éditorial." },
   overlay: { title: "Poster Affiche Cinéma", desc: "Plein cadre sans bordure et vignettage." },
+  carousel: { title: "Slide Lookbook Cinéma", desc: "Cartes plein cadre avec contraste photo intégré." },
   arch: { title: "Dôme Arche Palace", desc: "Découpe plein cintre et filet architectural." },
   "glass-dock": { title: "Capsule Glass Dock 3D", desc: "Dock flottant en verre dépoli." },
 };
@@ -56,9 +57,11 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
   const currentCardSize = deviceProfile.cardSize;
   const currentDeviceCols = deviceProfile.columns;
 
-  const currentRadius = String(settings.borderRadius || "md");
-  const currentHover = String(settings.hoverEffect || "zoom");
-  const currentTextPos = String(settings.textPosition || "below");
+  const rawRadius = String(settings.borderRadius || "md");
+  const currentRadius = rawRadius === "full" || rawRadius === "xl" || rawRadius === "2xl" ? "lg" : rawRadius;
+  const currentHover = String(settings.hoverEffect || "lift");
+  const rawTextPos = String(settings.textPosition || (currentLayout === "bento" || currentLayout === "overlay" || currentLayout === "glass-dock" ? "overlay-bottom" : "below"));
+  const currentTextPos = currentLayout === "bento" && rawTextPos === "below" ? "overlay-bottom" : rawTextPos;
   const overlayOpacity = Number(settings.overlayOpacity ?? 40);
   const bubbleRing = String(settings.bubbleRing || "gradient");
   const pillShowImage = settings.pillShowImage !== false;
@@ -76,10 +79,15 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
 
     const patch: Record<string, unknown> = { layout: newLayout };
     if (newLayout === "bubbles") { patch.aspectRatio = "circle"; patch.borderRadius = "full"; }
-    else if (newLayout === "pills") { patch.borderRadius = "full"; }
-    else if (newLayout === "polaroid" || newLayout === "grid") { patch.cardSkin = "framed"; }
-    else if (newLayout === "overlay") { patch.cardSkin = "editorial"; }
-    else if (newLayout === "mesh-3d" && Number(settings.columnsDesktop ?? 2) > 2) { patch.columnsDesktop = 2; }
+    else {
+      if (settings.aspectRatio === "circle") patch.aspectRatio = "4/5";
+      if (newLayout === "pills") patch.borderRadius = "full";
+      else if (rawRadius === "full") patch.borderRadius = "md";
+    }
+    if (newLayout === "polaroid" || newLayout === "grid") patch.cardSkin = "framed";
+    else if (["overlay", "carousel", "arch", "glass-dock"].includes(newLayout)) patch.cardSkin = "editorial";
+    if (["bento", "overlay", "glass-dock"].includes(newLayout) && settings.textPosition === "below") patch.textPosition = "overlay-bottom";
+    if (newLayout === "mesh-3d" && Number(settings.columnsDesktop ?? 2) > 2) patch.columnsDesktop = 2;
     onSettingsChange(patch);
   };
 
@@ -92,8 +100,8 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
   const handleResetDeviceToPc = () =>
     onSettingsChange(
       activeDevice === "tablet"
-        ? { layoutTablet: "inherit", cardSizeTablet: "inherit", aspectRatioTablet: "inherit" }
-        : { layoutMobile: "inherit", cardSizeMobile: "inherit", aspectRatioMobile: "inherit" }
+        ? { layoutTablet: "inherit", cardSizeTablet: "inherit", aspectRatioTablet: "inherit", columnsTablet: undefined }
+        : { layoutMobile: "inherit", cardSizeMobile: "inherit", aspectRatioMobile: "inherit", columnsMobile: undefined }
     );
 
   const selectedLayoutMeta = CATEGORY_LAYOUT_OPTIONS.find((o) => o.id === currentLayout) || CATEGORY_LAYOUT_OPTIONS[0];
@@ -102,33 +110,11 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
   if (step === 2) {
     return (
       <div className="space-y-3 select-none" data-testid="category-step-panel-2">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-slate-900">
-              Modèle actif : {selectedLayoutMeta.label}
-            </span>
-          </div>
-
-          <CategoryDeviceSelectorBar
-            activeDevice={activeDevice}
-            desktopLayout={String(settings.layout || "grid")}
-            tabletProfile={tabletProfile}
-            mobileProfile={mobileProfile}
-            activeProfile={deviceProfile}
-            onSelectDevice={setViewport}
-            onResetToPc={handleResetDeviceToPc}
-          />
-
-          <VisualLayoutPicker
-            mode="category"
-            activeLayout={currentLayout}
-            activeDevice={activeDevice}
-            aspectRatio={currentAspect}
-            columnsDesktop={currentDeviceCols}
-            onSelectLayout={handleSelectLayout}
-            onChangeAspectRatio={handleSelectAspectRatio}
-            onChangeColumnsDesktop={handleSelectColumns}
-          />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-slate-900">Modèle actif : {selectedLayoutMeta.label}</span>
+        </div>
+        <CategoryDeviceSelectorBar activeDevice={activeDevice} desktopLayout={String(settings.layout || "grid")} tabletProfile={tabletProfile} mobileProfile={mobileProfile} activeProfile={deviceProfile} onSelectDevice={setViewport} onResetToPc={handleResetDeviceToPc} />
+        <VisualLayoutPicker mode="category" activeLayout={currentLayout} activeDevice={activeDevice} aspectRatio={currentAspect} columnsDesktop={currentDeviceCols} onSelectLayout={handleSelectLayout} onChangeAspectRatio={handleSelectAspectRatio} onChangeColumnsDesktop={handleSelectColumns} />
 
           <div className="pt-2.5 border-t border-slate-200 space-y-1.5">
             <label className="text-[10.5px] font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
@@ -168,7 +154,6 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
               </div>
             )}
           </div>
-        </div>
       </div>
     );
   }
@@ -195,7 +180,7 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
 
           {currentLayout === "bubbles" && (
             <div className="grid grid-cols-3 gap-1.5">
-              {[{ id: "gradient", label: "Bague Luxe" }, { id: "solid", label: "Anneau Fin" }, { id: "none", label: "Or Doré" }].map((ring) => (
+              {[{ id: "gradient", label: "Bague Dégradée" }, { id: "solid", label: "Anneau Fin" }, { id: "none", label: "Sans anneau" }].map((ring) => (
                 <button key={ring.id} type="button" onClick={() => onSettingsChange("bubbleRing", ring.id)} className={`py-2 px-1.5 rounded-lg border text-[10.5px] font-medium cursor-pointer ${bubbleRing === ring.id ? "border-slate-900 bg-slate-50 text-slate-900 font-semibold" : "border-slate-200 bg-white text-slate-700"}`}>{ring.label}</button>
               ))}
             </div>

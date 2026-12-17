@@ -202,25 +202,34 @@ describe("Audit Review Remediations (C-3, H-7, C-1/H-2, H-11/M-3, M-9, M-12, M-1
       expect(fs.existsSync(path.join(process.cwd(), "public/ws-filter.js"))).toBe(false);
     });
 
-    it("M-25 & F-2: garantit un Dockerfile épinglé par digest SHA256 sans apk upgrade ni fallback npm install et engines.node >=22.18.0", () => {
+    it("M-25 & F-2: garantit un Dockerfile épinglé par digest SHA256 sur la version exacte de .nvmrc, sans apk upgrade ni fallback npm install", () => {
       const dockerfile = fs.readFileSync(path.join(process.cwd(), "Dockerfile"), "utf8");
+      const nvmrc = fs.readFileSync(path.join(process.cwd(), ".nvmrc"), "utf8").trim();
+      const ciYml = fs.readFileSync(path.join(process.cwd(), ".github/workflows/ci.yml"), "utf8");
       const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as {
         engines?: { node?: string };
       };
+      expect(nvmrc).toMatch(/^\d+\.\d+\.\d+$/);
       expect(dockerfile).not.toContain("apk upgrade");
       expect(dockerfile).not.toContain("|| npm install");
       expect(dockerfile).toContain("RUN npm ci --no-audit --no-fund");
       expect(dockerfile).toContain("RUN npm ci --omit=dev --no-audit --no-fund");
-      const shaMatches = dockerfile.match(/FROM node:22-alpine@sha256:[a-f0-9]{64}/g) || [];
+      const escapedVer = nvmrc.replace(/\./g, "\\.");
+      const shaMatches = dockerfile.match(new RegExp(`FROM node:${escapedVer}-alpine@sha256:[a-f0-9]{64}`, "g")) || [];
       expect(shaMatches.length).toBeGreaterThanOrEqual(2);
-      expect(pkg.engines?.node).toBe(">=22.18.0");
+      expect(pkg.engines?.node).toBe(nvmrc);
+      expect(ciYml).toContain("node-version-file: '.nvmrc'");
+      expect(ciYml).not.toContain("node-version: '22'");
     });
 
-    it("H-3: impose FIREBASE_DATABASE_ID en production (fail-closed) et unifie la cible sur ai-studio-217f6d79-c758-4e14-845d-737228cd3915", () => {
+    it("H-3: impose FIREBASE_DATABASE_ID en production (fail-closed) et aligne firebase.json sur config/firestore-databases.json", () => {
       const adminCfg = fs.readFileSync(path.join(process.cwd(), "src/config/firebase-admin.ts"), "utf8");
       const fbJson = fs.readFileSync(path.join(process.cwd(), "firebase.json"), "utf8");
+      const dbCfg = JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), "config/firestore-databases.json"), "utf8")
+      ) as { production: { databaseId: string } };
       expect(adminCfg).toContain("FIREBASE_DATABASE_ID must be explicitly configured in production");
-      expect(fbJson).toContain('"database": "ai-studio-217f6d79-c758-4e14-845d-737228cd3915"');
+      expect(fbJson).toContain(`"database": "${dbCfg.production.databaseId}"`);
     });
 
     it("H-9: n'expose plus error.message sur HTTP 500 dans aucun fichier de src/domains/", () => {

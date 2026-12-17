@@ -38,9 +38,9 @@ Ce document décrit l'architecture système globale de la plateforme de commerce
 │   │ 4. Routage Interne (Port 3000 / Host: 0.0.0.0)                     │
 │   ▼                                                                    │
 │   [ Serveur Express.js Node/TS ]                                       │
-│   ├── Middleware de Validation (Schema Check, Wilayas 01-58)           │
-│   ├── Auth Security Middleware (Vérification JWT explicite)           │
-│   └── Contrôleurs Métier (Transactions ACID, Escrow, Commissions)      │
+│   ├── Middleware de Validation (Schema Check, Wilayas 01-69)           │
+│   ├── Auth Security Middleware (JWT Bearer + App Check + CSRF)         │
+│   └── Contrôleurs Métier (ACID, Quota Circuit-Breaker, Escrow)         │
 └─────────┬───────────────────────────────┬──────────────────────────────┘
           │                               │
           │ 5. SDK d'Administration       │ 6. Appels IA Chiffrés
@@ -49,8 +49,8 @@ Ce document décrit l'architecture système globale de la plateforme de commerce
 │  FIREBASE INFRASTRUCTURE     │ │      GEMINI CORE API         │
 │                              │ │                              │
 │   [ Firebase Admin SDK ]     │ │   [ @google/genai SDK ]      │
-│   ├── Auth Custom Claims     │ │   └── Gemini-3.5-flash       │
-│   ├── Firestore ACID         │ │       (Modération invisible  │
+│   ├── Auth Custom Claims     │ │   └── gemini-2.5-flash       │
+│   ├── Firestore ACID (Named) │ │       (Modération invisible  │
 │   └── Cloud Storage Secure   │ │        et arbitrage)         │
 └──────────────────────────────┘ └──────────────────────────────┘
 ```
@@ -161,8 +161,8 @@ Un démarrage nominal parfait se matérialise par les traces de console standard
 ```text
 🟢 [Olmart Gateway] 🚀 Booting HTTP Server on Port 3000...
 🟢 [Firebase Admin] 🔐 Admin SDK Initialized for Project: [PROJECT_ID]
-🟢 [Firestore Core] 🟢 Connected and mapped Named Database: (default)
-⚙️ [Olmart Workers] ⚡ Product Publisher Worker active (Ventes Flash check interval: 60s).
+🟢 [Firestore Core] 🟢 Connected and mapped Named Database: [FIREBASE_DATABASE_ID] # via config/firestore-databases.json
+⚙️ [Olmart Workers] ⚡ Product Publisher Worker active (auto-pause sur 8 RESOURCE_EXHAUSTED).
 ```
 
-*Toute anomalie lors de cette séquence interrompt le boot et lève une erreur explicite avec le préfixe unifié `❌ [Nom du Module] ❌`.*
+*Toute anomalie lors de cette séquence (y compris un couple projet/base Firestore invalide en production ou l'absence de `CSRF_SECRET`) interrompt le boot en mode fail-closed et lève une erreur explicite avec le préfixe unifié `❌ [Nom du Module] ❌`.*

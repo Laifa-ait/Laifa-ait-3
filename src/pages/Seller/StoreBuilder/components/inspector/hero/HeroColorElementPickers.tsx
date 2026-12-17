@@ -124,8 +124,9 @@ export const HeroColorElementPickers: React.FC<HeroColorElementPickersProps> = (
                 <span
                   style={{
                     backgroundColor: isTransparentCta ? "transparent" : resolvedCtaBg,
-                    color: isTransparentCta ? resolvedTitle : resolvedCtaText,
+                    color: isTransparentCta ? (s.ctaTextColor || resolvedTitle) : resolvedCtaText,
                     border: s.ctaStyle === "outline" ? `1.5px solid ${s.ctaBorderColor || resolvedTitle}` : undefined,
+                    borderBottom: s.ctaStyle === "minimal" ? `2px solid ${s.ctaBorderColor || s.ctaTextColor || resolvedTitle}` : undefined,
                   }}
                   className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold shrink-0 shadow-2xs"
                 >
@@ -149,10 +150,12 @@ export const HeroColorElementPickers: React.FC<HeroColorElementPickersProps> = (
           )}
           {isCtaVisible && (
             <>
-              {!isTransparentCta && (
+              {!isTransparentCta ? (
                 <label className={cellCls}><span>Fond du bouton</span><input type="color" data-testid="hero-step2-cta-bg-color" value={resolvedCtaBg} onChange={(e) => onSettingsChange("ctaBgColor", e.target.value)} className={colorInputCls} /></label>
+              ) : (
+                <label className={cellCls}><span>{s.ctaStyle === "minimal" ? "Trait bouton" : "Bord bouton"}</span><input type="color" data-testid="hero-step2-cta-border-color" value={safeHex(s.ctaBorderColor, resolvedTitle)} onChange={(e) => onSettingsChange("ctaBorderColor", e.target.value)} className={colorInputCls} /></label>
               )}
-              <label className={cellCls}><span>Texte bouton</span><input type="color" data-testid="hero-step2-cta-text-color" value={resolvedCtaText} onChange={(e) => onSettingsChange("ctaTextColor", e.target.value)} className={colorInputCls} /></label>
+              <label className={cellCls}><span>Texte bouton</span><input type="color" data-testid="hero-step2-cta-text-color" value={isTransparentCta ? safeHex(s.ctaTextColor, resolvedTitle) : resolvedCtaText} onChange={(e) => onSettingsChange("ctaTextColor", e.target.value)} className={colorInputCls} /></label>
             </>
           )}
           {!isTextHidden && supportsBadgeAndSecondaryCta && (

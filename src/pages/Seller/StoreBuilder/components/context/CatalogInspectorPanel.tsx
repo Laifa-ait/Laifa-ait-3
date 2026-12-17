@@ -12,8 +12,9 @@ import { isCatalogProductPubliclyActive } from "../../../../../domains/seller/st
 import { CollectionPageCustomizer } from "./CollectionPageCustomizer";
 import { CatalogCategoriesSubPanel } from "./CatalogCategoriesSubPanel";
 import { CatalogProductsSubPanel } from "./CatalogProductsSubPanel";
-import { Star, FolderTree, ExternalLink, Sliders } from "lucide-react";
+import { AlertCircle, Star, FolderTree, ExternalLink, Sliders } from "lucide-react";
 import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
+import { extractSaveErrorMessage } from "../../utils/studioConfigSanitizers";
 
 interface CatalogInspectorPanelProps {
   products: Product[];
@@ -54,6 +55,7 @@ export const CatalogInspectorPanel: React.FC<CatalogInspectorPanelProps> = ({
   onSaveConfig,
 }) => {
   const [subTab, setSubTab] = useState<"products" | "categories" | "page-design">("products");
+  const [configSaveError, setConfigSaveError] = useState<string | null>(null);
   const productFeedSections = useMemo(
     () => sections.filter((s) => FEED_TYPES.includes(s.type)),
     [sections]
@@ -131,7 +133,7 @@ export const CatalogInspectorPanel: React.FC<CatalogInspectorPanelProps> = ({
             </p>
           </div>
           <Link
-            to="/seller/products"
+            to="/dashboard/seller/catalog"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition-colors shrink-0"
           >
             <span>Stock</span>
@@ -168,10 +170,17 @@ export const CatalogInspectorPanel: React.FC<CatalogInspectorPanelProps> = ({
 
       <div className="flex-1 overflow-y-auto min-h-0">
         {subTab === "page-design" ? (
-          <div className="p-4">
+          <div className="p-4 space-y-3">
+            {configSaveError && (
+              <div role="alert" data-testid="catalog-config-save-error" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium flex items-start gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>{configSaveError}</span>
+              </div>
+            )}
             <CollectionPageCustomizer
               config={storeConfig?.collectionPageConfig}
               onChange={(nextConfig) => {
+                setConfigSaveError(null);
                 if (typeof window !== "undefined") {
                   window.dispatchEvent(
                     new CustomEvent("studio:collection-config-updated", {
@@ -179,7 +188,11 @@ export const CatalogInspectorPanel: React.FC<CatalogInspectorPanelProps> = ({
                     })
                   );
                 }
-                if (onSaveConfig) void onSaveConfig({ collectionPageConfig: nextConfig });
+                if (onSaveConfig) {
+                  void onSaveConfig({ collectionPageConfig: nextConfig }).catch((err: unknown) => {
+                    setConfigSaveError(extractSaveErrorMessage(err, "Impossible d'enregistrer le design de la page catalogue."));
+                  });
+                }
               }}
               onPreviewCollectionPage={() => {
                 if (typeof window !== "undefined") {

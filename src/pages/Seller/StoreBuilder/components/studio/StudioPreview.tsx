@@ -10,6 +10,7 @@ import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
 
 interface StudioPreviewProps {
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   theme: CustomPageTheme;
   products?: Product[];
   catalogStatus?: CatalogLoadStatus;
@@ -29,6 +30,7 @@ interface StudioPreviewProps {
 
 export const StudioPreview: React.FC<StudioPreviewProps> = ({
   sections,
+  puckData,
   theme,
   products = [],
   catalogStatus,
@@ -49,6 +51,7 @@ export const StudioPreview: React.FC<StudioPreviewProps> = ({
     <div data-testid="studio-preview-stage" className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[var(--studio-background)]">
       <LiveCanvasPreview
         sections={sections}
+        puckData={puckData}
         theme={theme}
         products={products}
         catalogStatus={catalogStatus}

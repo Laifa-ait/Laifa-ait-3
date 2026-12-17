@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { User, LogOut, Calendar, Home, Heart, Bell, MessageSquare } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { User, LogOut, Map, Home, Heart, Bell, MessageSquare } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 interface OlmaImmoUserMenuProps {
@@ -8,12 +9,12 @@ interface OlmaImmoUserMenuProps {
 }
 
 export const OlmaImmoUserMenu: React.FC<OlmaImmoUserMenuProps> = React.memo(({ onOpenMessaging }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { currentUser, userProfile, logout, openAuthModal } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click or escape key
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -55,7 +56,7 @@ export const OlmaImmoUserMenu: React.FC<OlmaImmoUserMenuProps> = React.memo(({ o
     (typeof userProfile?.displayName === 'string' && userProfile.displayName) ||
     currentUser?.displayName ||
     currentUser?.email?.split('@')[0] ||
-    'Invité';
+    t('immo_guest', 'Invité');
 
   return (
     <div className="relative" ref={menuRef}>
@@ -71,40 +72,35 @@ export const OlmaImmoUserMenu: React.FC<OlmaImmoUserMenuProps> = React.memo(({ o
         }}
         aria-expanded={isOpen}
         aria-haspopup="true"
-        aria-label={`Profil utilisateur - ${displayName}`}
-        className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#64748B] border border-slate-200/80 transition-all shadow-2xs cursor-pointer group"
+        aria-label={`${t('immo_user_profile_aria', 'Profil utilisateur')} - ${displayName}`}
+        className="flex items-center justify-center w-9 h-9 rounded-full bg-[#EDF2FA] hover:bg-[#E2EBF8] text-[#0B1A33] border border-white/95 shadow-[0_3px_10px_rgba(13,43,91,0.06)] transition-[background-color,box-shadow,transform] duration-150 active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6]"
       >
-        {/* Minimalist grey silhouette avatar from image_7.png */}
-        <div className="w-5 h-5 flex items-center justify-center">
-          <User className="w-4 h-4 text-[#64748B] group-hover:text-[#334155] transition-colors" />
-        </div>
+        <User className="w-[18px] h-[18px] text-[#0B1A33] stroke-[1.8] group-hover:text-[#1565F6] transition-colors duration-150" />
       </button>
 
       {isOpen && currentUser && (
         <div
           id="olma-immo-user-dropdown"
-          className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl z-50 py-2 animate-in fade-in slide-in-from-top-2 duration-150"
+          className="absolute end-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-[#E2E8F0] shadow-xl z-50 py-2 animate-in fade-in slide-in-from-top-2 duration-150"
         >
-          {/* User Profile Header */}
           <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#E2E8F0] text-[#64748B] shrink-0 border border-slate-200">
               <User className="w-5 h-5 text-[#64748B]" />
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-800 truncate">{displayName}</p>
-              <p className="text-[11px] text-slate-500 truncate">{currentUser.email}</p>
+            <div className="min-w-0 flex-1 text-start">
+              <p className="text-xs font-bold text-[#0B1A33] truncate">{displayName}</p>
+              <p className="text-[11px] text-[#52637A] truncate" dir="ltr">{currentUser.email}</p>
             </div>
           </div>
 
-          {/* Hidden features accessible via profile menu */}
           <div className="py-1">
             <Link
               to="/immo?favorites=true"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors text-start"
             >
-              <Heart className="w-4 h-4 text-[#64748B]" />
-              <span>Favoris & Biens sauvegardés</span>
+              <Heart className="w-4 h-4 text-[#64748B] shrink-0" />
+              <span>{t('immo_menu_favorites', 'Favoris & Biens sauvegardés')}</span>
             </Link>
 
             <button
@@ -113,37 +109,37 @@ export const OlmaImmoUserMenu: React.FC<OlmaImmoUserMenuProps> = React.memo(({ o
                 setIsOpen(false);
                 if (onOpenMessaging) onOpenMessaging();
               }}
-              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer text-start"
             >
-              <MessageSquare className="w-4 h-4 text-[#64748B]" />
-              <span>Messages & Échanges</span>
+              <MessageSquare className="w-4 h-4 text-[#64748B] shrink-0" />
+              <span>{t('immo_menu_messages', 'Messages & Échanges')}</span>
             </button>
 
             <Link
               to="/immo/profile"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors text-start"
             >
-              <Bell className="w-4 h-4 text-[#64748B]" />
-              <span>Notifications</span>
+              <Bell className="w-4 h-4 text-[#64748B] shrink-0" />
+              <span>{t('immo_menu_notifications', 'Notifications')}</span>
             </Link>
 
             <Link
-              to="/immo/my-bookings"
+              to="/immo/map"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors text-start"
             >
-              <Calendar className="w-4 h-4 text-[#64748B]" />
-              <span>Mes Séjours & Réservations</span>
+              <Map className="w-4 h-4 text-[#64748B] shrink-0" />
+              <span>{t('immo_menu_map', 'Carte interactive')}</span>
             </Link>
 
             <Link
               to="/immo/owner"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors text-start"
             >
-              <Home className="w-4 h-4 text-[#64748B]" />
-              <span>Espace Propriétaire</span>
+              <Home className="w-4 h-4 text-[#64748B] shrink-0" />
+              <span>{t('immo_menu_owner_space', 'Espace Propriétaire')}</span>
             </Link>
           </div>
 
@@ -151,10 +147,10 @@ export const OlmaImmoUserMenu: React.FC<OlmaImmoUserMenuProps> = React.memo(({ o
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-start"
             >
-              <LogOut className="w-4 h-4 text-rose-500" />
-              <span>Déconnexion</span>
+              <LogOut className="w-4 h-4 text-rose-500 shrink-0 rtl:rotate-180" />
+              <span>{t('immo_menu_logout', 'Déconnexion')}</span>
             </button>
           </div>
         </div>

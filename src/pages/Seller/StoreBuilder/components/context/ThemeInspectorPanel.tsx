@@ -5,19 +5,12 @@ import {
 } from "../../../../../domains/seller/customPage.types";
 import { ThemeAtelierMaterialsTab } from "./ThemeAtelierMaterialsTab";
 import { extractSaveErrorMessage, validateThemeHexColors } from "../../utils/studioConfigSanitizers";
+import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
 
-const ThemeArchetypesTab = React.lazy(() =>
-  import("./ThemeArchetypesTab").then((m) => ({ default: m.ThemeArchetypesTab }))
-);
-const ThemeColorPaletteTab = React.lazy(() =>
-  import("./ThemeColorPaletteTab").then((m) => ({ default: m.ThemeColorPaletteTab }))
-);
-const ThemeTypographyTab = React.lazy(() =>
-  import("./ThemeTypographyTab").then((m) => ({ default: m.ThemeTypographyTab }))
-);
-const ThemeEcommerceWidgetsTab = React.lazy(() =>
-  import("./ThemeEcommerceWidgetsTab").then((m) => ({ default: m.ThemeEcommerceWidgetsTab }))
-);
+const ThemeArchetypesTab = lazyWithRetry(() => import("./ThemeArchetypesTab"), "ThemeArchetypesTab");
+const ThemeColorPaletteTab = lazyWithRetry(() => import("./ThemeColorPaletteTab"), "ThemeColorPaletteTab");
+const ThemeTypographyTab = lazyWithRetry(() => import("./ThemeTypographyTab"), "ThemeTypographyTab");
+const ThemeEcommerceWidgetsTab = lazyWithRetry(() => import("./ThemeEcommerceWidgetsTab"), "ThemeEcommerceWidgetsTab");
 
 export type ThemeInspectorTabId = "architectures" | "atelier" | "colors" | "typography" | "widgets";
 
@@ -174,7 +167,7 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
         </div>
       )}
 
-      <div className="flex border-b border-slate-200 bg-white px-2 shrink-0 gap-1 overflow-x-auto">
+      <div className="flex border-b border-slate-200 bg-white px-2 shrink-0 gap-1 overflow-x-auto no-scrollbar">
         {THEME_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

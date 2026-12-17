@@ -48,7 +48,7 @@ export function resolveHeroGalleryLayout(
 
   const innerRadiusPx = Math.max(0, profile.borderRadiusPx - Math.round(passePartoutPx * 0.45));
   const secondaryRadiusPx = innerRadiusPx === 0 ? 0 : Math.max(6, innerRadiusPx - 2);
-  const rawGap = Math.min(32, Math.max(8, profile.diptychGapPx || 14));
+  const rawGap = Math.min(40, Math.max(8, profile.diptychGapPx || 14));
   const galleryGapPx = isMobile
     ? Math.min(14, Math.max(8, Math.round(rawGap * 0.65)))
     : isTablet

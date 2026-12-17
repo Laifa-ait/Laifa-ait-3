@@ -31,8 +31,12 @@ export const CategoryOverlayAndFinishControls: React.FC<
   onSettingsChange,
 }) => {
   const showTitle = settings.showTitle !== false && currentTextPos !== "none";
+  const effectiveTextPos =
+    (currentLayout === "bento" || currentLayout === "glass-dock") && currentTextPos === "below"
+      ? "overlay-bottom"
+      : currentTextPos;
   const glassmorphism = Boolean(settings.glassmorphism);
-  const caps = getCategoryLayoutCapabilities(currentLayout, currentTextPos, showTitle);
+  const caps = getCategoryLayoutCapabilities(currentLayout, effectiveTextPos, showTitle);
 
   const harmoniousHoverEffects =
     currentLayout === "pills"
@@ -126,7 +130,7 @@ export const CategoryOverlayAndFinishControls: React.FC<
                           })
                         }
                         className={`py-2 px-1.5 rounded-lg border text-[10px] font-bold cursor-pointer transition-all ${
-                          currentTextPos === pos.id
+                          effectiveTextPos === pos.id
                             ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)]"
                             : "border-slate-200 bg-white text-slate-600"
                         }`}
@@ -164,7 +168,7 @@ export const CategoryOverlayAndFinishControls: React.FC<
                   </div>
                   <input
                     type="range"
-                    min={10}
+                    min={0}
                     max={85}
                     step={5}
                     value={overlayOpacity}

@@ -19,7 +19,7 @@ export const EditorStepper: React.FC<EditorStepperProps> = ({
   onStepClick,
 }) => {
   return (
-    <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+    <div className="olma-soft-card rounded-[22px] p-3.5 sm:p-4">
       <div className="flex items-center justify-between gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {steps.map((step) => {
           const isPassed = step.id < currentStep;
@@ -30,22 +30,22 @@ export const EditorStepper: React.FC<EditorStepperProps> = ({
               key={step.id}
               type="button"
               onClick={() => onStepClick(step.id)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                 isCurrent
-                  ? 'bg-[#1E3A8A] text-white shadow-xs'
+                  ? 'bg-[#0D2B5B] text-white shadow-xs'
                   : isPassed
-                  ? 'bg-blue-50 text-[#1E3A8A] hover:bg-blue-100'
-                  : 'bg-transparent text-slate-400 hover:bg-slate-50'
+                  ? 'bg-[#E7F0FD] text-[#1565F6] hover:bg-[#DCE9FC]'
+                  : 'bg-transparent text-[#52637A] hover:bg-[#EDF2FA]'
               }`}
               aria-current={isCurrent ? 'step' : undefined}
             >
               <span
                 className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
                   isCurrent
-                    ? 'bg-[#F59E0B] text-slate-900'
+                    ? 'bg-[#1565F6] text-white'
                     : isPassed
-                    ? 'bg-[#1E3A8A] text-white'
-                    : 'bg-slate-100 text-slate-400'
+                    ? 'bg-[#1565F6] text-white'
+                    : 'bg-[#EDF2FA] text-[#52637A]'
                 }`}
               >
                 {isPassed ? <Check className="w-3 h-3 stroke-[3]" /> : step.id}

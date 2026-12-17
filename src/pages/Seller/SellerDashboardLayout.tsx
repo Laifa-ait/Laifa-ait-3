@@ -9,10 +9,9 @@ import { SellerMobileBottomNav } from "./components/layout/SellerMobileBottomNav
 import { SellerMobileDrawer } from "./components/layout/SellerMobileDrawer";
 import { SellerDesktopSidebar } from "./components/layout/SellerDesktopSidebar";
 import { NotificationCenter } from "../../components/NotificationCenter";
+import { lazyWithRetry } from "../../utils/lazyWithRetry";
 
-const SellerOnboardingTour = React.lazy(() =>
-  import("./components/SellerOnboardingTour").then((m) => ({ default: m.SellerOnboardingTour }))
-);
+const SellerOnboardingTour = lazyWithRetry(() => import("./components/SellerOnboardingTour"), "SellerOnboardingTour", { fallbackToNull: true });
 
 export const SellerDashboardLayout: React.FC = () => {
   const { t } = useTranslation();
@@ -29,7 +28,7 @@ export const SellerDashboardLayout: React.FC = () => {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FAF7F8] text-[#1A1836]" id="seller-dashboard-root">
+    <div className="flex h-screen h-dvh overflow-hidden bg-[#FAF7F8] text-[#1A1836]" id="seller-dashboard-root">
       {!isStudio && (
         <Suspense fallback={null}>
           <SellerOnboardingTour forceRun={forceTour} onTourEnd={() => setForceTour(false)} />

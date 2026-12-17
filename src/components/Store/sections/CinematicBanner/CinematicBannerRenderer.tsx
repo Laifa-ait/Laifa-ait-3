@@ -8,7 +8,7 @@ import { handleSmartLinkClick } from "../safeNavigationHref";
 import { ELEGANT_HERO_FALLBACK_IMG, HeroCompositionGuides, resolvePosition9FlexClasses } from "../hero/HeroMinimalTextAndGuides";
 import { ResolvedHeroDeviceProfile, sanitizeHeroTitle } from "../hero/heroResponsiveHelper";
 import {
-  resolveBannerEffectiveShadow, resolveHeroBorderCss, resolveHeroBoxShadowCss, resolveHeroImageFilterCss, resolveHeroTextShadowCss,
+  resolveBannerEffectiveShadow, resolveHeroBackgroundStyle, resolveHeroBorderCss, resolveHeroBoxShadowCss, resolveHeroImageFilterCss, resolveHeroTextShadowCss,
 } from "../hero/heroVisualEffectsHelper";
 import { ensureHeroFontLoaded, resolveHeroFontCss, resolveHeroTypographyStyles } from "../hero/heroTypographyHelper";
 import { resolveHeroTextFrame } from "../hero/heroTextFrameHelper";
@@ -49,19 +49,21 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
   const ctaLabel = (config.button.text || "").trim();
   const showCta = !settings.hideAllText && settings.showCta !== false && Boolean(ctaLabel);
 
+  const effectiveTextAlign = profile.textAlign || deviceState.textAlign;
   const posFlex = resolvePosition9FlexClasses(deviceState.textPosition9);
-  const alignClass = deviceState.textAlign === "center" ? "items-center text-center" : deviceState.textAlign === "right" ? "items-end text-end" : "items-start text-start";
+  const alignClass = effectiveTextAlign === "center" ? "items-center text-center" : effectiveTextAlign === "right" ? "items-end text-end" : "items-start text-start";
   const overlayCss = settings.overlayEnabled === false ? {} : buildCinematicOverlayCss(config.overlay, deviceState.textPosition9, settings.overlayColor || sectionStyles?.overlayColor);
   const filterCss = resolveHeroImageFilterCss(settings);
   const textShadowCss = resolveHeroTextShadowCss(settings.textShadow);
   const bannerShadowCss = resolveBannerEffectiveShadow(settings, theme);
+  const backdropBgStyle = resolveHeroBackgroundStyle(settings, theme, config.colors.backdropColor);
 
   useEffect(() => {
     ensureHeroFontLoaded(settings.titleFontFamily || config.typography.titleFontFamily);
     ensureHeroFontLoaded(settings.subtitleFontFamily);
   }, [settings.titleFontFamily, settings.subtitleFontFamily, config.typography.titleFontFamily]);
 
-  const { titleStyle: wordTitleStyle, subtitleStyle: wordSubtitleStyle } = resolveHeroTypographyStyles(settings, profile, theme);
+  const { titleStyle: wordTitleStyle, subtitleStyle: wordSubtitleStyle } = resolveHeroTypographyStyles(settings, profile, theme, sectionStyles);
   const textFrame = resolveHeroTextFrame(settings, theme, profile, false);
   const resolvedTitleFont = resolveHeroFontCss(settings.titleFontFamily || config.typography.titleFontFamily, theme.headingFontFamily || theme.fontFamily);
   const resolvedButtonFont = resolveHeroFontCss(config.button.fontFamily, theme.fontFamily);
@@ -84,7 +86,11 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
     : `${baseRadiusPx}px`;
   const effectiveTitlePx = profile.customTitleFontSizePx ?? deviceState.titleSizePx;
   const effectiveSubtitlePx = profile.customSubtitleFontSizePx ?? deviceState.subtitleSizePx;
+  const effectiveMaxWidthPx = previewViewport === "desktop" ? deviceState.titleMaxWidthPx : profile.textBoxMaxWidth;
+  const effectiveGapPx = previewViewport === "desktop" ? deviceState.textVerticalGapPx : profile.textVerticalGap;
   const ctaShadowCss = isMinimal ? undefined : resolveHeroBoxShadowCss(settings.ctaShadow, config.colors.buttonBgColor, settings.ctaShadowColor);
+  const transparentCtaColor = settings.ctaTextColor || config.colors.titleColor;
+  const interactiveAttrs = isEditable ? { "data-puck-overlay-portal": "true", "data-studio-interactive-control": "true" } : {};
 
   return (
     <div
@@ -98,18 +104,20 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
       <div
         data-testid="hero-model-cinema-full" data-hero-style="HeroFullBleed"
         data-cinematic-viewport={deviceState.viewport} data-cinematic-width={isEdgeToEdge ? "full" : config.layout.widthMode}
-        className="relative w-full max-w-full overflow-hidden select-none"
+        className="relative flex flex-col w-full max-w-full overflow-hidden select-none"
         style={{
-          height: `${deviceState.heightPx}px`, borderRadius: borderRadiusCss,
-          backgroundColor: config.colors.backdropColor, boxShadow: bannerShadowCss,
+          height: `${deviceState.heightPx}px`, minHeight: `${deviceState.heightPx}px`, borderRadius: borderRadiusCss,
+          boxShadow: bannerShadowCss,
           border: resolveHeroBorderCss(settings, isEdgeToEdge),
+          ...backdropBgStyle,
         }}
       >
         <div
           data-sub-element="background" title={isEditable ? "Cliquer pour changer la photo" : undefined}
           onClick={(e) => selectSub(e, "background")}
+          {...interactiveAttrs}
           className={`absolute inset-0 w-full h-full overflow-hidden ${isEditable ? "cursor-pointer" : ""} ${getSubRing("background")}`}
-          style={{ backgroundColor: settings.imageStudioBg || config.colors.backdropColor }}
+          style={{ backgroundColor: settings.imageStudioBg || "transparent" }}
         >
           <img
             data-testid="hero-pure-photo" src={resolvedSrc} alt={config.image.alt || cleanTitle || "Image principale de la bannière"}
@@ -125,27 +133,32 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
 
         <HeroCompositionGuides isEditable={isEditable} showGuides={config.layout.showCompositionGuides} safePaddingPx={deviceState.innerPaddingPx} />
 
-        <div className={`relative z-10 w-full h-full flex ${posFlex} pointer-events-none overflow-hidden`} style={{ padding: `${deviceState.innerPaddingPx}px` }}>
+        <div className={`relative z-10 w-full flex-1 flex ${posFlex} pointer-events-none overflow-hidden`} style={{ padding: `${deviceState.innerPaddingPx}px` }}>
           <div
             data-testid="cinematic-localized-veil"
             data-text-frame-enabled={String(textFrame.enabled)}
             className="pointer-events-auto rounded-2xl transition-all max-w-full"
             style={{
+              ...textFrame.frameStyle,
               marginLeft: `${deviceState.textBlockMarginX}px`, marginRight: `${deviceState.textBlockMarginX}px`,
               marginTop: `${deviceState.textBlockMarginY}px`, marginBottom: `${deviceState.textBlockMarginY}px`,
-              padding: overlayCss.textScrimBackground ? "20px 24px" : "0px", background: overlayCss.textScrimBackground || "transparent",
-              ...(textFrame.enabled ? textFrame.frameStyle : {}),
+              ...(!textFrame.enabled
+                ? {
+                    padding: overlayCss.textScrimBackground ? "20px 24px" : "0px",
+                    background: overlayCss.textScrimBackground || "transparent",
+                  }
+                : {}),
             }}
           >
-            <div data-testid="hero-minimal-text-cluster" style={{ maxWidth: `${deviceState.titleMaxWidthPx}px`, gap: `${deviceState.textVerticalGapPx}px`, textShadow: textShadowCss }} className={`flex flex-col w-full max-w-full ${alignClass}`}>
+            <div data-testid="hero-minimal-text-cluster" style={{ maxWidth: `${effectiveMaxWidthPx}px`, gap: `${effectiveGapPx}px`, textShadow: textShadowCss }} className={`flex flex-col w-full max-w-full ${alignClass}`}>
               {showTitle && (
-                <div data-sub-element="title" onClick={(e) => selectSub(e, "title")} className={`max-w-full ${getSubRing("title")}`}>
+                <div data-sub-element="title" onClick={(e) => selectSub(e, "title")} {...interactiveAttrs} className={`max-w-full ${getSubRing("title")}`}>
                   <EditorialHeading
-                    text={cleanTitle} as="h1" theme={theme} sectionStyles={sectionStyles} accentColorOverride={theme.accentColor || theme.primaryColor}
+                    text={cleanTitle} as="h1" theme={theme} sectionStyles={sectionStyles} accentColorOverride={sectionStyles?.kickerColor || theme.accentColor || theme.primaryColor}
                     style={{
                       fontFamily: resolvedTitleFont, fontSize: `${effectiveTitlePx}px`, fontWeight: config.typography.titleWeight,
                       lineHeight: config.typography.titleLineHeight, letterSpacing: `${config.typography.titleLetterSpacingEm}em`,
-                      color: config.colors.titleColor, maxWidth: `${deviceState.titleMaxWidthPx}px`,
+                      color: config.colors.titleColor, maxWidth: `${effectiveMaxWidthPx}px`,
                       ...wordTitleStyle,
                     }}
                     className="line-clamp-2 text-balance break-words"
@@ -156,9 +169,10 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
               {showSubtitle && (
                 <p
                   data-testid="cinematic-subtitle" data-sub-element="subtitle" onClick={(e) => selectSub(e, "subtitle")}
+                  {...interactiveAttrs}
                   style={{
                     color: config.colors.subtitleColor, fontSize: `${effectiveSubtitlePx}px`, fontWeight: config.typography.subtitleWeight,
-                    lineHeight: config.typography.subtitleLineHeight, maxWidth: `${deviceState.subtitleMaxWidthPx}px`,
+                    lineHeight: config.typography.subtitleLineHeight, maxWidth: `${effectiveMaxWidthPx}px`,
                     ...wordSubtitleStyle,
                   }}
                   className={`opacity-95 break-words ${getSubRing("subtitle")}`}
@@ -172,16 +186,17 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
                   <a
                     data-testid="hero-single-cta-btn" data-button-shape={shape} data-destination-type={config.button.targetType} data-destination-valid={String(destination.isValid)}
                     href={isEditable ? undefined : destination.resolvedHref} data-sub-element="ctaPrimary" title={isEditable ? "Cliquer pour modifier ce bouton" : undefined}
+                    {...interactiveAttrs}
                     onClick={(e) => { if (isEditable) { e.preventDefault(); selectSub(e, "ctaPrimary"); return; } handleSmartLinkClick(destination.resolvedHref, e, cleanTitle); }}
                     style={{
                       fontFamily: resolvedButtonFont, fontSize: `${btnFontSizePx}px`, fontWeight: config.button.fontWeight, letterSpacing: `${config.button.letterSpacingEm}em`,
                       paddingLeft: `${btnPadX}px`, paddingRight: `${btnPadX}px`, paddingTop: `${btnPadY}px`, paddingBottom: `${btnPadY}px`,
                       backgroundColor: isOutline || isMinimal ? "transparent" : config.colors.buttonBgColor,
-                      color: isOutline || isMinimal ? config.colors.buttonTextColor || config.colors.titleColor : config.colors.buttonTextColor,
-                      borderColor: config.colors.buttonBorderColor || config.colors.titleColor,
+                      color: isOutline || isMinimal ? transparentCtaColor : config.colors.buttonTextColor,
+                      borderColor: settings.ctaBorderColor || config.colors.titleColor,
                       borderWidth: isMinimal ? "0px" : `${isOutline ? Math.max(1, config.button.borderWidthPx || 2) : config.button.borderWidthPx}px`,
                       borderStyle: isMinimal ? "none" : isOutline || config.button.borderWidthPx > 0 ? "solid" : "none",
-                      borderBottom: isMinimal ? `2px solid ${config.colors.buttonBorderColor || config.colors.titleColor}` : undefined,
+                      borderBottom: isMinimal ? `2px solid ${settings.ctaBorderColor || transparentCtaColor}` : undefined,
                       borderRadius: `${btnRadiusPx}px`, boxShadow: ctaShadowCss,
                     }}
                     className={`inline-flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 max-w-full truncate cursor-pointer ${getSubRing("ctaPrimary")}`}

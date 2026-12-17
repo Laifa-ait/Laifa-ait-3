@@ -5,6 +5,7 @@ import { db } from "../../config/firebase-admin";
 import { safeLogger } from "../../utils/logger";
 
 import { isPubliclyVisible, PRODUCT_STATUSES } from "../product/product.status";
+import { projectProductForCard } from "../product/productCardProjection";
 
 const router = Router();
 let cachedFeaturedProducts: { items: Array<Record<string, unknown>>; cachedAt: number } | null = null;
@@ -28,7 +29,7 @@ async function getCachedFeaturedProducts(): Promise<Array<Record<string, unknown
     .get()
     .then((snap) => {
       const items = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
+        .map((d) => projectProductForCard({ id: d.id, ...d.data() } as Record<string, unknown>))
         .filter((p) => isPubliclyVisible(p as { status?: string }));
       cachedFeaturedProducts = { items, cachedAt: Date.now() };
       return items;

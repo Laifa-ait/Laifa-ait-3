@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Home, LayoutGrid, Heart, ShoppingBag, User as UserIcon } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -11,6 +12,7 @@ interface MobileBottomNavProps {
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes = [] }) => {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const { cart, wishlist } = useCart();
   const {
@@ -84,7 +86,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     {
       id: "home",
       icon: Home,
-      ariaLabel: "Accueil",
+      ariaLabel: t("bottomnav.home", "Accueil"),
       onClick: () => {
         setIsCartOpen(false);
         setIsWishlistOpen(false);
@@ -95,7 +97,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     {
       id: "categories",
       icon: LayoutGrid,
-      ariaLabel: "Catégories",
+      ariaLabel: t("bottomnav.categories", "Catégories"),
       onClick: () => {
         setIsCartOpen(false);
         setIsWishlistOpen(false);
@@ -106,7 +108,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     {
       id: "wishlist",
       icon: Heart,
-      ariaLabel: wishlist.length > 0 ? `Favoris (${wishlist.length})` : "Favoris",
+      ariaLabel:
+        wishlist.length > 0
+          ? `${t("bottomnav.favorites", "Favoris")} (${wishlist.length})`
+          : t("bottomnav.favorites", "Favoris"),
       badge: wishlist.length > 0 ? wishlist.length : undefined,
       onClick: () => {
         setIsCartOpen(false);
@@ -117,7 +122,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     {
       id: "cart",
       icon: ShoppingBag,
-      ariaLabel: cartCount > 0 ? `Panier (${cartCount})` : "Panier",
+      ariaLabel:
+        cartCount > 0
+          ? `${t("bottomnav.cart", "Panier")} (${cartCount})`
+          : t("bottomnav.cart", "Panier"),
       badge: cartCount > 0 ? (cartCount > 99 ? "99+" : cartCount) : undefined,
       onClick: () => {
         setIsWishlistOpen(false);
@@ -128,7 +136,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     {
       id: "account",
       icon: UserIcon,
-      ariaLabel: "Mon compte",
+      ariaLabel: t("bottomnav.account", "Mon compte"),
       onClick: () => {
         setIsCartOpen(false);
         setIsWishlistOpen(false);
@@ -142,7 +150,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-[200] pointer-events-none">
+    <div className="md:hidden fixed bottom-0 inset-x-0 z-[200] pointer-events-none">
       <div className="pointer-events-auto">
         <CurvedBottomNav
           items={navItems}

@@ -1,19 +1,13 @@
 import { auth } from "./firebaseAuth";
 import { getAppCheckTokenHeader } from "./appCheck";
+import { CSRF_TIMEOUT_MS, DEFAULT_API_TIMEOUT_MS, TOKEN_TIMEOUT_MS, fetchWithTimeout, withTimeout } from "./apiTimeout";
 
 let cachedCsrfToken: string | null = null;
 let cachedCsrfUid: string | null = null;
 let useProxySafeAuthHeader = false;
 
-export function clearCsrfTokenCache(): void {
-  cachedCsrfToken = null;
-  cachedCsrfUid = null;
-}
-
-export function resetProxySafeAuthFallback(): void {
-  useProxySafeAuthHeader = false;
-}
-
+export function clearCsrfTokenCache(): void { cachedCsrfToken = null; cachedCsrfUid = null; }
+export function resetProxySafeAuthFallback(): void { useProxySafeAuthHeader = false; }
 function attachTokenHeader(headers: Record<string, string>, token: string): void {
   headers[useProxySafeAuthHeader ? "X-Firebase-Auth" : "Authorization"] = `Bearer ${token}`;
 }
@@ -40,16 +34,16 @@ export async function getCsrfToken(authToken?: string): Promise<string | null> {
   try {
     const reqHeaders: Record<string, string> = {};
     if (authToken) attachTokenHeader(reqHeaders, authToken);
-    else if (auth.currentUser) attachTokenHeader(reqHeaders, await auth.currentUser.getIdToken());
+    else if (auth.currentUser) {
+      const idToken = await withTimeout(auth.currentUser.getIdToken(), TOKEN_TIMEOUT_MS, "Délai d'authentification dépassé.");
+      attachTokenHeader(reqHeaders, idToken);
+    }
     const appCheckToken = await getAppCheckTokenHeader();
     if (appCheckToken) reqHeaders["X-Firebase-AppCheck"] = appCheckToken;
 
-    let res = await fetch("/api/v1/csrf-token", { headers: reqHeaders, credentials: "same-origin" });
+    let res = await fetchWithTimeout("/api/v1/csrf-token", { headers: reqHeaders, credentials: "same-origin" }, CSRF_TIMEOUT_MS);
     if (shouldSwitchToProxySafeAuth(res, reqHeaders)) {
-      res = await fetch("/api/v1/csrf-token", {
-        headers: { "X-Firebase-Auth": reqHeaders["Authorization"] },
-        credentials: "same-origin",
-      });
+      res = await fetchWithTimeout("/api/v1/csrf-token", { headers: { "X-Firebase-Auth": reqHeaders["Authorization"] }, credentials: "same-origin" }, CSRF_TIMEOUT_MS);
     }
     if (res.ok) {
       const data = await res.json();
@@ -59,25 +53,18 @@ export async function getCsrfToken(authToken?: string): Promise<string | null> {
         return cachedCsrfToken;
       }
     }
-  } catch {
-    // ignore
-  }
+  } catch { /* ignore */ }
   return null;
 }
 
 export async function getAuthHeaders(includeCsrf = false, forceRefresh = false): Promise<Record<string, string>> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    "X-Requested-With": "XMLHttpRequest",
-  };
+  const headers: Record<string, string> = { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" };
   let token: string | undefined;
   if (auth.currentUser) {
     try {
-      token = await auth.currentUser.getIdToken(forceRefresh);
+      token = await withTimeout(auth.currentUser.getIdToken(forceRefresh), TOKEN_TIMEOUT_MS, "Délai de session dépassé.");
       attachTokenHeader(headers, token);
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
   }
   const appCheckToken = await getAppCheckTokenHeader(forceRefresh);
   if (appCheckToken) headers["X-Firebase-AppCheck"] = appCheckToken;
@@ -91,6 +78,7 @@ export async function getAuthHeaders(includeCsrf = false, forceRefresh = false):
 export interface ApiError extends Error {
   status?: number;
   isProxyHtml?: boolean;
+  isTimeout?: boolean;
 }
 
 async function handleResponseError(res: Response): Promise<never> {
@@ -104,9 +92,7 @@ async function handleResponseError(res: Response): Promise<never> {
     try {
       const parsed = JSON.parse(text);
       if (parsed && typeof parsed === "object") {
-        if (parsed.error === "MFA_REQUIRED" && typeof window !== "undefined") {
-          window.dispatchEvent(new Event("open-2fa-modal"));
-        }
+        if (parsed.error === "MFA_REQUIRED" && typeof window !== "undefined") window.dispatchEvent(new Event("open-2fa-modal"));
         const details = Array.isArray(parsed.details)
           ? (parsed.details as Array<{ path?: string; message?: string }>)
               .slice(0, 3)
@@ -116,9 +102,7 @@ async function handleResponseError(res: Response): Promise<never> {
         const baseMsg = parsed.message || parsed.error || text;
         errMsg = details.length > 0 ? `${baseMsg} (${details.join(" ; ")})` : baseMsg;
       }
-    } catch {
-      // keep plain text
-    }
+    } catch { /* keep plain text */ }
   }
   const error: ApiError = new Error(errMsg || `API Error ${res.status}`);
   error.status = res.status;
@@ -149,7 +133,8 @@ export async function fetchAppBootstrap(): Promise<AppBootstrapData> {
   return res.data;
 }
 
-function isRetryableApiError(err: ApiError): boolean {
+function isRetryableApiError(err: ApiError, allowTimeoutRetry = true): boolean {
+  if (err?.isTimeout) return allowTimeoutRetry;
   return Boolean(
     err?.isProxyHtml ||
       err?.message === "Failed to fetch" ||
@@ -171,7 +156,7 @@ export async function apiGet<T>(path: string, retries = 3, signal?: AbortSignal)
     }
     try {
       const headers = await getAuthHeaders(false, i > 0);
-      const res = await fetch(path, { headers, credentials: "same-origin", signal });
+      const res = await fetchWithTimeout(path, { headers, credentials: "same-origin", signal }, DEFAULT_API_TIMEOUT_MS);
       if (!res.ok) {
         if (res.status === 401 && i === 0 && auth.currentUser) continue;
         if (shouldSwitchToProxySafeAuth(res, headers)) continue;
@@ -180,20 +165,16 @@ export async function apiGet<T>(path: string, retries = 3, signal?: AbortSignal)
       return parseJsonResponse<T>(res, path);
     } catch (error: unknown) {
       const err = error as ApiError;
-      if (signal?.aborted || err?.name === "AbortError") {
-        throw error;
-      }
+      if (signal?.aborted || err?.name === "AbortError") throw error;
       if (i === retries - 1) {
         if (err?.status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:unauthorized"));
         throw error;
       }
       if (err?.status === 401) continue;
-      if (isRetryableApiError(err)) {
+      if (isRetryableApiError(err, true)) {
         if (err?.status === 403 && err.isProxyHtml) useProxySafeAuthHeader = true;
         await backoffDelay(i);
-      } else {
-        throw error;
-      }
+      } else throw error;
     }
   }
   throw new Error("Failed to fetch after retries");
@@ -203,7 +184,7 @@ export async function apiPost<T>(path: string, body: unknown = {}, retries = 2):
   for (let i = 0; i < retries; i++) {
     try {
       const headers = await getAuthHeaders(true, i > 0);
-      const res = await fetch(path, { method: "POST", headers, credentials: "same-origin", body: JSON.stringify(body) });
+      const res = await fetchWithTimeout(path, { method: "POST", headers, credentials: "same-origin", body: JSON.stringify(body) }, DEFAULT_API_TIMEOUT_MS);
       if (!res.ok) {
         if (res.status === 401 && i === 0 && auth.currentUser) continue;
         if (res.status === 403 && i === 0) {
@@ -221,7 +202,7 @@ export async function apiPost<T>(path: string, body: unknown = {}, retries = 2):
         throw error;
       }
       if (err?.status === 401 || err?.status === 403) continue;
-      if (isRetryableApiError(err)) await backoffDelay(i);
+      if (isRetryableApiError(err, false)) await backoffDelay(i);
       else throw error;
     }
   }
@@ -231,14 +212,11 @@ export async function apiPost<T>(path: string, body: unknown = {}, retries = 2):
 async function apiMutate<T>(method: "PATCH" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
   let headers = await getAuthHeaders(true, false);
   const init: RequestInit = { method, headers, credentials: "same-origin", ...(body !== undefined ? { body: JSON.stringify(body) } : {}) };
-  let res = await fetch(path, init);
+  let res = await fetchWithTimeout(path, init, DEFAULT_API_TIMEOUT_MS);
   if ((res.status === 401 && auth.currentUser) || res.status === 403) {
-    if (res.status === 403) {
-      shouldSwitchToProxySafeAuth(res, headers);
-      clearCsrfTokenCache();
-    }
+    if (res.status === 403) { shouldSwitchToProxySafeAuth(res, headers); clearCsrfTokenCache(); }
     headers = await getAuthHeaders(true, res.status === 401);
-    res = await fetch(path, { ...init, headers });
+    res = await fetchWithTimeout(path, { ...init, headers }, DEFAULT_API_TIMEOUT_MS);
   }
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:unauthorized"));

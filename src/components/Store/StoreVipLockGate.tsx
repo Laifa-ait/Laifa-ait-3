@@ -19,6 +19,7 @@ export const StoreVipLockGate: React.FC<StoreVipLockGateProps> = ({
   onSubmitPassword,
 }) => {
   const [password, setPassword] = useState("");
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,11 +34,12 @@ export const StoreVipLockGate: React.FC<StoreVipLockGateProps> = ({
     >
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white/95 p-8 shadow-xl text-center space-y-6">
         <div className="mx-auto w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-md overflow-hidden">
-          {logoUrl ? (
+          {logoUrl && !logoFailed ? (
             <img
               src={logoUrl}
               alt={shopName}
               referrerPolicy="no-referrer"
+              onError={() => setLogoFailed(true)}
               className="w-full h-full object-cover"
             />
           ) : (

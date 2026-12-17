@@ -7,7 +7,12 @@ import { getFavoritePropertyIds } from '../utils/realEstateFavorites';
 import { safeLogger } from '../utils/logger';
 import { searchParamsToFilters, filtersToSearchParams } from '../utils/realEstateUrlParams';
 
-export function useOlmaImmoProperties() {
+export interface UseOlmaImmoPropertiesOptions {
+  initialViewMode?: 'split' | 'grid' | 'list' | 'map';
+}
+
+export function useOlmaImmoProperties(options: UseOlmaImmoPropertiesOptions = {}) {
+  const { initialViewMode = 'split' } = options;
   const [searchParams, setSearchParams] = useSearchParams();
 
   const parsedInitial = searchParamsToFilters(searchParams);
@@ -19,7 +24,7 @@ export function useOlmaImmoProperties() {
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [isSearchingMap, setIsSearchingMap] = useState(false);
-  const [viewMode, setViewMode] = useState<'split' | 'grid' | 'list' | 'map'>('split');
+  const [viewMode, setViewMode] = useState<'split' | 'grid' | 'list' | 'map'>(initialViewMode);
   const [favoritesList, setFavoritesList] = useState<string[]>(getFavoritePropertyIds());
   const [mapBounds, setMapBounds] = useState<string | null>(null);
 
@@ -111,14 +116,21 @@ export function useOlmaImmoProperties() {
         if (mapBounds) queryParams.set('bbox', mapBounds);
         queryParams.set('limit', '50');
 
-        const [listRes, mapRes] = await Promise.all([
-          apiGet<PropertyListResponse>(
-            `/api/v1/real-estate/properties?${queryParams.toString()}`
-          ),
-          apiGet<{ success: boolean; data?: PropertyMapResult[] }>(
-            `/api/v1/real-estate/properties/map?${queryParams.toString()}`
-          ),
-        ]);
+        const isDesktop = typeof window === 'undefined' || window.innerWidth >= 1024;
+        const shouldFetchMap = viewMode === 'map' || (viewMode === 'split' && isDesktop);
+
+        const listPromise = apiGet<PropertyListResponse>(
+          `/api/v1/real-estate/properties?${queryParams.toString()}`
+        );
+        const mapPromise = shouldFetchMap
+          ? apiGet<{ success: boolean; data?: PropertyMapResult[] }>(
+              `/api/v1/real-estate/properties/map?${queryParams.toString()}`
+            )
+          : Promise.resolve<{ success: boolean; data?: PropertyMapResult[] }>({
+              success: false,
+            });
+
+        const [listRes, mapRes] = await Promise.all([listPromise, mapPromise]);
 
         // Discard stale responses to avoid race conditions
         if (requestId !== currentRequestIdRef.current) return;
@@ -131,8 +143,34 @@ export function useOlmaImmoProperties() {
             const exists = listRes.data?.some((p) => p.id === current);
             return exists ? current : undefined;
           });
+
+          if (!shouldFetchMap) {
+            // Derive lightweight map pins directly from list results (avoids redundant 94 KB /map fetch on mobile)
+            const derivedPins: PropertyMapResult[] = listRes.data
+              .filter((p) => typeof p.location?.lat === 'number' && typeof p.location?.lng === 'number')
+              .map((p) => ({
+                id: p.id,
+                title: p.title,
+                price: p.price,
+                pricePeriod: p.pricePeriod,
+                propertyType: p.propertyType,
+                listingType: p.listingType,
+                legalPapers: p.legalPapers,
+                isLegalVerified: p.isLegalVerified,
+                legalPaperType: p.legalPaperType,
+                lat: p.location.lat,
+                lng: p.location.lng,
+                daira: p.location.daira,
+                wilaya: p.location.wilaya,
+                commune: p.location.commune,
+                mainImage: p.images?.[0] || '',
+                rooms: p.rooms,
+                areaSquareMeters: p.areaSquareMeters,
+              }));
+            setMapResults(derivedPins);
+          }
         }
-        if (mapRes.success && mapRes.data) {
+        if (shouldFetchMap && mapRes.success && mapRes.data) {
           setMapResults(mapRes.data);
         }
       } catch (err) {
@@ -147,18 +185,24 @@ export function useOlmaImmoProperties() {
         }
       }
     },
-    [filters, mapBounds]
+    [filters, mapBounds, viewMode]
   );
 
   useEffect(() => {
-    const isMapBoundsUpdate = prevMapBoundsRef.current !== mapBounds && !isFirstLoadRef.current;
+    const isInitialLoad = isFirstLoadRef.current;
+    const isMapBoundsUpdate = prevMapBoundsRef.current !== mapBounds && !isInitialLoad;
     prevMapBoundsRef.current = mapBounds;
+
+    if (isInitialLoad) {
+      void fetchProperties(false);
+      return;
+    }
 
     const timer = setTimeout(
       () => {
-        fetchProperties(isMapBoundsUpdate);
+        void fetchProperties(isMapBoundsUpdate);
       },
-      isMapBoundsUpdate ? 150 : 300
+      isMapBoundsUpdate ? 150 : 250
     );
     return () => clearTimeout(timer);
   }, [fetchProperties, mapBounds]);

@@ -46,29 +46,29 @@ const sizeClasses: Record<PropertyPriceSize, { amount: string; currency: string;
 
 const variantClasses: Record<PropertyPriceVariant, { amount: string; currency: string; period: string }> = {
   default: {
-    amount: 'text-[#1E3A8A]',
-    currency: 'text-[#1E3A8A]',
-    period: 'text-slate-500',
+    amount: 'text-[#1565F6]',
+    currency: 'text-[#1565F6]',
+    period: 'text-[#52637A]',
   },
   mineral: {
-    amount: 'text-[#0D281E]',
-    currency: 'text-[#1E3A8A]',
-    period: 'text-slate-500',
+    amount: 'text-[#0B1A33]',
+    currency: 'text-[#1565F6]',
+    period: 'text-[#52637A]',
   },
   light: {
     amount: 'text-white',
-    currency: 'text-[#F59E0B]',
+    currency: 'text-[#93C5FD]',
     period: 'text-slate-200',
   },
   accent: {
-    amount: 'text-[#F59E0B]',
-    currency: 'text-[#F59E0B]',
-    period: 'text-slate-600',
+    amount: 'text-[#1565F6]',
+    currency: 'text-[#1565F6]',
+    period: 'text-[#475870]',
   },
   muted: {
-    amount: 'text-slate-700',
-    currency: 'text-slate-500',
-    period: 'text-slate-400',
+    amount: 'text-[#33465E]',
+    currency: 'text-[#52637A]',
+    period: 'text-[#64748B]',
   },
 };
 
@@ -119,7 +119,7 @@ export const PropertyPrice: React.FC<PropertyPriceProps> = ({
         </span>
       )}
       {showNegotiableBadge && isNegotiable && (
-        <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E7F0FD] text-[#1565F6] border border-[#CFE0FB]">
           Négociable
         </span>
       )}

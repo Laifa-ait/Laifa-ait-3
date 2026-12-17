@@ -100,12 +100,16 @@ export const HeroWordTypographyControl: React.FC<HeroWordTypographyControlProps>
   const handleClearFormatting = () => {
     if (isTitle) {
       const cleanTitle = (settings.title || "").replace(/\*([^*]+)\*/g, "$1").replace(/\{([^{}]+)\}/g, "$1");
-      onSettingsChange({ title: cleanTitle, titleFontFamily: "theme", titleFontWeight: undefined, titleItalic: false, titleUnderline: false, titleTextTransform: "none", titleLineHeight: undefined, titleLetterSpacingEm: undefined, textShadow: "none", titleFontSizePx: undefined });
-      onDeviceConfigChange({ titleFontSizePx: undefined, titleSize: "lg" });
+      onDeviceConfigChange(
+        { titleFontSizePx: undefined, titleSize: "lg" },
+        { title: cleanTitle, titleFontFamily: "theme", titleFontWeight: undefined, titleItalic: false, titleUnderline: false, titleTextTransform: "none", titleLineHeight: undefined, titleLetterSpacingEm: undefined, textShadow: "none", titleFontSizePx: undefined }
+      );
       return;
     }
-    onSettingsChange({ subtitleFontFamily: "theme", subtitleFontWeight: undefined, subtitleItalic: false, subtitleUnderline: false, subtitleTextTransform: "none", subtitleLineHeight: undefined, subtitleLetterSpacingEm: undefined, subtitleFontSizePx: undefined });
-    onDeviceConfigChange({ subtitleFontSizePx: undefined });
+    onDeviceConfigChange(
+      { subtitleFontSizePx: undefined },
+      { subtitleFontFamily: "theme", subtitleFontWeight: undefined, subtitleItalic: false, subtitleUnderline: false, subtitleTextTransform: "none", subtitleLineHeight: undefined, subtitleLetterSpacingEm: undefined, subtitleFontSizePx: undefined }
+    );
   };
 
   const sizeOptions = isTitle ? TITLE_SIZE_PRESETS : SUBTITLE_SIZE_PRESETS;

@@ -57,10 +57,11 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
   return (
     <div
       data-testid="studio-canvas-chrome-bar"
-      className="w-full h-10 min-h-[40px] bg-white border-b border-[#E3E5E8] px-2.5 flex items-center justify-between gap-2 z-20 select-none overflow-x-auto no-scrollbar"
+      className="w-full h-10 min-h-[40px] bg-white border-b border-[#E3E5E8] px-2 sm:px-2.5 z-20 select-none overflow-x-auto no-scrollbar"
     >
+      <div className="flex items-center justify-between gap-2 h-full w-max min-w-full">
       {/* Left: Panel Toggles & Orientation/Device in Fullscreen */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {onToggleLeftSidebar && (
           <button
             type="button"
@@ -106,7 +107,7 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
           <button
             type="button"
             onClick={toggleOrientation}
-            className="h-7 px-2 rounded-md text-[11.5px] font-medium text-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            className="hidden sm:flex h-7 px-2 rounded-md text-[11.5px] font-medium text-slate-700 hover:bg-slate-100 items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Pivoter Portrait / Paysage"
           >
             <RotateCw className="w-3 h-3" />
@@ -115,23 +116,17 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
         )}
 
         <button
-          type="button"
-          onClick={() => setIsInteractiveMode(!isInteractiveMode)}
-          className={`md:hidden h-7 px-2 rounded-md text-[11.5px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-            isInteractiveMode ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
-          }`}
+          type="button" onClick={() => setIsInteractiveMode(!isInteractiveMode)}
+          title={isInteractiveMode ? "Revenir en mode édition" : "Tester la boutique en mode interactif"}
+          aria-label={isInteractiveMode ? "Revenir en mode édition" : "Tester la boutique en mode interactif"}
+          className={`md:hidden h-7 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap transition-colors ${isInteractiveMode ? "px-2 bg-slate-900 text-white" : "w-7 bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
         >
-          {isInteractiveMode ? <Edit3 className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-          <span>{isInteractiveMode ? "Édition" : "Aperçu"}</span>
+          {isInteractiveMode ? <Edit3 className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          {isInteractiveMode && <span>Éditer</span>}
         </button>
       </div>
 
-      {/* Center: Shopify-style Page Switcher outside the storefront frame */}
-      {pageSwitcherSlot && (
-        <div className="flex items-center justify-center min-w-0">
-          {pageSwitcherSlot}
-        </div>
-      )}
+      {pageSwitcherSlot && <div className="flex items-center justify-center shrink-0">{pageSwitcherSlot}</div>}
 
       {/* Right: Canvas Zoom, Dark Preview, Grid, QR, Fullscreen & Right Panel Toggle */}
       <div className="flex items-center gap-1 shrink-0">
@@ -189,7 +184,7 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
         <button
           type="button"
           onClick={() => setShowGrid(!showGrid)}
-          className={`h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+          className={`hidden sm:flex h-7 w-7 rounded-md items-center justify-center transition-colors cursor-pointer ${
             showGrid ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
           title="Afficher la grille d'alignement"
@@ -200,31 +195,23 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
         <button
           type="button"
           onClick={onOpenQrModal}
-          className="h-7 w-7 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="hidden md:flex h-7 w-7 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 items-center justify-center transition-colors cursor-pointer"
           title="Tester sur téléphone via QR Code"
         >
           <QrCode className="w-3.5 h-3.5" />
         </button>
 
         <button
-          type="button"
-          onClick={onOpenAuditModal}
-          className="md:hidden h-7 px-2 rounded-md text-slate-700 hover:bg-slate-100 text-[11px] font-medium flex items-center gap-1 cursor-pointer"
-          title="Audit Qualité"
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-        </button>
+          type="button" onClick={onOpenAuditModal} title="Audit Qualité" aria-label="Audit Qualité"
+          className="md:hidden h-7 w-7 rounded-md text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+        ><ShieldCheck className="w-3.5 h-3.5" /></button>
 
         <button
-          type="button"
-          onClick={toggleFullscreen}
-          className={`h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-            isFullscreen ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          }`}
+          type="button" onClick={toggleFullscreen}
           title={isFullscreen ? "Quitter Plein Écran" : "Aperçu Plein Écran"}
-        >
-          <Maximize2 className="w-3.5 h-3.5" />
-        </button>
+          aria-label={isFullscreen ? "Quitter Plein Écran" : "Aperçu Plein Écran"}
+          className={`h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${isFullscreen ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
+        ><Maximize2 className="w-3.5 h-3.5" /></button>
 
         {onToggleRightSidebar && (
           <>
@@ -242,6 +229,7 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
             </button>
           </>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 # 📙 CARTOGRAPHIE DES SERVICES & SCHÉMA DE LA BASE FIRESTORE - OLMART
 
-**Version de référence :** 4.1.0  
+**Version de référence :** 4.2.0  
 **Classification :** Spécifications des Modèles de Données NoSQL  
-**SGBD :** Google Cloud Firestore (Mode Natif)
+**SGBD :** Google Cloud Firestore (Mode Natif — appairage projet/base centralisé dans `config/firestore-databases.json`)
 
 ---
 
@@ -68,7 +68,7 @@ export interface UserDocument {
   lastName: string;            // Nom de famille
   email: string;               // Adresse de messagerie validée
   phoneNumber: string;         // Identifiant logistique unique algérien (ex: "0555123456")
-  defaultWilayaCode: string;   // Code de Wilaya résidentiel (1 à 58)
+  defaultWilayaCode: string;   // Code de Wilaya résidentiel (01 à 69)
   role: "buyer" | "vendor" | "admin";
   createdAt: string;           // Horodatage ISO (ex: "2026-07-17T11:00:00Z")
   updatedAt?: string;
@@ -93,10 +93,15 @@ export interface UserDocument {
 export interface ShopDocument {
   shopId: string;              // Identifiant unique égal à l'UID du vendeur
   shopName: string;            // Raison sociale ou nom d'enseigne
+  shopSlug?: string;           // Slug URL unique réservé en transaction ACID
   description: string;         // Texte de présentation publique
-  logoUrl?: string;            // Bannière ou visuel de profil
-  activeTheme: "classic_minimal" | "saharian_warm" | "tech_modern" | "deep_slate";
-  bannerColor?: string;        // Code Hexadécimal de thème (ex: "#D4AF37")
+  logoUrl?: string;            // Logo officiel de la boutique
+  bannerUrl?: string;          // Bannière de couverture
+  ogImageUrl?: string;         // Visuel de partage social OpenGraph
+  draftRevision?: number;      // Compteur optimiste anti-conflit Studio (CONFLICT_NEWER_VERSION)
+  draftSections?: unknown[];   // Sections brouillon Olmart Studio V3.2
+  publishedSections?: unknown[]; // Sections publiées en vitrine publique
+  customPages?: unknown[];     // Pages personnalisées (incluant arbres Puck validés)
   ratingAverage: number;       // Moyenne pondérée des notes d'avis produits
   totalSalesCount: number;     // Nombre de transactions validées
   createdAt: string;
@@ -111,7 +116,7 @@ export interface ShopDocument {
 export interface ProductDocument {
   productId: string;           // Identifiant unique auto-généré
   ownerId: string;             // Identifiant UID du marchand (Lien vers /shops)
-  wilayaOriginCode: string;    // Dénormalisation de la Wilaya d'expédition du marchand (01 à 58) pour accélération des calculs logistiques ACID sans jointure NoSQL
+  wilayaOriginCode: string;    // Dénormalisation de la Wilaya d'expédition du marchand (01 à 69) pour accélération des calculs logistiques ACID sans jointure NoSQL
   name: string;                // Désignation commerciale (Bilingue acceptée)
   description: string;         // Descriptif complet du produit
   category: string;            // Catégorie parente du Méga Menu
@@ -148,7 +153,7 @@ export interface OrderDocument {
   shippingAddress: {
     streetAddress: string;     // Adresse physique d'acheminement
     commune: string;           // Ville / Commune de destination
-    wilayaCode: string;        // Code Wilaya d'arrivée (1 à 58)
+    wilayaCode: string;        // Code Wilaya d'arrivée (01 à 69)
   };
   trackingCode: string;        // Référence nationale logistique unique
   createdAt: string;
@@ -170,7 +175,7 @@ export interface DisputeDocument {
   details: string;             // Compléments textuels explicatifs
   evidencePhotos: string[];    // Captures ou photos des dommages
   status: "OPEN" | "RESOLVED";
-  aiSummary: string;           // Rapport d'analyse et recommandation impartiale généré par Gemini-3.5-flash (Exclusif Administrateur)
+  aiSummary: string;           // Rapport d'analyse et recommandation impartiale généré par gemini-2.5-flash (Exclusif Administrateur)
   verdictSelected?: "REFUND_BUYER" | "RELEASE_VENDOR" | "SPLIT_HALF";
   createdAt: string;
 }

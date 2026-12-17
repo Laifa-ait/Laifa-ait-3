@@ -1,80 +1,150 @@
 /**
- * OLMART — Olma Immo Silent Luxury Scoped CSS Variables
- * Palette : "Slate / Cool Grey / Bleu ardoise" & Luxe Silencieux
- * 
- * Fond : Blanc pur (#FFFFFF)
- * Charbons sombres : #1E293B, #0F172A (Titres & éléments maîtres)
- * Gris-bleu ardoise froid : #64748B, #475569 (Textes secondaires, icônes & séparateurs)
+ * OLMART — Olma Immo Scoped CSS Variables (Soft-UI Immobilier Mobile-First)
+ * Source unique de vérité : design-system/immo/DESIGN.md -> design-system/generated/immo.vars.css
+ *
+ * Fond principal      : Blanc glacé (#F7F9FC)
+ * Surface creusée     : Bleu glacé doux (#EDF2FA / #E7F0FD)
+ * Couleur principale  : Bleu nuit profond (#0D2B5B)
+ * Accent dynamique    : Bleu cobalt (#1565F6)
+ * Texte principal     : Encre marine (#0B1A33)
+ * Texte secondaire    : Ardoise froide (#52637A)
+ * Bordures            : Bleu brume (#DCE5F2)
+ * Succès / Villas     : Émeraude (#0F7A4D / #10B981)
  */
 
 .olma-immo-scope {
-  /* ========================================================
-     IDENTITÉ VISUELLE & CHARBONS SOMBRES
-     ======================================================== */
-  --olma-brand-primary: #1E293B;
-  --olma-brand-primary-dark: #0F172A;
-  --olma-brand-primary-light: #334155;
-  --olma-brand-primary-soft: #F8FAFC;
+  /* Identité visuelle — Bleu nuit profond & Cobalt électrique */
+  --olma-brand-primary: var(--ds-immo-color-primary, #0D2B5B);
+  --olma-brand-primary-dark: var(--ds-immo-color-primary-dark, #081E42);
+  --olma-brand-primary-light: var(--ds-immo-color-primary-light, #193F7A);
+  --olma-brand-primary-soft: var(--ds-immo-color-surface-secondary, #EDF2FA);
 
-  /* ========================================================
-     ACCENTS ARDOISE & COOL GREY (AUCUN JAUNE NI BLEU SATURE)
-     ======================================================== */
-  --olma-brand-accent: #64748B;
-  --olma-brand-accent-hover: #475569;
-  --olma-brand-accent-soft: #F1F5F9;
-  --olma-brand-highlight: #475569;
-  --olma-brand-highlight-light: #F8FAFC;
+  /* Couleur secondaire & Accent Bleu Cobalt */
+  --olma-brand-secondary: var(--ds-immo-color-secondary, #475870);
+  --olma-brand-accent: var(--ds-immo-color-accent, #1565F6);
+  --olma-brand-accent-hover: var(--ds-immo-color-accent-dark, #104FC4);
+  --olma-brand-accent-soft: var(--ds-immo-color-accent-soft, #E7F0FD);
+  --olma-brand-highlight: var(--ds-immo-color-accent, #1565F6);
+  --olma-brand-highlight-light: var(--ds-immo-color-canvas, #F7F9FC);
 
-  /* ========================================================
-     FOND BLANC PUR & SURFACES LUMINEUSES
-     ======================================================== */
-  --olma-bg-base: #FFFFFF;
-  --olma-bg-subtle: #F8FAFC;
-  --olma-bg-muted: #F1F5F9;
-  --olma-bg-dark: #0F172A;
+  /* Surfaces glacées lumineuses */
+  --olma-bg-base: var(--ds-immo-color-canvas, #F7F9FC);
+  --olma-bg-subtle: var(--ds-immo-color-surface-secondary, #EDF2FA);
+  --olma-bg-muted: var(--ds-immo-color-surface-secondary, #EDF2FA);
+  --olma-bg-dark: var(--ds-immo-color-primary-dark, #081E42);
 
-  /* Surfaces & Cartes */
-  --olma-surface-default: #FFFFFF;
-  --olma-surface-subtle: #F8FAFC;
-  --olma-surface-raised: #FFFFFF;
-  --olma-surface-muted: #F1F5F9;
-  --olma-surface-dark: #1E293B;
+  /* Cartes & Conteneurs */
+  --olma-surface-default: var(--ds-immo-color-surface, #FFFFFF);
+  --olma-surface-subtle: var(--ds-immo-color-canvas, #F7F9FC);
+  --olma-surface-raised: var(--ds-immo-color-surface, #FFFFFF);
+  --olma-surface-muted: var(--ds-immo-color-surface-secondary, #EDF2FA);
+  --olma-surface-dark: var(--ds-immo-color-primary, #0D2B5B);
 
-  /* Bordures (Slate neutre ultrafines) */
-  --olma-border-subtle: #F1F5F9;
-  --olma-border-default: #E2E8F0;
-  --olma-border-strong: #CBD5E1;
-  --olma-border-focus: #475569;
-  --olma-border-accent: #64748B;
+  /* Bordures froides fines */
+  --olma-border-subtle: #E8EFF8;
+  --olma-border-default: var(--ds-immo-color-border-default, #DCE5F2);
+  --olma-border-strong: var(--ds-immo-color-border-strong, #C3D2E6);
+  --olma-border-focus: var(--ds-immo-color-accent, #1565F6);
+  --olma-border-accent: var(--ds-immo-color-accent, #1565F6);
 
-  /* Typographie & Contrastes Minimalistes */
-  --olma-text-primary: #1E293B;
-  --olma-text-secondary: #475569;
-  --olma-text-muted: #64748B;
-  --olma-text-subtle: #94A3B8;
-  --olma-text-inverse: #FFFFFF;
-  --olma-text-highlight: #1E293B;
-  --olma-text-accent: #475569;
+  /* Typographie & Contrastes WCAG AA */
+  --olma-text-primary: var(--ds-immo-color-text-primary, #0B1A33);
+  --olma-text-secondary: var(--ds-immo-color-text-secondary, #52637A);
+  --olma-text-muted: var(--ds-immo-color-text-muted, #475870);
+  --olma-text-subtle: #52637A;
+  --olma-text-inverse: var(--ds-immo-color-on-primary, #FFFFFF);
+  --olma-text-highlight: var(--ds-immo-color-accent, #1565F6);
+  --olma-text-accent: var(--ds-immo-color-accent-dark, #104FC4);
 
-  --olma-font-display: "Playfair Display", Georgia, serif;
-  --olma-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --olma-font-display: "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --olma-font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* Ombres douces & diffuses studio */
-  --olma-shadow-subtle: 0 1px 3px rgba(100, 116, 139, 0.05);
-  --olma-shadow-card: 0 10px 30px -10px rgba(100, 116, 139, 0.08);
-  --olma-shadow-floating: 0 15px 35px -5px rgba(100, 116, 139, 0.12), 0 4px 12px rgba(100, 116, 139, 0.04);
+  /* Ombres Soft-UI teintées Bleu Nuit */
+  --olma-shadow-subtle: 0 2px 8px rgba(13, 43, 91, 0.06);
+  --olma-shadow-card: 0 14px 34px -10px rgba(13, 43, 91, 0.12), 0 4px 12px -2px rgba(13, 43, 91, 0.05);
+  --olma-shadow-floating: 0 14px 28px -6px rgba(13, 43, 91, 0.42), 0 4px 10px rgba(13, 43, 91, 0.22);
+  --olma-shadow-inset-pill: inset 0 3px 7px rgba(13, 43, 91, 0.12), inset 0 -2px 5px rgba(255, 255, 255, 0.96), 0 2px 6px rgba(255, 255, 255, 0.9);
+  --olma-shadow-raised-pill: 0 8px 20px -6px rgba(13, 43, 91, 0.10), 0 2px 5px rgba(13, 43, 91, 0.04);
+  --olma-shadow-active-blue: inset 0 3px 8px rgba(21, 101, 246, 0.18), inset 0 -2px 5px rgba(255, 255, 255, 0.92), 0 4px 12px rgba(21, 101, 246, 0.10);
 
-  /* Statuts épurés */
-  --olma-semantic-success: #10B981;
-  --olma-semantic-success-light: #F0FDF4;
-  --olma-semantic-warning: #64748B;
-  --olma-semantic-warning-light: #F1F5F9;
-  --olma-semantic-danger: #EF4444;
-  --olma-semantic-danger-light: #FEF2F2;
-  --olma-semantic-info: #475569;
-  --olma-semantic-info-light: #F8FAFC;
+  /* Statuts sémantiques */
+  --olma-semantic-success: var(--ds-immo-color-status-success, #0F7A4D);
+  --olma-semantic-success-light: var(--ds-immo-color-status-success-light, #EAF8F1);
+  --olma-semantic-warning: #B45309;
+  --olma-semantic-warning-light: #FEF3C7;
+  --olma-semantic-danger: var(--ds-immo-color-status-danger, #B91C1C);
+  --olma-semantic-danger-light: var(--ds-immo-color-status-danger-light, #FEF2F2);
+  --olma-semantic-info: var(--ds-immo-color-accent, #1565F6);
+  --olma-semantic-info-light: var(--ds-immo-color-accent-soft, #E7F0FD);
 
-  /* Anneau de focus discret */
-  --olma-focus-ring: 2px solid #64748B;
+  /* Anneau de focus accessible */
+  --olma-focus-ring: 2px solid var(--ds-immo-color-accent, #1565F6);
   --olma-focus-offset: 2px;
+}
+
+/* Primitives Soft-UI scopées exclusivement à Olma Immo */
+.olma-immo-scope .olma-soft-search {
+  background: linear-gradient(180deg, #E6EEF9 0%, #F4F8FE 55%, #FAFCFF 100%);
+  box-shadow: var(--olma-shadow-inset-pill);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+}
+
+.olma-immo-scope .olma-soft-search:focus-within {
+  border-color: rgba(21, 101, 246, 0.45);
+  box-shadow:
+    inset 0 3px 7px rgba(21, 101, 246, 0.12),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.98),
+    0 0 0 3px rgba(21, 101, 246, 0.14);
+}
+
+.olma-immo-scope .olma-soft-raised {
+  background: #FFFFFF;
+  box-shadow: var(--olma-shadow-raised-pill);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+.olma-immo-scope .olma-soft-active-pill {
+  background: linear-gradient(180deg, #D9E7FC 0%, #EEF4FE 100%);
+  box-shadow: var(--olma-shadow-active-blue);
+  border: 1px solid rgba(192, 214, 250, 0.85);
+}
+
+.olma-immo-scope .olma-soft-active-tile {
+  background: linear-gradient(180deg, #D8E6FC 0%, #ECF3FE 55%, #F8FBFF 100%);
+  box-shadow: var(--olma-shadow-active-blue);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+.olma-immo-scope .olma-soft-card {
+  background: #FFFFFF;
+  box-shadow: var(--olma-shadow-card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+.olma-immo-scope .olma-soft-navy-cta {
+  background: linear-gradient(180deg, #11356E 0%, #0B254F 100%);
+  color: #FFFFFF;
+  box-shadow: var(--olma-shadow-floating);
+}
+
+.olma-immo-scope .olma-soft-navy-cta:hover {
+  background: linear-gradient(180deg, #154082 0%, #0D2B5B 100%);
+  color: #FFFFFF;
+}
+
+html[dir="rtl"] .olma-immo-scope {
+  --olma-font-display: "Cairo", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --olma-font-sans: "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--olma-font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .olma-immo-scope *,
+  .olma-immo-scope *::before,
+  .olma-immo-scope *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

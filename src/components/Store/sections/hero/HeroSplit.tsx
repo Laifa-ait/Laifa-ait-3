@@ -51,7 +51,7 @@ export const HeroSplit: React.FC<HeroArchitecturalStyleProps> = ({
         : "@2xl:col-span-6";
 
   const posFlex = resolvePosition9FlexClasses(profile.textPosition9);
-  const safePad = Math.max(20, profile.innerPaddingPx);
+  const safePad = Math.max(16, profile.innerPaddingPx);
   const cleanTitle = sanitizeHeroTitle(settings.title, settings.spotlightProductTitle);
   const borderRadiusCss = resolveHeroBorderRadiusCss(settings, profile);
   const bgStyle = resolveHeroBackgroundStyle(settings, theme, theme.surfaceColor);

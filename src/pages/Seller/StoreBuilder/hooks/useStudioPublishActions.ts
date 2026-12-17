@@ -22,6 +22,8 @@ interface UseStudioPublishActionsParams {
   setDraftLayout: (layout: StoreLayoutVersion) => void;
   setSaveStatus: (status: SaveStatus) => void;
   setHasUnsavedChanges: (dirty: boolean) => void;
+  setLastSaveError?: (err: string | null) => void;
+  clearLocalBackup?: () => void;
   pushState: (newSections: CustomPageSection[], newTheme?: CustomPageTheme, label?: string) => void;
   currentTheme?: CustomPageTheme;
   refreshData: (
@@ -46,6 +48,8 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
     setDraftLayout,
     setSaveStatus,
     setHasUnsavedChanges,
+    setLastSaveError,
+    clearLocalBackup,
     pushState,
     currentTheme,
     refreshData,
@@ -61,6 +65,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       isPublishingRef.current = true;
       try {
         setIsPublishing(true);
+        setLastSaveError?.(null);
         const confirmedRevision = await saveDraft(sectionsRef.current.sections);
         if (confirmedRevision === null) return false;
         setSaveStatus("saving");
@@ -74,12 +79,16 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         if (publishRes?.data) setPublishedLayout(publishRes.data);
         setSaveStatus("saved");
         setHasUnsavedChanges(false);
+        setLastSaveError?.(null);
+        clearLocalBackup?.();
         toast.success("Votre boutique est publiée en ligne !");
-        await refreshData(true, true, { skipCatalogReload: true, silent: true });
+        // Non-blocking background sync: never stall or falsely fail an already-committed publish.
+        void refreshData(true, true, { skipCatalogReload: true, silent: true }).catch(() => undefined);
         return true;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Échec de la publication";
         setSaveStatus(isRevisionConflict(msg) ? "conflict" : "error");
+        setLastSaveError?.(msg);
         toast.error(msg);
         return false;
       } finally {
@@ -87,7 +96,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         setIsPublishing(false);
       }
     },
-    [refreshData, saveDraft, sectionsRef, setHasUnsavedChanges, setPublishedLayout, setSaveStatus]
+    [clearLocalBackup, refreshData, saveDraft, sectionsRef, setHasUnsavedChanges, setLastSaveError, setPublishedLayout, setSaveStatus]
   );
 
   const rollbackVersion = useCallback(
@@ -96,6 +105,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       isRollingBackRef.current = true;
       try {
         setSaveStatus("saving");
+        setLastSaveError?.(null);
         const res = await apiPost<{ success: boolean; data?: StoreLayoutVersion }>(
           "/api/v1/seller/studio/layout/rollback",
           {
@@ -117,12 +127,15 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         }
         setSaveStatus("saved");
         setHasUnsavedChanges(false);
+        setLastSaveError?.(null);
+        clearLocalBackup?.();
         toast.success(`Version v${versionNumber} restaurée !`);
-        await refreshData(true, true, { skipCatalogReload: true, silent: true });
+        void refreshData(true, true, { skipCatalogReload: true, silent: true }).catch(() => undefined);
         return true;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Échec de la restauration";
         setSaveStatus(isRevisionConflict(msg) ? "conflict" : "error");
+        setLastSaveError?.(msg);
         toast.error(msg);
         return false;
       } finally {
@@ -130,12 +143,14 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       }
     },
     [
+      clearLocalBackup,
       confirmedServerRevision,
       currentTheme,
       pushState,
       refreshData,
       setDraftLayout,
       setHasUnsavedChanges,
+      setLastSaveError,
       setSaveStatus,
       syncServerDraftRevision,
     ]

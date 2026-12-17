@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { OlmaPill, OlmaPillSize } from './OlmaPill';
 import { getLegalPaperInfo } from '../../../constants/legalPapers';
@@ -31,22 +32,24 @@ export const PropertyBadge: React.FC<PropertyBadgeProps> = ({
   children,
   id,
 }) => {
+  const { t } = useTranslation();
+
   if (type === 'listingType') {
     const listing = (value || '') as ListingType;
-    let label = children || 'Vente';
+    let label: React.ReactNode = children || t('immo_listing_sale', 'Vente');
     let variant: 'brand' | 'accent' | 'highlight' = 'brand';
 
     switch (listing) {
       case 'sale':
-        label = children || 'Vente';
+        label = children || t('immo_listing_sale', 'Vente');
         variant = 'brand';
         break;
       case 'rent_long':
-        label = children || 'Location';
+        label = children || t('immo_listing_rent_long', 'Location');
         variant = 'accent';
         break;
       case 'rent_short':
-        label = children || 'Séjour';
+        label = children || t('immo_listing_rent_short', 'Séjour');
         variant = 'highlight';
         break;
     }
@@ -69,6 +72,11 @@ export const PropertyBadge: React.FC<PropertyBadgeProps> = ({
       );
     }
 
+    const localizedPaperLabel = t(
+      `immo_paper_${paperInfo.type}`,
+      paperInfo.shortLabel || paperInfo.label
+    );
+
     return (
       <span
         id={id}
@@ -78,7 +86,7 @@ export const PropertyBadge: React.FC<PropertyBadgeProps> = ({
         title={paperInfo.description}
       >
         <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span>{children || paperInfo.shortLabel || paperInfo.label}</span>
+        <span>{children || localizedPaperLabel}</span>
       </span>
     );
   }
@@ -87,7 +95,7 @@ export const PropertyBadge: React.FC<PropertyBadgeProps> = ({
     return (
       <OlmaPill id={id} variant="success" size={size} dot={dot} className={className}>
         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-        <span>{children || 'Dossier Vérifié'}</span>
+        <span>{children || t('immo_badge_verified', 'Dossier Vérifié')}</span>
       </OlmaPill>
     );
   }
@@ -96,17 +104,17 @@ export const PropertyBadge: React.FC<PropertyBadgeProps> = ({
     const s = (value || '') as PropertyStatus;
     switch (s) {
       case 'active':
-        return <OlmaPill id={id} variant="success" size={size} dot className={className}>{children || 'En ligne'}</OlmaPill>;
+        return <OlmaPill id={id} variant="success" size={size} dot className={className}>{children || t('immo_status_active', 'En ligne')}</OlmaPill>;
       case 'pending':
-        return <OlmaPill id={id} variant="warning" size={size} dot className={className}>{children || 'En vérification'}</OlmaPill>;
+        return <OlmaPill id={id} variant="warning" size={size} dot className={className}>{children || t('immo_status_pending', 'En vérification')}</OlmaPill>;
       case 'paused':
-        return <OlmaPill id={id} variant="neutral" size={size} className={className}>{children || 'En pause'}</OlmaPill>;
+        return <OlmaPill id={id} variant="neutral" size={size} className={className}>{children || t('immo_status_paused', 'En pause')}</OlmaPill>;
       case 'rented':
-        return <OlmaPill id={id} variant="info" size={size} className={className}>{children || 'Loué'}</OlmaPill>;
+        return <OlmaPill id={id} variant="info" size={size} className={className}>{children || t('immo_status_rented', 'Loué')}</OlmaPill>;
       case 'sold':
-        return <OlmaPill id={id} variant="accent" size={size} className={className}>{children || 'Vendu'}</OlmaPill>;
+        return <OlmaPill id={id} variant="accent" size={size} className={className}>{children || t('immo_status_sold', 'Vendu')}</OlmaPill>;
       case 'archived':
-        return <OlmaPill id={id} variant="danger" size={size} className={className}>{children || 'Archivé'}</OlmaPill>;
+        return <OlmaPill id={id} variant="danger" size={size} className={className}>{children || t('immo_status_archived', 'Archivé')}</OlmaPill>;
       default:
         return <OlmaPill id={id} variant="neutral" size={size} className={`capitalize ${className}`}>{children || s}</OlmaPill>;
     }
@@ -116,15 +124,15 @@ export const PropertyBadge: React.FC<PropertyBadgeProps> = ({
     const bs = (value || '') as BookingStatus;
     switch (bs) {
       case 'confirmed':
-        return <OlmaPill id={id} variant="success" size={size} dot className={className}>{children || 'Séjour Confirmé'}</OlmaPill>;
+        return <OlmaPill id={id} variant="success" size={size} dot className={className}>{children || t('immo_booking_confirmed', 'Séjour Confirmé')}</OlmaPill>;
       case 'pending':
-        return <OlmaPill id={id} variant="warning" size={size} dot className={className}>{children || 'En attente'}</OlmaPill>;
+        return <OlmaPill id={id} variant="warning" size={size} dot className={className}>{children || t('immo_booking_pending', 'En attente')}</OlmaPill>;
       case 'cancelled':
-        return <OlmaPill id={id} variant="danger" size={size} className={className}>{children || 'Annulée'}</OlmaPill>;
+        return <OlmaPill id={id} variant="danger" size={size} className={className}>{children || t('immo_booking_cancelled', 'Annulée')}</OlmaPill>;
       case 'rejected':
-        return <OlmaPill id={id} variant="neutral" size={size} className={className}>{children || 'Non acceptée'}</OlmaPill>;
+        return <OlmaPill id={id} variant="neutral" size={size} className={className}>{children || t('immo_booking_rejected', 'Non acceptée')}</OlmaPill>;
       case 'completed':
-        return <OlmaPill id={id} variant="info" size={size} className={className}>{children || 'Séjour Terminé'}</OlmaPill>;
+        return <OlmaPill id={id} variant="info" size={size} className={className}>{children || t('immo_booking_completed', 'Séjour Terminé')}</OlmaPill>;
       default:
         return <OlmaPill id={id} variant="neutral" size={size} className={`capitalize ${className}`}>{children || bs}</OlmaPill>;
     }

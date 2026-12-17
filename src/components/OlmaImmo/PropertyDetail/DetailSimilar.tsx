@@ -13,17 +13,18 @@ export const DetailSimilar: React.FC<DetailSimilarProps> = ({ similarProperties 
   if (similarProperties.length === 0) return null;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-slate-200">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#1E3A8A] font-['Playfair_Display',serif]">
+    <div className="space-y-4 pt-5 border-t border-[#DCE5F2]">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[19px] sm:text-[21px] font-bold text-[#0B1A33] tracking-tight whitespace-nowrap">
           {t('immo_similar_title', 'Biens similaires recommandés')}
         </h2>
-        <span className="text-xs text-slate-500 font-medium">
+        <span aria-hidden="true" className="h-px flex-1 bg-[#DCE5F2] hidden sm:block" />
+        <span className="text-xs text-[#52637A] font-semibold tabular-nums shrink-0">
           {t('immo_similar_count', '{{count}} annonces', { count: similarProperties.length })}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {similarProperties.map((prop) => (
           <PropertyCard key={prop.id} property={prop} />
         ))}

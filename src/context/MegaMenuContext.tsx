@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useShop } from "./ShopContext";
 import { apiGet, apiPost } from "../lib/api";
 import toast from "react-hot-toast";
@@ -9,44 +9,51 @@ import { fetchWithClientCache, invalidateClientReadCache } from "../utils/client
 const MEGAMENU_CACHE_KEY = "settings:megamenu:v1";
 const MEGAMENU_CLIENT_TTL_MS = 15 * 60 * 1000;
 
-const DEFAULT_CATEGORIES: MegaMenuCategory[] = Object.entries(PRODUCT_HIERARCHY).map(([catName, subcats]) => {
-  const catIdMap: Record<string, string> = {
-    "Maison & Déco": "maison", Électronique: "electronique", Électroménager: "electromenager",
-    Mode: "mode", "Beauté & Santé": "beaute", "Auto & Moto": "auto",
-    "Sport & Loisirs": "sport", "Bébé & Puériculture": "bebe", "Bricolage & Outillage": "bricolage",
-    "Jeux & Jouets": "jouets", Supermarché: "supermarche",
-  };
-  return {
-    id: catIdMap[catName] || catName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    name: catName,
-    sections: Object.entries(subcats).map(([subcatName, links]) => ({
-      name: subcatName,
-      links: links.map((linkName) => ({ name: linkName })),
-    })),
-  };
-});
+const CAT_ID_MAP: Record<string, string> = {
+  "Maison & Déco": "maison", Électronique: "electronique", Électroménager: "electromenager",
+  Mode: "mode", "Beauté & Santé": "beaute", "Auto & Moto": "auto",
+  "Sport & Loisirs": "sport", "Bébé & Puériculture": "bebe", "Bricolage & Outillage": "bricolage",
+  "Jeux & Jouets": "jouets", Supermarché: "supermarche",
+};
+
+function isNonMarketplaceVertical(): boolean {
+  if (typeof window === "undefined") return false;
+  const p = window.location.pathname || "/";
+  return (
+    p.startsWith("/immo") || p.startsWith("/olma-immo") ||
+    p.startsWith("/auto") || p.startsWith("/artisans") ||
+    p.startsWith("/bricolage") || p.startsWith("/services/bricolage") ||
+    p === "/auth" || p === "/forgot-password" || p === "/verify-email"
+  );
+}
+
+const DEFAULT_CATEGORIES: MegaMenuCategory[] = Object.entries(PRODUCT_HIERARCHY).map(([catName, subcats]) => ({
+  id: CAT_ID_MAP[catName] || catName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  name: catName,
+  sections: Object.entries(subcats).map(([subcatName, links]) => ({
+    name: subcatName,
+    links: links.map((linkName) => ({ name: linkName })),
+  })),
+}));
 
 export interface MegaMenuLink {
   name: string;
   featuredProduct?: FeaturedProduct;
 }
-
 export interface MegaMenuSubcategory {
   name: string;
   image?: string;
   links: MegaMenuLink[];
 }
-
 export interface FeaturedProduct {
   productId: string;
 }
-
 export interface MegaMenuCategory {
   id: string;
   name: string;
   featuredProduct?: FeaturedProduct;
   sections: MegaMenuSubcategory[];
-  iconUrl?: string; // custom uploaded icon
+  iconUrl?: string;
 }
 
 interface MegaMenuContextType {
@@ -69,36 +76,24 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { categoryHierarchy, refreshHierarchy } = useShop();
   const [categoriesData, setCategoriesData] = useState<MegaMenuCategory[]>(DEFAULT_CATEGORIES);
   const [isLoading, setIsLoading] = useState(false);
+  const skipPersistRef = useRef(true);
 
   useEffect(() => {
+    if (isNonMarketplaceVertical()) return;
     const saved = localStorage.getItem("olma_megamenu_data_v6");
     let existingData: MegaMenuCategory[] = [];
     if (saved) {
       try {
-        existingData = JSON.parse(saved);
+        existingData = JSON.parse(saved) as MegaMenuCategory[];
       } catch (e) {
         safeLogger.warn("Failed to parse saved megamenu", { err: e instanceof Error ? e.message : String(e) });
       }
     }
 
-    const catIdMap: Record<string, string> = {
-      "Maison & Déco": "maison",
-      Électronique: "electronique",
-      Électroménager: "electromenager",
-      Mode: "mode",
-      "Beauté & Santé": "beaute",
-      "Auto & Moto": "auto",
-      "Sport & Loisirs": "sport",
-      "Bébé & Puériculture": "bebe",
-      "Bricolage & Outillage": "bricolage",
-      "Jeux & Jouets": "jouets",
-      Supermarché: "supermarche",
-    };
-
     const localMergedData: MegaMenuCategory[] = Object.entries(categoryHierarchy).map(([catName, subcats]) => {
       const existingCat = existingData.find((c) => c.name === catName);
       return {
-        id: existingCat?.id || catIdMap[catName] || catName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        id: existingCat?.id || CAT_ID_MAP[catName] || catName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         name: catName,
         iconUrl: existingCat?.iconUrl,
         featuredProduct: existingCat?.featuredProduct,
@@ -107,23 +102,21 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           return {
             name: subcatName,
             image: existingSection?.image,
-            links: links.map((linkName) => {
-              const existingLink = existingSection?.links?.find((l) => l.name === linkName);
-              return {
-                name: linkName,
-                featuredProduct: existingLink?.featuredProduct,
-              };
-            }),
+            links: links.map((linkName) => ({
+              name: linkName,
+              featuredProduct: existingSection?.links?.find((l) => l.name === linkName)?.featuredProduct,
+            })),
           };
         }),
       };
     });
 
+    skipPersistRef.current = false;
     setCategoriesData(localMergedData);
   }, [categoryHierarchy]);
 
-  // Mount-only cached remote fetch (prevents double-fetch when categoryHierarchy updates)
   useEffect(() => {
+    if (isNonMarketplaceVertical()) return;
     let isCancelled = false;
     const timer = setTimeout(async () => {
       if (isCancelled) return;
@@ -135,6 +128,7 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           MEGAMENU_CLIENT_TTL_MS
         );
         if (data && data.categoriesData && !isCancelled) {
+          skipPersistRef.current = false;
           setCategoriesData(data.categoriesData);
         }
       } catch (err) {
@@ -142,9 +136,7 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           err: err instanceof Error ? err.message : String(err),
         });
       } finally {
-        if (!isCancelled) {
-          setIsLoading(false);
-        }
+        if (!isCancelled) setIsLoading(false);
       }
     }, 900);
 
@@ -155,12 +147,15 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   useEffect(() => {
-    if (categoriesData.length > 0) {
+    if (skipPersistRef.current || categoriesData.length === 0) return;
+    try {
       localStorage.setItem("olma_megamenu_data_v6", JSON.stringify(categoriesData));
+    } catch {
+      // Ignore quota errors
     }
   }, [categoriesData]);
 
-  const saveMegaMenuToFirestore = async (customData?: MegaMenuCategory[]) => {
+  const saveMegaMenuToFirestore = useCallback(async (customData?: MegaMenuCategory[]) => {
     const dataToSave = customData || categoriesData;
     try {
       toast.loading("Enregistrement du Mega Menu...", { id: "save-megamenu" });
@@ -168,10 +163,8 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         categoriesData: dataToSave,
         updatedAt: new Date().toISOString(),
       });
-
       const newHierarchy: Record<string, Record<string, string[]>> = {};
       const sortOrder: string[] = [];
-
       dataToSave.forEach((cat) => {
         sortOrder.push(cat.name);
         const subMap: Record<string, string[]> = {};
@@ -180,70 +173,65 @@ export const MegaMenuProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         });
         newHierarchy[cat.name] = subMap;
       });
-
       await apiPost("/api/v1/settings/categories", {
         hierarchy: newHierarchy,
-        sortOrder: sortOrder,
+        sortOrder,
         updatedAt: new Date().toISOString(),
       });
-
       invalidateClientReadCache(MEGAMENU_CACHE_KEY);
       invalidateClientReadCache("settings:categories:v1");
       await refreshHierarchy();
-
       toast.success("Mega Menu enregistré avec succès ! ✨🚀", { id: "save-megamenu" });
     } catch (err) {
       safeLogger.error("Error saving megamenu to backend", { err: err instanceof Error ? err.message : String(err) });
       toast.error("Erreur lors de la sauvegarde du Mega Menu", { id: "save-megamenu" });
     }
-  };
+  }, [categoriesData, refreshHierarchy]);
 
-  const updateFeaturedProduct = (categoryId: string, product: FeaturedProduct) => {
+  const updateFeaturedProduct = useCallback((categoryId: string, product: FeaturedProduct) => {
+    skipPersistRef.current = false;
     setCategoriesData((current) =>
       current.map((cat) => (cat.id === categoryId ? { ...cat, featuredProduct: product } : cat))
     );
-  };
+  }, []);
 
-  const updateLinkFeaturedProduct = (
-    categoryId: string,
-    sectionName: string,
-    linkName: string,
-    product: FeaturedProduct | undefined
-  ) => {
-    setCategoriesData((current) =>
-      current.map((cat) => {
-        if (cat.id !== categoryId) return cat;
-        return {
-          ...cat,
-          sections: cat.sections.map((sec) => {
-            if (sec.name !== sectionName) return sec;
-            return {
-              ...sec,
-              links: sec.links.map((link) => {
-                if (link.name !== linkName) return link;
-                return { ...link, featuredProduct: product };
-              }),
-            };
-          }),
-        };
-      })
-    );
-  };
-
-  return (
-    <MegaMenuContext.Provider
-      value={{
-        categoriesData,
-        isLoading,
-        setCategoriesData,
-        updateFeaturedProduct,
-        updateLinkFeaturedProduct,
-        saveMegaMenuToFirestore,
-      }}
-    >
-      {children}
-    </MegaMenuContext.Provider>
+  const updateLinkFeaturedProduct = useCallback(
+    (categoryId: string, sectionName: string, linkName: string, product: FeaturedProduct | undefined) => {
+      skipPersistRef.current = false;
+      setCategoriesData((current) =>
+        current.map((cat) => {
+          if (cat.id !== categoryId) return cat;
+          return {
+            ...cat,
+            sections: cat.sections.map((sec) => {
+              if (sec.name !== sectionName) return sec;
+              return {
+                ...sec,
+                links: sec.links.map((link) =>
+                  link.name === linkName ? { ...link, featuredProduct: product } : link
+                ),
+              };
+            }),
+          };
+        })
+      );
+    },
+    []
   );
+
+  const value = useMemo<MegaMenuContextType>(
+    () => ({
+      categoriesData,
+      isLoading,
+      setCategoriesData,
+      updateFeaturedProduct,
+      updateLinkFeaturedProduct,
+      saveMegaMenuToFirestore,
+    }),
+    [categoriesData, isLoading, updateFeaturedProduct, updateLinkFeaturedProduct, saveMegaMenuToFirestore]
+  );
+
+  return <MegaMenuContext.Provider value={value}>{children}</MegaMenuContext.Provider>;
 };
 
 export const useMegaMenu = () => {

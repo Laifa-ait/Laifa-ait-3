@@ -11,6 +11,7 @@ import { HeroStep1ShapePanel } from "../hero/HeroStep1ShapePanel";
 import {
   buildAdaptedDeviceConfigFromDesktop, computeHeroContrastDiagnostics, computeHeroTextDensityDiagnostics, resolveHeroDeviceProfile,
 } from "../../../../../../components/Store/sections/hero/heroResponsiveHelper";
+import { buildHeroModelSwitchPatch } from "../../../../../../components/Store/sections/hero/heroDiagnosticsHelper";
 import { useStudioStore } from "../../../store/useStudioStore";
 import { useSectionStepProgress } from "../../../hooks/useSectionStepProgress";
 import { StepWizardBar, StepWizardFooter, StepDefinition } from "../controls/StepWizardControls";
@@ -115,23 +116,19 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
   const handleSelectModel = (modelId: HeroLayoutModelId): void => {
     const preset = HERO_LAYOUT_MODELS.find((m) => m.id === modelId);
     if (deviceTab === "desktop") {
-      const modelDefaults: Record<string, unknown> = {};
-      if (preset?.defaultSettings) {
-        if (settings.containerMode === undefined) modelDefaults.containerMode = preset.defaultSettings.containerMode;
-        if (settings.overlayOpacity === undefined) modelDefaults.overlayOpacity = preset.defaultSettings.overlayOpacity;
-        if (modelId === "cinema-full" && !settings.titleColor) {
-          modelDefaults.titleColor = "#FFFFFF";
-          modelDefaults.subtitleColor = "#F4F4F5";
-        }
-        for (const [k, v] of Object.entries(preset.defaultSettings)) {
-          if (settings[k] === undefined && modelDefaults[k] === undefined) modelDefaults[k] = v;
-        }
-      }
-      onSettingsChange({
-        ...modelDefaults,
-        heroLayout: modelId,
-        heroDesktopConfig: { ...(typedSettings.heroDesktopConfig || {}), styleId: modelId },
-      });
+      const modelDefaults = buildHeroModelSwitchPatch(
+        settings,
+        activeModel,
+        modelId,
+        preset?.defaultSettings as Record<string, unknown> | undefined,
+        resolvedTheme
+      );
+      const nextDesktopConfig: HeroDeviceMeasureConfig = {
+        ...(typedSettings.heroDesktopConfig || {}),
+        styleId: modelId,
+        ...(typeof modelDefaults.borderRadiusPx === "number" ? { borderRadiusPx: modelDefaults.borderRadiusPx } : {}),
+      };
+      onSettingsChange({ ...modelDefaults, heroLayout: modelId, heroDesktopConfig: nextDesktopConfig });
     } else {
       onSettingsChange({
         [deviceTab === "tablet" ? "heroLayoutTablet" : "heroLayoutMobile"]: modelId,
@@ -147,7 +144,7 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
   };
 
   const storeSector: StoreThemeSector = resolvedTheme?.sector || DEFAULT_MODERN_SECTOR;
-  const contrastDiag = computeHeroContrastDiagnostics(typedSettings);
+  const contrastDiag = computeHeroContrastDiagnostics(typedSettings, resolvedTheme);
   const densityDiag = computeHeroTextDensityDiagnostics(typedSettings);
   const hasProducts = products.length > 0;
 

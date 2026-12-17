@@ -56,11 +56,16 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
       onSettingsChange({ containerMode: "full", fullTopWidth: true, bannerFloating: false });
     } else if (mode === "floating") {
       const nextShadow = typedSettings.bannerShadow && typedSettings.bannerShadow !== "none" ? typedSettings.bannerShadow : "floating";
-      onSettingsChange({
+      const rootPatch: Record<string, unknown> = {
         containerMode: "contained", fullTopWidth: false, bannerFloating: true,
         bannerShadow: nextShadow, bannerShadowEnabled: typedSettings.bannerShadowEnabled !== false,
         ...(profile.borderRadiusPx === 0 ? { borderRadiusPx: 24 } : {}),
-      });
+      };
+      if (profile.borderRadiusPx === 0) {
+        onDeviceConfigChange({ borderRadiusPx: 24 }, rootPatch);
+      } else {
+        onSettingsChange(rootPatch);
+      }
     } else {
       onSettingsChange({ containerMode: "contained", fullTopWidth: false, bannerFloating: false });
     }

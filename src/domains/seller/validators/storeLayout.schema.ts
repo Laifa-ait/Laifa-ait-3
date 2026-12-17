@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isSafeStudioUrl, sanitizeStudioText } from "../../../security/studioCyberSecurity";
 
-const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const HEX_OR_TRANSPARENT_REGEX = /^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|transparent)$/i;
 const SAFE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Safe URL validator ensuring no javascript:, data:text/html, or poisoned data:image/svg+xml is permitted
@@ -17,12 +17,15 @@ const optionalSafeMediaUrl = z
 
 const hexColor = z
   .union([
-    z.string().trim().regex(HEX_COLOR_REGEX, "Format hexadécimal invalide (#RRGGBB)"),
+    z.string().trim().regex(HEX_OR_TRANSPARENT_REGEX, "Format hexadécimal invalide (#RRGGBB)"),
     z.literal(""),
     z.null(),
   ])
   .optional()
-  .transform((val) => (val === null || val === "" ? undefined : val));
+  .transform((val) => {
+    if (val === null || val === "" || val === undefined) return undefined;
+    return val.toLowerCase() === "transparent" ? "transparent" : val;
+  });
 
 const optStr = (max = 500) =>
   z
@@ -324,7 +327,7 @@ const promoSlideSchema = z
     ctaText: optStr(80),
     link: optStr(3000),
     contentPosition: bannerContentPositionEnum,
-    overlayOpacity: z.number().min(0).max(95).nullable().optional().transform((v) => v ?? undefined),
+    overlayOpacity: z.number().min(0).max(100).nullable().optional().transform((v) => v ?? undefined),
   })
   .passthrough();
 
@@ -342,7 +345,7 @@ const promoCarouselSchema = z.object({
         .optional()
         .transform((v) => v || "editorial_luxury"),
       bannerHeight: z.enum(["sm", "md", "lg", "xl"]).nullable().optional().transform((v) => v ?? "md"),
-      overlayOpacity: z.number().min(0).max(95).nullable().optional().transform((v) => v ?? 45),
+      overlayOpacity: z.number().min(0).max(100).nullable().optional().transform((v) => v ?? 45),
       showArrows: z.boolean().nullable().optional().transform((v) => v ?? true),
       showDots: z.boolean().nullable().optional().transform((v) => v ?? true),
       showSlideCounter: z.boolean().nullable().optional().transform((v) => v ?? true),
@@ -474,7 +477,7 @@ const featuredCategoriesSchema = z.object({
       aspectRatio: z.enum(["1/1", "4/5", "16/9", "circle", "4/3"]).nullable().optional().transform((v) => v ?? undefined),
       aspectRatioTablet: z.enum(["inherit", "1/1", "4/5", "16/9", "circle", "4/3"]).nullable().optional().transform((v) => v ?? undefined),
       aspectRatioMobile: z.enum(["inherit", "1/1", "4/5", "16/9", "circle", "4/3"]).nullable().optional().transform((v) => v ?? undefined),
-      borderRadius: z.enum(["none", "sm", "md", "lg", "full"]).nullable().optional().transform((v) => v ?? undefined),
+      borderRadius: z.enum(["none", "sm", "md", "lg", "xl", "2xl", "full"]).nullable().optional().transform((v) => v ?? undefined),
       hoverEffect: z.enum(["zoom", "lift", "glow", "shine", "grayscale-reveal", "none"]).nullable().optional().transform((v) => v ?? undefined),
       textPosition: z.enum(["below", "overlay-bottom", "overlay-center", "card-inside", "none"]).nullable().optional().transform((v) => v ?? undefined),
       textTransform: z.enum(["none", "uppercase", "capitalize"]).nullable().optional().transform((v) => v ?? undefined),
@@ -792,6 +795,8 @@ const customPageItemSchema = z
     isHome: z.boolean().optional(),
     isPublished: z.boolean().optional(),
     sectionIds: z.array(z.string()).optional(),
+    puckData: z.record(z.string(), z.unknown()).nullable().optional(),
+    puckSchemaVersion: z.number().int().min(1).max(99).optional(),
     updatedAt: z.string().max(100),
   })
   .passthrough();
@@ -961,6 +966,8 @@ export const storeConfigSchema = z
 
 export const saveDraftLayoutSchema = z.object({
   sections: z.array(customPageSectionSchema).max(40, "Maximum 40 sections autorisées"),
+  puckData: z.record(z.string(), z.unknown()).nullable().optional(),
+  puckSchemaVersion: z.number().int().min(1).max(99).optional(),
   expectedRevision: z.number().int().nonnegative().optional(),
   expectedUpdatedAt: optStr(100),
   forceOverwrite: z.boolean().optional(),

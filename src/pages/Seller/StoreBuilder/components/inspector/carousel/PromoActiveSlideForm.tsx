@@ -1,5 +1,5 @@
 import React from "react";
-import { Trash2, Copy, ArrowLeft, ArrowRight, Tag } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, ArrowRight, Tag, RotateCcw } from "lucide-react";
 import {
   BannerContentPosition,
   CustomPageSection,
@@ -15,6 +15,7 @@ interface PromoActiveSlideFormProps {
   slideIndex: number;
   totalSlides: number;
   globalContentPosition?: BannerContentPosition;
+  globalOverlayOpacity?: number;
   sections: CustomPageSection[];
   products: Product[];
   inputClass: string;
@@ -25,21 +26,15 @@ interface PromoActiveSlideFormProps {
 }
 
 export const PromoActiveSlideForm: React.FC<PromoActiveSlideFormProps> = ({
-  slide,
-  slideIndex,
-  totalSlides,
-  globalContentPosition,
-  sections,
-  products,
-  inputClass,
-  onUpdateField,
-  onMove,
-  onDuplicate,
-  onDelete,
+  slide, slideIndex, totalSlides, globalContentPosition, globalOverlayOpacity = 45,
+  sections, products, inputClass, onUpdateField, onMove, onDuplicate, onDelete,
 }) => {
+  const hasCustomOverlay = typeof slide.overlayOpacity === "number";
+  const effectiveOverlay = hasCustomOverlay ? (slide.overlayOpacity as number) : globalOverlayOpacity;
+  const hasCustomPosition = Boolean(slide.contentPosition);
+
   return (
     <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-3 shadow-2xs">
-      {/* Slide Toolbar */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
         <span className="text-xs font-extrabold text-[var(--studio-primary)] tabular-nums">
           Configuration • Slide #{slideIndex + 1}
@@ -65,9 +60,11 @@ export const PromoActiveSlideForm: React.FC<PromoActiveSlideFormProps> = ({
           </button>
           <button
             type="button"
+            data-testid="promo-slide-duplicate-btn"
+            disabled={totalSlides >= 12}
             onClick={onDuplicate}
-            className="p-1 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
-            title="Dupliquer"
+            className="p-1 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-35 cursor-pointer"
+            title={totalSlides >= 12 ? "Maximum 12 slides atteint" : "Dupliquer"}
           >
             <Copy className="w-3.5 h-3.5" />
           </button>
@@ -90,7 +87,6 @@ export const PromoActiveSlideForm: React.FC<PromoActiveSlideFormProps> = ({
         compact
       />
 
-      {/* Badge Kicker + Quick Chips */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
           <Tag className="w-3 h-3 text-[var(--studio-primary)]" />
@@ -116,7 +112,6 @@ export const PromoActiveSlideForm: React.FC<PromoActiveSlideFormProps> = ({
         </div>
       </div>
 
-      {/* Title & Subtitle */}
       <label className="block space-y-1">
         <span className="text-[11px] font-bold text-slate-700">Titre principal de la slide</span>
         <input
@@ -138,7 +133,6 @@ export const PromoActiveSlideForm: React.FC<PromoActiveSlideFormProps> = ({
         />
       </label>
 
-      {/* Price Tag & CTA Label */}
       <div className="grid grid-cols-2 gap-2">
         <label className="block space-y-1">
           <span className="text-[11px] font-bold text-slate-700">Étiquette Prix / Offre</span>
@@ -160,18 +154,62 @@ export const PromoActiveSlideForm: React.FC<PromoActiveSlideFormProps> = ({
         </label>
       </div>
 
-      {/* Per-slide 9-point alignment */}
-      <AlignmentMatrix3x3
-        value={
-          (slide.contentPosition as BannerContentPosition | undefined) ||
-          globalContentPosition ||
-          "bottom-left"
-        }
-        label={`Position du texte (Slide #${slideIndex + 1})`}
-        onChange={(pos) => onUpdateField({ contentPosition: pos })}
-      />
+      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-bold text-slate-700">
+            Voile photo (Slide #{slideIndex + 1})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono text-[11px] font-bold text-[var(--studio-primary)] tabular-nums">
+              {effectiveOverlay}%{!hasCustomOverlay ? " (global)" : ""}
+            </span>
+            {hasCustomOverlay && (
+              <button
+                type="button"
+                data-testid="promo-slide-overlay-reset-btn"
+                onClick={() => onUpdateField({ overlayOpacity: undefined })}
+                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-slate-200 bg-white text-[9.5px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                title="Réutiliser le voile global du carrousel"
+              >
+                <RotateCcw className="w-2.5 h-2.5" />
+                <span>Hériter</span>
+              </button>
+            )}
+          </div>
+        </div>
+        <input
+          data-testid="promo-slide-overlay-slider"
+          type="range" min={0} max={85} step={5} value={effectiveOverlay}
+          onChange={(e) => onUpdateField({ overlayOpacity: Number(e.target.value) })}
+          className="w-full accent-[var(--studio-primary)] cursor-pointer"
+        />
+      </div>
 
-      {/* Collapsible Link Destination Picker */}
+      <div className="space-y-1">
+        {hasCustomPosition && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              data-testid="promo-slide-position-reset-btn"
+              onClick={() => onUpdateField({ contentPosition: undefined })}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              <RotateCcw className="w-2.5 h-2.5" />
+              <span>Hériter de la position globale</span>
+            </button>
+          </div>
+        )}
+        <AlignmentMatrix3x3
+          value={
+            (slide.contentPosition as BannerContentPosition | undefined) ||
+            globalContentPosition ||
+            "bottom-left"
+          }
+          label={`Position du texte (Slide #${slideIndex + 1})`}
+          onChange={(pos) => onUpdateField({ contentPosition: pos })}
+        />
+      </div>
+
       <SmartLinkPicker
         label={`Destination Slide #${slideIndex + 1}`}
         value={String(slide.link || "#catalog")}

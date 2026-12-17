@@ -4,10 +4,11 @@ import { initializeApp, deleteApp, App } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import * as fs from 'fs';
 import * as path from 'path';
+import { PRODUCTION_FIRESTORE_DATABASE_ID } from '../config/firestoreDatabase';
 
 const hasEmulator = process.env.FIREBASE_EMULATOR_ACTIVE === "true";
 const TARGET_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'demo-olmart-test';
-const TARGET_FIRESTORE_DB = 'ai-studio-217f6d79-c758-4e14-845d-737228cd3915';
+const TARGET_FIRESTORE_DB = PRODUCTION_FIRESTORE_DATABASE_ID;
 const FIRESTORE_EMULATOR_HOST = '127.0.0.1';
 const FIRESTORE_EMULATOR_PORT = 8085;
 

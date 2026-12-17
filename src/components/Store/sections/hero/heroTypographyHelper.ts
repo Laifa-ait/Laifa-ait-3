@@ -1,5 +1,5 @@
 import type React from "react";
-import type { CustomPageTheme, HeroBannerSettings } from "../../../../domains/seller/customPage.types";
+import type { CustomPageSectionStyles, CustomPageTheme, HeroBannerSettings } from "../../../../domains/seller/customPage.types";
 import type { StudioViewportDevice } from "../responsiveInheritanceHelper";
 import type { ResolvedHeroDeviceProfile } from "./heroResponsiveHelper";
 
@@ -158,7 +158,8 @@ export interface ResolvedHeroTypographyStyles {
 export function resolveHeroTypographyStyles(
   settings: Partial<HeroBannerSettings>,
   profile: ResolvedHeroDeviceProfile,
-  theme?: CustomPageTheme
+  theme?: CustomPageTheme,
+  sectionStyles?: CustomPageSectionStyles
 ): ResolvedHeroTypographyStyles {
   const titleFont = resolveHeroFontCss(settings.titleFontFamily, theme?.headingFontFamily || theme?.fontFamily);
   const subtitleFont = settings.subtitleFontFamily && settings.subtitleFontFamily !== "theme"
@@ -167,6 +168,18 @@ export function resolveHeroTypographyStyles(
 
   const titleWeight = settings.titleFontWeight ? TITLE_WEIGHT_MAP[settings.titleFontWeight] : undefined;
   const subtitleWeight = settings.subtitleFontWeight ? SUBTITLE_WEIGHT_MAP[settings.subtitleFontWeight] : undefined;
+  const effectiveTitleLineHeight =
+    typeof settings.titleLineHeight === "number"
+      ? settings.titleLineHeight
+      : typeof sectionStyles?.lineHeight === "number"
+        ? sectionStyles.lineHeight
+        : undefined;
+  const effectiveTitleLetterSpacing =
+    typeof settings.titleLetterSpacingEm === "number"
+      ? settings.titleLetterSpacingEm
+      : typeof sectionStyles?.letterSpacing === "number"
+        ? sectionStyles.letterSpacing
+        : undefined;
 
   const titleStyle: React.CSSProperties = {
     fontFamily: titleFont,
@@ -174,8 +187,8 @@ export function resolveHeroTypographyStyles(
     ...(settings.titleItalic ? { fontStyle: "italic" } : {}),
     ...(settings.titleUnderline ? { textDecoration: "underline", textUnderlineOffset: "0.14em" } : {}),
     ...(settings.titleTextTransform && settings.titleTextTransform !== "none" ? { textTransform: settings.titleTextTransform } : {}),
-    ...(typeof settings.titleLineHeight === "number" ? { lineHeight: settings.titleLineHeight } : {}),
-    ...(typeof settings.titleLetterSpacingEm === "number" ? { letterSpacing: `${settings.titleLetterSpacingEm}em` } : {}),
+    ...(typeof effectiveTitleLineHeight === "number" ? { lineHeight: effectiveTitleLineHeight } : {}),
+    ...(typeof effectiveTitleLetterSpacing === "number" ? { letterSpacing: `${effectiveTitleLetterSpacing}em` } : {}),
     ...(profile.customTitleFontSizePx ? { fontSize: `${profile.customTitleFontSizePx}px` } : {}),
   };
 

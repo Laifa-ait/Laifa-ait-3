@@ -8,3 +8,4 @@ Ce dossier contient les diagrammes d'architecture du projet Olmart.
 4. [Communication Système](./04-communication-systeme.md)
 5. [Schéma de Base de Données NoSQL](./05-schema-bdd-nosql.md)
 6. [Système de Résolution de Litiges](./06-resolution-litiges.md)
+7. [Cartographie Complète du Schéma Firestore](./FIRESTORE_SCHEMA.md)

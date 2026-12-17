@@ -23,7 +23,7 @@ export const DetailAmenities: React.FC = () => {
 
   return (
     <div className="space-y-3">
-      <span className="text-[11px] uppercase tracking-wider font-extrabold text-stone-400 block">
+      <span className="text-[11px] uppercase tracking-wider font-extrabold text-[#52637A] block">
         {t('immo_amenities_section_title', 'Commodités & Vie de quartier (Rayon immédiat)')}
       </span>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
@@ -36,16 +36,16 @@ export const DetailAmenities: React.FC = () => {
               key={amenity.key}
               type="button"
               onClick={() => setSelectedAmenityKey(isSelected ? null : amenity.key)}
-              className={`p-3 rounded-2xl border text-left rtl:text-right flex flex-col justify-between transition-all cursor-pointer ${
+              className={`p-3 rounded-2xl border text-left rtl:text-right flex flex-col justify-between transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-xs'
-                  : 'bg-slate-50 hover:bg-stone-100 text-stone-700 border-stone-200/80'
+                  ? 'bg-[#0D2B5B] text-white border-[#0D2B5B] shadow-xs'
+                  : 'bg-[#F7F9FC] hover:bg-[#EDF2FA] text-[#33465E] border-[#DDE6F4]'
               }`}
             >
-              <Icon className={`w-4 h-4 mb-2 ${isSelected ? 'text-[#F59E0B]' : 'text-[#1E3A8A]'}`} />
+              <Icon className={`w-4 h-4 mb-2 ${isSelected ? 'text-[#93C5FD]' : 'text-[#1565F6]'}`} />
               <div>
                 <span className="text-[11px] font-bold block leading-tight">{label}</span>
-                <span className={`text-[10px] font-medium ${isSelected ? 'text-stone-300' : 'text-stone-400'}`}>
+                <span className={`text-[10px] font-medium ${isSelected ? 'text-slate-300' : 'text-[#52637A]'}`}>
                   ~ {amenity.distance}
                 </span>
               </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertCircle, ArrowRight, Check, Loader2, Lock } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Loader2 } from "lucide-react";
 import { StudioNavMode } from "./studio.types";
 import { STUDIO_JOURNEY_STEPS } from "./studioSidebarSteps";
 import { useStudioGuidedNavigation } from "../../hooks/useStudioGuidedNavigation";
@@ -21,7 +21,6 @@ export const MobileGuidedJourneyBar: React.FC<MobileGuidedJourneyBarProps> = ({
     mode,
     setMode,
     activeStep,
-    unlockedStep,
     completedSteps,
     isSavingStep,
     saveStepError,
@@ -46,30 +45,22 @@ export const MobileGuidedJourneyBar: React.FC<MobileGuidedJourneyBarProps> = ({
           {STUDIO_JOURNEY_STEPS.map((st) => {
             const isCurrent = st.step === activeStep;
             const isDone = completedSteps.includes(st.step);
-            const isLocked = st.step > unlockedStep && !isDone;
             return (
               <button
                 key={st.step}
                 type="button"
-                disabled={isLocked}
                 data-testid={`mobile-journey-step-${st.step}`}
                 onClick={() => selectStep(st.step)}
                 title={st.title}
-                className={`h-7 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-colors shrink-0 ${
+                className={`h-7 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-colors shrink-0 cursor-pointer ${
                   isCurrent
-                    ? "bg-slate-900 text-white cursor-pointer"
-                    : isLocked
-                    ? "bg-white border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed"
+                    ? "bg-slate-900 text-white"
                     : isDone
-                    ? "bg-emerald-50 border border-emerald-200 text-emerald-700 cursor-pointer"
-                    : "bg-white border border-slate-200 text-slate-700 cursor-pointer"
+                    ? "bg-emerald-50 border border-emerald-200 text-emerald-700"
+                    : "bg-white border border-slate-200 text-slate-700"
                 }`}
               >
-                {isDone && !isCurrent ? (
-                  <Check className="w-3 h-3" />
-                ) : isLocked ? (
-                  <Lock className="w-2.5 h-2.5" />
-                ) : null}
+                {isDone && !isCurrent ? <Check className="w-3 h-3" /> : null}
                 <span>{st.step}</span>
               </button>
             );

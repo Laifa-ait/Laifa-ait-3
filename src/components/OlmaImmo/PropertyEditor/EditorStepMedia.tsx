@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Image as ImageIcon,
   AlertCircle,
@@ -18,6 +19,7 @@ interface EditorStepMediaProps {
 }
 
 export const EditorStepMedia: React.FC<EditorStepMediaProps> = ({ images, setImages }) => {
+  const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -80,20 +82,20 @@ export const EditorStepMedia: React.FC<EditorStepMediaProps> = ({ images, setIma
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+    <div className="olma-soft-card rounded-[24px] p-5 sm:p-7 space-y-6">
       {/* Header & Quality Meter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E3EAF5]">
         <div>
-          <h3 className="text-xl font-bold text-[#1E3A8A] font-['Playfair_Display',serif] flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-[#F59E0B]" />
-            <span>Photos du bien ({images.length})</span>
+          <h3 className="text-lg sm:text-xl font-bold text-[#0B1A33] tracking-tight flex items-center gap-2">
+            <ImageIcon className="w-5 h-5 text-[#1565F6]" />
+            <span>{t('immo_ed_media_title', 'Photos du bien')} ({images.length})</span>
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Ajoutez de vraies photos nettes et lumineuses de votre bien immobilier.
+          <p className="text-xs text-[#52637A] mt-0.5">
+            {t('immo_ed_media_desc', 'Ajoutez de vraies photos nettes et lumineuses de votre bien immobilier.')}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F7F9FC] border border-[#DDE6F4]">
           {images.length === 0 ? (
             <span className="text-amber-700 flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4" /> 1 photo minimum requise
@@ -103,8 +105,8 @@ export const EditorStepMedia: React.FC<EditorStepMediaProps> = ({ images, setIma
               <CheckCircle2 className="w-4 h-4" /> Bon début (3+ conseillées)
             </span>
           ) : (
-            <span className="text-emerald-800 flex items-center gap-1.5 font-bold">
-              <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Visibilité Maximale (+300%)
+            <span className="text-[#1565F6] flex items-center gap-1.5 font-bold">
+              <Sparkles className="w-4 h-4 text-[#1565F6]" /> Visibilité Maximale (+300%)
             </span>
           )}
         </div>
@@ -131,11 +133,11 @@ export const EditorStepMedia: React.FC<EditorStepMediaProps> = ({ images, setIma
       />
 
       {/* Photography Pro Tips Box */}
-      <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex items-start gap-3">
-        <Info className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-900 space-y-1">
+      <div className="p-4 rounded-[18px] bg-[#E7F0FD]/75 border border-[#C7DCF9] flex items-start gap-3">
+        <Info className="w-4 h-4 text-[#1565F6] shrink-0 mt-0.5" />
+        <div className="text-xs text-[#0B1A33] space-y-1">
           <span className="font-bold">Conseils pour louer ou vendre rapidement :</span>
-          <p className="text-[11px] leading-relaxed text-amber-800/90">
+          <p className="text-[11px] leading-relaxed text-[#475870]">
             La 1ère photo sera votre couverture. Prenez des photos horizontales à la lumière du jour
             (salon, chambres, cuisine, vue extérieure/façade). Vous pouvez réorganiser l'ordre des
             photos ci-dessous.
@@ -145,15 +147,15 @@ export const EditorStepMedia: React.FC<EditorStepMediaProps> = ({ images, setIma
 
       {/* Photos Grid Gallery */}
       {images.length === 0 ? (
-        <div className="p-8 text-center bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-500 flex items-center justify-center gap-2">
-          <AlertCircle className="w-4 h-4 text-amber-600" />
+        <div className="p-8 text-center bg-[#F7F9FC] rounded-[20px] border border-[#DDE6F4] text-xs text-[#52637A] flex items-center justify-center gap-2">
+          <AlertCircle className="w-4 h-4 text-[#1565F6]" />
           <span>Aucune photo ajoutée pour l'instant. Importez au moins la photo principale.</span>
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-stone-600 font-medium">
+          <div className="flex items-center justify-between text-xs text-[#52637A] font-medium">
             <span>Ordre d'affichage dans l'annonce</span>
-            <span className="text-stone-400">Survolez une photo pour la réorganiser ou l'agrandir</span>
+            <span className="text-[#7889A0]">Survolez une photo pour la réorganiser ou l'agrandir</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -181,7 +183,7 @@ export const EditorStepMedia: React.FC<EditorStepMediaProps> = ({ images, setIma
           <button
             type="button"
             onClick={() => setPreviewImage(null)}
-            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+            className="absolute top-4 end-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             <X className="w-6 h-6" />
           </button>

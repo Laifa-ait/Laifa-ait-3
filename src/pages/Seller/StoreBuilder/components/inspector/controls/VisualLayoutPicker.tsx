@@ -155,7 +155,7 @@ export const VisualLayoutPicker: React.FC<VisualLayoutPickerProps> = ({
                 <span className="font-bold text-slate-700 flex items-center gap-1"><Columns className="w-3 h-3 text-[var(--studio-muted)]" /><span>{deviceColLabel}</span></span>
                 <span className="font-mono font-bold text-[var(--studio-primary)] tabular-nums">{columnsDesktop} col.</span>
               </div>
-              <div className={`grid grid-cols-${colChoices.length} gap-1.5`}>
+              <div className={`grid ${colChoices.length === 1 ? "grid-cols-1" : colChoices.length === 2 ? "grid-cols-2" : colChoices.length === 4 ? "grid-cols-4" : "grid-cols-3"} gap-1.5`}>
                 {colChoices.map((col) => (
                   <button
                     key={col}

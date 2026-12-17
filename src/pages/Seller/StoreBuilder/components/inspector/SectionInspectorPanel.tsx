@@ -13,10 +13,8 @@ import { SectionResponsiveTab } from "./SectionResponsiveTab";
 import { SectionAdvancedTab } from "./SectionAdvancedTab";
 import { useStudioStore, StudioInspectorTab } from "../../store/useStudioStore";
 import {
-  SECTION_TYPE_LABELS,
-  formatSubElementLabel,
-  syncHeroStylesFromSettingsPatch,
-  syncHeroSettingsFromStylesPatch,
+  SECTION_TYPE_LABELS, formatSubElementLabel, mergeHeroSettingsPatch,
+  syncHeroStylesFromSettingsPatch, syncHeroSettingsFromStylesPatch,
 } from "./inspectorSectionLabels";
 
 interface SectionInspectorPanelProps {
@@ -99,9 +97,10 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
     const patch = typeof fieldOrPatch === "string" ? { [fieldOrPatch]: value } : fieldOrPatch;
     const nextSettings = { ...(cur.settings || {}), ...patch };
     if (cur.type === "hero_banner") {
+      const mergedSettings = mergeHeroSettingsPatch((cur.settings || {}) as Record<string, unknown>, patch);
       const nextStyles = syncHeroStylesFromSettingsPatch(cur.styles, patch);
-      latestSectionRef.current = { ...cur, settings: nextSettings, styles: nextStyles };
-      onUpdateSection(cur.id, { settings: nextSettings, styles: nextStyles });
+      latestSectionRef.current = { ...cur, settings: mergedSettings, styles: nextStyles };
+      onUpdateSection(cur.id, { settings: mergedSettings, styles: nextStyles });
       return;
     }
     latestSectionRef.current = { ...cur, settings: nextSettings };

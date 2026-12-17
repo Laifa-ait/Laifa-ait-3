@@ -8,8 +8,14 @@ import {
 } from "../../../../domains/seller/customPage.types";
 import { StudioViewportDevice } from "../responsiveInheritanceHelper";
 import { safeNavigationHref } from "../safeNavigationHref";
-import { getWcagContrastRatio } from "../../../../pages/Seller/StoreBuilder/utils/storeQualityAuditor";
-import { DEFAULT_MODERN_THEME } from "../../../../pages/Seller/StoreBuilder/constants/studioThemeDefaults";
+
+export {
+  computeHeroContrastDiagnostics,
+  computeHeroTextDensityDiagnostics,
+  isLightHexColor,
+  type HeroContrastDiagnostics,
+  type HeroTextDensityDiagnostics,
+} from "./heroDiagnosticsHelper";
 
 export interface ResolvedHeroDeviceProfile {
   viewport: StudioViewportDevice; heroLayout: HeroLayoutModelId; hasCustomLayout: boolean;
@@ -25,9 +31,6 @@ export interface ResolvedHeroDeviceProfile {
   splitProportion: HeroSplitProportion; archShape: HeroArchShapeId;
   diptychGapPx: number; overlayOpacity: number;
 }
-
-export interface HeroContrastDiagnostics { level: "HIGH" | "MEDIUM" | "LOW"; ratio: number; warningMessage: string | null; suggestedPatch: Partial<HeroBannerSettings>; }
-export interface HeroTextDensityDiagnostics { isDense: boolean; warnings: string[]; }
 
 const VALID_MODELS: HeroLayoutModelId[] = ["cinema-full", "editorial-split", "arch-palace", "atelier-collage", "bento-hero"];
 
@@ -206,42 +209,4 @@ export function buildAdaptedDeviceConfigFromDesktop(
     textBoxMaxWidth: isMobile ? 360 : 480,
     textVerticalGap: isMobile ? 8 : 16,
   };
-}
-
-export function computeHeroContrastDiagnostics(raw: Partial<HeroBannerSettings>): HeroContrastDiagnostics {
-  if (raw.hideAllText) {
-    return { level: "HIGH", ratio: 21, warningMessage: null, suggestedPatch: {} };
-  }
-  const layout = normalizeHeroLayoutModelId(raw.heroLayout);
-  const hasPhoto = Boolean((raw.imageUrl || raw.backgroundImage || "").trim());
-  const overlayOpacity = raw.overlayEnabled === false ? 0 : clampNumber(raw.overlayOpacity, 0, 80, 0);
-  if (layout === "cinema-full" && hasPhoto && overlayOpacity < 30 && raw.textShadow !== "soft" && raw.textShadow !== "strong") {
-    return {
-      level: "LOW",
-      ratio: Number((1.8 + overlayOpacity * 0.05).toFixed(2)),
-      warningMessage: "Texte difficile à lire sur cette photo : activez un voile sombre (35% ou plus) pour améliorer le contraste.",
-      suggestedPatch: { overlayEnabled: true, overlayOpacity: 40, textShadow: "soft", titleColor: "#FFFFFF", subtitleColor: "#F4F4F5" },
-    };
-  }
-  const bg = raw.bannerBgColor || DEFAULT_MODERN_THEME.surfaceColor;
-  const fg = raw.titleColor || (layout === "cinema-full" ? "#FFFFFF" : DEFAULT_MODERN_THEME.secondaryColor);
-  const ratio = getWcagContrastRatio(bg, fg);
-  if (ratio < 3.5) {
-    const bestTitle = getWcagContrastRatio(bg, "#111827") >= getWcagContrastRatio(bg, "#FFFFFF") ? "#111827" : "#FFFFFF";
-    return {
-      level: "LOW", ratio,
-      warningMessage: `Le texte manque de contraste sur ce fond (${ratio.toFixed(1)}:1).`,
-      suggestedPatch: { titleColor: bestTitle, subtitleColor: bestTitle === "#111827" ? "#3F3F46" : "#F4F4F5" },
-    };
-  }
-  return { level: ratio >= 4.5 ? "HIGH" : "MEDIUM", ratio, warningMessage: null, suggestedPatch: {} };
-}
-
-export function computeHeroTextDensityDiagnostics(raw: Partial<HeroBannerSettings>): HeroTextDensityDiagnostics {
-  if (raw.hideAllText) return { isDense: false, warnings: [] };
-  const warnings: string[] = [];
-  if ((raw.title || "").trim().length > 65) warnings.push("Titre long (plus de 65 caractères)");
-  if ((raw.subtitle || "").trim().length > 140) warnings.push("Texte sous le titre long (plus de 140 caractères)");
-  if ((raw.badgeText || "").trim().length > 28) warnings.push("Badge trop long (plus de 28 caractères)");
-  return { isDense: warnings.length > 0, warnings };
 }

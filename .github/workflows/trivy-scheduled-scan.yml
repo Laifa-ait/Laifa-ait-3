@@ -1,0 +1,96 @@
+name: Scheduled Security Scan (Trivy Drift & Expiry Alert)
+
+on:
+  schedule:
+    # Daily at 06:00 UTC to detect new OS/dependency CVEs and expiring .trivyignore.yaml entries
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  trivy-drift-scan:
+    name: "Scheduled Trivy Security Scan (FS & Image) & SBOM"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build Docker Image for Scheduled Scan
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: olmart-web:scheduled-scan
+
+      - name: Trivy Filesystem Security Scan (HIGH/CRITICAL Blocking)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          exit-code: '1'
+          severity: 'HIGH,CRITICAL'
+          trivyignores: '.trivyignore.yaml'
+          skip-dirs: 'node_modules,dist,dist-server,coverage'
+
+      - name: Trivy Container Image Security Scan (HIGH/CRITICAL Blocking)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: 'image'
+          image-ref: 'olmart-web:scheduled-scan'
+          format: 'table'
+          exit-code: '1'
+          severity: 'HIGH,CRITICAL'
+          trivyignores: '.trivyignore.yaml'
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: 'olmart-web:scheduled-scan'
+          format: 'cyclonedx-json'
+          output-file: 'sbom-scheduled.cdx.json'
+          upload-artifact: false
+
+      - name: Upload Scheduled SBOM Artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sbom-cyclonedx-scheduled
+          path: sbom-scheduled.cdx.json
+          retention-days: 30
+          if-no-files-found: error
+
+  trivyignore-expiry-alert:
+    name: "Trivy Exceptions Expiration Alert (7d Notice)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Alert When Any .trivyignore.yaml Exception Expires Within 7 Days
+        run: node scripts/check-trivyignore-expiry.mjs --warn-days=7 --fail-on-warn

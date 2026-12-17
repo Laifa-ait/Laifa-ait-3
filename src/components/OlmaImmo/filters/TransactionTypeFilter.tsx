@@ -16,7 +16,7 @@ const TRANSACTION_TYPES: Array<{
 }> = [
   { type: 'sale', key: 'immo_buy', defaultLabel: 'Acheter', icon: Tag },
   { type: 'rent_long', key: 'immo_rent', defaultLabel: 'Louer', icon: Key },
-  { type: 'rent_short', key: 'immo_short_stay', defaultLabel: 'Séjour court', icon: Calendar },
+  { type: 'rent_short', key: 'immo_short_stay', defaultLabel: 'Séjour', icon: Calendar },
 ];
 
 export const TransactionTypeFilter: React.FC<TransactionTypeFilterProps> = ({
@@ -26,12 +26,12 @@ export const TransactionTypeFilter: React.FC<TransactionTypeFilterProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-2.5">
-      <label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-        <Tag className="w-3.5 h-3.5 text-[#1E3A8A]" />
+    <div className="space-y-3">
+      <span className="text-xs font-bold text-[#0B1A33] flex items-center gap-1.5">
+        <Tag className="w-3.5 h-3.5 text-[#1565F6]" />
         <span>{t('immo_transaction_type', 'Type de transaction')}</span>
-      </label>
-      <div className="grid grid-cols-3 gap-2">
+      </span>
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('immo_transaction_type', 'Type de transaction')}>
         {TRANSACTION_TYPES.map((item) => {
           const Icon = item.icon;
           const isSelected = value === item.type;
@@ -39,14 +39,16 @@ export const TransactionTypeFilter: React.FC<TransactionTypeFilterProps> = ({
             <button
               key={item.type}
               type="button"
+              role="radio"
+              aria-checked={isSelected}
               onClick={() => onChange(isSelected ? undefined : item.type)}
-              className={`py-2.5 px-3 rounded-2xl text-xs font-bold transition-all border cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`py-2.5 px-3 rounded-2xl text-xs font-bold transition-colors border cursor-pointer flex items-center justify-center gap-1.5 min-h-[42px] ${
                 isSelected
-                  ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-sm'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  ? 'olma-soft-active-pill border-[#1565F6] text-[#1565F6]'
+                  : 'bg-[#F7F9FC] text-[#33465E] border-[#DDE6F4] hover:bg-white hover:border-[#B8CBE6]'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-amber-400' : 'text-slate-500'}`} />
+              <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-[#1565F6]' : 'text-[#52637A]'}`} />
               <span>{t(item.key, item.defaultLabel)}</span>
             </button>
           );

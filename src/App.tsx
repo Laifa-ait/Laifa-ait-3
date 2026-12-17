@@ -6,11 +6,13 @@
  */
 
 import React, { Suspense, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AppRouter } from "./AppRouter";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MetaTags } from "./components/MetaTags";
 import { useTranslationRealtimeSync } from "./hooks/useTranslationRealtimeSync";
+import { ensureSecondaryTranslations } from "./i18n";
 import { lazyWithRetry } from "./utils/lazyWithRetry";
 
 const GlobalSearchModal = lazyWithRetry(
@@ -31,11 +33,26 @@ const InstallPrompt = lazyWithRetry(
 
 const App = () => {
   const { i18n } = useTranslation();
+  const location = useLocation();
   const [deferredReady, setDeferredReady] = useState(false);
   const [isGlobalSearchMounted, setIsGlobalSearchMounted] = useState(false);
 
-  // Instant real-time Firestore synchronization for translations (deferred internally after first paint)
+  // Sync HTML dir/lang without loading the 4.18 MB client Firestore SDK on boot
   useTranslationRealtimeSync();
+
+  // Load heavy domain-specific i18n dictionaries strictly on matching SPA routes
+  useEffect(() => {
+    const pathname = location.pathname;
+    if (
+      pathname.startsWith("/artisan") ||
+      pathname.startsWith("/bricolage") ||
+      pathname.startsWith("/services/bricolage") ||
+      pathname.startsWith("/checkout") ||
+      pathname.startsWith("/product")
+    ) {
+      void ensureSecondaryTranslations(i18n.language);
+    }
+  }, [location.pathname, i18n.language]);
 
   // Mount GlobalSearchModal (59 KB) strictly on demand when user presses Ctrl/Cmd+K or fires open-global-search
   useEffect(() => {

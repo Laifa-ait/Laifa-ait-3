@@ -1,24 +1,12 @@
 import React from "react";
-import {
-  CustomPageSection,
-  CustomPageTheme,
-  HeroBannerSettings,
-  HeroSubElement,
-} from "../../../domains/seller/customPage.types";
+import { CustomPageSection, CustomPageTheme, HeroBannerSettings, HeroSubElement } from "../../../domains/seller/customPage.types";
 import { HeroArch } from "./hero/HeroArch";
 import { HeroDiptych } from "./hero/HeroDiptych";
 import { HeroFullBleed } from "./hero/HeroFullBleed";
 import { HeroGallery } from "./hero/HeroGallery";
 import { HeroSplit } from "./hero/HeroSplit";
-import {
-  normalizeHeroSettingsAdapter,
-  resolveHeroDeviceProfile,
-} from "./hero/heroResponsiveHelper";
-import {
-  resolveSectionPaddingX,
-  resolveSectionPaddingY,
-  SectionDividerRenderer,
-} from "./sectionStyleHelper";
+import { normalizeHeroSettingsAdapter, resolveHeroDeviceProfile } from "./hero/heroResponsiveHelper";
+import { resolveSectionPaddingX, resolveSectionPaddingY, SectionDividerRenderer } from "./sectionStyleHelper";
 import { useStudioStore } from "../../../pages/Seller/StoreBuilder/store/useStudioStore";
 
 interface SectionHeroBannerProps {
@@ -67,6 +55,8 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
 
   const settings: HeroBannerSettings = {
     ...rawSettings,
+    title: rawSettings.title || section.title || "",
+    subtitle: rawSettings.subtitle !== undefined ? rawSettings.subtitle : section.subtitle,
     bannerBgColor: styles.backgroundColor || rawSettings.bannerBgColor,
     bannerBorderColor: styles.sectionBorderColor || rawSettings.bannerBorderColor,
     bannerBorderWidthPx:
@@ -74,8 +64,8 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
         ? rawSettings.bannerBorderWidthPx
         : styles.sectionBorderWidthPx,
     bannerFloating: rawSettings.bannerFloating ?? styles.floatingCard ?? false,
-    titleColor: styles.headingColor || styles.textColor || rawSettings.titleColor,
-    subtitleColor: styles.subtitleColor || styles.textColor || rawSettings.subtitleColor,
+    titleColor: styles.headingColor || rawSettings.titleColor || styles.textColor,
+    subtitleColor: styles.subtitleColor || rawSettings.subtitleColor || styles.textColor,
     badgeBgColor: styles.badgeBgColor || rawSettings.badgeBgColor,
     badgeTextColor: styles.badgeTextColor || rawSettings.badgeTextColor,
     ctaBgColor: styles.buttonBgColor || rawSettings.ctaBgColor,
@@ -192,10 +182,19 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     handleTextPatch,
   };
 
-  const hasCustomPaddingY = styles.paddingY !== undefined;
-  const hasCustomPaddingX = !isFullWidthContainer && styles.paddingX !== undefined;
-  const padY = hasCustomPaddingY ? resolveSectionPaddingY(styles.paddingY, theme.spacingYPx) : undefined;
-  const padX = hasCustomPaddingX ? resolveSectionPaddingX(styles.paddingX) : undefined;
+  const respMap = (section.settings as unknown as Record<string, unknown>)?.responsive as
+    | Record<string, { paddingY?: number; paddingX?: number } | undefined>
+    | undefined;
+  const respPadY =
+    previewViewport === "mobile" ? respMap?.mobile?.paddingY ?? respMap?.tablet?.paddingY
+    : previewViewport === "tablet" ? respMap?.tablet?.paddingY : undefined;
+  const respPadX =
+    previewViewport === "mobile" ? respMap?.mobile?.paddingX ?? respMap?.tablet?.paddingX
+    : previewViewport === "tablet" ? respMap?.tablet?.paddingX : undefined;
+  const effectivePaddingY = respPadY !== undefined ? respPadY : styles.paddingY;
+  const effectivePaddingX = respPadX !== undefined ? respPadX : styles.paddingX;
+  const padY = effectivePaddingY !== undefined ? resolveSectionPaddingY(effectivePaddingY, theme.spacingYPx) : undefined;
+  const padX = !isFullWidthContainer && effectivePaddingX !== undefined ? resolveSectionPaddingX(effectivePaddingX) : undefined;
 
   const wrapperClass = isFloatingBanner
     ? "max-w-6xl mx-auto px-4 sm:px-8 py-5 sm:py-8"

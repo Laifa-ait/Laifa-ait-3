@@ -81,9 +81,9 @@ export const PropertyDetail: React.FC = () => {
   if (isLoading) {
     return (
       <OlmaImmoShell showBottomNav={false}>
-        <div className="py-12 flex-1 w-full animate-pulse space-y-6">
-          <div className="h-10 bg-slate-200/80 rounded-2xl w-1/4" />
-          <div className="h-96 bg-slate-200/80 rounded-3xl" />
+        <div className="py-10 flex-1 w-full animate-pulse space-y-5">
+          <div className="h-9 bg-[#E8EFF8] rounded-full w-48" />
+          <div className="h-80 bg-[#E8EFF8] rounded-[24px]" />
         </div>
       </OlmaImmoShell>
     );
@@ -92,18 +92,18 @@ export const PropertyDetail: React.FC = () => {
   if (!property) {
     return (
       <OlmaImmoShell showBottomNav={false}>
-        <div className="max-w-md mx-auto py-24 text-center space-y-4 flex-1 flex flex-col items-center justify-center">
-          <div className="w-16 h-16 rounded-3xl bg-slate-100 text-[#1E3A8A] flex items-center justify-center mb-2 border border-slate-200">
+        <div className="max-w-md mx-auto py-20 text-center space-y-4 flex-1 flex flex-col items-center justify-center">
+          <div className="w-16 h-16 rounded-[22px] bg-[#E7F0FD] text-[#1565F6] flex items-center justify-center mb-1 border border-white shadow-[0_8px_20px_-6px_rgba(13,43,91,0.10)]">
             <Building2 className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-bold text-[#1E3A8A] font-['Playfair_Display',serif]">
+          <h2 className="text-2xl font-bold text-[#0B1A33] tracking-tight">
             {t('immo_detail_not_found_title', 'Annonce introuvable')}
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#52637A]">
             {t('immo_detail_not_found_desc', "Cette annonce n'existe plus ou a été retirée.")}
           </p>
-          <Link to="/immo" className="inline-flex items-center gap-2 px-6 py-3 bg-[#1E3A8A] hover:bg-blue-900 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer mt-2 uppercase tracking-wider">
-            <ArrowLeft className="w-4 h-4 text-[#F59E0B] rtl:rotate-180" />
+          <Link to="/immo" className="olma-soft-navy-cta inline-flex items-center gap-2 px-6 py-3 text-white rounded-full text-xs font-bold transition-[transform,box-shadow] active:scale-[0.97] cursor-pointer mt-2">
+            <ArrowLeft className="w-4 h-4 text-white rtl:rotate-180" />
             <span>{t('immo_action_explore_listings', 'Explorer les annonces')}</span>
           </Link>
         </div>

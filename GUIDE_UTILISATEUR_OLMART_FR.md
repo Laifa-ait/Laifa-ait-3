@@ -1,7 +1,7 @@
 # 📘 DOCUMENTATION GLOBALE D'EXPLOITATION ET MANUELS DE RÉFÉRENCE - OLMART
 
-**Version de référence :** 4.1 (Édition Intégrale de Niveau Industriel)  
-**Date d'édition :** 17 Juillet 2026  
+**Version de référence :** 4.2 (Édition Intégrale de Niveau Industriel)  
+**Date d'édition :** 15 Décembre 2026  
 **Auteurs :** Direction de l'Ingénierie, Direction des Opérations & Produit Olmart  
 **Portée territoriale :** République Algérienne Démocratique et Populaire (69 Wilayas)  
 **Classification :** Document Officiel de Curation, d'Exploitation et de Spécifications Techniques
@@ -25,7 +25,7 @@
    - [3.3 Configuration de Vitrine, Gestion Logistique & Retraits CCP](#33-configuration-de-vitrine-gestion-logistique--retraits-ccp)
 4. [PARTIE IV : MANUEL DE L'ADMINISTRATEUR (CONSOLE DE CONTRÔLE)](#partie-iv--manuel-de-ladministrateur-console-de-controle)
    - [4.1 Instruction KYC, Homepage Builder & Diffusion par Lots](#41-instruction-kyc-homepage-builder--diffusion-par-lots)
-   - [4.2 Arbitrage Invisible assisté par IA (Gemini-3.5-flash)](#42-arbitrage-invisible-assiste-par-ia-gemini-35-flash)
+   - [4.2 Arbitrage Invisible assisté par IA (Gemini 2.5 Flash)](#42-arbitrage-invisible-assiste-par-ia-gemini-25-flash)
    - [4.3 Configuration des Commissions & Traduction Bilingue](#43-configuration-des-commissions--traduction-bilingue)
 5. [PARTIE V : SPÉCIFICATIONS TECHNIQUES, BASE FIRESTORE & APIS](#partie-v--specifications-techniques-base-firestore--apis)
    - [5.1 Intégrité Financière : Transactions ACID Firestore](#51-integrite-financiere--transactions-acid-firestore)
@@ -51,13 +51,13 @@ L'architecture logicielle d'Olmart est conçue selon un modèle full-stack robus
 ```
                   ┌─────────────────────────────────────┐
                   │          NAVIGATEUR CLIENT          │
-                  │   (React 18 / Vite / Tailwind CSS)  │
+                  │  (React 19 / Vite 8 / Tailwind 4)   │
                   └──────────────────┬──────────────────┘
                                      │
-                     HTTPS v1 Appels │ (Authorization: Bearer <JWT_Token>)
+                     HTTPS v1 Appels │ (Bearer JWT + App Check + CSRF)
                                      ▼
                   ┌─────────────────────────────────────┐
-                  │          INGRESS NGINX PROXY        │
+                  │          INGRESS CLOUD RUN          │
                   │  (SSL Termination & Route Routing)  │
                   └──────────────────┬──────────────────┘
                                      │
@@ -71,8 +71,8 @@ L'architecture logicielle d'Olmart est conçue selon un modèle full-stack robus
      Firebase Admin SDK  │           │           │ API Intégration
                          ▼           │           ▼
   ┌───────────────────────────┐      │     ┌───────────────────────────┐
-  │      FIRESTORE DATABASE   │      │     │    GEMINI INTERACTIONS    │
-  │     (Transactions ACID)   │      │     │    (Modèle 3.5-flash)     │
+  │      FIRESTORE DATABASE   │      │     │    GEMINI API (@google/   │
+  │  (Transactions ACID + CB) │      │     │    genai - 2.5-flash)     │
   └───────────────────────────┘      │     └───────────────────────────┘
                                      ▼
                        ┌───────────────────────────┐
@@ -166,7 +166,7 @@ En cas de contestation lors de la phase `DELIVERED`, le système engage la proc�
           │                                      │                                  │
           │                                      ├─┐                                │
           │                                      │ 4. Analyse confidentielle par    │
-          │                                      │   l'IA d'Olmart (Gemini 3.5)     │
+          │                                      │   l'IA d'Olmart (Gemini 2.5)     │
           │                                      │   (Rapport invisible aux tiers)  │
           │                                      │◄┘                                │
           │                                      │                                  │
@@ -256,8 +256,8 @@ Chaque article soumis au catalogue d'Olmart traverse des états successifs gér�
 
 ---
 
-### 3.3 Configuration de Vitrine & Gestion Logistique
-*   **Configuration de Vitrine :** Le marchand personnalise son identité publique en choisissant parmi 4 thèmes graphiques : *Classic Minimal* (tons de gris neutres), *Saharian Warm* (tons d'argile chauds), *Tech Modern* (teintes de bleu électrique) et *Deep Slate* (teintes sombres et élégantes).
+### 3.3 Configuration de Vitrine (Olmart Studio 3.2) & Gestion Logistique
+*   **Configuration de Vitrine (`StoreBuilder` V3.2 + Moteur Puck) :** Le marchand personnalise sa boutique sans code grâce à 14 thèmes signatures, 16 types de sections (dont 5 modèles Hero Banner canoniques, carrousels promotionnels et rayons synchronisés), un éditeur de pages personnalisées propulsé par `@puckeditor/core`, un aperçu OpenGraph et une sauvegarde automatique résiliente avec historique des versions et rollback.
 *   **Poids de l'Emballage Obligatoire :** Pour chaque produit, le vendeur doit renseigner le poids d'emballage exact en kilogrammes. Cette métrique logistique sert à facturer l'acheteur au plus juste selon les barèmes de transport nationaux d'Olmart.
 *   **Double Balance Financière :** Le portefeuille distingue la balance séquestrée (gains des colis en transit ou sous garantie de 72 heures) de la balance disponible (gains confirmés).
 
@@ -279,7 +279,7 @@ Le Paiement à la Livraison (COD) représentant plus de 95% des flux transaction
 *   **Homepage Builder :** Éditeur d'arborescence par blocs JSON permettant de masquer, d'activer, ou de réordonner les bandeaux d'accueil, les ventes flash ou les sélections thématiques régionaux sans aucune recompilation applicative.
 *   **Newsletter par Lots (Anti-Spam) :** Les envois d'infolettres de masse aux abonnés sont découpés asynchrones par lots de 50 destinataires par minute (Batching) pour préserver la réputation d'expédition SMTP et éviter tout rejet par les serveurs de messagerie tiers.
 
-### 4.2 Arbitrage Invisible assisté par IA (Gemini-3.5-flash)
+### 4.2 Arbitrage Invisible assisté par IA (Gemini 2.5 Flash)
 Lorsqu'un litige est déclaré par un acheteur, l'écosystème d'IA d'Olmart analyse l'historique textuel et visuel pour formuler une aide à la décision.
 *   **Rapport d'Arbitrage Confidentiel :** Ce rapport est consigné sous l'attribut `aiSummary` de la collection `disputes`. Pour préserver l'impartialité des arbitrages et de la communication, cet encadré analytique rédigé par l'IA est strictement confidentiel : **il est invisible sur les comptes de l'acheteur et du vendeur**, réservé exclusivement à l'instruction humaine de l'administrateur de la plateforme.
 *   **Verdicts d'Arbitrage :** L'administrateur valide le dossier en sélectionnant l'un des trois boutons d'arbitrage financier d'Olmart : rembourser intégralement l'acheteur, libérer les fonds au vendeur, ou scinder la somme à parts égales (50/50).
@@ -446,9 +446,13 @@ Pour guider les ingénieurs d'exploitation, les développeurs, et le personnel d
     👉 Consultez le document de référence : `/docs/architecture/FIRESTORE_SCHEMA.md`
 2.  **Pour toute recherche sur la conception, les paramètres ou les exemples de réponses d'API v1 :**  
     👉 Consultez le document de référence : `/docs/api/API_REFERENCE.md`
-3.  **Pour l'intervention en cas d'incident de production, le PRA ou l'audit RGPD algérien (Loi 18-07) :**  
+3.  **Pour l'architecture et l'utilisation complète du Studio Vendeur 3.2 (Puck, sections, sauvegarde/publication) :**  
+    👉 Consultez le document de référence : `/DOCUMENTATION_STUDIO_VENDEUR_OLMART.md`
+4.  **Pour le Design System officiel multi-verticaux (`@google/design.md`) :**  
+    👉 Consultez : `/DESIGN.md` et `/design-system/{marketplace,auto,artisan,immo}/DESIGN.md`
+5.  **Pour l'intervention en cas d'incident de production, le PRA, les runbooks Cloud Run / WIF / Trivy ou l'audit RGPD algérien (Loi 18-07) :**  
     👉 Consultez le document de référence : `/docs/operation/OPERATIONS.md`
-4.  **Pour comprendre ou justifier l'usage d'une brique technologique d'infrastructure (React, Firebase, etc.) :**  
+6.  **Pour comprendre ou justifier l'usage d'une brique technologique d'infrastructure (React, Firebase, etc.) :**  
     👉 Consultez le registre de décision : `/docs/adr/ADR_INDEX.md`
-5.  **Pour l'aide à l'utilisation courante des comptes (Acheteurs, Vendeurs, Administrateurs) :**  
+7.  **Pour l'aide à l'utilisation courante des comptes (Acheteurs, Vendeurs, Administrateurs) :**  
     👉 Utilisez le présent document comme Manuel Maître : `/GUIDE_UTILISATEUR_OLMART_FR.md`

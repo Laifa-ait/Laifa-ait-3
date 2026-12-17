@@ -8,6 +8,10 @@ import {
   firebaseAppletConfig,
   isTestEnv,
 } from "./firebaseAuth";
+import {
+  PRODUCTION_FIRESTORE_DATABASE_ID,
+  TEST_FIRESTORE_DATABASE_ID,
+} from "../config/firestoreDatabase";
 
 let storage: FirebaseStorage;
 let db: Firestore;
@@ -16,7 +20,7 @@ const resolveDatabaseId = (): string =>
   import.meta.env?.VITE_FIREBASE_DATABASE_ID ||
   firebaseAppletConfig?.firestoreDatabaseId ||
   (typeof process !== "undefined" ? process.env?.FIREBASE_DATABASE_ID : undefined) ||
-  (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
+  (isTestEnv ? TEST_FIRESTORE_DATABASE_ID : PRODUCTION_FIRESTORE_DATABASE_ID);
 
 try {
   storage = getStorage(app);

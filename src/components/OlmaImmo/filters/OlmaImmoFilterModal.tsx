@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { X, SlidersHorizontal, RotateCcw, Check, Sparkles } from 'lucide-react';
+import { X, SlidersHorizontal, RotateCcw, Check } from 'lucide-react';
 import { FilterState } from '../SearchFilters';
 import { PropertySortOption } from '../../../types/realEstate';
 import { TransactionTypeFilter } from './TransactionTypeFilter';
@@ -9,7 +9,6 @@ import { LocationFilterSelects } from './LocationFilterSelects';
 import { PriceRangeFilter } from './PriceRangeFilter';
 import { LegalPapersFilter } from './LegalPapersFilter';
 import { PropertySpecsFilter } from './PropertySpecsFilter';
-import { AlgerianTerritoryExplainerCard } from '../common/AlgerianTerritoryExplainer';
 
 interface OlmaImmoFilterModalProps {
   isOpen: boolean;
@@ -30,8 +29,7 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
   portalContainer,
   usePortal,
 }) => {
-  const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar' || i18n.language?.startsWith('ar');
+  const { t } = useTranslation();
   const [draftFilters, setDraftFilters] = useState<FilterState>(filters);
 
   useEffect(() => {
@@ -40,7 +38,6 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
     }
   }, [isOpen, filters]);
 
-  // Lock body scroll while modal is open
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
     const prevOverflow = document.body.style.overflow;
@@ -50,13 +47,10 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
     };
   }, [isOpen]);
 
-  // Handle ESC key to close
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -92,65 +86,62 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200 overscroll-contain"
+      className="olma-immo-scope fixed inset-0 z-[99999] flex items-end sm:items-center justify-center sm:p-6 bg-[#081E42]/60 backdrop-blur-xs overscroll-contain"
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[86vh] animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-2xl bg-[#F7F9FC] rounded-t-[28px] sm:rounded-[28px] shadow-[0_24px_60px_-14px_rgba(13,43,91,0.35)] border border-[#DCE5F2] overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[86vh]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="filter-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile top handle */}
-        <div className="sm:hidden pt-2 pb-0.5 flex justify-center bg-slate-50 border-b border-slate-100">
-          <div className="w-10 h-1 rounded-full bg-slate-300" />
+        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-white">
+          <div className="w-10 h-1 rounded-full bg-[#CBD5E1]" />
         </div>
 
-        {/* Header */}
-        <div className="px-5 py-3.5 sm:py-4 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/90 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-blue-900 text-white flex items-center justify-center shadow-xs">
+        <div className="px-5 py-3.5 sm:py-4 border-b border-[#E3EAF5] flex items-center justify-between bg-white shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-[#E7F0FD] text-[#1565F6] flex items-center justify-center shrink-0">
               <SlidersHorizontal className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 id="filter-modal-title" className="text-base font-bold text-[#1E3A8A]">
-                  {isAr ? 'فلاتر البحث العقاري' : t('immo_filter_modal_title', 'Filtres de recherche immobilière')}
+                <h2 id="filter-modal-title" className="text-base font-extrabold text-[#0B1A33] tracking-tight truncate">
+                  {t('immo_filter_modal_title', 'Filtres de recherche immobilière')}
                 </h2>
                 {countActiveDraft > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300/60">
-                    <Sparkles className="w-2.5 h-2.5 text-amber-600" />
-                    {countActiveDraft} actif{countActiveDraft > 1 ? 's' : ''}
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E7F0FD] text-[#1565F6] tabular-nums shrink-0">
+                    {countActiveDraft}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500">
-                Précisez vos critères pour trouver le bien idéal en Algérie
+              <p className="text-xs text-[#52637A] truncate">
+                {t('immo_filter_modal_subtitle', 'Affinez rapidement vos résultats')}
               </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-800 rounded-full hover:bg-slate-200/60 cursor-pointer transition min-w-[36px] min-h-[36px] flex items-center justify-center"
-            aria-label="Fermer la fenêtre des filtres"
+            className="w-9 h-9 rounded-full bg-[#EDF2FA] hover:bg-[#DDE6F4] text-[#475870] hover:text-[#0B1A33] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            aria-label={t('immo_filter_close_aria', 'Fermer la fenêtre des filtres')}
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Scrollable Form Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 text-slate-800 divide-y divide-slate-100">
-          {/* 1. Transaction Type */}
-          <TransactionTypeFilter
-            value={draftFilters.listingType}
-            onChange={(type) => setDraftFilters((prev) => ({ ...prev, listingType: type }))}
-          />
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+          <div className="bg-white rounded-[22px] p-4 sm:p-5 border border-[#E3EAF5] shadow-[0_6px_18px_-10px_rgba(13,43,91,0.10)]">
+            <TransactionTypeFilter
+              value={draftFilters.listingType}
+              onChange={(type) => setDraftFilters((prev) => ({ ...prev, listingType: type }))}
+            />
+          </div>
 
-          {/* 2. Localisation (Wilaya, Daïra & Baladia / Commune) */}
-          <div className="pt-5 space-y-3">
+          <div className="bg-white rounded-[22px] p-4 sm:p-5 border border-[#E3EAF5] shadow-[0_6px_18px_-10px_rgba(13,43,91,0.10)]">
             <LocationFilterSelects
               wilaya={draftFilters.wilaya}
               daira={draftFilters.daira}
@@ -163,26 +154,20 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
               }
               onCommuneChange={(c) => setDraftFilters((prev) => ({ ...prev, commune: c }))}
               idPrefix="modal-loc"
-              showHelpButton={false}
             />
-            <AlgerianTerritoryExplainerCard compact />
           </div>
 
-          {/* 3. Budget DZD */}
-          <div className="pt-5">
+          <div className="bg-white rounded-[22px] p-4 sm:p-5 border border-[#E3EAF5] shadow-[0_6px_18px_-10px_rgba(13,43,91,0.10)]">
             <PriceRangeFilter
               minPrice={draftFilters.minPrice}
               maxPrice={draftFilters.maxPrice}
               listingType={draftFilters.listingType}
-              onChange={(min, max) =>
-                setDraftFilters((prev) => ({ ...prev, minPrice: min, maxPrice: max }))
-              }
+              onChange={(min, max) => setDraftFilters((prev) => ({ ...prev, minPrice: min, maxPrice: max }))}
               idPrefix="modal-price"
             />
           </div>
 
-          {/* 4. Type de bien, Pièces & Surface */}
-          <div className="pt-5">
+          <div className="bg-white rounded-[22px] p-4 sm:p-5 border border-[#E3EAF5] shadow-[0_6px_18px_-10px_rgba(13,43,91,0.10)]">
             <PropertySpecsFilter
               propertyType={draftFilters.propertyType}
               minRooms={draftFilters.minRooms}
@@ -193,8 +178,7 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
             />
           </div>
 
-          {/* 5. Garanties Foncières & Juridiques DZ */}
-          <div className="pt-5">
+          <div className="bg-white rounded-[22px] p-4 sm:p-5 border border-[#E3EAF5] shadow-[0_6px_18px_-10px_rgba(13,43,91,0.10)]">
             <LegalPapersFilter
               hasActeNotarie={draftFilters.hasActeNotarie}
               hasLivretFoncier={draftFilters.hasLivretFoncier}
@@ -205,50 +189,48 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
               onToggleLivretFoncier={(chk) =>
                 setDraftFilters((prev) => ({ ...prev, hasLivretFoncier: chk ? true : undefined }))
               }
-              onSelectLegalPaper={(paper) =>
-                setDraftFilters((prev) => ({ ...prev, legalPaperType: paper }))
-              }
+              onSelectLegalPaper={(paper) => setDraftFilters((prev) => ({ ...prev, legalPaperType: paper }))}
             />
           </div>
 
-          {/* 6. Tri */}
-          <div className="space-y-2 pt-5">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
-              {isAr ? 'ترتيب العرض' : t('immo_filter_sort_order', "Ordre d'affichage")}
+          <div className="bg-white rounded-[22px] p-4 sm:p-5 border border-[#E3EAF5] shadow-[0_6px_18px_-10px_rgba(13,43,91,0.10)] space-y-2.5">
+            <label htmlFor="modal-sort-select" className="text-xs font-bold text-[#0B1A33] block">
+              {t('immo_filter_sort_order', 'Trier les annonces par')}
             </label>
             <select
+              id="modal-sort-select"
               value={draftFilters.sort || 'recent'}
-              onChange={(e) =>
-                setDraftFilters({ ...draftFilters, sort: e.target.value as PropertySortOption })
-              }
-              className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+              onChange={(e) => setDraftFilters({ ...draftFilters, sort: e.target.value as PropertySortOption })}
+              className="w-full bg-[#F7F9FC] border border-[#DDE6F4] text-[#0B1A33] text-xs font-semibold rounded-2xl px-3.5 py-2.5 min-h-[42px] focus:bg-white focus:outline-none focus:border-[#1565F6] cursor-pointer transition-colors"
             >
-              <option value="recent">{isAr ? 'الأحدث أولاً' : t('immo_filter_sort_recent', 'Plus récents en premier')}</option>
-              <option value="price_asc">{isAr ? 'السعر تصاعدي (دج)' : t('immo_filter_sort_price_asc', 'Prix croissant (DZD)')}</option>
-              <option value="price_desc">{isAr ? 'السعر تنازلي (دج)' : t('immo_filter_sort_price_desc', 'Prix décroissant (DZD)')}</option>
-              <option value="popularity">{isAr ? 'الأكثر مشاهدة' : t('immo_filter_sort_popularity', 'Popularité / Nombre de vues')}</option>
+              <option value="recent">{t('immo_filter_sort_recent', 'Plus récentes')}</option>
+              <option value="price_asc">{t('immo_filter_sort_price_asc', 'Prix croissant (DA)')}</option>
+              <option value="price_desc">{t('immo_filter_sort_price_desc', 'Prix décroissant (DA)')}</option>
+              <option value="popularity">{t('immo_filter_sort_popularity', 'Plus consultées')}</option>
             </select>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="px-5 py-3.5 sm:py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-3.5 sm:py-4 border-t border-[#E3EAF5] bg-white flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={handleResetDraft}
-            className="px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer rounded-xl hover:bg-slate-200/50 transition active:scale-95"
+            className="px-4 py-2.5 text-xs font-bold text-[#475870] hover:text-[#0B1A33] bg-[#EDF2FA] hover:bg-[#DDE6F4] flex items-center gap-1.5 cursor-pointer rounded-full transition-colors min-h-[42px]"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-            <span>{isAr ? 'إعادة ضبط' : t('immo_filter_reset', 'Réinitialiser')}</span>
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{t('immo_filter_reset', 'Réinitialiser')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleApply}
-            className="px-6 py-2.5 bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 rounded-full text-xs font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2 cursor-pointer border border-amber-600/20"
+            className="bg-[#0D2B5B] hover:bg-[#133875] text-white shadow-[0_10px_22px_-6px_rgba(13,43,91,0.38)] px-6 py-2.5 rounded-full text-xs font-bold active:scale-[0.97] transition-[background-color,transform] flex items-center gap-2 cursor-pointer min-h-[42px]"
           >
-            <Check className="w-4 h-4 text-slate-950 stroke-[2.5]" />
-            <span>{isAr ? `تطبيق الفلاتر ${countActiveDraft > 0 ? `(${countActiveDraft})` : ''}` : `${t('immo_filter_apply', 'Appliquer les filtres')} ${countActiveDraft > 0 ? `(${countActiveDraft})` : ''}`}</span>
+            <Check className="w-4 h-4 text-white stroke-[2.5]" />
+            <span className="tabular-nums">
+              {t('immo_filter_apply', 'Appliquer les filtres')}
+              {countActiveDraft > 0 ? ` (${countActiveDraft})` : ''}
+            </span>
           </button>
         </div>
       </div>
@@ -256,11 +238,10 @@ export const OlmaImmoFilterModal: React.FC<OlmaImmoFilterModalProps> = ({
   );
 
   const isTest = typeof process !== 'undefined' && process.env.NODE_ENV === 'test';
-  const shouldPortal = usePortal !== undefined ? usePortal : (!isTest && typeof document !== 'undefined');
+  const shouldPortal = usePortal !== undefined ? usePortal : !isTest && typeof document !== 'undefined';
 
   if (shouldPortal && typeof document !== 'undefined') {
-    const target = portalContainer ?? document.body;
-    return createPortal(modalContent, target);
+    return createPortal(modalContent, portalContainer ?? document.body);
   }
 
   return modalContent;

@@ -55,8 +55,8 @@ export const OwnerTrustCard: React.FC<OwnerTrustCardProps> = ({ owner, isLoading
             <User className="w-5 h-5 text-slate-400" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-[#1E3A8A] text-sm truncate">Annonceur</h3>
-            <p className="text-xs text-slate-500 font-medium">Informations publiques non renseignées</p>
+            <h3 className="font-bold text-[#0B1A33] text-sm truncate">Annonceur</h3>
+            <p className="text-xs text-[#52637A] font-medium">Informations publiques non renseignées</p>
           </div>
         </div>
       </OlmaSurface>
@@ -105,10 +105,10 @@ export const OwnerTrustCard: React.FC<OwnerTrustCardProps> = ({ owner, isLoading
             />
           ) : (
             <div
-              className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center border-2 border-blue-200"
+              className="w-12 h-12 bg-[#E7F0FD] rounded-full flex items-center justify-center border-2 border-[#CFE0FB]"
               aria-hidden="true"
             >
-              <User className="w-5 h-5 text-[#1E3A8A]" />
+              <User className="w-5 h-5 text-[#1565F6]" />
             </div>
           )}
 
@@ -118,7 +118,7 @@ export const OwnerTrustCard: React.FC<OwnerTrustCardProps> = ({ owner, isLoading
               title="Identité vérifiée par Olmart"
               aria-hidden="true"
             >
-              <div className="w-4 h-4 bg-blue-700 rounded-full flex items-center justify-center">
+              <div className="w-4 h-4 bg-[#1565F6] rounded-full flex items-center justify-center">
                 <ShieldCheck className="w-2.5 h-2.5 text-white" />
               </div>
             </div>
@@ -127,7 +127,7 @@ export const OwnerTrustCard: React.FC<OwnerTrustCardProps> = ({ owner, isLoading
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-[#1E3A8A] text-sm truncate">{displayName}</h3>
+            <h3 className="font-bold text-[#0B1A33] text-sm truncate">{displayName}</h3>
             {isProfessional ? (
               <OlmaPill variant="brand" size="sm">
                 Professionnel
@@ -141,13 +141,13 @@ export const OwnerTrustCard: React.FC<OwnerTrustCardProps> = ({ owner, isLoading
 
           <div className="flex items-center gap-1.5 mt-1 flex-wrap text-xs">
             {isVerified ? (
-              <span className="text-blue-900 font-semibold flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-blue-700" aria-hidden="true" />
+              <span className="text-[#0D2B5B] font-semibold flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#1565F6]" aria-hidden="true" />
                 <span>Identité vérifiée</span>
               </span>
             ) : (
-              <span className="text-slate-500 font-medium flex items-center gap-1">
-                <Shield className="w-3.5 h-3.5 shrink-0 opacity-60 text-slate-500" aria-hidden="true" />
+              <span className="text-[#52637A] font-medium flex items-center gap-1">
+                <Shield className="w-3.5 h-3.5 shrink-0 opacity-60 text-[#52637A]" aria-hidden="true" />
                 <span>Annonceur</span>
               </span>
             )}

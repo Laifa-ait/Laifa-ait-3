@@ -3,10 +3,10 @@ import { cn } from '../../../lib/utils';
 
 export type OlmaSurfaceVariant =
   | 'default'   // Blanc pur / surface standard
-  | 'subtle'    // Fond ivoire très doux (#FAF8F5)
-  | 'muted'     // Fond sable/beige feutré (#F7F4ED)
-  | 'raised'    // Surface blanche avec mise en avant
-  | 'dark';     // Bleu profond (#1E3A8A)
+  | 'subtle'    // Fond bleu-gris doux (#F7F9FC)
+  | 'muted'     // Fond ardoise léger (#EDF2FA)
+  | 'raised'    // Surface blanche mise en avant
+  | 'dark';     // Marine nuit (#0D2B5B)
 
 export type OlmaSurfaceElevation =
   | 'none'

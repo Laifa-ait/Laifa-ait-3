@@ -107,7 +107,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
   const safeHref = resolveSafeHeroCtaHref(settings);
   const safeSecondaryHref = safeNavigationHref(settings.secondaryCtaLink || "#catalog") || "#catalog";
 
-  const { titleStyle, subtitleStyle } = resolveHeroTypographyStyles(settings, profile, theme);
+  const { titleStyle, subtitleStyle } = resolveHeroTypographyStyles(settings, profile, theme, sectionStyles);
   const textShadowCss = resolveHeroTextShadowCss(settings.textShadow);
   const ctaStyle = settings.ctaStyle || "solid";
   const isOutline = ctaStyle === "outline";
@@ -133,6 +133,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
       {showBadge && (
         <span
           data-testid="hero-badge-pill" data-sub-element="badge" onClick={(e) => selectSub(e, "badge")}
+          data-puck-overlay-portal={isEditable ? "true" : undefined} data-studio-interactive-control={isEditable ? "true" : undefined}
           style={{ backgroundColor: settings.badgeBgColor || accentColor, color: settings.badgeTextColor || theme.badgeTextColor || "#FFFFFF" }}
           className={`inline-flex items-center px-2.5 py-1 rounded-sm text-[10px] font-bold uppercase tracking-[0.2em] w-fit ${getSubRing("badge")}`}
         >
@@ -140,9 +141,9 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
         </span>
       )}
 
-      <div data-sub-element="title" onClick={(e) => selectSub(e, "title")} className={getSubRing("title")}>
+      <div data-sub-element="title" onClick={(e) => selectSub(e, "title")} data-puck-overlay-portal={isEditable ? "true" : undefined} data-studio-interactive-control={isEditable ? "true" : undefined} className={getSubRing("title")}>
         <EditorialHeading
-          text={cleanTitle} as="h1" theme={theme} sectionStyles={sectionStyles} accentColorOverride={accentColor}
+          text={cleanTitle} as="h1" theme={theme} sectionStyles={sectionStyles} accentColorOverride={sectionStyles?.kickerColor || accentColor}
           style={{ ...titleStyle, color: titleColor }}
           className={`${profile.customTitleFontSizePx ? "" : profile.titleScaleClass} ${settings.titleFontWeight ? "" : "font-black"} tracking-tight leading-[1.08] break-words`}
         />
@@ -150,8 +151,8 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
 
       {showSubtitle && (
         <p
-          data-sub-element="subtitle"
-          onClick={(e) => selectSub(e, "subtitle")}
+          data-sub-element="subtitle" onClick={(e) => selectSub(e, "subtitle")}
+          data-puck-overlay-portal={isEditable ? "true" : undefined} data-studio-interactive-control={isEditable ? "true" : undefined}
           style={{ ...subtitleStyle, color: subtitleColor }}
           className={`${profile.customSubtitleFontSizePx ? "" : "text-xs sm:text-sm"} ${settings.subtitleFontWeight ? "" : "font-medium"} leading-relaxed opacity-90 break-words ${getSubRing("subtitle")}`}
         >
@@ -164,6 +165,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
           {showCta && (
             <a
               data-testid="hero-single-cta-btn" href={isEditable ? undefined : safeHref} data-sub-element="ctaPrimary"
+              data-puck-overlay-portal={isEditable ? "true" : undefined} data-studio-interactive-control={isEditable ? "true" : undefined}
               title={isEditable ? "Cliquer pour modifier ce bouton" : undefined}
               onClick={(e) => {
                 if (isEditable) { e.preventDefault(); selectSub(e, "ctaPrimary"); return; }
@@ -180,7 +182,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
                 boxShadow: ctaShadowCss,
                 ...(isMinimal ? { paddingLeft: "4px", paddingRight: "4px" } : {}),
               }}
-              className={`inline-flex items-center justify-center gap-2 font-bold tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${ctaSizeClass} ${getSubRing("ctaPrimary")}`}
+              className={`inline-flex items-center justify-center gap-2 font-bold tracking-wide transition-transform transition-colors duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${ctaSizeClass} ${getSubRing("ctaPrimary")}`}
             >
               <span>{settings.ctaText || "Découvrir"}</span>
               {settings.ctaShowArrow !== false && <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
@@ -190,6 +192,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
           {showSecondaryCta && (
             <a
               data-testid="hero-secondary-cta-btn" href={isEditable ? undefined : safeSecondaryHref} data-sub-element="ctaSecondary"
+              data-puck-overlay-portal={isEditable ? "true" : undefined} data-studio-interactive-control={isEditable ? "true" : undefined}
               title={isEditable ? "Cliquer pour modifier ce bouton" : undefined}
               onClick={(e) => {
                 if (isEditable) { e.preventDefault(); selectSub(e, "ctaSecondary"); return; }
@@ -200,7 +203,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
                 color: settings.secondaryCtaTextColor || theme.textColor || "#0F172A",
                 borderRadius: `${ctaRadiusPx}px`,
               }}
-              className={`inline-flex items-center justify-center gap-1.5 font-semibold border border-black/15 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${ctaSizeClass} ${getSubRing("ctaSecondary")}`}
+              className={`inline-flex items-center justify-center gap-1.5 font-semibold border border-black/15 backdrop-blur-xs transition-transform transition-colors duration-200 hover:-translate-y-0.5 cursor-pointer ${ctaSizeClass} ${getSubRing("ctaSecondary")}`}
             >
               <span>{settings.secondaryCtaText}</span>
             </a>
@@ -217,14 +220,15 @@ export const HeroPurePhoto: React.FC<{
   settings: HeroBannerSettings; onClick?: (e: React.MouseEvent) => void;
 }> = ({ src, alt, fit = "cover", focalX, focalY, zoom, studioBg, settings, onClick }) => {
   const [hasError, setHasError] = useState(false);
+  useEffect(() => { setHasError(false); }, [src]);
   const resolvedSrc = !src || hasError ? ELEGANT_HERO_FALLBACK_IMG : src;
   const filterCss = resolveHeroImageFilterCss(settings);
   const safeZoom = Math.min(2, Math.max(1, zoom || 1));
 
   return (
     <div
-      onClick={onClick}
-      data-sub-element="background"
+      onClick={onClick} data-sub-element="background"
+      data-puck-overlay-portal={onClick ? "true" : undefined} data-studio-interactive-control={onClick ? "true" : undefined}
       title={onClick ? "Cliquer pour changer la photo" : undefined}
       className={`w-full h-full overflow-hidden ${onClick ? "cursor-pointer" : ""}`}
       style={{ backgroundColor: studioBg || "transparent" }}

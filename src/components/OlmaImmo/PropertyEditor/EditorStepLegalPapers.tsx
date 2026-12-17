@@ -1,196 +1,262 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Check, Info, X } from 'lucide-react';
-import { LegalPaperType } from '../../../types/realEstate';
-import { LEGAL_PAPERS_CONFIG } from '../../../constants/legalPapers';
+import { useTranslation } from 'react-i18next';
+import { ShieldCheck, Check, Info, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { LegalPaperType, ListingType } from '../../../types/realEstate';
+import { LEGAL_PAPERS_CONFIG, LegalPaperInfo } from '../../../constants/legalPapers';
 import { UniversalFileUploader } from '../../Documents/UniversalFileUploader';
 
+export const PRIMARY_LEGAL_PAPERS: LegalPaperType[] = [
+  'acte_notarie_individuel',
+  'acte_dans_indivision',
+  'decision_attribution',
+  'papier_timbre',
+];
+
+export const COMPLEMENTARY_LEGAL_PAPERS: LegalPaperType[] = [
+  'livret_foncier',
+  'permis_construire',
+  'certificat_conformite',
+  'promesse_vente',
+];
+
 interface EditorStepLegalPapersProps {
+  listingType: ListingType;
   activePapers: LegalPaperType[];
-  onTogglePaper: (paperType: LegalPaperType) => void;
+  onSelectPrimaryPaper: (paperType: LegalPaperType) => void;
+  onToggleComplementaryPaper: (paperType: LegalPaperType) => void;
 }
 
 export const EditorStepLegalPapers: React.FC<EditorStepLegalPapersProps> = ({
+  listingType,
   activePapers,
-  onTogglePaper,
+  onSelectPrimaryPaper,
+  onToggleComplementaryPaper,
 }) => {
+  const { t } = useTranslation();
   const [activeTooltipPaper, setActiveTooltipPaper] = useState<LegalPaperType | null>(null);
+  const [isExpandedForRental, setIsExpandedForRental] = useState(false);
 
-  return (
-    <div className="space-y-5 pt-6 border-t border-slate-100">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold text-[#1E3A8A] font-['Playfair_Display',serif]">
-              Situation Juridique & Documents du Bien
-            </h3>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-              <ShieldCheck className="w-3 h-3 text-emerald-700" />
-              Standard DZ
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Sélectionnez tous les titres applicables à votre bien (ex: Acte individuel + Livret foncier).
-          </p>
-        </div>
-        <span className="text-xs font-bold text-[#1E3A8A] bg-blue-50 px-3 py-1 rounded-xl self-start sm:self-auto border border-blue-200">
-          {activePapers.length} document{activePapers.length > 1 ? 's' : ''} sélectionné{activePapers.length > 1 ? 's' : ''}
-        </span>
-      </div>
+  const isSale = listingType === 'sale';
+  const showContent = isSale || isExpandedForRental;
 
-      {/* Sélecteur à puces interactif (Puces rapides) */}
-      <div className="flex flex-wrap items-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 me-1">
-          Sélection rapide à puces :
-        </span>
-        {Object.values(LEGAL_PAPERS_CONFIG).map((paper) => {
-          const isSelected = activePapers.includes(paper.type);
-          return (
-            <button
-              key={`chip-${paper.type}`}
-              type="button"
-              onClick={() => onTogglePaper(paper.type)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                isSelected
-                  ? 'bg-[#1E3A8A] text-white shadow-2xs font-bold'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-[#F59E0B]' : 'bg-slate-300'}`} />
-              <span>{paper.shortLabel}</span>
-              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-            </button>
-          );
-        })}
-      </div>
+  // Preserve legacy acte_notarie only if already present on an edited listing
+  const primaryTypes: LegalPaperType[] =
+    activePapers.includes('acte_notarie') && !PRIMARY_LEGAL_PAPERS.some((p) => activePapers.includes(p))
+      ? ['acte_notarie', ...PRIMARY_LEGAL_PAPERS]
+      : PRIMARY_LEGAL_PAPERS;
 
-      {/* Grille détaillée des documents officiels avec infobulles explicatives */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-        {Object.values(LEGAL_PAPERS_CONFIG).map((paper) => {
-          const isSelected = activePapers.includes(paper.type);
-          const isTooltipOpen = activeTooltipPaper === paper.type;
-          const PaperIcon = paper.icon;
+  const complementaryTypes: LegalPaperType[] = isSale
+    ? COMPLEMENTARY_LEGAL_PAPERS
+    : COMPLEMENTARY_LEGAL_PAPERS.filter((p) => p !== 'promesse_vente');
 
-          return (
+  const renderPaperCard = (
+    paper: LegalPaperInfo,
+    mode: 'single' | 'multi',
+    onSelect: () => void
+  ) => {
+    const isSelected = activePapers.includes(paper.type);
+    const isTooltipOpen = activeTooltipPaper === paper.type;
+    const PaperIcon = paper.icon;
+    const localizedLabel = t(`immo_paper_${paper.type}`, paper.shortLabel);
+
+    return (
+      <div
+        key={paper.type}
+        className={`rounded-[18px] border transition-colors flex flex-col justify-between ${
+          isSelected
+            ? 'olma-soft-active-pill border-[#1565F6]'
+            : 'border-[#DDE6F4] hover:border-[#B8CBE6] bg-[#F7F9FC] hover:bg-white'
+        }`}
+      >
+        <div className="p-3.5 flex items-start gap-3">
+          <button
+            type="button"
+            role={mode === 'single' ? 'radio' : 'checkbox'}
+            aria-checked={isSelected}
+            onClick={onSelect}
+            className="flex items-start gap-3 flex-1 min-w-0 text-start cursor-pointer focus:outline-none"
+          >
             <div
-              key={paper.type}
-              className={`p-4 rounded-2xl border-2 text-left transition relative flex flex-col justify-between space-y-2.5 ${
-                isSelected
-                  ? 'border-[#1E3A8A] bg-blue-50/60 shadow-xs ring-1 ring-[#1E3A8A]'
-                  : 'border-slate-200 hover:border-slate-300 bg-slate-50'
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                isSelected ? 'bg-[#1565F6] text-white' : 'bg-white text-[#52637A] border border-[#DDE6F4]'
               }`}
             >
-              {/* Header card: Icon, Badge & Info tooltip trigger */}
-              <div className="flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => onTogglePaper(paper.type)}
-                  className="flex items-center gap-2 cursor-pointer text-left focus:outline-none"
-                >
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                    isSelected ? 'bg-[#1E3A8A] text-white' : 'bg-white text-slate-700 border border-slate-200'
-                  }`}>
-                    <PaperIcon className="w-4 h-4" />
-                  </div>
-                  {paper.isVerifiedLegal && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
-                      Titre Vérifiable
-                    </span>
-                  )}
-                </button>
+              <PaperIcon className="w-4 h-4" />
+            </div>
 
-                <div className="flex items-center gap-1.5">
-                  {/* Bouton infobulle explicative */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveTooltipPaper(isTooltipOpen ? null : paper.type);
-                    }}
-                    title="Afficher l'infobulle explicative sur ce document"
-                    className={`p-1 rounded-lg transition cursor-pointer ${
-                      isTooltipOpen
-                        ? 'bg-[#1E3A8A] text-white'
-                        : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
-                    }`}
-                  >
-                    <Info className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Checkbox state */}
-                  <button
-                    type="button"
-                    onClick={() => onTogglePaper(paper.type)}
-                    className="cursor-pointer focus:outline-none"
-                  >
-                    {isSelected ? (
-                      <div className="w-5 h-5 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                    ) : (
-                      <div className="w-5 h-5 rounded-full border border-slate-300 bg-white" />
-                    )}
-                  </button>
-                </div>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={`text-xs font-bold leading-snug ${isSelected ? 'text-[#1565F6]' : 'text-[#0B1A33]'}`}>
+                  {localizedLabel}
+                </span>
+                {paper.isVerifiedLegal && (
+                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-full">
+                    {t('immo_ed_legal_verifiable', 'Vérifiable')}
+                  </span>
+                )}
               </div>
+              <p className="text-[11px] text-[#52637A] line-clamp-2 leading-snug">{paper.description}</p>
+            </div>
+          </button>
 
-              {/* Main clickable area */}
+          <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveTooltipPaper(isTooltipOpen ? null : paper.type);
+              }}
+              aria-label={`Détails sur ${localizedLabel}`}
+              title="Voir la portée légale"
+              className={`p-1 rounded-lg transition-colors cursor-pointer ${
+                isTooltipOpen ? 'bg-[#1565F6] text-white' : 'text-[#7889A0] hover:text-[#0B1A33] hover:bg-[#EDF2FA]'
+              }`}
+            >
+              <Info className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onSelect}
+              aria-label={`Sélectionner ${localizedLabel}`}
+              className="cursor-pointer focus:outline-none"
+            >
+              {mode === 'single' ? (
+                <span
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                    isSelected ? 'border-[#1565F6] bg-[#1565F6]' : 'border-[#C5D3E8] bg-white'
+                  }`}
+                >
+                  {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
+                </span>
+              ) : (
+                <span
+                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${
+                    isSelected ? 'border-[#1565F6] bg-[#1565F6] text-white' : 'border-[#C5D3E8] bg-white'
+                  }`}
+                >
+                  {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {isTooltipOpen && (
+          <div className="mx-3.5 mb-3.5 p-3 bg-white rounded-2xl border border-[#DDE6F4] text-[#0B1A33] text-[11px] space-y-1.5">
+            <div className="flex items-center justify-between pb-1 border-b border-[#E3EAF5]">
+              <span className="font-bold flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-[#1565F6]" />
+                Portée Juridique DZ
+              </span>
               <button
                 type="button"
-                onClick={() => onTogglePaper(paper.type)}
-                className="cursor-pointer text-left focus:outline-none flex-1"
+                onClick={() => setActiveTooltipPaper(null)}
+                aria-label="Fermer les détails"
+                className="text-[#7889A0] hover:text-[#0B1A33] p-0.5 rounded cursor-pointer"
               >
-                <h4 className={`text-xs font-bold leading-snug ${isSelected ? 'text-[#1E3A8A]' : 'text-slate-800'}`}>
-                  {paper.shortLabel}
-                </h4>
-                <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-tight">
-                  {paper.description}
-                </p>
+                <X className="w-3 h-3" />
               </button>
+            </div>
+            <p className="text-[#52637A] leading-snug">{paper.legalScope}</p>
+            <p className="text-emerald-800 leading-snug font-medium">Conseil : {paper.buyerAdvice}</p>
+          </div>
+        )}
+      </div>
+    );
+  };
 
-              {/* Infobulle explicative contextuelle */}
-              {isTooltipOpen && (
-                <div className="mt-2 p-3 bg-white rounded-xl border border-slate-300 shadow-md text-slate-800 text-[11px] space-y-2 z-10 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                    <span className="font-bold text-[#1E3A8A] flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                      Infobulle Juridique DZ
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveTooltipPaper(null);
-                      }}
-                      className="text-slate-400 hover:text-slate-600 p-0.5 rounded cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
+  return (
+    <div className="space-y-5 pt-6 border-t border-[#E3EAF5]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-lg sm:text-xl font-bold text-[#0B1A33] tracking-tight">
+              {t('immo_ed_legal_title', 'Situation Juridique & Documents')}
+            </h3>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <ShieldCheck className="w-3 h-3 text-emerald-600" />
+              {isSale
+                ? t('immo_ed_legal_sale_badge', 'Standard DZ')
+                : t('immo_ed_legal_opt_badge', 'Optionnel')}
+            </span>
+          </div>
+          <p className="text-xs text-[#52637A] mt-0.5">
+            {isSale
+              ? t('immo_ed_legal_sale_desc', 'Choisissez votre titre de propriété principal, puis ajoutez vos documents complémentaires.')
+              : t('immo_ed_legal_rent_desc', 'Facultatif en location : ajoutez vos justificatifs si vous souhaitez obtenir le badge Dossier Vérifié.')}
+          </p>
+        </div>
 
-                  <div>
-                    <span className="font-semibold text-slate-900 block">Portée Légale :</span>
-                    <span className="text-slate-600 leading-tight block">{paper.legalScope}</span>
-                  </div>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {activePapers.length > 0 && (
+            <span className="text-xs font-bold text-[#1565F6] bg-[#E7F0FD] px-3 py-1 rounded-full border border-[#C7DCF9] tabular-nums">
+              {activePapers.length} sélectionné{activePapers.length > 1 ? 's' : ''}
+            </span>
+          )}
+          {!isSale && (
+            <button
+              type="button"
+              onClick={() => setIsExpandedForRental((prev) => !prev)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#EDF2FA] hover:bg-[#DDE6F4] text-xs font-bold text-[#0D2B5B] transition-colors cursor-pointer"
+            >
+              <span>
+                {isExpandedForRental
+                  ? t('immo_ed_legal_hide', 'Masquer')
+                  : t('immo_ed_legal_specify', 'Préciser')}
+              </span>
+              {isExpandedForRental ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          )}
+        </div>
+      </div>
 
-                  <div>
-                    <span className="font-semibold text-emerald-800 block">Conseil Olmart :</span>
-                    <span className="text-slate-600 leading-tight block">{paper.buyerAdvice}</span>
-                  </div>
-                </div>
+      {showContent && (
+        <div className="space-y-5">
+          {/* Group 1: Single Primary Ownership Title */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0B1A33]">
+                {t('immo_ed_legal_primary', '1. Titre principal')}
+              </span>
+              <span className="text-[11px] font-medium text-[#52637A]">
+                {t('immo_ed_legal_single', '1 seul choix')}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label={t('immo_ed_legal_primary', '1. Titre principal')}>
+              {primaryTypes.map((type) =>
+                renderPaperCard(LEGAL_PAPERS_CONFIG[type], 'single', () => onSelectPrimaryPaper(type))
               )}
             </div>
-          );
-        })}
-      </div>
+          </div>
 
-      {/* Justificatifs Numérisés & Actes Légaux */}
-      <div className="pt-4 border-t border-slate-100">
-        <UniversalFileUploader
-          category="real_estate_legal"
-          title="Numérisation des actes & livrets fonciers"
-          description="Téléversez vos copies PDF ou photos de l'acte notarié, livret foncier ou certificat d'urbanisme"
-        />
-      </div>
+          {/* Group 2: Optional Complementary Documents */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0B1A33]">
+                {t('immo_ed_legal_comp', '2. Documents complémentaires')}
+              </span>
+              <span className="text-[11px] font-medium text-[#52637A]">
+                {t('immo_ed_legal_multi', 'Choix multiple (optionnel)')}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {complementaryTypes.map((type) =>
+                renderPaperCard(LEGAL_PAPERS_CONFIG[type], 'multi', () => onToggleComplementaryPaper(type))
+              )}
+            </div>
+          </div>
+
+          {/* Digital Scans Upload */}
+          <div className="pt-4 border-t border-[#E3EAF5]">
+            <UniversalFileUploader
+              category="real_estate_legal"
+              title="Numérisation des actes & livrets fonciers (optionnel)"
+              description="Téléversez vos copies PDF ou photos pour obtenir le badge Dossier Vérifié"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -39,15 +39,58 @@ export interface LazyWithRetryOptions {
   fallbackToNull?: boolean;
 }
 
+function isValidReactComponent(value: unknown): boolean {
+  if (typeof value === "function") return true;
+  if (typeof value === "object" && value !== null && "$$typeof" in value) {
+    return true;
+  }
+  return false;
+}
+
+function resolveLoadedComponent<T>(loaded: unknown, exportName?: string): T | null {
+  if (loaded && typeof loaded === "object") {
+    const record = loaded as Record<string, unknown>;
+    if (exportName && exportName in record && isValidReactComponent(record[exportName])) {
+      return record[exportName] as T;
+    }
+    if ("default" in record && isValidReactComponent(record.default)) {
+      return record.default as T;
+    }
+  }
+  if (isValidReactComponent(loaded)) {
+    return loaded as T;
+  }
+  return null;
+}
+
 /**
  * Wraps React.lazy to automatically handle chunk loading errors
- * caused by server redeployments or stale asset hashes.
+ * caused by server redeployments or stale asset hashes, while
+ * guaranteeing React.lazy never receives `{ default: undefined }`.
  */
+export function lazyWithRetry<
+  M extends object,
+  K extends keyof M & string
+>(
+  componentImport: () => Promise<M>,
+  exportName: K,
+  options?: LazyWithRetryOptions
+): M[K] extends React.ComponentType<infer P>
+  ? React.LazyExoticComponent<React.ComponentType<P>>
+  : React.LazyExoticComponent<React.ComponentType<Record<string, unknown>>>;
 export function lazyWithRetry<
   P = Record<string, unknown>,
   T extends React.ComponentType<P> = React.ComponentType<P>
 >(
   componentImport: () => Promise<Record<string, unknown> | { default: T } | T>,
+  exportName?: string,
+  options?: LazyWithRetryOptions
+): React.LazyExoticComponent<T>;
+export function lazyWithRetry<
+  P = Record<string, unknown>,
+  T extends React.ComponentType<P> = React.ComponentType<P>
+>(
+  componentImport: () => Promise<unknown>,
   exportName?: string,
   options?: LazyWithRetryOptions
 ): React.LazyExoticComponent<T> {
@@ -61,20 +104,27 @@ export function lazyWithRetry<
       try {
         attempts++;
         const loaded = await componentImport();
+
+        // Browser location.reload() is async: if vite:preloadError triggered a reload
+        // while this import was in flight, keep Suspense pending instead of mounting.
+        if (isReloadingInCurrentWindow) {
+          return new Promise<never>(() => {});
+        }
+
+        const resolvedComponent = resolveLoadedComponent<T>(loaded, exportName);
+        if (!resolvedComponent) {
+          throw new Error(
+            `Failed to fetch dynamically imported module: invalid or missing export "${exportName || "default"}"`
+          );
+        }
+
         try {
           window.sessionStorage.removeItem("page_reloaded_timestamp");
         } catch {
           // ignore storage restriction
         }
 
-        if (exportName && loaded && typeof loaded === "object" && exportName in loaded) {
-          const namedExport = (loaded as Record<string, unknown>)[exportName] as T;
-          return { default: namedExport };
-        }
-        if (loaded && typeof loaded === "object" && "default" in loaded) {
-          return loaded as { default: T };
-        }
-        return { default: loaded as T };
+        return { default: resolvedComponent };
       } catch (error: unknown) {
         if (isReloadingInCurrentWindow) {
           return new Promise<never>(() => {});

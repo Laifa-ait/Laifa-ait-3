@@ -36,7 +36,6 @@ export const OlmaImmoFilterStep: React.FC<OlmaImmoFilterStepProps> = ({ step, fi
         onDairaChange={(daira) => updateFilters((current) => ({ ...current, daira, commune: undefined }))}
         onCommuneChange={(commune) => updateFilters((current) => ({ ...current, commune }))}
         idPrefix="modal-loc"
-        showHelpButton={false}
       />
     );
   }

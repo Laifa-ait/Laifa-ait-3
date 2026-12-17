@@ -1,5 +1,10 @@
 import { admin, db } from "../config/firebase-admin";
 import { safeLogger } from "../utils/logger";
+import {
+  isFirestoreAdminCircuitOpen,
+  isFirestoreQuotaError,
+  tripFirestoreQuotaCircuit,
+} from "../utils/firestoreTimeout";
 
 const CHECK_INTERVAL = 5 * 60 * 1000; // 5 minutes (5x fewer idle Firestore lock transactions)
 const LOCK_LEASE_MS = 270 * 1000; // 4.5 minutes lease
@@ -8,6 +13,9 @@ let isJobRunning = false;
 
 export const executeProductPublisherJob = async (): Promise<number> => {
   if (!db || !admin || !admin.apps || admin.apps.length === 0) {
+    return 0;
+  }
+  if (isFirestoreAdminCircuitOpen()) {
     return 0;
   }
   if (isJobRunning) {
@@ -89,6 +97,10 @@ export const executeProductPublisherJob = async (): Promise<number> => {
     }
     return updatedCount;
   } catch (err) {
+    if (isFirestoreQuotaError(err)) {
+      tripFirestoreQuotaCircuit("product_publisher");
+      return 0;
+    }
     safeLogger.error("[Olmart Workers] Product publisher worker error", { err: err instanceof Error ? err.message : String(err) });
     return 0;
   } finally {

@@ -1,11 +1,16 @@
-import { Router } from "express";
+import { Router, Response } from "express";
 import { admin, db } from "../../../config/firebase-admin";
 import { Product } from "../product.types";
 import { PRODUCT_STATUSES, isPubliclyVisible } from "../product.status";
 import NodeCache from "node-cache";
 import { safeLogger } from "../../../utils/logger";
 import { getCategoryQueryAliases } from "../../../utils/categoryCanonical";
-import { withFirestoreDeadline, isFirestoreQuotaError, isFirestoreAdminCircuitOpen } from "../../../utils/firestoreTimeout";
+import {
+  withFirestoreDeadline,
+  isFirestoreQuotaError,
+  isFirestoreAdminCircuitOpen,
+  tripFirestoreQuotaCircuit,
+} from "../../../utils/firestoreTimeout";
 import { projectPublicStoreProfile } from "./publicStoreProjection";
 import { projectProductForCard } from "../productCardProjection";
 
@@ -13,6 +18,26 @@ const cache = new NodeCache({ stdTTL: 300, maxKeys: 1000, useClones: true });
 
 export function clearProductCatalogCache(): void {
   cache.flushAll();
+}
+
+function handleCatalogQuotaOrError(
+  res: Response,
+  label: string,
+  error: unknown,
+  degradedPayload?: Record<string, unknown>
+) {
+  if (isFirestoreQuotaError(error)) {
+    tripFirestoreQuotaCircuit(label);
+    if (degradedPayload) {
+      return res.json(degradedPayload);
+    }
+    return res.status(503).json({
+      error: "Quota Firestore temporairement atteint. Veuillez réessayer plus tard.",
+      code: "FIRESTORE_QUOTA_EXCEEDED",
+    });
+  }
+  safeLogger.error(`Error in ${label}`, { err: error instanceof Error ? error.message : String(error) });
+  return res.status(500).json({ error: "Une erreur interne est survenue." });
 }
 
 export const productCatalogRouter = Router();
@@ -125,37 +150,76 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
   const parsedOffset = queryOffset ? parseInt(String(queryOffset), 10) : 0;
   
   if (ids) {
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    const idList = String(ids).split(",").map((i) => i.trim()).filter(Boolean);
+    if (idList.length === 0) {
+      return res.json({ products: [] });
+    }
+    if (idList.length > 50) {
+      return res.status(400).json({ error: "Maximum 50 identifiants autorisés par requête." });
+    }
+
+    const uniqueIds = Array.from(new Set(idList));
+    const prodMap = new Map<string, Product>();
+    const idsToFetch: string[] = [];
+
+    for (const id of uniqueIds) {
+      const cachedProduct = process.env.NODE_ENV !== "test" ? cache.get<Product>(`product_raw_${id}`) : undefined;
+      if (cachedProduct && isPubliclyVisible(cachedProduct)) {
+        prodMap.set(id, cachedProduct);
+      } else {
+        idsToFetch.push(id);
+      }
+    }
+
+    if (idsToFetch.length === 0) {
+      const products = idList
+        .map((id) => prodMap.get(id))
+        .filter((p): p is Product => Boolean(p))
+        .map(projectProductForCard);
+      return res.json({ products });
+    }
+
+    if (isFirestoreAdminCircuitOpen()) {
+      const cachedProducts = idList
+        .map((id) => prodMap.get(id))
+        .filter((p): p is Product => Boolean(p))
+        .map(projectProductForCard);
+      return res.json({ products: cachedProducts, degraded: true });
+    }
+
     try {
-      const idList = String(ids).split(",").map(i => i.trim()).filter(Boolean);
-      if (idList.length === 0) {
-        return res.json({ products: [] });
-      }
-      if (idList.length > 50) {
-        return res.status(400).json({ error: "Maximum 50 identifiants autorisés par requête." });
-      }
-      
       const chunks: string[][] = [];
-      for (let i = 0; i < idList.length; i += 10) {
-        chunks.push(idList.slice(i, i + 10));
+      for (let i = 0; i < idsToFetch.length; i += 30) {
+        chunks.push(idsToFetch.slice(i, i + 30));
       }
-      
+
       const fetchedPromises = chunks.map(async (chunk) => {
         const snap = await db.collection("products").where(admin.firestore.FieldPath.documentId(), "in", chunk).get();
         return snap.docs
-          .map(doc => ({ id: doc.id, ...doc.data() } as Product))
-          .filter(p => isPubliclyVisible(p));
+          .map((doc) => ({ id: doc.id, ...doc.data() } as Product))
+          .filter((p) => isPubliclyVisible(p));
       });
-      
+
       const results = await Promise.all(fetchedPromises);
-      const unsortedProducts = results.flat();
-      
-      const prodMap = new Map(unsortedProducts.map(p => [p.id, p]));
-      const products = idList.map(id => prodMap.get(id)).filter(Boolean);
-      
+      for (const prod of results.flat()) {
+        prodMap.set(prod.id, prod);
+        if (process.env.NODE_ENV !== "test") {
+          cache.set(`product_raw_${prod.id}`, prod, 300);
+        }
+      }
+
+      const products = idList
+        .map((id) => prodMap.get(id))
+        .filter((p): p is Product => Boolean(p))
+        .map(projectProductForCard);
       return res.json({ products });
     } catch (error: unknown) {
-      safeLogger.error("Error fetching products by ids", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      const cachedProducts = idList
+        .map((id) => prodMap.get(id))
+        .filter((p): p is Product => Boolean(p))
+        .map(projectProductForCard);
+      return handleCatalogQuotaOrError(res, "products_by_ids", error, { products: cachedProducts, degraded: true });
     }
   }
 
@@ -179,6 +243,9 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
   if (cachedData) {
     return res.json(cachedData);
   }
+  if (isFirestoreAdminCircuitOpen()) {
+    return res.json({ products: [], degraded: true });
+  }
 
   const applyLimitOffset = (queryRef: admin.firestore.Query<admin.firestore.DocumentData>) => {
     let q = queryRef;
@@ -198,7 +265,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         const prodSnap = await applyLimitOffset(db.collection("products").where("tags", "array-contains", tag)).get();
         const products = prodSnap.docs
           .map((doc) => ({ id: doc.id, ...doc.data() } as Product))
-          .filter((p) => isPubliclyVisible(p));
+          .filter((p) => isPubliclyVisible(p))
+          .map(projectProductForCard);
         const responseData = { products };
         cache.set(cacheKey, responseData, 300);
         return res.json(responseData);
@@ -214,7 +282,7 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
       [...prodSnap1.docs, ...prodSnap2.docs, ...prodSnap3.docs].forEach((doc) => {
         const prod = { id: doc.id, ...doc.data() } as Product;
         if (isPubliclyVisible(prod)) {
-          productsMap.set(doc.id, prod);
+          productsMap.set(doc.id, projectProductForCard(prod));
         }
       });
 
@@ -222,8 +290,7 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
       cache.set(cacheKey, responseData, 900);
       return res.json(responseData);
     } catch (error: unknown) {
-      safeLogger.error("Error fetching products by tag", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      return handleCatalogQuotaOrError(res, "products_by_tag", error, { products: [], degraded: true });
     }
   } else if (category) {
     try {
@@ -234,13 +301,13 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
           id: doc.id,
           ...doc.data(),
         } as Product))
-        .filter((p) => isPubliclyVisible(p));
+        .filter((p) => isPubliclyVisible(p))
+        .map(projectProductForCard);
       const responseData = { products };
       cache.set(cacheKey, responseData, 600);
       return res.json(responseData);
     } catch (error: unknown) {
-      safeLogger.error("Error fetching products by category", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      return handleCatalogQuotaOrError(res, "products_by_category", error, { products: [], degraded: true });
     }
   } else if (isFeatured) {
     try {
@@ -251,7 +318,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
           .orderBy("salesCount", "desc");
         const snap = await applyLimitOffset(q).get();
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
-      } catch {
+      } catch (innerErr: unknown) {
+        if (isFirestoreQuotaError(innerErr)) throw innerErr;
         safeLogger.warn("Index not found or failed for featured query. Falling back to in-memory sorting.");
         const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
@@ -262,12 +330,11 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
         products = products.slice(parsedOffset, parsedOffset + parsedLimit);
       }
-      const responseData = { products };
+      const responseData = { products: products.map(projectProductForCard) };
       cache.set(cacheKey, responseData, 300);
       return res.json(responseData);
     } catch (error: unknown) {
-      safeLogger.error("Error fetching featured products", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      return handleCatalogQuotaOrError(res, "products_featured", error, { products: [], degraded: true });
     }
   } else if (isPremium) {
     try {
@@ -278,7 +345,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
           .where("isPremium", "==", true);
         const snap = await applyLimitOffset(q).get();
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
-      } catch {
+      } catch (innerErr: unknown) {
+        if (isFirestoreQuotaError(innerErr)) throw innerErr;
         safeLogger.warn("Index not found or failed for premium query. Falling back to in-memory filtering.");
         const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
@@ -288,12 +356,11 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
         products = products.filter(p => (p as Product & { isPremium?: boolean }).isPremium === true).slice(parsedOffset, parsedOffset + parsedLimit);
       }
-      const responseData = { products };
+      const responseData = { products: products.map(projectProductForCard) };
       cache.set(cacheKey, responseData, 300);
       return res.json(responseData);
     } catch (error: unknown) {
-      safeLogger.error("Error fetching premium products", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      return handleCatalogQuotaOrError(res, "products_premium", error, { products: [], degraded: true });
     }
   } else if (isFlash) {
     try {
@@ -304,7 +371,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
           .where("flashSaleActive", "==", true);
         const snap = await applyLimitOffset(q).get();
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
-      } catch {
+      } catch (innerErr: unknown) {
+        if (isFirestoreQuotaError(innerErr)) throw innerErr;
         safeLogger.warn("Index not found or failed for flash query. Falling back to in-memory filtering.");
         const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
@@ -314,12 +382,11 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
         products = products.filter(p => p.flashSaleActive === true).slice(parsedOffset, parsedOffset + parsedLimit);
       }
-      const responseData = { products };
+      const responseData = { products: products.map(projectProductForCard) };
       cache.set(cacheKey, responseData, 120);
       return res.json(responseData);
     } catch (error: unknown) {
-      safeLogger.error("Error fetching flash products", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      return handleCatalogQuotaOrError(res, "products_flash", error, { products: [], degraded: true });
     }
   } else {
     try {
@@ -332,7 +399,8 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         products = snap.docs
           .map((doc) => ({ id: doc.id, ...doc.data() } as Product))
           .filter((p) => isPubliclyVisible(p));
-      } catch {
+      } catch (innerErr: unknown) {
+        if (isFirestoreQuotaError(innerErr)) throw innerErr;
         const fallbackLimit = Math.min(Math.max(parsedOffset + parsedLimit, 24), 100);
         const snap = await db.collection("products")
           .where("status", "==", PRODUCT_STATUSES.ACTIVE)
@@ -352,12 +420,11 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
         });
         products = products.slice(parsedOffset, parsedOffset + parsedLimit);
       }
-      const responseData = { products };
+      const responseData = { products: products.map(projectProductForCard) };
       cache.set(cacheKey, responseData, 600);
       return res.json(responseData);
     } catch (error: unknown) {
-      safeLogger.error("Error fetching default products catalog", { err: error instanceof Error ? error.message : String(error) });
-      return res.status(500).json({ error: "Une erreur interne est survenue." });
+      return handleCatalogQuotaOrError(res, "products_default", error, { products: [], degraded: true });
     }
   }
 });
@@ -372,6 +439,9 @@ productCatalogRouter.get("/api/v1/products/shop", async (req, res) => {
     if (process.env.NODE_ENV !== "test") {
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
+    }
+    if (isFirestoreAdminCircuitOpen()) {
+      return res.json({ products: [], hasMore: false, totalCount: 0, degraded: true });
     }
 
     let queryRef: admin.firestore.Query<admin.firestore.DocumentData> = db.collection("products");
@@ -427,7 +497,9 @@ productCatalogRouter.get("/api/v1/products/shop", async (req, res) => {
       return dateB - dateA;
     });
 
-    const paginatedProducts = products.slice(parsedOffset, parsedOffset + parsedLimit);
+    const paginatedProducts = products
+      .slice(parsedOffset, parsedOffset + parsedLimit)
+      .map(projectProductForCard);
     const payload = {
       products: paginatedProducts,
       hasMore: products.length > parsedOffset + parsedLimit,
@@ -438,8 +510,7 @@ productCatalogRouter.get("/api/v1/products/shop", async (req, res) => {
     }
     return res.json(payload);
   } catch (error: unknown) {
-    safeLogger.error("Shop endpoint error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "products_shop", error, { products: [], hasMore: false, totalCount: 0, degraded: true });
   }
 });
 
@@ -463,10 +534,14 @@ productCatalogRouter.post("/api/v1/products/batch", async (req, res) => {
     for (const id of uniqueIds) {
       const cachedProduct = process.env.NODE_ENV !== "test" ? cache.get<Product>(`product_raw_${id}`) : undefined;
       if (cachedProduct && isPubliclyVisible(cachedProduct)) {
-        products.push(cachedProduct);
+        products.push(projectProductForCard(cachedProduct));
       } else {
         idsToFetch.push(id);
       }
+    }
+
+    if (idsToFetch.length > 0 && isFirestoreAdminCircuitOpen()) {
+      return res.json({ products, degraded: true });
     }
 
     const chunks: string[][] = [];
@@ -482,9 +557,9 @@ productCatalogRouter.post("/api/v1/products/batch", async (req, res) => {
       snap.docs.forEach((doc) => {
         const prod = { id: doc.id, ...doc.data() } as Product;
         if (isPubliclyVisible(prod)) {
-          products.push(prod);
+          products.push(projectProductForCard(prod));
           if (process.env.NODE_ENV !== "test") {
-            cache.set(`product_raw_${doc.id}`, prod, 120);
+            cache.set(`product_raw_${doc.id}`, prod, 300);
           }
         }
       });
@@ -492,8 +567,7 @@ productCatalogRouter.post("/api/v1/products/batch", async (req, res) => {
 
     return res.json({ products });
   } catch (error: unknown) {
-    safeLogger.error("Batch products fetch error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "products_batch", error, { products: [], degraded: true });
   }
 });
 
@@ -509,6 +583,9 @@ productCatalogRouter.get("/api/v1/products/cross-sell", async (req, res) => {
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
     }
+    if (isFirestoreAdminCircuitOpen()) {
+      return res.json({ products: [], degraded: true });
+    }
 
     if (category) {
       const snap1 = await db.collection("products")
@@ -518,7 +595,7 @@ productCatalogRouter.get("/api/v1/products/cross-sell", async (req, res) => {
         .limit(parsedLimit)
         .get();
       if (!snap1.empty) {
-        const products = snap1.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+        const products = snap1.docs.map(doc => projectProductForCard({ id: doc.id, ...doc.data() } as Product));
         const payload = { products };
         if (process.env.NODE_ENV !== "test") cache.set(cacheKey, payload, 300);
         return res.json(payload);
@@ -535,14 +612,13 @@ productCatalogRouter.get("/api/v1/products/cross-sell", async (req, res) => {
     if (currentProductId) {
       products = products.filter(p => p.id !== String(currentProductId));
     }
-    products = products.slice(0, parsedLimit);
+    products = products.slice(0, parsedLimit).map(projectProductForCard);
 
     const payload = { products };
     if (process.env.NODE_ENV !== "test") cache.set(cacheKey, payload, 300);
     return res.json(payload);
   } catch (error: unknown) {
-    safeLogger.error("Cross-sell error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "products_cross_sell", error, { products: [], degraded: true });
   }
 });
 
@@ -553,6 +629,12 @@ productCatalogRouter.get("/api/v1/products/:id", async (req, res) => {
     if (process.env.NODE_ENV !== "test") {
       const cached = cache.get<Record<string, unknown>>(cacheKey);
       if (cached && isPubliclyVisible(cached as { status?: string })) return res.json(cached);
+    }
+    if (isFirestoreAdminCircuitOpen()) {
+      return res.status(503).json({
+        error: "Quota Firestore temporairement atteint. Veuillez réessayer plus tard.",
+        code: "FIRESTORE_QUOTA_EXCEEDED",
+      });
     }
 
     const docRef = db.collection("products").doc(id);
@@ -595,8 +677,7 @@ productCatalogRouter.get("/api/v1/products/:id", async (req, res) => {
     if (process.env.NODE_ENV !== "test") cache.set(cacheKey, data, 120);
     return res.json(data);
   } catch (error: unknown) {
-    safeLogger.error("Product detail fetch error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "product_detail", error);
   }
 });
 
@@ -612,6 +693,9 @@ productCatalogRouter.get("/api/v1/products-by-tag", async (req, res) => {
     if (cachedData) {
       safeLogger.debug("[Cache Hit] Serving from memory", { cacheKey });
       return res.json(cachedData);
+    }
+    if (isFirestoreAdminCircuitOpen()) {
+      return res.json({ products: [], tag: { name: tag, slug: tag }, degraded: true });
     }
 
     const tagSnap = await db
@@ -645,7 +729,7 @@ productCatalogRouter.get("/api/v1/products-by-tag", async (req, res) => {
       (doc) => {
         const prod = { id: doc.id, ...doc.data() } as Product;
         if (isPubliclyVisible(prod)) {
-          productsMap.set(doc.id, prod);
+          productsMap.set(doc.id, projectProductForCard(prod));
         }
       },
     );
@@ -657,8 +741,7 @@ productCatalogRouter.get("/api/v1/products-by-tag", async (req, res) => {
     cache.set(cacheKey, responseData, 900);
     res.json(responseData);
   } catch (error: unknown) {
-    safeLogger.error("Products by tag fetch error", { err: error instanceof Error ? error.message : String(error) });
-    res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "products_by_tag_obj", error, { products: [], tag: { name: req.query.tag, slug: req.query.tag }, degraded: true });
   }
 });
 
@@ -670,6 +753,12 @@ productCatalogRouter.get("/api/v1/products-by-id/:id", async (req, res) => {
     if (process.env.NODE_ENV !== "test") {
       const cachedDetail = cache.get(productCacheKey);
       if (cachedDetail) return res.json(cachedDetail);
+    }
+    if (isFirestoreAdminCircuitOpen()) {
+      return res.status(503).json({
+        error: "Quota Firestore temporairement atteint. Veuillez réessayer plus tard.",
+        code: "FIRESTORE_QUOTA_EXCEEDED",
+      });
     }
 
     const docSnap = await db.collection("products").doc(id).get();
@@ -815,8 +904,7 @@ productCatalogRouter.get("/api/v1/products-by-id/:id", async (req, res) => {
     if (process.env.NODE_ENV !== "test") cache.set(productCacheKey, payload, 120);
     return res.json(payload);
   } catch (error: unknown) {
-    safeLogger.error("Product by id fetch error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "product_by_id_detail", error);
   }
 });
 
@@ -827,6 +915,9 @@ productCatalogRouter.get("/api/v1/products-by-id/:id/reviews", async (req, res) 
     if (process.env.NODE_ENV !== "test") {
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
+    }
+    if (isFirestoreAdminCircuitOpen()) {
+      return res.json({ reviews: [], degraded: true });
     }
     
     interface FirestoreReview {
@@ -869,7 +960,6 @@ productCatalogRouter.get("/api/v1/products-by-id/:id/reviews", async (req, res) 
     if (process.env.NODE_ENV !== "test") cache.set(cacheKey, payload, 180);
     return res.json(payload);
   } catch (error: unknown) {
-    safeLogger.error("Product reviews fetch error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
+    return handleCatalogQuotaOrError(res, "product_reviews", error, { reviews: [], degraded: true });
   }
 });

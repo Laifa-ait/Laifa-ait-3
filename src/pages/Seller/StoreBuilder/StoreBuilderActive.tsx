@@ -37,6 +37,8 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = () => {
     isPublishing,
     storeConfig,
     sections,
+    puckData,
+    handlePuckDataChange,
     products,
     catalogStatus,
     catalogError,
@@ -101,6 +103,8 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = () => {
         draftLayout={draftLayout}
         publishedLayout={publishedLayout}
         sections={sections}
+        puckData={puckData}
+        onPuckDataChange={handlePuckDataChange}
         products={products}
         catalogStatus={catalogStatus}
         catalogError={catalogError}

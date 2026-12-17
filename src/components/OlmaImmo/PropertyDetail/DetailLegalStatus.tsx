@@ -43,18 +43,18 @@ export const DetailLegalStatus: React.FC<DetailLegalStatusProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+    <div className="olma-soft-card rounded-[22px] p-5 sm:p-6 space-y-4">
       {/* Header compact & rangé */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E3EAF5]">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 bg-blue-50 text-[#1E3A8A] rounded-2xl shrink-0">
-            <FileText className="w-5 h-5 text-[#1E3A8A]" />
+          <div className="p-2 bg-[#E7F0FD] text-[#1565F6] rounded-2xl shrink-0">
+            <FileText className="w-5 h-5 text-[#1565F6]" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#1E3A8A] font-['Playfair_Display',serif]">
+            <h2 className="text-base font-extrabold text-[#0B1A33] tracking-tight">
               {t('immo_legal_title', 'Documents & Statut Foncier')}
             </h2>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#52637A]">
               {t('immo_legal_declared_count', '{{count}} document(s) déclaré(s) au dossier', { count: paperKeys.length })}
             </p>
           </div>
@@ -142,7 +142,7 @@ export const DetailLegalStatus: React.FC<DetailLegalStatusProps> = ({
                   <button
                     type="button"
                     onClick={() => togglePaper(paperKey)}
-                    className="mt-2 text-[11px] font-bold text-[#1E3A8A] hover:text-[#F59E0B] flex items-center gap-1 cursor-pointer"
+                    className="mt-2 text-[11px] font-bold text-[#1565F6] hover:text-[#0D2B5B] flex items-center gap-1 cursor-pointer"
                   >
                     <span>{isItemExpanded ? t('immo_legal_hide_details', 'Masquer détails') : t('immo_legal_details', 'Détails juridiques')}</span>
                     {isItemExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -157,7 +157,7 @@ export const DetailLegalStatus: React.FC<DetailLegalStatusProps> = ({
             <button
               type="button"
               onClick={() => setShowAllPapers(!showAllPapers)}
-              className="text-xs font-bold text-[#1E3A8A] hover:text-[#F59E0B] hover:underline flex items-center gap-1 cursor-pointer pt-1"
+              className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline flex items-center gap-1 cursor-pointer pt-1"
             >
               <span>{showAllPapers ? t('immo_legal_show_less', 'Afficher moins de documents') : t('immo_legal_see_all_docs', 'Voir les {{count}} documents déclarés', { count: paperKeys.length })}</span>
               {showAllPapers ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -165,27 +165,27 @@ export const DetailLegalStatus: React.FC<DetailLegalStatusProps> = ({
           )}
 
           {/* Cadre Légal Notarié & Information Juridique */}
-          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-xs text-slate-600">
+          <div className="p-3 rounded-2xl bg-[#F7F9FC] border border-[#E3EAF5] flex items-start gap-2.5 text-xs text-[#475870]">
             <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <span className="font-bold text-slate-800 block text-[11px]">
+              <span className="font-bold text-[#0B1A33] block text-[11px]">
                 {t('immo_legal_framework_title', 'Cadre Légal Notarié & Code civil algérien')}
               </span>
-              <p className="text-[11px] text-slate-500 leading-snug">
+              <p className="text-[11px] text-[#52637A] leading-snug">
                 {t('immo_legal_framework_desc', 'En Algérie, tout transfert de propriété immobilière doit obligatoirement être instrumenté par acte notarié et publié à la conservation foncière (Loi 75-74).')}
               </p>
             </div>
           </div>
         </>
       ) : (
-        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-600">
-          <span className="font-semibold text-slate-700 truncate max-w-[80%]">
+        <div className="p-3.5 rounded-2xl bg-[#F7F9FC] border border-[#E3EAF5] flex items-center justify-between text-xs text-[#475870]">
+          <span className="font-semibold text-[#0B1A33] truncate max-w-[80%]">
             {paperKeys.map((k) => LEGAL_PAPER_CONFIGS[k] ? t(`immo_doc_${k}_short`, LEGAL_PAPER_CONFIGS[k].short) : null).filter(Boolean).join(', ')} • {isVerified ? t('immo_legal_verified_by_team', 'Vérifié par l’équipe') : t('immo_legal_owner_declarative', 'Déclaratif propriétaire')}
           </span>
           <button
             type="button"
             onClick={handleToggle}
-            className="text-xs font-bold text-[#1E3A8A] hover:text-[#F59E0B] hover:underline cursor-pointer shrink-0 ml-2"
+            className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ml-2"
           >
             {t('immo_finance_unfold', 'Déplier')}
           </button>

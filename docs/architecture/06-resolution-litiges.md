@@ -29,7 +29,7 @@ sequenceDiagram
 
     %% Évaluation asynchrone invisible de l'IA
     API->>API: Déclenche l'évaluation confidentielle
-    API->>API: Analyse des pièces & photos de preuve par Gemini-3.5-flash (SDK @google/genai)
+    API->>API: Analyse des pièces & photos de preuve par gemini-2.5-flash (SDK @google/genai)
     API->>DB: Sauvegarde discrète de l'évaluation dans 'disputes/{id}' (champ: aiSummary)
     
     note over Buyer,API: L'évaluation IA (aiSummary) est invisible pour le vendeur et l'acheteur

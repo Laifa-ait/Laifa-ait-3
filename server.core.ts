@@ -96,11 +96,7 @@ export function startServer(portOverride?: number): Promise<http.Server> {
   const bindPort = typeof portOverride === "number" ? portOverride : PORT;
   const parsedEnvPort = process.env.PORT ? parseInt(process.env.PORT, 10) : undefined;
   const nginxOwnedPort = process.env.NGINX_PORT ? parseInt(process.env.NGINX_PORT, 10) : undefined;
-  const isAiStudioProxyContainer = Boolean(
-    nginxOwnedPort ||
-    process.env.CONTROL_PLANE_PORT ||
-    String(process.env.K_SERVICE || "").startsWith("ais-")
-  );
+  const isAiStudioProxyContainer = Boolean(nginxOwnedPort || process.env.CONTROL_PLANE_PORT);
   const hasValidEnvPort =
     typeof parsedEnvPort === "number" &&
     Number.isInteger(parsedEnvPort) &&

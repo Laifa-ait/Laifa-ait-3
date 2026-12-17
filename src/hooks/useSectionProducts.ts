@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { HomepageSection } from "../domains/home/homepage.types";
 import { Product } from "../domains/product/product.types";
 
@@ -9,11 +10,19 @@ export interface UseSectionProductsResult {
   loadMore: () => Promise<void>;
 }
 
+function getResponsiveSectionLimit(): number {
+  if (typeof window === "undefined") return 8;
+  if (window.innerWidth >= 1024) return 8;
+  if (window.innerWidth >= 768) return 6;
+  return 4;
+}
+
 export function useSectionProducts(section: HomepageSection): UseSectionProductsResult {
+  const queryClient = useQueryClient();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
-  const [limitState, setLimitState] = useState(8);
+  const [limitState, setLimitState] = useState<number>(getResponsiveSectionLimit);
 
   const sectionId = section.id;
   const sectionCategory = section.category;
@@ -25,11 +34,9 @@ export function useSectionProducts(section: HomepageSection): UseSectionProducts
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) setLimitState(8);
-      else if (window.innerWidth >= 768) setLimitState(6);
-      else setLimitState(4);
+      const next = getResponsiveSectionLimit();
+      setLimitState((prev) => (prev === next ? prev : next));
     };
-    handleResize();
     window.addEventListener("resize", handleResize, { passive: true });
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -68,10 +75,16 @@ export function useSectionProducts(section: HomepageSection): UseSectionProducts
       }
 
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP products query failed");
-        const data = await res.json();
-        const docs: Product[] = data.products || [];
+        const docs = await queryClient.fetchQuery<Product[]>({
+          queryKey: ["home-section-products", url],
+          queryFn: async () => {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("HTTP products query failed");
+            const data = (await res.json()) as { products?: Product[] };
+            return data.products || [];
+          },
+          staleTime: 5 * 60 * 1000,
+        });
         const inStockDocs = docs.filter((d) => d && (d.stock === undefined || d.stock > 0));
 
         if (!isCancelled) {
@@ -89,11 +102,12 @@ export function useSectionProducts(section: HomepageSection): UseSectionProducts
       }
     };
 
-    fetchInitial();
+    void fetchInitial();
     return () => {
       isCancelled = true;
     };
   }, [
+    queryClient,
     sectionId,
     sectionCategory,
     sectionTag,

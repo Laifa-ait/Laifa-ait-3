@@ -1,6 +1,6 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
-import { findDairaForCommune } from '../../../data/algerianCommunesDatabase';
+import { findDairaForCommuneIfLoaded } from '../../../data/algerianCommunesLazy';
 
 export type PropertyLocationSize = 'xs' | 'sm' | 'md' | 'lg';
 export type PropertyLocationVariant = 'default' | 'muted' | 'light' | 'pill';
@@ -41,7 +41,7 @@ export const PropertyLocation: React.FC<PropertyLocationProps> = ({
 
   const resolvedDaira = React.useMemo(() => {
     if (daira) return daira;
-    if (wilaya && commune) return findDairaForCommune(wilaya, commune);
+    if (wilaya && commune) return findDairaForCommuneIfLoaded(wilaya, commune) || undefined;
     return undefined;
   }, [daira, wilaya, commune]);
 
@@ -62,21 +62,21 @@ export const PropertyLocation: React.FC<PropertyLocationProps> = ({
 
   switch (variant) {
     case 'muted':
-      containerStyles += ' text-stone-500';
-      iconStyles += ' text-stone-400';
+      containerStyles += ' text-[#52637A]';
+      iconStyles += ' text-[#64748B]';
       break;
     case 'light':
       containerStyles += ' text-slate-200';
-      iconStyles += ' text-[#F59E0B]';
+      iconStyles += ' text-[#93C5FD]';
       break;
     case 'pill':
-      containerStyles += ' px-2.5 py-1 rounded-full bg-slate-50 text-[#1E3A8A] border border-slate-200';
-      iconStyles += ' text-[#F59E0B]';
+      containerStyles += ' px-2.5 py-1 rounded-full bg-[#EDF2FA] text-[#0B1A33] border border-[#DDE6F4]';
+      iconStyles += ' text-[#1565F6]';
       break;
     case 'default':
     default:
-      containerStyles += ' text-slate-600';
-      iconStyles += ' text-[#F59E0B]';
+      containerStyles += ' text-[#475870]';
+      iconStyles += ' text-[#1565F6]';
       break;
   }
 

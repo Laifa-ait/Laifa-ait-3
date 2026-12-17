@@ -14,7 +14,7 @@ import { useStudioStore } from "../pages/Seller/StoreBuilder/store/useStudioStor
 import { StudioNavMode } from "../pages/Seller/StoreBuilder/components/studio/studio.types";
 import type { CustomPageSection } from "../domains/seller/customPage.types";
 
-describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après Enregistrement", () => {
+describe("Studio Vendeur Fluide : Accès Libre par Défaut, Arbre Toujours Visible & Onglets Non-Bloquants", () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -41,9 +41,9 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
   const isDisabled = (testId: string) =>
     (container.querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement).disabled;
 
-  it("1. Parcours Gauche Guidé : masque la liste de sections hors étape 3 et débloque 1->2->3->4 uniquement après enregistrement", async () => {
-    const saveDraftMock = vi.fn();
-    let currentNav: StudioNavMode = "identity";
+  it("1. Accès Libre par défaut avec arbre toujours visible, et Check-list Guidée sans aucun verrouillage d'étape", async () => {
+    const saveDraftMock = vi.fn().mockResolvedValue(true);
+    let currentNav: StudioNavMode = "sections";
     const sampleSections: CustomPageSection[] = [
       {
         id: "sec_hero_1", type: "hero_banner", title: "Bannière Principale", isVisible: true, order: 0,
@@ -75,42 +75,34 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
     };
 
     await renderTree();
-    expect(container.querySelector('[data-testid="studio-guided-sidebar"]')).not.toBeNull();
-    expect(isDisabled("studio-journey-step-2")).toBe(true);
-    expect(isDisabled("studio-journey-step-3")).toBe(true);
-    expect(isDisabled("studio-journey-step-4")).toBe(true);
-    expect(container.textContent).not.toContain("Vitrine (2)");
-
-    await clickByTestId("studio-save-and-advance-btn");
-    expect(saveDraftMock).toHaveBeenCalledTimes(1);
-    expect(currentNav).toBe("theme");
-    await renderTree();
-    expect(isDisabled("studio-journey-step-2")).toBe(false);
-    expect(isDisabled("studio-journey-step-3")).toBe(true);
-    expect(container.textContent).not.toContain("Vitrine (2)");
-
-    await clickByTestId("studio-save-and-advance-btn");
-    expect(saveDraftMock).toHaveBeenCalledTimes(2);
-    expect(currentNav).toBe("sections");
-    await renderTree();
-    expect(container.textContent).toContain("Vitrine (2)");
-    expect(isDisabled("studio-journey-step-4")).toBe(true);
-
-    await clickByTestId("studio-save-and-advance-btn");
-    expect(currentNav).toBe("settings");
-    await renderTree();
-    expect(isDisabled("studio-journey-step-4")).toBe(false);
-
-    await clickByTestId("studio-experience-mode-toggle");
+    // Par défaut : Accès Libre + liste des sections immédiatement visible
     expect(container.textContent).toContain("Accès Libre");
     expect(container.textContent).toContain("Vitrine (2)");
 
+    // Bascule vers la Check-list guidée : aucune étape verrouillée et l'arbre reste visible
     await clickByTestId("studio-experience-mode-toggle");
+    await renderTree();
     expect(container.querySelector('[data-testid="studio-guided-sidebar"]')).not.toBeNull();
+    expect(isDisabled("studio-journey-step-2")).toBe(false);
+    expect(isDisabled("studio-journey-step-3")).toBe(false);
+    expect(isDisabled("studio-journey-step-4")).toBe(false);
+    expect(container.textContent).toContain("Vitrine (2)");
+
+    // Saut direct possible vers l'étape 4 sans passer par 1->2->3
+    await clickByTestId("studio-journey-step-4");
+    expect(currentNav).toBe("settings");
+    expect(useStudioStore.getState().activeStudioStep).toBe(4);
+
+    // Retour à l'étape 1 puis Enregistrer & Étape 2 fonctionne toujours
+    await clickByTestId("studio-journey-step-1");
+    await renderTree();
+    await clickByTestId("studio-save-and-advance-btn");
+    expect(saveDraftMock).toHaveBeenCalledTimes(1);
+    expect(currentNav).toBe("theme");
   });
 
-  it("2. Inspecteur Bannière (Hero) & Rayons (Catégories) : n'affichent qu'1 étape active et débloquent la suivante au clic Enregistrer", async () => {
-    const saveStepMock = vi.fn();
+  it("2. Inspecteur Bannière (Hero) & Rayons (Catégories) : tous les onglets sont accessibles directement et Enregistrer avance", async () => {
+    const saveStepMock = vi.fn().mockResolvedValue(true);
 
     await act(async () => {
       root.render(
@@ -124,19 +116,19 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
     });
 
     expect(container.querySelector('[data-testid="hero-step-panel-1"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="hero-step-panel-2"]')).toBeNull();
-    expect(isDisabled("hero-step-tab-2")).toBe(true);
+    expect(isDisabled("hero-step-tab-2")).toBe(false);
+    expect(isDisabled("hero-step-tab-3")).toBe(false);
 
+    // Navigation directe possible sans verrouillage
+    await clickByTestId("hero-step-tab-3");
+    expect(container.querySelector('[data-testid="hero-step-panel-3"]')).not.toBeNull();
+
+    await clickByTestId("hero-step-tab-1");
     await clickByTestId("hero-save-step-btn");
     expect(saveStepMock).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('[data-testid="hero-step-panel-1"]')).toBeNull();
     expect(container.querySelector('[data-testid="hero-step-panel-2"]')).not.toBeNull();
-    expect(isDisabled("hero-step-tab-3")).toBe(true);
 
-    await clickByTestId("step-prev-btn");
-    expect(container.querySelector('[data-testid="hero-step-panel-1"]')).not.toBeNull();
-
-    const catSaveMock = vi.fn();
+    const catSaveMock = vi.fn().mockResolvedValue(true);
     await act(async () => {
       root.render(
         <CategoryContentEditor
@@ -148,24 +140,15 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
       );
     });
 
-    expect(container.querySelector('[data-testid="category-step-panel-1"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="category-step-panel-2"]')).toBeNull();
-    expect(isDisabled("category-step-tab-2")).toBe(true);
-
+    expect(isDisabled("category-step-tab-2")).toBe(false);
+    expect(isDisabled("category-step-tab-4")).toBe(false);
     await clickByTestId("category-save-step-btn");
     expect(catSaveMock).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[data-testid="category-step-panel-2"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="category-step-panel-3"]')).toBeNull();
-
-    await clickByTestId("category-save-step-btn");
-    expect(container.querySelector('[data-testid="category-step-panel-3"]')).not.toBeNull();
-
-    await clickByTestId("category-save-step-btn");
-    expect(container.querySelector('[data-testid="category-step-panel-4"]')).not.toBeNull();
   });
 
-  it("3. Produits, Style, Listes (FAQ/Collections) & Infos : aucune étape future accessible sans enregistrer", async () => {
-    const prodSave = vi.fn();
+  it("3. Produits, Style Direct (sans stepper imbriqué), Listes & Infos : accès immédiat sans cadenas", async () => {
+    const prodSave = vi.fn().mockResolvedValue(true);
     await act(async () => {
       root.render(
         <ProductSelectionEditor
@@ -176,32 +159,29 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
         />
       );
     });
-    expect(container.querySelector('[data-testid="product-step-panel-1"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="product-step-panel-2"]')).toBeNull();
-    expect(isDisabled("product-step-tab-2")).toBe(true);
+    expect(isDisabled("product-step-tab-2")).toBe(false);
     await clickByTestId("product-save-step-btn");
     expect(prodSave).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[data-testid="product-step-panel-2"]')).not.toBeNull();
 
-    const styleSave = vi.fn();
+    // SectionStyleTab : direct, sans stepper imbriqué, avec presets + couleurs + coins/ombres visibles immédiatement
     await act(async () => {
       root.render(
         <SectionStyleTab
           sectionId="style_s1" sectionType="featured_products"
           styles={{}} theme={DEFAULT_STUDIO_THEME}
-          onStylesChange={() => undefined} onSaveStep={styleSave}
+          onStylesChange={() => undefined}
         />
       );
     });
+    expect(container.querySelector('[data-testid="section-style-presets"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="section-element-color-matrix"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="section-corners-shadows-box"]')).toBeNull();
-    expect(isDisabled("style-step-tab-2")).toBe(true);
-    await clickByTestId("style-save-step-btn");
-    expect(styleSave).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[data-testid="section-corners-shadows-box"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="section-element-color-matrix"]')).toBeNull();
+    expect(container.querySelector('[data-testid="section-style-advanced-details"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="section-toggle-corner-colors"]')).toBeNull();
+    expect(container.querySelector('[data-testid="section-toggle-per-corner-radius"]')).toBeNull();
 
-    const listSave = vi.fn();
+    const listSave = vi.fn().mockResolvedValue(true);
     await act(async () => {
       root.render(
         <ListContentEditor
@@ -212,12 +192,11 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
         />
       );
     });
-    expect(isDisabled("list-step-tab-2")).toBe(true);
+    expect(isDisabled("list-step-tab-2")).toBe(false);
     await clickByTestId("list-save-step-btn");
     expect(listSave).toHaveBeenCalledTimes(1);
-    expect(isDisabled("list-step-tab-2")).toBe(false);
 
-    const infoSave = vi.fn();
+    const infoSave = vi.fn().mockResolvedValue(true);
     await act(async () => {
       root.render(
         <InfoContentEditor
@@ -228,9 +207,8 @@ describe("Studio Vendeur Progressif : 1 Étape à la Fois & Déblocage après En
         />
       );
     });
-    expect(isDisabled("info-step-tab-2")).toBe(true);
+    expect(isDisabled("info-step-tab-2")).toBe(false);
     await clickByTestId("info-save-step-btn");
     expect(infoSave).toHaveBeenCalledTimes(1);
-    expect(isDisabled("info-step-tab-2")).toBe(false);
   });
 });

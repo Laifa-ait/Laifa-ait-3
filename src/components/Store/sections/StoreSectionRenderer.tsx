@@ -53,11 +53,12 @@ interface StoreSectionRendererProps {
   totalSections?: number;
   onSelectSection?: (sectionId: string) => void;
   previewViewport?: "mobile" | "tablet" | "desktop";
+  suppressFloatingDock?: boolean;
 }
 
 export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.memo(({
   section, theme, products = [], isEditable, isSelected: propIsSelected,
-  sectionIndex = 0, totalSections = 1, onSelectSection, previewViewport,
+  sectionIndex = 0, totalSections = 1, onSelectSection, previewViewport, suppressFloatingDock = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const activeViewport = useStorefrontViewport(previewViewport);
@@ -154,7 +155,7 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
         <ArtisticAtmosphereLayer theme={effectiveTheme} sectionStyles={effectiveSection.styles} className="z-10" />
       )}
 
-      {isEditable && (isHovered || isSelected) && (
+      {isEditable && !suppressFloatingDock && (isHovered || isSelected) && (
         <CanvasSectionFloatingDock
           sectionId={section.id}
           sectionLabel={sectionBadgeLabel}
@@ -193,7 +194,7 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
       ) : section.type === "hero_banner" ? (
         <SectionHeroBanner section={effectiveSection as CustomPageSection<"hero_banner">} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} previewViewport={activeViewport} />
       ) : section.type === "promo_carousel" ? (
-        <SectionPromoCarousel section={effectiveSection as CustomPageSection<"promo_carousel">} theme={effectiveTheme} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} />
+        <SectionPromoCarousel section={effectiveSection as CustomPageSection<"promo_carousel">} theme={effectiveTheme} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} previewViewport={activeViewport} />
       ) : section.type === "kinetic_marquee" ? (
         <KineticMarqueeSection section={effectiveSection as CustomPageSection<"kinetic_marquee">} theme={effectiveTheme} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} />
       ) : section.type === "featured_categories" ? (

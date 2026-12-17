@@ -1,6 +1,6 @@
 # 📙 DOCUMENTATION DES OPÉRATIONS, DU MONITORING ET DE LA GOUVERNANCE RGPD - OLMART
 
-**Version de référence :** 4.1.0  
+**Version de référence :** 4.2.0  
 **Classification :** Manuel d'Exploitation et de Conformité Juridique  
 **Territoire d'application :** Algérie (69 Wilayas)
 
@@ -18,9 +18,9 @@ Pour parer à toute défaillance matérielle, sinistre d'infrastructure ou erreu
 *   **Perte de Données Maximale Tolérée (RPO) :** En cas de sinistre physique, la perte de données est strictement bornée à un maximum de **24 heures** d'activité.
 
 ### 1.2 Protocole de Restauration d'Urgence
-En cas d'incident critique, l'ingénieur d'exploitation exécute la commande de restauration de l'instantané $T_{-1}$ via la console d'administration ou l'outil gcloud CLI :
+En cas d'incident critique, l'ingénieur d'exploitation suit la procédure vérifiée dans [`docs/FIRESTORE_RESTORE_PROCEDURE.md`](../FIRESTORE_RESTORE_PROCEDURE.md) en ciblant la base Firestore définie dans `config/firestore-databases.json` :
 ```bash
-gcloud firestore import gs://olmart-backups-prod/2026-07-17T02:00:00/
+gcloud firestore import gs://olmart-backups-prod/<TIMESTAMP>/ --database="<FIREBASE_DATABASE_ID>"
 ```
 
 ---
@@ -31,9 +31,10 @@ Le tableau d'intervention ci-dessous prescrit de manière stricte les mesures co
 
 | Type d'Incident | Niveau | Cause Racinaire Probable | Action Immédiate de l'Ingénieur / Système |
 | :--- | :---: | :--- | :--- |
-| **Panne Connexion Firestore** | 🔴 Critique | Incident d'authentification ou quota dépassé | Déclenchement automatique du **Circuit Breaker** applicatif, redirection des requêtes vers le cache local et affichage d'une page de maintenance gracieuse. |
+| **Panne Connexion / Quota Firestore (`8 RESOURCE_EXHAUSTED`)** | 🔴 Critique | Incident d'authentification, timeout gRPC ou épuisement du quota journalier Firestore | Activation automatique du **Circuit Breaker** (`src/utils/firestoreTimeout.ts`), service en mode dégradé *stale-if-error* via le cache produit LRU (`productCatalog.controller.ts`), retour `HTTP 503` + `Retry-After` (jamais de `500` brut), mise en pause automatique de `productPublisher.ts` et vérification du plan de facturation GCP/Firebase (Blaze). |
+| **Blocage / Conflit Sauvegarde Studio Vendeur** | 🟡 Majeur | Timeout réseau/Firestore ou édition simultanée multi-onglets (`CONFLICT_NEWER_VERSION`) | Enforcement des délais clients/serveurs (`apiTimeout.ts`, `firestoreDeadline.ts`), protection anti-deadlock sur `useStudioSaveManager` / `useStudioPublishActions` et barre de récupération locale (`StudioRecoveryAndConflictBar`). |
 | **Rupture Envoi E-mail 2FA (SMTP)** | 🟡 Majeur | Indisponibilité du service SMTP ou dépassement de quota | Utilisation immédiate des codes de secours serveur (`backupCodes`), journalisation d'alerte et vérification des identifiants SMTP. |
-| **Panne Arbitrage IA (Gemini API)** | 🟡 Majeur | Quota d'appels ou timeout sur le modèle | Basculement automatique sur les modèles de secours ou renvoi d'une indisponibilité temporaire (503), aucun retour de fausses données. |
+| **Panne Arbitrage IA (Gemini API)** | 🟡 Majeur | Quota d'appels ou timeout sur le modèle | Basculement automatique sur la chaîne de secours (`src/config/gemini.ts`) ou renvoi d'une indisponibilité temporaire (503), aucun retour de fausses données. |
 | **Tentative d'Attaque IDOR** | 🔴 Critique | Altération d'UID dans les paramètres d'URL client | Interception immédiate par le middleware de sécurité, génération d'un log d'infraction de classe `SECURITY_BREACH`, et blocage du compte. |
 | **Blocage Serveur SMTP (Newsletter)** | 🟡 Majeur | Envoi de courriels en masse sans découpage (Spam limit) | Suspension immédiate de la file, activation du régulateur par lots (Batching de 50 mails/min), et notification de réconciliation. |
 
@@ -91,3 +92,14 @@ Pour faciliter la centralisation, le filtrage et le traitement automatique des m
 *   ❌ **Erreur d'Exécution :** `[Nom du Module] ❌ Error description`
 
 *Les scripts d'exploitation s'appuient sur ces préfixes constants pour remonter des indicateurs d'anomalies de manière asynchrone.*
+
+---
+
+## 📌 5. RUNBOOKS & DOCUMENTS D'EXPLOITATION ASSOCIÉS
+
+* **Premier déploiement & garde de trafic production Cloud Run :** [`docs/PROD_FIRST_DEPLOY_RUNBOOK.md`](../PROD_FIRST_DEPLOY_RUNBOOK.md)
+* **Configuration Workload Identity Federation (WIF) GCP / GitHub Actions :** [`docs/GCP_WIF_DEPLOY_SETUP.md`](../GCP_WIF_DEPLOY_SETUP.md)
+* **Procédure de sauvegarde & restauration Firestore :** [`docs/FIRESTORE_RESTORE_PROCEDURE.md`](../FIRESTORE_RESTORE_PROCEDURE.md)
+* **Politique d'exceptions Trivy & contrôle d'expiration `.trivyignore.yaml` :** [`docs/TRIVY_EXCEPTIONS_POLICY.md`](../TRIVY_EXCEPTIONS_POLICY.md)
+* **Audit des `overrides` npm :** [`docs/PACKAGE_OVERRIDES_AUDIT.md`](../PACKAGE_OVERRIDES_AUDIT.md)
+* **Post-mortem Analytics Track HTTP 400 :** [`docs/INCIDENT_ANALYTICS_TRACK_HTTP_400.md`](../INCIDENT_ANALYTICS_TRACK_HTTP_400.md)

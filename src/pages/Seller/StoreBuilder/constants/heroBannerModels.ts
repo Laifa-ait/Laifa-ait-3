@@ -219,20 +219,22 @@ export function buildSmartHeroFromCatalog(
   const activeProducts = products.filter(isCatalogProductPubliclyActive);
   const p1 = activeProducts[0];
   const p2 = activeProducts[1] || p1;
+  const p3 = activeProducts[2];
   const img1 = p1?.images?.[0] || p1?.image || "";
   const img2 = p2?.images?.[0] || p2?.image || img1;
+  const img3 = p3?.images?.[0] || p3?.image || "";
 
   return {
     ...(targetModel ? { heroLayout: normalizeHeroLayoutModelId(targetModel) || targetModel } : {}),
     overlayOpacity: targetModel === "cinema-full" ? 35 : 0,
+    ...(targetModel === "cinema-full" ? { overlayEnabled: true } : {}),
     enableImageSwap: Boolean(img1 && img2 && img1 !== img2),
-    heroSwapImages: Array.from(new Set([img1, img2].filter(Boolean))),
+    heroSwapImages: Array.from(new Set([img1, img2, img3].filter(Boolean))),
     imageUrl: img1,
     secondaryImageUrl: img2,
+    ...(img3 ? { tertiaryImageUrl: img3 } : {}),
     title: p1?.name || "Nouvelle collection",
-    subtitle: p1?.description
-      ? p1.description.slice(0, 110)
-      : "Découvrez nos nouveautés et pièces essentielles disponibles dès maintenant.",
+    subtitle: p1?.description ? p1.description.slice(0, 110) : "Découvrez nos nouveautés et pièces essentielles disponibles dès maintenant.",
     ctaText: "Découvrir",
     ctaTargetType: p1 ? "product" : "catalog",
     ctaTargetProductId: p1?.id,

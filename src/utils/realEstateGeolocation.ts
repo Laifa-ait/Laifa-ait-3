@@ -1,6 +1,9 @@
 import { ALGERIA_WILAYAS, WilayaOption } from '../constants/wilayas';
 import { calculateHaversineDistanceKm } from '../services/realEstateGeo';
-import { findClosestLocation } from '../data/algerianCommunesDatabase';
+import {
+  findClosestLocationIfLoaded,
+  loadAlgerianCommunesModule,
+} from '../data/algerianCommunesLazy';
 
 export interface GeolocationResult {
   wilaya: WilayaOption;
@@ -47,19 +50,23 @@ export function findNearestAlgerianWilaya(lat: number, lng: number): Geolocation
 }
 
 /**
- * Trouve la wilaya et la commune algérienne la plus précise pour un point donné.
+ * Trouve la wilaya et (si la base complète est chargée) la commune algérienne la plus précise.
  */
-export function findNearestAlgerianDetailedLocation(lat: number, lng: number, accuracy?: number): DetailedGeolocationResult | null {
+export function findNearestAlgerianDetailedLocation(
+  lat: number,
+  lng: number,
+  accuracy?: number
+): DetailedGeolocationResult | null {
   const wilayaResult = findNearestAlgerianWilaya(lat, lng);
   if (!wilayaResult) return null;
 
-  const closest = findClosestLocation(lat, lng);
+  const closest = findClosestLocationIfLoaded(lat, lng);
 
   return {
     ...wilayaResult,
-    commune: closest.commune,
-    daira: closest.daira,
-    wilayaCode: closest.wilayaCode,
+    commune: closest?.commune || '',
+    daira: closest?.daira || '',
+    wilayaCode: closest?.wilayaCode || wilayaResult.wilaya.code,
     accuracy,
   };
 }
@@ -77,6 +84,9 @@ export function requestUserAlgerianWilaya(
     if (onFinally) onFinally();
     return;
   }
+
+  // Warm the full communes database in background while browser resolves GPS
+  void loadAlgerianCommunesModule();
 
   const handlePosition = (pos: GeolocationPosition) => {
     const { latitude, longitude, accuracy } = pos.coords;

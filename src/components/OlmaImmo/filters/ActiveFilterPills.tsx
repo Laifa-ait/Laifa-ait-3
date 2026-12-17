@@ -125,7 +125,7 @@ export const ActiveFilterPills: React.FC<ActiveFilterPillsProps> = ({
     const config = LEGAL_PAPERS_CONFIG[filters.legalPaperType];
     activeItems.push({
       key: 'legalPaperType',
-      label: config ? config.shortLabel : filters.legalPaperType,
+      label: t(`immo_paper_${filters.legalPaperType}`, config ? config.shortLabel : filters.legalPaperType),
       variant: 'neutral',
     });
   }
@@ -133,24 +133,24 @@ export const ActiveFilterPills: React.FC<ActiveFilterPillsProps> = ({
   if (activeItems.length === 0) return null;
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 py-2 ${className}`}>
-      <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+    <div className={`flex flex-wrap items-center gap-2 py-1.5 ${className}`}>
+      <span className="text-[12.5px] font-semibold text-[#52637A]">
         {isAr ? 'الفلاتر النشطة :' : t('active_filters_colon', 'Filtres actifs :')}
       </span>
 
       {activeItems.map((item) => (
         <span
           key={item.key}
-          className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full text-xs font-bold bg-slate-50 text-[#1E3A8A] border border-slate-200 shadow-2xs transition-all hover:border-slate-400"
+          className="olma-soft-raised inline-flex items-center gap-1.5 ps-3 pe-1.5 py-1 rounded-full text-[12.5px] font-semibold text-[#0D2B5B] transition-colors duration-150 hover:bg-[#F4F8FE]"
         >
           <span>{item.label}</span>
           <button
             type="button"
             onClick={() => onRemoveFilter(item.key)}
-            className="p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 cursor-pointer transition"
-            aria-label={`Supprimer le filtre ${item.label}`}
+            className="p-0.5 rounded-full text-[#52637A] hover:text-[#0B1A33] hover:bg-[#E7F0FD] cursor-pointer transition-colors duration-150"
+            aria-label={`${isAr ? 'حذف الفلتر' : t('immo_filter_remove', 'Supprimer le filtre')} ${item.label}`}
           >
-            <X className="w-3 h-3" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </span>
       ))}
@@ -158,9 +158,9 @@ export const ActiveFilterPills: React.FC<ActiveFilterPillsProps> = ({
       <button
         type="button"
         onClick={onResetAll}
-        className="text-xs font-bold text-rose-700 hover:text-rose-900 underline flex items-center gap-1 cursor-pointer ml-1 py-1"
+        className="text-[12.5px] font-semibold text-[#1565F6] hover:text-[#0D2B5B] underline flex items-center gap-1 cursor-pointer ms-1 py-1 transition-colors duration-150"
       >
-        <RotateCcw className="w-3 h-3" />
+        <RotateCcw className="w-3.5 h-3.5" />
         <span>{isAr ? `مسح الكل (${activeItems.length})` : `${t('clear_all', 'Tout effacer')} (${activeItems.length})`}</span>
       </button>
     </div>

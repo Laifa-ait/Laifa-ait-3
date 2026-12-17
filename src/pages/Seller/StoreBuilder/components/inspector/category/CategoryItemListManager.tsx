@@ -54,6 +54,7 @@ export const CategoryItemListManager: React.FC<CategoryItemListManagerProps> = (
   };
 
   const handleAdd = () => {
+    if (categories.length >= 24) return;
     const nextNum = categories.length + 1;
     const defaultImg =
       products[nextNum - 1]?.images?.[0] || products[0]?.images?.[0] || "";

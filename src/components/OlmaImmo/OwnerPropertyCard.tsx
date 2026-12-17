@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Edit, Eye, Trash2, PauseCircle, PlayCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { StoredProperty, PropertyStatus } from '../../types/realEstate';
 import {
   OlmaCard,
@@ -23,14 +24,21 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
   onDelete,
   onUpdateStatus,
 }) => {
+  const { t, i18n } = useTranslation();
+  const locale = (i18n.resolvedLanguage || i18n.language || 'fr').startsWith('ar')
+    ? 'ar-DZ'
+    : (i18n.resolvedLanguage || i18n.language || 'fr').startsWith('en')
+      ? 'en-GB'
+      : 'fr-FR';
+
   const imageSrc =
     property.images && property.images.length > 0
       ? property.images[0]
-      : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=600&q=80';
+      : '/images/immo-property-placeholder.svg';
 
   const formattedDate = property.updatedAt
-    ? new Date(property.updatedAt).toLocaleDateString('fr-FR')
-    : new Date().toLocaleDateString('fr-FR');
+    ? new Date(property.updatedAt).toLocaleDateString(locale)
+    : new Date().toLocaleDateString(locale);
 
   return (
     <OlmaCard
@@ -39,28 +47,36 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
       elevation="subtle"
       bordered
       borderVariant="default"
-      className="transition-all hover:shadow-[var(--olma-shadow-card)] flex flex-col sm:flex-row overflow-hidden group"
+      className="olma-soft-card rounded-[20px] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 flex flex-col sm:flex-row overflow-hidden group"
     >
-      {/* Thumbnail & Badges */}
-      <div className="sm:w-56 h-48 sm:h-auto relative shrink-0 bg-stone-100 overflow-hidden">
+      {/* Thumbnail compacte & Badges */}
+      <div className="sm:w-44 h-36 sm:h-auto relative shrink-0 bg-[#E8EFF8] overflow-hidden">
         <img
           loading="lazy"
           decoding="async"
+          referrerPolicy="no-referrer"
           src={imageSrc}
           alt={property.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset.fallbackApplied) {
+              img.dataset.fallbackApplied = '1';
+              img.src = '/images/immo-property-placeholder.svg';
+            }
+          }}
+          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
+        <div className="absolute top-2 start-2 flex flex-col gap-1 items-start">
           <PropertyBadge type="status" value={property.status} size="sm" dot />
           <PropertyBadge type="listingType" value={property.listingType} size="sm" />
         </div>
       </div>
 
-      {/* Details */}
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+      {/* Details compacts */}
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
-          <div className="flex items-start justify-between gap-3 mb-1">
-            <h3 className="text-base font-bold text-stone-900 line-clamp-1 font-['Playfair_Display',serif]">
+          <div className="flex items-start justify-between gap-3 mb-0.5">
+            <h3 className="text-[15px] font-bold text-[#0B1A33] line-clamp-1">
               {property.title}
             </h3>
             <PropertyPrice
@@ -77,7 +93,7 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
             wilaya={property.location.wilaya}
             size="xs"
             variant="muted"
-            className="mb-3"
+            className="mb-2"
           />
 
           <PropertyMeta
@@ -91,23 +107,23 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
         </div>
 
         {/* Action buttons */}
-        <div className="flex items-center justify-between pt-3 border-t border-stone-100 gap-2">
-          <div className="text-[11px] text-stone-400 flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Mis à jour le {formattedDate}</span>
+        <div className="flex items-center justify-between pt-2.5 border-t border-[#E8EFF8] gap-2">
+          <div className="text-[11px] text-[#52637A] flex items-center gap-1 tabular-nums">
+            <Calendar className="w-3.5 h-3.5 text-[#1565F6]" />
+            <span>{t('immo_owner_updated_on', 'Mis à jour le')} {formattedDate}</span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <OlmaButton
               as={Link}
               to={`/immo/property/${property.id}`}
               variant="ghost"
               size="icon"
               radius="lg"
-              aria-label="Voir l'annonce"
-              title="Voir l'annonce"
+              aria-label={t('immo_booking_view_listing', "Voir l'annonce")}
+              title={t('immo_booking_view_listing', "Voir l'annonce")}
             >
-              <Eye className="w-4 h-4 text-stone-600" />
+              <Eye className="w-4 h-4 text-[#475870]" />
             </OlmaButton>
 
             <OlmaButton
@@ -116,10 +132,10 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
               variant="ghost"
               size="icon"
               radius="lg"
-              aria-label="Modifier l'annonce"
-              title="Modifier l'annonce"
+              aria-label={t('edit', 'Modifier')}
+              title={t('edit', 'Modifier')}
             >
-              <Edit className="w-4 h-4 text-emerald-700" />
+              <Edit className="w-4 h-4 text-[#1565F6]" />
             </OlmaButton>
 
             {onUpdateStatus && (
@@ -129,9 +145,9 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
                   size="icon"
                   radius="lg"
                   onClick={() => onUpdateStatus(property.id, 'paused')}
-                  aria-label="Mettre en pause"
-                  title="Mettre en pause"
-                  className="text-amber-600 hover:bg-amber-50"
+                  aria-label={t('immo_owner_pause_action', 'Mettre en pause')}
+                  title={t('immo_owner_pause_action', 'Mettre en pause')}
+                  className="text-[#475870] hover:bg-[#EDF2FA]"
                 >
                   <PauseCircle className="w-4 h-4" />
                 </OlmaButton>
@@ -141,9 +157,9 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
                   size="icon"
                   radius="lg"
                   onClick={() => onUpdateStatus(property.id, 'active')}
-                  aria-label="Activer l'annonce"
-                  title="Activer l'annonce"
-                  className="text-emerald-600 hover:bg-emerald-50"
+                  aria-label={t('immo_owner_activate_action', 'Réactiver')}
+                  title={t('immo_owner_activate_action', 'Réactiver')}
+                  className="text-[#0F7A4D] hover:bg-[#EAF8F1]"
                 >
                   <PlayCircle className="w-4 h-4" />
                 </OlmaButton>
@@ -157,8 +173,8 @@ export const OwnerPropertyCard: React.FC<OwnerPropertyCardProps> = ({
                 radius="lg"
                 onClick={() => onDelete(property.id, property.title)}
                 className="text-rose-600 hover:text-rose-800 hover:bg-rose-50"
-                aria-label="Supprimer l'annonce"
-                title="Supprimer l'annonce"
+                aria-label={t('immo_owner_delete_action', "Supprimer l'annonce")}
+                title={t('immo_owner_delete_action', "Supprimer l'annonce")}
               >
                 <Trash2 className="w-4 h-4" />
               </OlmaButton>

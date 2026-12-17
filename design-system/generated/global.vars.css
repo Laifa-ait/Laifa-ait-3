@@ -1,0 +1,32 @@
+:root {
+  --ds-global-color-primary: #9f1239;
+  --ds-global-color-primary-hover: #881337;
+  --ds-global-color-on-primary: #ffffff;
+  --ds-global-color-secondary: #141414;
+  --ds-global-color-on-secondary: #ffffff;
+  --ds-global-color-accent: #be123c;
+  --ds-global-color-accent-tint: #fff1f2;
+  --ds-global-color-surface: #ffffff;
+  --ds-global-color-surface-subtle: #f7f6f4;
+  --ds-global-color-surface-muted: #f1efea;
+  --ds-global-color-on-surface: #141414;
+  --ds-global-color-on-surface-muted: #57534e;
+  --ds-global-color-border-default: #e5e2dc;
+  --ds-global-color-border-strong: #cfcac0;
+  --ds-global-color-status-success: #047857;
+  --ds-global-color-status-danger: #b91c1c;
+  --ds-global-spacing-xs: 4px;
+  --ds-global-spacing-sm: 8px;
+  --ds-global-spacing-md: 16px;
+  --ds-global-spacing-lg: 24px;
+  --ds-global-spacing-xl: 32px;
+  --ds-global-spacing-2xl: 48px;
+  --ds-global-spacing-3xl: 64px;
+  --ds-global-rounded-none: 0px;
+  --ds-global-rounded-sm: 6px;
+  --ds-global-rounded-md: 8px;
+  --ds-global-rounded-lg: 12px;
+  --ds-global-rounded-xl: 16px;
+  --ds-global-rounded-full: 9999px;
+}
+

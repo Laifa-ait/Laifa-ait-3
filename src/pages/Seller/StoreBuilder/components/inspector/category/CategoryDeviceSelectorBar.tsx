@@ -30,7 +30,7 @@ export const CategoryDeviceSelectorBar: React.FC<CategoryDeviceSelectorBarProps>
 }) => {
   const canReset =
     activeDevice !== "desktop" &&
-    (activeProfile.hasCustomLayout || activeProfile.hasCustomCardSize || activeProfile.hasCustomAspectRatio);
+    (activeProfile.hasCustomLayout || activeProfile.hasCustomCardSize || activeProfile.hasCustomAspectRatio || activeProfile.hasCustomColumns);
 
   return (
     <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2">
@@ -56,9 +56,9 @@ export const CategoryDeviceSelectorBar: React.FC<CategoryDeviceSelectorBarProps>
           const isSelected = activeDevice === tab.id;
           const isCustom =
             tab.id === "tablet"
-              ? tabletProfile.hasCustomLayout || tabletProfile.hasCustomCardSize
+              ? tabletProfile.hasCustomLayout || tabletProfile.hasCustomCardSize || tabletProfile.hasCustomAspectRatio || tabletProfile.hasCustomColumns
               : tab.id === "mobile"
-              ? mobileProfile.hasCustomLayout || mobileProfile.hasCustomCardSize
+              ? mobileProfile.hasCustomLayout || mobileProfile.hasCustomCardSize || mobileProfile.hasCustomAspectRatio || mobileProfile.hasCustomColumns
               : false;
           const resolvedLayoutId =
             tab.id === "desktop"

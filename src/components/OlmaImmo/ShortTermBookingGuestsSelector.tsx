@@ -15,12 +15,12 @@ export const ShortTermBookingGuestsSelector: React.FC<ShortTermBookingGuestsSele
   setChildrenCount,
 }) => {
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+    <div className="bg-[#F7F9FC] border border-[#E3EAF5] rounded-2xl p-3.5 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-[#1E3A8A] flex items-center gap-1.5">
-          <Users className="w-4 h-4 text-[#1E3A8A]" /> Voyageurs
+        <span className="text-xs font-bold text-[#0B1A33] flex items-center gap-1.5">
+          <Users className="w-4 h-4 text-[#1565F6]" /> Voyageurs
         </span>
-        <span className="text-xs font-semibold text-slate-600">
+        <span className="text-xs font-semibold text-[#52637A]">
           {adults} adulte{adults > 1 ? 's' : ''}
           {childrenCount > 0 ? ` · ${childrenCount} enfant${childrenCount > 1 ? 's' : ''}` : ''}
         </span>

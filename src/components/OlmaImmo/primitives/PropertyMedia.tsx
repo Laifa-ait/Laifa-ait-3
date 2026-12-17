@@ -27,16 +27,15 @@ export interface PropertyMediaProps {
   id?: string;
 }
 
-const DEFAULT_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80';
+const DEFAULT_FALLBACK_IMAGE = '/images/immo-property-placeholder.svg';
 
 const aspectClasses: Record<PropertyMediaAspectRatio, string> = {
-  '16/11': 'aspect-16/11',
-  '16/10': 'aspect-16/10',
-  '16/9': 'aspect-16/9',
-  '4/3': 'aspect-4/3',
+  '16/11': 'aspect-[16/11]',
+  '16/10': 'aspect-[16/10]',
+  '16/9': 'aspect-[16/9]',
+  '4/3': 'aspect-[4/3]',
   '1/1': 'aspect-square',
-  '21/9': 'aspect-21/9',
+  '21/9': 'aspect-[21/9]',
   auto: '',
 };
 
@@ -78,7 +77,7 @@ export const PropertyMedia: React.FC<PropertyMediaProps> = ({
   return (
     <div
       id={id}
-      className={`relative w-full overflow-hidden bg-stone-900 select-none ${asp} ${className}`}
+      className={`relative w-full overflow-hidden bg-[#E8EFF8] select-none ${asp} ${className}`}
     >
       {/* Property Photo */}
       <img
@@ -86,44 +85,47 @@ export const PropertyMedia: React.FC<PropertyMediaProps> = ({
         alt={alt}
         loading="lazy"
         decoding="async"
+        referrerPolicy="no-referrer"
         onError={handleError}
-        className={`w-full h-full object-cover ${
+        className={`w-full h-full object-cover object-center ${
           hoverZoom ? 'group-hover:scale-105 transition-transform duration-500 ease-out' : ''
         } ${imageClassName}`}
       />
 
-      {/* Warm mineral scrim gradient at the bottom for readability */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none"
-        aria-hidden="true"
-      />
+      {/* Subtle scrim only when custom bottom overlay text is rendered */}
+      {bottomOverlay && (
+        <div
+          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#081E42]/75 via-[#081E42]/30 to-transparent pointer-events-none"
+          aria-hidden="true"
+        />
+      )}
 
       {/* Top badges slot */}
       {topBadges && (
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap z-10">
+        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap z-10">
           {topBadges}
         </div>
       )}
 
       {/* Top actions slot */}
       {topActions && (
-        <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+        <div className="absolute top-2.5 right-2.5 flex items-center gap-2 z-10">
           {topActions}
         </div>
       )}
 
       {/* Bottom overlay (Price tag, photo count, or custom children) */}
-      <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 z-10 pointer-events-none">
+      <div className="absolute inset-x-2.5 bottom-2.5 flex items-end justify-between gap-2 z-10 pointer-events-none">
         <div className="pointer-events-auto flex-1 min-w-0">
           {bottomOverlay}
         </div>
 
         {typeof totalPhotos === 'number' && totalPhotos > 1 && (
           <div
-            className="pointer-events-auto shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-[11px] font-semibold border border-white/10 shadow-xs"
+            className="pointer-events-auto shrink-0 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0B1F42]/85 backdrop-blur-sm text-white text-[11px] font-semibold border border-white/15 shadow-sm tabular-nums"
             title={`${totalPhotos} photos disponibles`}
           >
-            <Camera className="w-3 h-3 text-[#F59E0B]" aria-hidden="true" />
+            <Camera className="w-3 h-3 text-white stroke-[1.9]" aria-hidden="true" />
             <span>{totalPhotos}</span>
           </div>
         )}

@@ -76,9 +76,17 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
     await act(async () => { root?.render(<StoreProfile />); });
 
     expect(apiModule.apiGet).toHaveBeenCalledWith("/api/v1/public/shops/seller_123");
-    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique El Bahdja");
+    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique El Bahdja");
+    expect(container?.querySelector("#store-profile-header")).toBeNull();
     expect(container?.querySelector("#product-prod_1")?.textContent).toContain("Karakou Traditionnel");
     expect(firestoreModule.getDoc).not.toHaveBeenCalled();
+
+    // Clicking "À propos" displays the dedicated StoreProfileHeader + About view
+    await act(async () => {
+      (container?.querySelector('[data-testid="header-nav-about"]') as HTMLButtonElement)?.click();
+    });
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique El Bahdja");
+    expect(container?.querySelector("#store-about-view")).not.toBeNull();
   });
 
   it("2. Distinguishes 404 error and displays 'Boutique Introuvable' without calling Firestore fallbacks", async () => {
@@ -133,7 +141,7 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
     vi.mocked(firestoreModule.getDocs).mockResolvedValueOnce({ docs: [] } as unknown as firestoreModule.QuerySnapshot);
 
     await act(async () => { root?.render(<StoreProfile />); });
-    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Tizi");
+    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Tizi");
 
     await act(async () => {
       if (resolveFirstRequest) {
@@ -141,7 +149,7 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
       }
     });
 
-    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Tizi");
+    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Tizi");
     expect(container?.textContent).not.toContain("STALE SHOP NAME");
   });
 
@@ -152,7 +160,7 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
 
     await act(async () => { root?.render(<StoreProfile />); });
 
-    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Oran");
+    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Oran");
     expect(container?.textContent).not.toContain("Boutique Introuvable");
     expect(container?.textContent).not.toContain("Erreur de chargement");
     expect(container?.textContent).toContain("Impossible de charger les articles");

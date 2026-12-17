@@ -1,44 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
+import { MapPin, Maximize2, BedDouble, Bath } from 'lucide-react';
 import { PublicPropertyDTO, PropertyMapResult } from '../../types/realEstate';
 import { isFavoritePropertyId, toggleFavoritePropertyId } from '../../utils/realEstateFavorites';
-import {
-  PropertyMedia,
-  PropertyFavoriteButton,
-} from './primitives';
+import { PropertyMedia } from './primitives/PropertyMedia';
+import { PropertyFavoriteButton } from './primitives/PropertyFavoriteButton';
 
-export interface PropertyCardProps {
+const LOCAL_FALLBACK_IMAGE = '/images/immo-property-placeholder.svg';
+
+const PROPERTY_TYPE_LABELS: Record<string, string> = {
+  apartment: 'Appartement',
+  villa: 'Villa',
+  house: 'Maison',
+  studio: 'Studio',
+  land: 'Terrain',
+  commercial: 'Local commercial',
+  office: 'Bureau',
+  building: 'Immeuble',
+  room: 'Chambre',
+};
+
+const LISTING_TYPE_LABELS: Record<string, string> = {
+  sale: 'Vente',
+  rent_long: 'Location',
+  rent_short: 'Séjour',
+};
+
+interface PropertyCardProps {
   property: PublicPropertyDTO | PropertyMapResult;
   onFavoriteToggle?: (id: string, isFav: boolean) => void;
   className?: string;
   isCompact?: boolean;
 }
-
-export const PropertyCardSkeleton: React.FC<{ isCompact?: boolean; className?: string }> = ({
-  isCompact = false,
-  className = '',
-}) => (
-  <div
-    className={`bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden flex flex-col animate-pulse ${
-      isCompact ? 'max-w-xs' : 'w-full'
-    } ${className}`}
-  >
-    <div className="relative aspect-16/11 bg-slate-200" />
-    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-      <div className="space-y-2">
-        <div className="h-5 bg-slate-200 rounded-xl w-3/4" />
-        <div className="h-3.5 bg-slate-200 rounded-lg w-1/2" />
-      </div>
-      <div className="flex items-center gap-3 py-2 border-t border-slate-100">
-        <div className="h-3.5 bg-slate-200 rounded-lg w-14" />
-        <div className="h-3.5 bg-slate-200 rounded-lg w-12" />
-        <div className="h-3.5 bg-slate-200 rounded-lg w-16" />
-      </div>
-      <div className="h-11 bg-slate-200 rounded-2xl w-full mt-1" />
-    </div>
-  </div>
-);
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({
   property,
@@ -46,6 +40,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   className = '',
   isCompact = false,
 }) => {
+  const { t } = useTranslation();
   const [isFav, setIsFav] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
@@ -68,40 +63,46 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       ? property.images
       : 'mainImage' in property && property.mainImage
       ? [property.mainImage]
-      : ['https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80'];
+      : [LOCAL_FALLBACK_IMAGE];
 
   const commune = 'location' in property ? property.location.commune : property.commune;
   const wilaya = 'location' in property ? property.location.wilaya : property.wilaya;
+  const locationString = [commune, wilaya].filter(Boolean).join(', ') || t('immo_algeria', 'Algérie');
 
-  // Build location string: e.g. "Oran, Les Falaises"
-  const locationString = [wilaya, commune].filter(Boolean).join(', ') || 'Algérie';
+  const typeLabel = t(
+    `immo_type_${property.propertyType}`,
+    PROPERTY_TYPE_LABELS[property.propertyType] || property.propertyType
+  );
+  const transactionLabel = property.listingType
+    ? t(`immo_listing_${property.listingType}`, LISTING_TYPE_LABELS[property.listingType] || '')
+    : '';
+  const typeTransactionLabel = [typeLabel, transactionLabel].filter(Boolean).join(' · ');
 
-  // Build specs string: e.g. "5 pces • 320 m² • 4 sdb"
-  const specsParts: string[] = [];
-  if (property.rooms) specsParts.push(`${property.rooms} pces`);
-  if (property.areaSquareMeters) specsParts.push(`${property.areaSquareMeters} m²`);
   const bathrooms = 'bathrooms' in property && property.bathrooms ? property.bathrooms : undefined;
-  if (bathrooms) specsParts.push(`${bathrooms} sdb`);
+  const hasSpecs = Boolean(property.areaSquareMeters || property.rooms || bathrooms);
 
-  // Format price: e.g. "45 000 000 DZD"
-  const formattedPrice = `${new Intl.NumberFormat('fr-FR').format(property.price)} DZD${
-    property.pricePeriod === 'month' ? ' / mois' : property.pricePeriod === 'night' ? ' / nuit' : ''
-  }`;
+  const formattedNumber = new Intl.NumberFormat('fr-FR').format(property.price);
+  const periodSuffix =
+    property.pricePeriod === 'month'
+      ? ` ${t('immo_period_month', '/ mois')}`
+      : property.pricePeriod === 'night'
+      ? ` ${t('immo_period_night', '/ nuit')}`
+      : '';
 
   return (
-    <motion.article
-      whileHover={{ y: -3 }}
-      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-      className={`group bg-white rounded-2xl overflow-hidden flex flex-col relative transition-all duration-200 ${
-        isCompact ? 'max-w-xs' : 'w-full'
+    <article
+      className={`group flex flex-col relative olma-soft-card rounded-[20px] overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 ${
+        isCompact ? 'max-w-[260px]' : 'w-full'
       } ${className}`}
     >
-      <Link to={`/immo/property/${property.id}`} className="block focus:outline-none">
-        {/* Radical Badge Removal: Completely pure image with only subtle Heart in top-right */}
-        <div className="relative rounded-2xl overflow-hidden bg-slate-100">
+      <Link
+        to={`/immo/property/${property.id}`}
+        className="flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6] rounded-[20px]"
+      >
+        <div className="relative overflow-hidden rounded-[17px] bg-[#E8EFF8]">
           <PropertyMedia
             alt={property.title}
-            aspectRatio="16/11"
+            aspectRatio="16/10"
             images={imagesList}
             activeImageIndex={activeImageIdx}
             onSelectImageIndex={setActiveImageIdx}
@@ -110,38 +111,87 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 isFav={isFav}
                 onClick={handleFavoriteClick}
                 size="sm"
-                variant="glass"
-                className="bg-black/30 hover:bg-black/50 text-white backdrop-blur-xs border-0 shadow-none"
+                variant="soft-glass"
               />
             }
           />
         </div>
 
-        {/* Metadata underneath the photo in refined slate/cool grey typography (image_7.png) */}
-        <div className="pt-3 pb-2 px-1 flex flex-col gap-0.5">
-          {/* Ligne 1 : Titre (Gras, sombre) */}
-          <h3 className="font-bold text-[#1E293B] text-[15px] sm:text-base leading-snug line-clamp-1 group-hover:text-slate-600 transition-colors">
+        <div className="px-3.5 pt-2.5 pb-3 flex flex-col gap-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[15px] font-bold text-[#0B1A33] leading-snug line-clamp-1">
+              {locationString}
+            </p>
+            {typeTransactionLabel && (
+              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#475870] shrink-0">
+                <MapPin className="w-3 h-3 text-[#0D2B5B] stroke-[1.9] shrink-0" aria-hidden="true" />
+                <span>{typeTransactionLabel}</span>
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-[13px] font-normal text-[#334155] leading-snug line-clamp-1 group-hover:text-[#0B1A33] transition-colors duration-150">
             {property.title}
           </h3>
 
-          {/* Ligne 2 : Localisation (Gris moyen) */}
-          <p className="text-xs sm:text-[13px] font-normal text-[#64748B] line-clamp-1">
-            {locationString}
-          </p>
-
-          {/* Ligne 3 : Spécifications "5 pces • 320 m² • 4 sdb" (Gris clair/moyen avec puces) */}
-          {specsParts.length > 0 && (
-            <p className="text-xs font-normal text-[#94A3B8] tracking-normal pt-0.5">
-              {specsParts.join(' • ')}
-            </p>
+          {hasSpecs && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-[12px] text-[#475870] tabular-nums leading-snug">
+              {property.areaSquareMeters ? (
+                <span className="inline-flex items-center gap-1">
+                  <Maximize2 className="w-3 h-3 text-[#475870] stroke-[1.8] shrink-0" aria-hidden="true" />
+                  <span>{property.areaSquareMeters} m²</span>
+                </span>
+              ) : null}
+              {property.areaSquareMeters && property.rooms ? (
+                <span className="text-[#94A3B8]" aria-hidden="true">·</span>
+              ) : null}
+              {property.rooms ? (
+                <span className="inline-flex items-center gap-1">
+                  <BedDouble className="w-3 h-3 text-[#475870] stroke-[1.8] shrink-0" aria-hidden="true" />
+                  <span>
+                    {property.rooms}{' '}
+                    {property.rooms > 1
+                      ? t('immo_unit_rooms_short_other', 'pces')
+                      : t('immo_unit_rooms_short_one', 'pce')}
+                  </span>
+                </span>
+              ) : null}
+              {bathrooms ? (
+                <span className="inline-flex items-center gap-1">
+                  <Bath className="w-3 h-3 text-[#475870] stroke-[1.8] shrink-0" aria-hidden="true" />
+                  <span>
+                    {bathrooms} {t('immo_unit_bath_short', 'sdb')}
+                  </span>
+                </span>
+              ) : null}
+            </div>
           )}
 
-          {/* Ligne 4 : Prix "45 000 000 DZD" (Noir/Charbon, mis en valeur mais sobre) */}
-          <p className="text-sm sm:text-[15px] font-bold text-[#1E293B] tracking-tight pt-1">
-            {formattedPrice}
+          <p className="pt-1 text-[16.5px] font-extrabold text-[#1565F6] tabular-nums tracking-tight leading-tight">
+            <span>
+              {formattedNumber} {t('immo_currency_dzd', 'DZD')}
+            </span>
+            {periodSuffix && (
+              <span className="text-[12px] font-medium text-[#52637A]">{periodSuffix}</span>
+            )}
           </p>
         </div>
       </Link>
-    </motion.article>
+    </article>
   );
 };
+
+export const PropertyCardSkeleton: React.FC = () => (
+  <div className="w-full flex flex-col olma-soft-card rounded-[20px] overflow-hidden animate-pulse">
+    <div className="w-full aspect-16/10 rounded-[17px] bg-[#E8EFF8]" />
+    <div className="px-3.5 pt-2.5 pb-3 space-y-1.5">
+      <div className="flex justify-between gap-3">
+        <div className="h-3.5 w-2/3 rounded-md bg-[#E8EFF8]" />
+        <div className="h-3 w-1/4 rounded-md bg-[#E8EFF8]" />
+      </div>
+      <div className="h-3 w-3/4 rounded-md bg-[#EDF2FA]" />
+      <div className="h-3 w-1/2 rounded-md bg-[#EDF2FA]" />
+      <div className="h-4 w-1/3 rounded-md bg-[#DCE8FB] mt-1" />
+    </div>
+  </div>
+);

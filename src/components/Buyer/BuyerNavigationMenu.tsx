@@ -127,20 +127,20 @@ export const BuyerNavigationMenu: React.FC<BuyerNavigationMenuProps> = ({
   return (
     <div className="space-y-4">
       <div className="relative">
-        <Search className="w-4 h-4 text-[#622347] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#622347] absolute start-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t("Rechercher une rubrique...")}
-          className="w-full pl-10 pr-9 py-2.5 bg-white hover:bg-[#FAF7F8] focus:bg-white text-xs sm:text-sm rounded-2xl border border-[#E0B4B2]/50 focus:border-[#A54055] focus:ring-2 focus:ring-[#A54055]/15 outline-none transition-all text-[#1A1836] placeholder:text-[#622347]/60 shadow-2xs"
+          className="w-full ps-10 pe-9 py-2.5 bg-white hover:bg-[#FAF7F8] focus:bg-white text-xs sm:text-sm rounded-2xl border border-[#E0B4B2]/50 focus:border-[#A54055] focus:ring-2 focus:ring-[#A54055]/15 outline-none transition-colors text-[#1A1836] placeholder:text-[#622347]/60 shadow-2xs"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange("")}
             aria-label={t("Effacer la recherche")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#622347] hover:text-[#1A1836] border-none bg-transparent cursor-pointer p-0.5"
+            className="absolute end-3 top-1/2 -translate-y-1/2 text-[#622347] hover:text-[#1A1836] border-none bg-transparent cursor-pointer p-0.5"
           >
             <X className="w-4 h-4" />
           </button>
@@ -150,7 +150,7 @@ export const BuyerNavigationMenu: React.FC<BuyerNavigationMenuProps> = ({
       <button
         type="button"
         onClick={() => onSelectTab("index")}
-        className={`hidden lg:flex w-full items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
+        className={`hidden lg:flex w-full items-center justify-between p-3.5 rounded-2xl border transition-colors cursor-pointer ${
           activeTab === "index"
             ? "bg-gradient-to-r from-[#1A1836] to-[#42164B] text-white border-[#42164B] shadow-md"
             : "bg-white hover:bg-[#FAF7F8] text-[#1A1836] border-[#E0B4B2]/40 shadow-2xs"
@@ -160,7 +160,7 @@ export const BuyerNavigationMenu: React.FC<BuyerNavigationMenuProps> = ({
           <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${activeTab === "index" ? "bg-white/15 text-[#E99856]" : "bg-[#1A1836]/10 text-[#1A1836]"}`}>
             <LayoutDashboard className="w-4.5 h-4.5" />
           </div>
-          <div className="text-left rtl:text-right">
+          <div className="text-start">
             <p className="text-xs sm:text-sm font-bold">{t("Vue d'ensemble")}</p>
             <p className={`text-[11px] ${activeTab === "index" ? "text-[#E0B4B2]" : "text-zinc-500"}`}>
               {t("Résumé de votre activité et accès rapides")}
@@ -184,11 +184,11 @@ export const BuyerNavigationMenu: React.FC<BuyerNavigationMenuProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`w-full flex items-center justify-between p-3.5 text-left rtl:text-right transition-colors cursor-pointer border-none min-h-[60px] ${
+                  className={`w-full flex items-center justify-between p-3.5 text-start transition-colors cursor-pointer border-none min-h-[60px] ${
                     isSelected ? "bg-[#A54055]/10 text-[#1A1836]" : "bg-white hover:bg-[#FAF7F8] text-[#1A1836]"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0 pr-2">
+                  <div className="flex items-center gap-3 min-w-0 pe-2">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-[#A54055] text-white shadow-xs" : `${item.accentBg} ${item.accentColor}`}`}>
                       <Icon className="w-4.5 h-4.5" />
                     </div>

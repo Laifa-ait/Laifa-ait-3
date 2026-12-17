@@ -26,11 +26,11 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
 }) => {
   return (
     <div
-      className={`group relative rounded-2xl overflow-hidden border-2 transition-all duration-200 bg-stone-900 shadow-xs ${
-        isMain ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-stone-200 hover:border-emerald-600'
+      className={`group relative rounded-[18px] overflow-hidden border-2 transition-colors duration-200 bg-[#0B1A33] shadow-xs ${
+        isMain ? 'border-[#1565F6] ring-2 ring-[#1565F6]/25' : 'border-[#DDE6F4] hover:border-[#1565F6]'
       }`}
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-stone-100">
+      <div className="relative aspect-4/3 overflow-hidden bg-[#EDF2FA]">
         <img
           loading="lazy"
           decoding="async"
@@ -45,12 +45,12 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
         {/* Badges */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
           {isMain ? (
-            <span className="flex items-center gap-1 bg-[#1E3A8A] text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg border border-[#F59E0B]/60 shadow-md">
-              <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+            <span className="flex items-center gap-1 bg-[#0D2B5B] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/20 shadow-md">
+              <Star className="w-3 h-3 fill-[#60A5FA] text-[#60A5FA]" />
               <span>Photo Principale</span>
             </span>
           ) : (
-            <span className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+            <span className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
               N° {index + 1}
             </span>
           )}
@@ -61,7 +61,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
           <button
             type="button"
             onClick={() => onPreview(img)}
-            className="p-1.5 rounded-lg bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-sm"
+            className="p-1.5 rounded-full bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-sm"
             title="Agrandir la photo"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -69,7 +69,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
           <button
             type="button"
             onClick={() => onRemove(index)}
-            className="p-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-sm"
+            className="p-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-sm"
             title="Supprimer cette photo"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -82,13 +82,13 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
             <button
               type="button"
               onClick={() => onSetMain(index)}
-              className="flex items-center gap-1 px-2.5 py-1 bg-amber-400 hover:bg-amber-300 text-[#1E3A8A] rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 bg-white/95 hover:bg-white text-[#0D2B5B] rounded-full text-[10px] font-bold shadow-sm transition-colors cursor-pointer"
             >
-              <Star className="w-3 h-3 fill-current" />
+              <Star className="w-3 h-3 fill-[#1565F6] text-[#1565F6]" />
               <span>Mettre en premier</span>
             </button>
           ) : (
-            <span className="text-[10px] text-amber-300 font-semibold px-1">Couverture</span>
+            <span className="text-[10px] text-blue-200 font-semibold px-1">Couverture</span>
           )}
 
           <div className="flex items-center gap-1 ml-auto">
@@ -96,7 +96,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
               <button
                 type="button"
                 onClick={() => onMoveLeft(index)}
-                className="p-1.5 rounded-lg bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-sm"
+                className="p-1.5 rounded-full bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-sm"
                 title="Déplacer vers la gauche"
               >
                 <ArrowLeft className="w-3 h-3" />
@@ -106,7 +106,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
               <button
                 type="button"
                 onClick={() => onMoveRight(index)}
-                className="p-1.5 rounded-lg bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-sm"
+                className="p-1.5 rounded-full bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-sm"
                 title="Déplacer vers la droite"
               >
                 <ArrowRight className="w-3 h-3" />

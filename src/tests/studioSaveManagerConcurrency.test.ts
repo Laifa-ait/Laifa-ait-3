@@ -137,21 +137,55 @@ describe("Phase 1 - useStudioSaveManager Atomic Revisions & FIFO Queue", () => {
     expect(result.current.saveStatus).toBe("saved");
   });
 
-  it("should halt auto-retries immediately and trigger conflict state on CONFLICT_NEWER_VERSION", async () => {
+  it("should halt auto-retries immediately, pass parsed serverRevision to onConflict, and clear pending state on CONFLICT_NEWER_VERSION", async () => {
     vi.mocked(apiModule.apiPut).mockRejectedValue(
-      new Error("Conflit de version (CONFLICT_NEWER_VERSION) : Le brouillon serveur est plus récent")
+      new Error("Conflit de version (CONFLICT_NEWER_VERSION) : serveur rév. #1030 vs locale #1029.")
     );
     const onConflict = vi.fn();
 
     const { result } = renderHook(() => useStudioSaveManager({ onConflict }));
 
     await act(async () => {
-      result.current.syncServerDraftRevision(2);
+      result.current.syncServerDraftRevision(1029);
       await result.current.saveDraft([section1]);
     });
 
     expect(apiModule.apiPut).toHaveBeenCalledTimes(1);
     expect(result.current.saveStatus).toBe("conflict");
     expect(onConflict).toHaveBeenCalledTimes(1);
+    expect(onConflict).toHaveBeenCalledWith(1030);
+  });
+
+  it("should not downgrade confirmedServerRevision on stale sync unless forced, and should cancel pending auto-save on markSyncedFromServer", async () => {
+    const onDraftSaved = vi.fn();
+    vi.mocked(apiModule.apiPut).mockResolvedValue({ success: true, data: { draftRevision: 1030, sections: [section1] } });
+
+    const { result } = renderHook(() => useStudioSaveManager({ debounceMs: 500, onDraftSaved }));
+
+    await act(async () => {
+      result.current.syncServerDraftRevision(1029);
+      await result.current.saveDraft([section1]);
+    });
+    expect(result.current.confirmedServerRevision).toBe(1030);
+    expect(onDraftSaved).toHaveBeenCalledWith(expect.objectContaining({ draftRevision: 1030 }));
+
+    act(() => {
+      result.current.syncServerDraftRevision(1029);
+    });
+    expect(result.current.confirmedServerRevision).toBe(1030);
+
+    act(() => {
+      result.current.syncServerDraftRevision(1025, true);
+    });
+    expect(result.current.confirmedServerRevision).toBe(1025);
+
+    act(() => {
+      result.current.triggerAutoSave([section1, section2]);
+      result.current.markSyncedFromServer([section1]);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(apiModule.apiPut).toHaveBeenCalledTimes(1);
   });
 });

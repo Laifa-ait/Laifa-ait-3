@@ -96,7 +96,8 @@ export default defineConfig(({mode, command}) => {
       include: [
         'react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime',
         'react-router-dom', 'react-i18next', 'i18next',
-        'clsx', 'tailwind-merge', '@tanstack/react-query', 'zustand'
+        'clsx', 'tailwind-merge', '@tanstack/react-query', 'zustand',
+        'lucide-react', 'motion/react'
       ]
     },
     server: {

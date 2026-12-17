@@ -33,21 +33,20 @@ export function useSectionStepProgress(
 
   const entry = sectionStepProgress[progressKey] || {
     activeStep: 1,
-    unlockedStep: 1,
+    unlockedStep: totalSteps,
     completedSteps: [],
   };
 
   const isExpert = experienceMode === "expert";
   const activeStep = Math.min(totalSteps, Math.max(1, entry.activeStep));
-  const unlockedStep = Math.min(totalSteps, Math.max(1, entry.unlockedStep));
+  const unlockedStep = totalSteps;
 
   const selectStep = useCallback(
-    (step: number, forceUnlock = false) => {
-      if (!forceUnlock && !isExpert && step > unlockedStep) return;
+    (step: number, forceUnlock = true) => {
       setSaveStepError(null);
       setSectionActiveStep(progressKey, Math.min(totalSteps, Math.max(1, step)), forceUnlock);
     },
-    [isExpert, progressKey, setSectionActiveStep, totalSteps, unlockedStep]
+    [progressKey, setSectionActiveStep, totalSteps]
   );
 
   const goToPrevStep = useCallback(() => {

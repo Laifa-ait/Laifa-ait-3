@@ -1,0 +1,208 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { Puck } from "@puckeditor/core";
+import "@puckeditor/core/no-external.css";
+import "./puck-olmart-theme.css";
+import type {
+  CustomPageSection,
+  CustomPageTheme,
+  SellerStoreConfig,
+} from "../../../../domains/seller/customPage.types";
+import type { Product } from "../../../../domains/product/product.types";
+import {
+  OLMART_PUCK_DICTIONARY,
+  OLMART_PUCK_VIEWPORTS,
+  olmartPuckConfig,
+  OlmartPuckConfig,
+  useOlmartPuck,
+} from "./puck.config";
+import { PuckStoreRuntimeProvider } from "./puck.runtimeContext";
+import {
+  mergeOlmartSectionsIntoPuckData,
+  resolveEffectivePuckData,
+} from "./puck.data";
+import { puckDataToOlmartSections } from "./puck.migrations";
+import { olmartPuckOverrides } from "./puckOverrides";
+import { areStudioValuesEqual } from "../hooks/studioBackupStorage";
+import type { OlmartPuckData } from "./puck.types";
+
+interface PuckEditorPresenceContextValue {
+  isInsidePuckEditor: boolean;
+}
+
+const PuckEditorPresenceContext = createContext<PuckEditorPresenceContextValue>({
+  isInsidePuckEditor: false,
+});
+
+export function useIsInsidePuckEditor(): boolean {
+  return useContext(PuckEditorPresenceContext).isInsidePuckEditor;
+}
+
+interface PuckSyncBridgeProps {
+  externalData: OlmartPuckData;
+  selectedSectionId: string | null;
+  onSelectSection: (id: string | null) => void;
+  lastEmittedSignatureRef: React.MutableRefObject<string>;
+}
+
+const PuckSyncBridge: React.FC<PuckSyncBridgeProps> = ({
+  externalData,
+  selectedSectionId,
+  onSelectSection,
+  lastEmittedSignatureRef,
+}) => {
+  const dispatch = useOlmartPuck((s) => s.dispatch);
+  const getSelectorForId = useOlmartPuck((s) => s.getSelectorForId);
+  const selectedItem = useOlmartPuck((s) => s.selectedItem);
+  const itemSelector = useOlmartPuck((s) => s.appState.ui.itemSelector);
+  const lastAppliedExternalSigRef = useRef<string>("");
+  const prevExternalSelectedIdRef = useRef<string | null>(null);
+  const currentPuckId =
+    typeof selectedItem?.props?.id === "string" ? selectedItem.props.id : null;
+  const prevPuckSelectedIdRef = useRef<string | null>(currentPuckId);
+
+  const externalSig = useMemo(() => JSON.stringify(externalData), [externalData]);
+
+  // Sync external mutations (Olmart Inspector, Undo/Redo, Templates, Archetypes) into Puck state
+  useEffect(() => {
+    if (externalSig === lastEmittedSignatureRef.current) {
+      lastAppliedExternalSigRef.current = externalSig;
+      return;
+    }
+    if (externalSig === lastAppliedExternalSigRef.current) return;
+    lastAppliedExternalSigRef.current = externalSig;
+    dispatch({
+      type: "setData",
+      data: externalData,
+    });
+  }, [dispatch, externalData, externalSig, lastEmittedSignatureRef]);
+
+  // One-way directional sync: Olmart selection -> Puck canvas (only when selectedSectionId changed externally)
+  useEffect(() => {
+    if (selectedSectionId === prevExternalSelectedIdRef.current) return;
+    prevExternalSelectedIdRef.current = selectedSectionId;
+    if (!selectedSectionId) {
+      dispatch({ type: "setUi", ui: { itemSelector: null } });
+      return;
+    }
+    if (currentPuckId === selectedSectionId) return;
+    const selector = getSelectorForId(selectedSectionId);
+    if (selector) {
+      dispatch({
+        type: "setUi",
+        ui: { itemSelector: selector },
+      });
+    }
+  }, [currentPuckId, dispatch, getSelectorForId, selectedSectionId]);
+
+  // One-way directional sync: Puck canvas selection -> Olmart Studio (only when Puck selected item changed)
+  useEffect(() => {
+    if (currentPuckId === prevPuckSelectedIdRef.current) return;
+    prevPuckSelectedIdRef.current = currentPuckId;
+    if (currentPuckId && currentPuckId !== prevExternalSelectedIdRef.current) {
+      prevExternalSelectedIdRef.current = currentPuckId;
+      onSelectSection(currentPuckId);
+    }
+  }, [currentPuckId, itemSelector, onSelectSection]);
+
+  return null;
+};
+
+export interface PuckEditorAdapterProps {
+  sections: CustomPageSection[];
+  puckData?: OlmartPuckData | Record<string, unknown> | null;
+  theme: CustomPageTheme;
+  products: Product[];
+  storeConfig?: SellerStoreConfig | null;
+  viewport: "mobile" | "tablet" | "desktop";
+  isInteractiveMode: boolean;
+  selectedSectionId: string | null;
+  onSelectSection: (id: string | null) => void;
+  onPuckDataChange?: (nextData: OlmartPuckData, derivedSections: CustomPageSection[]) => void;
+  children: React.ReactNode;
+}
+
+export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
+  sections,
+  puckData,
+  theme,
+  products,
+  storeConfig,
+  viewport,
+  isInteractiveMode,
+  selectedSectionId,
+  onSelectSection,
+  onPuckDataChange,
+  children,
+}) => {
+  const resolvedInitialData = useMemo<OlmartPuckData>(() => {
+    const base = resolveEffectivePuckData(
+      sections,
+      puckData as Record<string, unknown> | null | undefined,
+      storeConfig?.shopName
+    ).puckData;
+    return mergeOlmartSectionsIntoPuckData(base, sections, storeConfig?.shopName);
+  }, [puckData, sections, storeConfig?.shopName]);
+
+  const lastEmittedSignatureRef = useRef<string>(JSON.stringify(resolvedInitialData));
+  const lastEmittedDataRef = useRef<OlmartPuckData>(resolvedInitialData);
+  const initialMountDataRef = useRef<OlmartPuckData>(resolvedInitialData);
+
+  const handlePuckChange = useCallback(
+    (nextData: OlmartPuckData) => {
+      if (areStudioValuesEqual(nextData, lastEmittedDataRef.current)) return;
+      const nextSig = JSON.stringify(nextData);
+      if (nextSig === lastEmittedSignatureRef.current) return;
+      lastEmittedSignatureRef.current = nextSig;
+      lastEmittedDataRef.current = nextData;
+      const derivedSections = puckDataToOlmartSections(nextData);
+      onPuckDataChange?.(nextData, derivedSections);
+    },
+    [onPuckDataChange]
+  );
+
+  const orderedSectionIds = useMemo(
+    () => sections.map((sec) => sec.id),
+    [sections]
+  );
+
+  const presenceValue = useMemo<PuckEditorPresenceContextValue>(
+    () => ({ isInsidePuckEditor: true }),
+    []
+  );
+
+  return (
+    <PuckEditorPresenceContext.Provider value={presenceValue}>
+      <PuckStoreRuntimeProvider
+        theme={theme}
+        products={products}
+        storeConfig={storeConfig}
+        isEditable={!isInteractiveMode}
+        previewViewport={viewport}
+        selectedSectionId={selectedSectionId}
+        onSelectSection={(id) => onSelectSection(id)}
+        orderedSectionIds={orderedSectionIds}
+      >
+        <div className="olmart-puck-studio-root flex flex-col flex-1 h-full min-w-0 min-h-0 overflow-hidden">
+          <Puck<OlmartPuckConfig>
+            config={olmartPuckConfig}
+            data={initialMountDataRef.current}
+            onChange={handlePuckChange}
+            height="100%"
+            iframe={{ enabled: false }}
+            viewports={OLMART_PUCK_VIEWPORTS}
+            dictionary={OLMART_PUCK_DICTIONARY}
+            overrides={olmartPuckOverrides}
+          >
+            <PuckSyncBridge
+              externalData={resolvedInitialData}
+              selectedSectionId={selectedSectionId}
+              onSelectSection={onSelectSection}
+              lastEmittedSignatureRef={lastEmittedSignatureRef}
+            />
+            {children}
+          </Puck>
+        </div>
+      </PuckStoreRuntimeProvider>
+    </PuckEditorPresenceContext.Provider>
+  );
+};

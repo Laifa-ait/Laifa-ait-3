@@ -113,12 +113,12 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
 
             <div className="space-y-1 min-w-0 pt-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1
+                <h2
                   style={{ color: "var(--store-secondary, #0F172A)", fontFamily: "var(--store-font-heading, inherit)" }}
                   className="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug"
                 >
                   {shopName}
-                </h1>
+                </h2>
                 <span style={{ color: "var(--store-primary, #0F172A)" }} className="inline-flex items-center gap-1 text-xs font-bold" title="Vendeur Vérifié">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span className="text-[11px] font-semibold">Vérifié</span>
@@ -168,7 +168,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
                     ? { backgroundColor: "var(--store-canvas, #F8FAFC)", color: "var(--store-secondary, #0F172A)", borderRadius: "var(--store-border-radius, 10px)" }
                     : { backgroundColor: "var(--store-primary, #0F172A)", color: "#FFFFFF", borderRadius: "var(--store-border-radius, 10px)" }
                 }
-                className={`px-5 py-2 font-bold text-xs sm:text-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-2 font-bold text-xs sm:text-sm transition-opacity duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   isFollowing ? "border border-slate-200 hover:opacity-85" : "shadow-xs hover:opacity-90"
                 }`}
               >

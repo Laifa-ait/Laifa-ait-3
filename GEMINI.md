@@ -67,3 +67,17 @@ Chaque réponse générée par l'IA doit suivre STRICTEMENT cette structure déc
 4. **Optimisations & Sécurité :** Explications sur les verrous ACID, contrôles IDOR, ou index Firestore mis en œuvre.
 5. **Dette Technique :** Mention des arbitrages faits ou refactoring à prévoir.
 6. **Étape Suivante :** Proposition d'itération fonctionnelle future.
+
+---
+
+## 🧩 5. COMPÉTENCES AGENT OLMART (`.agents/skills` — Google Gemini DemoLab)
+Google AI Studio Build ne détecte pas automatiquement `.agents/skills/*/SKILL.md`. Ce pont explicite dans `GEMINI.md` est donc la procédure obligatoire d'activation :
+
+* **Avant toute tâche UI/UX** (interfaces utilisateurs, pages publiques, tableaux de bord, Olmart Studio, composants React, expériences mobiles, refontes UX/UI) :
+  1. Lire `.agents/AGENTS.md` et `.agents/skills/gemini-frontend-design/SKILL.md` avec `view_file`.
+  2. Appliquer la hiérarchie stricte : **Exigences explicites du projet > Design System officiel Olmart (`DESIGN.md` & `design-system/*/DESIGN.md`) > `gemini-frontend-design/SKILL.md`**. Ne jamais dégrader une interface métier dense par application mécanique d'une règle générique.
+* **Avant toute recherche complexe** (architectures logicielles, tendances UX/UI, concurrence, meilleures pratiques e-commerce, solutions techniques, choix stratégiques — *ne pas activer pour une simple question ponctuelle*) :
+  1. Lire `.agents/AGENTS.md` et `.agents/skills/deep-research/SKILL.md` avec `view_file`.
+  2. Exiger des sources primaires vérifiables et séparer **Faits vérifiés** vs **Recommandations**.
+  3. En l'absence de sous-agents parallèles dans Google AI Studio Build, exécuter directement les pistes de recherche via `search_web`/`curl` et signaler explicitement cette limitation.
+

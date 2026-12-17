@@ -162,7 +162,10 @@ export function buildSectionContainerStyle(
   const bodyFont = theme?.bodyFontFamily || theme?.fontFamily;
   const baseBg = styles.backgroundColor || defaultBg;
   const perCornerRadius = resolveSectionBorderRadiusCss(styles, theme?.borderRadiusPx);
-  const boxShadowCss = resolveHeroBoxShadowCss(styles.shadow, theme?.accentColor || theme?.primaryColor);
+  const boxShadowCss =
+    styles.shadowEnabled === false
+      ? undefined
+      : resolveHeroBoxShadowCss(styles.shadow, styles.shadowColor || theme?.accentColor || theme?.primaryColor);
   const filterCss = resolveSectionImageFilterCss(styles);
 
   const cornerMeshBg =

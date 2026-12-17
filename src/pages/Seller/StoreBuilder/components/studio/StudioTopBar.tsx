@@ -28,6 +28,7 @@ interface StudioTopBarProps {
   onSelectNavMode?: (mode: StudioNavMode) => void;
   historyList?: StoreHistoryEntry[];
   saveStatus: SaveStatus;
+  lastSaveError?: string | null;
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
@@ -55,7 +56,7 @@ const VIEWPORT_OPTIONS = [
 export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   shopName, shopSlug, sellerId, isPublished = false, isPublishing = false, versionNumber = 1, draftRevision,
   sectionCount, productCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
-  historyList = [], saveStatus, canUndo = false, canRedo = false, onUndo, onRedo,
+  historyList = [], saveStatus, lastSaveError, canUndo = false, canRedo = false, onUndo, onRedo,
   viewport, setViewport, onViewportChange, previewMode = "edit", onPreviewModeChange,
   onOpenAudit, onOpenCommandPalette, onSaveDraft, onPublish, onRollback,
   onExitStudio, onOpenSponsorships,
@@ -65,6 +66,7 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   const [changeSummary, setChangeSummary] = useState("");
   const [localPublishing, setLocalPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishFailed, setPublishFailed] = useState(false);
 
   const readinessReport = useMemo(() => {
     if (!isPublishModalOpen || !sections) return undefined;
@@ -78,22 +80,22 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
 
   const effectivePublishing = isPublishing || localPublishing;
   const publishingLockRef = React.useRef(false);
+  const modalPublishError =
+    publishError ?? (publishFailed ? lastSaveError || "La publication a échoué. Vérifiez votre connexion ou corrigez les blocages puis réessayez." : null);
 
   const handleConfirmPublish = async () => {
     if (effectivePublishing || publishingLockRef.current) return;
     publishingLockRef.current = true;
     setPublishError(null);
+    setPublishFailed(false);
     try {
       const outcome = onPublish(changeSummary.trim() || undefined);
       if (outcome !== null && typeof outcome === "object" && "then" in outcome && typeof outcome.then === "function") {
         setLocalPublishing(true);
         const resolved = await outcome;
-        if (resolved === false) {
-          setPublishError("La publication a échoué. Vérifiez votre connexion ou corrigez les blocages puis réessayez.");
-          return;
-        }
+        if (resolved === false) { setPublishFailed(true); return; }
       } else if (outcome === false) {
-        setPublishError("La publication a échoué. Veuillez réessayer.");
+        setPublishFailed(true);
         return;
       }
       setChangeSummary("");
@@ -205,9 +207,9 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
       {isPublishModalOpen && (
         <StudioDirectPublishModal
           isOpen={isPublishModalOpen}
-          onClose={() => { setPublishError(null); setIsPublishModalOpen(false); }}
+          onClose={() => { setPublishError(null); setPublishFailed(false); setIsPublishModalOpen(false); }}
           changeSummary={changeSummary} setChangeSummary={setChangeSummary}
-          isPublishing={effectivePublishing} publishError={publishError}
+          isPublishing={effectivePublishing} publishError={modalPublishError}
           readinessReport={readinessReport} onNavigateToFix={onSelectNavMode}
           onConfirm={() => void handleConfirmPublish()}
         />

@@ -1,16 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { CustomPageSection, CustomPageTheme } from "../../../../domains/seller/customPage.types";
-import {
-  areStudioValuesEqual,
-  fastDeepClone,
-  saveStudioSessionHistory,
-  StudioSessionSnapshot,
-} from "./studioBackupStorage";
-import {
-  cloneChangedSections,
-  isStructuralBoundary,
-  resolveInitialStudioHistory,
-} from "./studioUndoHelpers";
+import { areStudioValuesEqual, fastDeepClone, saveStudioSessionHistory, StudioSessionSnapshot } from "./studioBackupStorage";
+import { cloneChangedSections, isStructuralBoundary, resolveInitialStudioHistory } from "./studioUndoHelpers";
 
 const MAX_HISTORY_STEPS = 20;
 const COALESCE_WINDOW_MS = 500;
@@ -21,7 +12,9 @@ export type StudioHistorySnapshot = StudioSessionSnapshot;
 export interface StudioUndoRedoOptions {
   storageKey?: string;
   initialTheme?: CustomPageTheme;
+  initialPuckData?: Record<string, unknown> | null;
   onThemeChange?: (newTheme: CustomPageTheme) => void;
+  onPuckDataRestore?: (puckData: Record<string, unknown> | null) => void;
 }
 
 export function useStudioUndoRedo(
@@ -31,6 +24,7 @@ export function useStudioUndoRedo(
 ) {
   const storageKey = options?.storageKey;
   const onThemeChange = options?.onThemeChange;
+  const onPuckDataRestore = options?.onPuckDataRestore;
 
   const initialHistoryRef = useRef<ReturnType<typeof resolveInitialStudioHistory> | null>(null);
   if (initialHistoryRef.current === null) {
@@ -38,7 +32,8 @@ export function useStudioUndoRedo(
       storageKey,
       MAX_HISTORY_STEPS,
       initialSections,
-      options?.initialTheme
+      options?.initialTheme,
+      options?.initialPuckData
     );
   }
 
@@ -69,10 +64,7 @@ export function useStudioUndoRedo(
 
   useEffect(() => {
     if (!storageKey) return;
-    if (isFirstRenderRef.current) {
-      isFirstRenderRef.current = false;
-      return;
-    }
+    if (isFirstRenderRef.current) { isFirstRenderRef.current = false; return; }
     latestHistoryRef.current = { storageKey, past, present, future, dirty: true };
     if (sessionSaveTimerRef.current) clearTimeout(sessionSaveTimerRef.current);
     sessionSaveTimerRef.current = setTimeout(() => {
@@ -100,40 +92,46 @@ export function useStudioUndoRedo(
       const nextSnap: StudioHistorySnapshot = {
         sections: fastDeepClone(initialSections),
         theme: options?.initialTheme ? fastDeepClone(options.initialTheme) : presentRef.current.theme,
+        puckData: options?.initialPuckData ? fastDeepClone(options.initialPuckData) : presentRef.current.puckData,
         actionLabel: "Chargement de la vitrine",
         timestamp: Date.now(),
       };
       presentRef.current = nextSnap;
       setPresent(nextSnap);
     }
-  }, [initialSections, options?.initialTheme, present.sections.length, past.length]);
+  }, [initialSections, options?.initialTheme, options?.initialPuckData, present.sections.length, past.length]);
 
   const canUndo = past.length > 0;
   const canRedo = future.length > 0;
 
   const pushState = useCallback(
-    (newSections: CustomPageSection[], nextTheme?: CustomPageTheme, actionLabel = "Modification") => {
+    (
+      newSections: CustomPageSection[],
+      nextTheme?: CustomPageTheme,
+      actionLabel = "Modification",
+      nextPuckData?: Record<string, unknown> | null
+    ) => {
       const currentPresent = presentRef.current;
       const resolvedTheme = nextTheme !== undefined ? nextTheme : currentPresent.theme;
+      const resolvedPuckData = nextPuckData !== undefined ? nextPuckData : currentPresent.puckData;
 
       const sectionsChanged = !areStudioValuesEqual(currentPresent.sections, newSections);
       const themeChanged = !areStudioValuesEqual(currentPresent.theme, resolvedTheme);
-      if (!sectionsChanged && !themeChanged) return;
+      const puckChanged = nextPuckData !== undefined && !areStudioValuesEqual(currentPresent.puckData, resolvedPuckData);
+      if (!sectionsChanged && !themeChanged && !puckChanged) return;
 
       const now = Date.now();
       const nextSnap: StudioHistorySnapshot = {
-        sections: sectionsChanged
-          ? cloneChangedSections(currentPresent.sections, newSections)
-          : currentPresent.sections,
-        theme: themeChanged
-          ? (resolvedTheme ? fastDeepClone(resolvedTheme) : undefined)
-          : currentPresent.theme,
+        sections: sectionsChanged ? cloneChangedSections(currentPresent.sections, newSections) : currentPresent.sections,
+        theme: themeChanged ? (resolvedTheme ? fastDeepClone(resolvedTheme) : undefined) : currentPresent.theme,
+        puckData: puckChanged ? (resolvedPuckData ? fastDeepClone(resolvedPuckData) : null) : currentPresent.puckData,
         actionLabel,
         timestamp: now,
       };
 
       const structural = isStructuralBoundary(actionLabel, currentPresent.sections, nextSnap.sections);
-      const isRapidCoalesce = !structural && now - lastPushTimeRef.current < COALESCE_WINDOW_MS && lastActionLabelRef.current === actionLabel;
+      const isRapidCoalesce =
+        !structural && now - lastPushTimeRef.current < COALESCE_WINDOW_MS && lastActionLabelRef.current === actionLabel;
 
       lastPushTimeRef.current = now;
       lastActionLabelRef.current = actionLabel;
@@ -144,7 +142,7 @@ export function useStudioUndoRedo(
         setPast((currentPast) => [...currentPast, currentPresent].slice(-MAX_HISTORY_STEPS));
       }
       setFuture([]);
-      if (sectionsChanged) onSectionsChange(nextSnap.sections);
+      if (sectionsChanged || puckChanged) onSectionsChange(nextSnap.sections);
     },
     [onSectionsChange]
   );
@@ -162,15 +160,17 @@ export function useStudioUndoRedo(
     const currentPresent = presentRef.current;
     const sectionsDiff = !areStudioValuesEqual(currentPresent.sections, previous.sections);
     const themeDiff = !areStudioValuesEqual(currentPresent.theme, previous.theme);
+    const puckDiff = !areStudioValuesEqual(currentPresent.puckData, previous.puckData);
 
     presentRef.current = previous;
     setPast(past.slice(0, past.length - 1));
     setFuture((prevFuture) => [currentPresent, ...prevFuture].slice(0, MAX_HISTORY_STEPS));
     setPresent(previous);
 
-    if (sectionsDiff) onSectionsChange(previous.sections);
+    if (puckDiff && onPuckDataRestore) onPuckDataRestore(previous.puckData ? fastDeepClone(previous.puckData) : null);
+    if (sectionsDiff || puckDiff) onSectionsChange(previous.sections);
     if (themeDiff && previous.theme && onThemeChange) onThemeChange(fastDeepClone(previous.theme));
-  }, [past, onSectionsChange, onThemeChange]);
+  }, [past, onSectionsChange, onThemeChange, onPuckDataRestore]);
 
   const redo = useCallback(() => {
     if (future.length === 0) return;
@@ -178,49 +178,46 @@ export function useStudioUndoRedo(
     const currentPresent = presentRef.current;
     const sectionsDiff = !areStudioValuesEqual(currentPresent.sections, next.sections);
     const themeDiff = !areStudioValuesEqual(currentPresent.theme, next.theme);
+    const puckDiff = !areStudioValuesEqual(currentPresent.puckData, next.puckData);
 
     presentRef.current = next;
     setPast((prevPast) => [...prevPast, currentPresent].slice(-MAX_HISTORY_STEPS));
     setPresent(next);
     setFuture(future.slice(1));
 
-    if (sectionsDiff) onSectionsChange(next.sections);
+    if (puckDiff && onPuckDataRestore) onPuckDataRestore(next.puckData ? fastDeepClone(next.puckData) : null);
+    if (sectionsDiff || puckDiff) onSectionsChange(next.sections);
     if (themeDiff && next.theme && onThemeChange) onThemeChange(fastDeepClone(next.theme));
-  }, [future, onSectionsChange, onThemeChange]);
+  }, [future, onSectionsChange, onThemeChange, onPuckDataRestore]);
 
-  const resetHistory = useCallback((s: CustomPageSection[], theme?: CustomPageTheme, label = "Restauration") => {
+  const resetHistory = useCallback((s: CustomPageSection[], theme?: CustomPageTheme, label = "Restauration", puck?: Record<string, unknown> | null) => {
     if (sessionSaveTimerRef.current) { clearTimeout(sessionSaveTimerRef.current); sessionSaveTimerRef.current = null; }
     latestHistoryRef.current.dirty = false;
     const nextSnap: StudioHistorySnapshot = {
       sections: fastDeepClone(s),
       theme: theme ? fastDeepClone(theme) : presentRef.current.theme,
-      actionLabel: label,
-      timestamp: Date.now(),
+      puckData: puck !== undefined ? (puck ? fastDeepClone(puck) : null) : presentRef.current.puckData,
+      actionLabel: label, timestamp: Date.now(),
     };
     presentRef.current = nextSnap;
-    lastPushTimeRef.current = 0;
-    lastActionLabelRef.current = undefined;
-    setPast([]);
-    setFuture([]);
-    setPresent(nextSnap);
+    lastPushTimeRef.current = 0; lastActionLabelRef.current = undefined;
+    setPast([]); setFuture([]); setPresent(nextSnap);
     saveStudioSessionHistory(storageKey, [], nextSnap, []);
   }, [storageKey]);
 
-  const setSectionsDirectly = useCallback((s: CustomPageSection[], theme?: CustomPageTheme, preserveHistory = false) => {
+  const setSectionsDirectly = useCallback((s: CustomPageSection[], theme?: CustomPageTheme, preserveHistory = false, puck?: Record<string, unknown> | null) => {
     const nextSnap: StudioHistorySnapshot = {
       sections: fastDeepClone(s),
       theme: theme ? fastDeepClone(theme) : presentRef.current.theme,
-      actionLabel: "Synchronisation",
-      timestamp: Date.now(),
+      puckData: puck !== undefined ? (puck ? fastDeepClone(puck) : null) : presentRef.current.puckData,
+      actionLabel: "Synchronisation", timestamp: Date.now(),
     };
     presentRef.current = nextSnap;
-    lastPushTimeRef.current = 0;
-    lastActionLabelRef.current = undefined;
+    lastPushTimeRef.current = 0; lastActionLabelRef.current = undefined;
     if (!preserveHistory) {
       if (sessionSaveTimerRef.current) { clearTimeout(sessionSaveTimerRef.current); sessionSaveTimerRef.current = null; }
       latestHistoryRef.current.dirty = false;
-      setPast([]);
-      setFuture([]);
+      setPast([]); setFuture([]);
       saveStudioSessionHistory(storageKey, [], nextSnap, []);
     }
     setPresent(nextSnap);
@@ -239,9 +236,8 @@ export function useStudioUndoRedo(
   }, [undo, redo]);
 
   return {
-    sections: present.sections, theme: present.theme, currentActionLabel: present.actionLabel,
+    sections: present.sections, theme: present.theme, puckData: present.puckData, currentActionLabel: present.actionLabel,
     setSectionsDirectly, resetHistory, pushState, pushThemeState, undo, redo, canUndo, canRedo,
     historyDepth: past.length, futureDepth: future.length,
   };
 }
-

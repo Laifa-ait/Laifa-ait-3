@@ -67,7 +67,8 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
     document.body.innerHTML = "";
   });
 
-  it("1. Parcours guidé Desktop & Mobile : bloque l'avance sur échec/rejet et débloque après succès", async () => {
+  it("1. Check-list Desktop & Mobile : affiche les erreurs de sauvegarde sans verrouiller la navigation et avance sur succès", async () => {
+    useStudioStore.getState().setStudioExperienceMode("guided");
     let navMode: "identity" | "theme" | "sections" | "settings" = "identity";
     const onSelectNavMode = vi.fn((mode: string) => {
       navMode = mode as typeof navMode;
@@ -83,15 +84,13 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
     );
 
     const step2Desktop = desktop.container.querySelector<HTMLButtonElement>('[data-testid="studio-journey-step-2"]');
-    expect(step2Desktop?.disabled).toBe(true);
+    expect(step2Desktop?.disabled).toBe(false);
 
     await act(async () => {
       desktop.container.querySelector<HTMLButtonElement>('[data-testid="studio-save-and-advance-btn"]')?.click();
     });
     expect(useStudioStore.getState().activeStudioStep).toBe(1);
-    expect(useStudioStore.getState().unlockedStudioStep).toBe(1);
     expect(desktop.container.querySelector('[data-testid="studio-step-save-error"]')).not.toBeNull();
-    expect(step2Desktop?.disabled).toBe(true);
     desktop.unmount();
 
     const mobile = mount(
@@ -109,7 +108,6 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
       mobile.container.querySelector<HTMLButtonElement>('[data-testid="mobile-save-and-advance-btn"]')?.click();
     });
     expect(useStudioStore.getState().activeStudioStep).toBe(2);
-    expect(useStudioStore.getState().unlockedStudioStep).toBe(2);
     expect(onSelectNavMode).toHaveBeenCalledWith("theme");
     expect(mobile.container.querySelector('[data-testid="mobile-step-save-error"]')).toBeNull();
     mobile.unmount();
@@ -140,7 +138,7 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
     });
     expect(container.querySelector('[data-testid="hero-step-panel-1"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="step-save-error"]')).not.toBeNull();
-    expect(container.querySelector<HTMLButtonElement>('[data-testid="hero-step-tab-2"]')?.disabled).toBe(true);
+    expect(container.querySelector<HTMLButtonElement>('[data-testid="hero-step-tab-2"]')?.disabled).toBe(false);
 
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="hero-save-step-btn"]')?.click();

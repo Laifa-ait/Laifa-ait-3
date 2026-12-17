@@ -8,6 +8,7 @@ import {
   resolvePosition9FlexClasses,
 } from "./HeroMinimalTextAndGuides";
 import { sanitizeHeroTitle } from "./heroResponsiveHelper";
+import { resolveHeroTextFrame } from "./heroTextFrameHelper";
 import {
   resolveBannerEffectiveShadow,
   resolveHeroBackgroundStyle,
@@ -57,6 +58,7 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
     settings.imageShadowColor
   );
   const panelHeightPx = Math.max(200, profile.heightPx - safePad * 2);
+  const textFrame = resolveHeroTextFrame(settings, theme, profile, isCenteredOverlay);
 
   const col1Span =
     prop === "70-30" ? "@2xl:col-span-8" : prop === "60-40" ? "@2xl:col-span-7" : "@2xl:col-span-6";
@@ -122,18 +124,25 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
                   : "order-2"
             } flex ${posFlex} p-2 sm:p-4`}
           >
-            <HeroMinimalTextBlock
-              settings={settings}
-              sectionStyles={sectionStyles}
-              theme={theme}
-              profile={profile}
-              isEditable={isEditable}
-              activeSubElement={activeSubElement}
-              isSubSelected={isSubSelected}
-              selectSub={selectSub}
-              getSubRing={getSubRing}
-              handleTextPatch={handleTextPatch}
-            />
+            <div
+              data-testid={textFrame.enabled ? "hero-text-frame-card" : undefined}
+              data-text-frame-enabled={String(textFrame.enabled)}
+              className="w-full transition-all"
+              style={textFrame.enabled ? textFrame.frameStyle : undefined}
+            >
+              <HeroMinimalTextBlock
+                settings={settings}
+                sectionStyles={sectionStyles}
+                theme={theme}
+                profile={profile}
+                isEditable={isEditable}
+                activeSubElement={activeSubElement}
+                isSubSelected={isSubSelected}
+                selectSub={selectSub}
+                getSubRing={getSubRing}
+                handleTextPatch={handleTextPatch}
+              />
+            </div>
           </div>
         )}
 
@@ -144,7 +153,9 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
             !isMobile
               ? isCenteredOverlay
                 ? "@2xl:col-span-2"
-                : "@2xl:col-span-8 @2xl:order-2"
+                : settings.hideAllText
+                  ? "@2xl:col-span-12"
+                  : "@2xl:col-span-8 @2xl:order-2"
               : textFirstOnMobile
                 ? "order-2"
                 : "order-1"
@@ -203,18 +214,19 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
             </div>
           )}
 
-          {/* CARTOUCHE CENTRAL ENTRE LES VISUELS */}
+          {/* CARTOUCHE CENTRAL ENTRE LES VISUELS (CONTRÔLABLE VIA textFrame) */}
           {isCenteredOverlay && !settings.hideAllText && (
-            <div className={`${hasSecondPhoto ? "sm:col-span-2 @2xl:col-span-12" : "col-span-1"} @2xl:absolute @2xl:inset-0 z-10 flex ${posFlex} p-4 pointer-events-none`}>
+            <div
+              data-testid="hero-diptych-center-wrapper"
+              className={`${hasSecondPhoto ? "sm:col-span-2 @2xl:col-span-12" : "col-span-1"} ${
+                isMobile ? (textFirstOnMobile ? "order-first" : "order-last") : ""
+              } @2xl:absolute @2xl:inset-0 z-10 flex ${posFlex} p-4 pointer-events-none`}
+            >
               <div
-                className="pointer-events-auto rounded-2xl border border-black/10 shadow-md backdrop-blur-md px-6 py-5"
-                style={{
-                  backgroundColor: settings.bannerBgColor
-                    ? `${settings.bannerBgColor}F2`
-                    : theme.surfaceColor
-                      ? `${theme.surfaceColor}F2`
-                      : "rgba(255, 255, 255, 0.95)",
-                }}
+                data-testid="hero-diptych-center-cartouche"
+                data-text-frame-enabled={String(textFrame.enabled)}
+                className="pointer-events-auto transition-all"
+                style={textFrame.frameStyle}
               >
                 <HeroMinimalTextBlock
                   settings={settings}

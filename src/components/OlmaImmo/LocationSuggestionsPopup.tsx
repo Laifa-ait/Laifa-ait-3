@@ -1,6 +1,6 @@
 import React from 'react';
 import { MapPin, Navigation } from 'lucide-react';
-import { LocationSearchResult } from '../../data/algerianCommunesDatabase';
+import type { LocationSearchResult } from '../../data/algerianCommunesLazy';
 
 interface LocationSuggestionsPopupProps {
   suggestions: LocationSearchResult[];

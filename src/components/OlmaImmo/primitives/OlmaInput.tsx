@@ -106,7 +106,7 @@ export const OlmaInput = React.forwardRef<HTMLInputElement, OlmaInputProps>(
         <div className="relative flex items-center w-full">
           {leftIcon && (
             <span
-              className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted)] pointer-events-none shrink-0"
+              className="absolute start-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted,#52637A)] pointer-events-none shrink-0"
               aria-hidden="true"
             >
               {leftIcon}
@@ -122,16 +122,16 @@ export const OlmaInput = React.forwardRef<HTMLInputElement, OlmaInputProps>(
             aria-invalid={hasError ? 'true' : undefined}
             aria-describedby={describedByIds}
             className={cn(
-              'w-full bg-[var(--olma-surface-default)] text-[var(--olma-text-primary)]',
-              'placeholder:text-[var(--olma-text-muted)]',
-              'border border-[var(--olma-border-default)] shadow-2xs',
-              'transition-all duration-150 ease-out motion-reduce:transition-none',
-              'focus:outline-hidden focus:border-[var(--olma-brand-primary)] focus:ring-2 focus:ring-[var(--olma-brand-primary)]/20',
-              'hover:border-[var(--olma-border-strong)]',
-              'disabled:opacity-50 disabled:bg-[var(--olma-surface-muted)] disabled:cursor-not-allowed disabled:hover:border-[var(--olma-border-default)]',
-              'read-only:bg-[var(--olma-surface-muted)] read-only:cursor-default',
+              'w-full bg-[var(--olma-surface-default,#FFFFFF)] text-[var(--olma-text-primary,#0B1A33)]',
+              'placeholder:text-[var(--olma-text-muted,#52637A)]',
+              'border border-[var(--olma-border-default,#DDE6F4)] shadow-2xs',
+              'transition-[border-color,box-shadow,background-color] duration-150 ease-out motion-reduce:transition-none',
+              'focus:outline-hidden focus:border-[var(--olma-brand-primary,#1565F6)] focus:ring-2 focus:ring-[#1565F6]/15',
+              'hover:border-[var(--olma-border-strong,#B8CBE6)]',
+              'disabled:opacity-50 disabled:bg-[var(--olma-surface-muted,#F4F7FC)] disabled:cursor-not-allowed disabled:hover:border-[var(--olma-border-default,#DDE6F4)]',
+              'read-only:bg-[var(--olma-surface-muted,#F4F7FC)] read-only:cursor-default',
               hasError &&
-                'border-[var(--olma-semantic-danger)] bg-rose-50/25 focus:border-[var(--olma-semantic-danger)] focus:ring-2 focus:ring-[var(--olma-semantic-danger)]/20',
+                'border-[var(--olma-semantic-danger,#E11D48)] bg-rose-50/25 focus:border-[var(--olma-semantic-danger,#E11D48)] focus:ring-2 focus:ring-rose-500/20',
               sizeConfig.input,
               radiusStyles[radius],
               leftIcon && sizeConfig.leftPadding,
@@ -143,7 +143,7 @@ export const OlmaInput = React.forwardRef<HTMLInputElement, OlmaInputProps>(
 
           {rightIcon && (
             <span
-              className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted)] pointer-events-none shrink-0"
+              className="absolute end-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--olma-text-muted,#52637A)] pointer-events-none shrink-0"
               aria-hidden="true"
             >
               {rightIcon}

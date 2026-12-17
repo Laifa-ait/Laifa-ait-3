@@ -3,6 +3,12 @@ import { getFirestore } from "firebase-admin/firestore";
 import fs from "fs";
 import path from "path";
 import { safeLogger } from "../utils/logger";
+import {
+  PRODUCTION_FIRESTORE_DATABASE_ID,
+  PRODUCTION_FIRESTORE_PROJECT_ID,
+  TEST_FIRESTORE_DATABASE_ID,
+  validateFirestoreProjectDatabasePair,
+} from "./firestoreDatabase";
 
 export enum FirebaseInitState {
   INITIALIZING = "INITIALIZING",
@@ -51,13 +57,15 @@ try {
 }
 
 // Initialize Firebase Admin
+const isAiStudioSharedPreview = !process.env.VITEST && /^ais-pre-/i.test(String(process.env.K_SERVICE || ""));
 const envProjectId =
   process.env.FIREBASE_PROJECT_ID ||
   process.env.VITE_FIREBASE_PROJECT_ID ||
+  (isAiStudioSharedPreview ? PRODUCTION_FIRESTORE_PROJECT_ID : undefined) ||
   process.env.GCLOUD_PROJECT ||
   process.env.GOOGLE_CLOUD_PROJECT;
 const configProjectId = typeof firebaseConfig.projectId === "string" ? firebaseConfig.projectId : undefined;
-const targetProjectId = envProjectId || configProjectId || "original-micron-7sjh2";
+const targetProjectId = envProjectId || configProjectId || PRODUCTION_FIRESTORE_PROJECT_ID;
 
 try {
   if (admin.apps.length > 0) {
@@ -121,7 +129,7 @@ const setupFirestore = () => {
     const isProduction = process.env.NODE_ENV === "production" && !process.env.VITEST;
     const explicitDatabaseId = process.env.FIREBASE_DATABASE_ID?.trim() || process.env.VITE_FIREBASE_DATABASE_ID?.trim();
 
-    if (isProduction && !explicitDatabaseId) {
+    if (isProduction && !explicitDatabaseId && !isAiStudioSharedPreview) {
       const errMsg =
         "FIREBASE_DATABASE_ID must be explicitly configured in production to prevent silent database mismatch.";
       safeLogger.error(`[Firestore Core] ❌ ${errMsg}`);
@@ -129,16 +137,33 @@ const setupFirestore = () => {
       firebaseInitError = errMsg;
       process.exit(1);
     }
+    if (isProduction && !explicitDatabaseId && isAiStudioSharedPreview) {
+      safeLogger.warn("[Firestore Core] ⚠️ FIREBASE_DATABASE_ID absent on AI Studio preview; using config/firestore-databases.json.");
+    }
 
     const isTestEnv = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
-    const configDatabaseId =
+    const isTestOrEmulator = isTestEnv || Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+    const effectiveProjectId = adminApp.options.projectId || targetProjectId;
+    const effectiveDatabaseId =
       explicitDatabaseId ||
       (typeof firebaseConfig.firestoreDatabaseId === "string" ? firebaseConfig.firestoreDatabaseId : undefined) ||
-      (isTestEnv ? "(default)" : "ai-studio-217f6d79-c758-4e14-845d-737228cd3915");
+      (isTestEnv ? TEST_FIRESTORE_DATABASE_ID : PRODUCTION_FIRESTORE_DATABASE_ID);
 
-    const effectiveDatabaseId = configDatabaseId;
-
-    logDev(`[Firestore Core] 📂 Mapping Firestore instance for Project: [${adminApp.options.projectId || targetProjectId}]`);
+    try {
+      const target = validateFirestoreProjectDatabasePair(effectiveProjectId, effectiveDatabaseId, {
+        isTestOrEmulator,
+      });
+      logDev(`[Firestore Core] 📂 Validated [${target.environment}] Project: [${target.projectId}] DB: [${target.databaseId}]`);
+    } catch (pairErr: unknown) {
+      const pairMsg = pairErr instanceof Error ? pairErr.message : String(pairErr);
+      safeLogger.error(`[Firestore Core] ❌ ${pairMsg}`);
+      firebaseInitState = FirebaseInitState.FAILED;
+      firebaseInitError = pairMsg;
+      if (isProduction) {
+        process.exit(1);
+      }
+      return;
+    }
 
     // Attempt with named database if provided and not "(default)"
     if (effectiveDatabaseId && effectiveDatabaseId !== "(default)") {
@@ -182,14 +207,7 @@ const setupFirestore = () => {
   }
 };
 
-/**
- * Verifies Firestore database connectivity with an application-level deadline safeguard.
- *
- * NOTE ON FIRESTORE SDK CANCELLATION LIMITATION:
- * The Firebase Admin Firestore SDK (@google-cloud/firestore) does not support per-query AbortSignal cancellation tokens.
- * This application-level timeout safeguard ensures the Node.js event loop and HTTP handlers never block indefinitely
- * when Firestore encounters network partitions or degraded backend latency.
- */
+/** Verifies Firestore connectivity with an application-level deadline safeguard (SDK lacks per-query AbortSignal). */
 export const verifyAndFixDb = async (timeoutMs = 6000): Promise<void> => {
   if (!db || firebaseInitState !== FirebaseInitState.READY) {
     throw new Error(`Firestore Admin SDK DB is not ready (State: ${firebaseInitState}). Error: ${firebaseInitError || "none"}`);

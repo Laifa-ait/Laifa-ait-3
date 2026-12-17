@@ -1,7 +1,7 @@
 import React from "react";
 import {
   AlertCircle, ArrowRight, Check, Layers, FileText, Palette, Image as ImageIcon,
-  Settings, Store, ShoppingBag, ClipboardList, PanelTop, Sparkles, Lock, Compass, ListChecks, Loader2,
+  Settings, Store, ShoppingBag, ClipboardList, PanelTop, Sparkles, Compass, ListChecks, Loader2,
 } from "lucide-react";
 import { StudioNavMode } from "./studio.types";
 import { STUDIO_JOURNEY_STEPS, EXPERT_NAV_GROUPS } from "./studioSidebarSteps";
@@ -38,7 +38,6 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
     mode,
     setMode,
     activeStep,
-    unlockedStep,
     completedSteps,
     isSavingStep,
     saveStepError,
@@ -60,7 +59,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             className="text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
           >
             <Compass className="w-3 h-3" />
-            <span>Mode Guidé</span>
+            <span>Check-list</span>
           </button>
         </div>
 
@@ -103,10 +102,10 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
       <div className="flex items-center justify-between gap-2">
         <div>
           <span className="text-[12px] font-semibold text-slate-900 block tabular-nums">
-            Parcours · {activeStep}/4
+            Check-list · {activeStep}/4
           </span>
           <span className="text-[11px] text-slate-500 block">
-            Progression étape par étape
+            Navigation libre entre les étapes
           </span>
         </div>
         <button
@@ -123,21 +122,17 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
         {STUDIO_JOURNEY_STEPS.map((st) => {
           const isCurrent = activeStep === st.step;
           const isDone = completedSteps.includes(st.step);
-          const isLocked = st.step > unlockedStep && !isDone;
 
           return (
             <div
               key={st.step}
-              className={isCurrent ? "bg-slate-50/70" : isLocked ? "bg-white opacity-55" : "bg-white"}
+              className={isCurrent ? "bg-slate-50/70" : "bg-white"}
             >
               <button
                 type="button"
-                disabled={isLocked}
                 data-testid={`studio-journey-step-${st.step}`}
                 onClick={() => selectStep(st.step)}
-                className={`w-full px-2.5 py-2 flex items-center gap-2.5 text-left transition-colors ${
-                  isLocked ? "cursor-not-allowed" : "cursor-pointer hover:bg-slate-50"
-                }`}
+                className="w-full px-2.5 py-2 flex items-center gap-2.5 text-left transition-colors cursor-pointer hover:bg-slate-50"
               >
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10.5px] font-semibold tabular-nums ${
@@ -145,16 +140,10 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                       ? "bg-slate-900 text-white"
                       : isDone
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-slate-100 text-slate-500"
+                      : "bg-slate-100 text-slate-600"
                   }`}
                 >
-                  {isDone && !isCurrent ? (
-                    <Check className="w-3 h-3" />
-                  ) : isLocked ? (
-                    <Lock className="w-2.5 h-2.5" />
-                  ) : (
-                    st.step
-                  )}
+                  {isDone && !isCurrent ? <Check className="w-3 h-3" /> : st.step}
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="block text-[12px] font-medium text-slate-900 truncate">

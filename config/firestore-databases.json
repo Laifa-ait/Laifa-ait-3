@@ -1,0 +1,14 @@
+{
+  "production": {
+    "projectId": "original-micron-7sjh2",
+    "databaseId": "ai-studio-217f6d79-c758-4e14-845d-737228cd3915"
+  },
+  "staging": {
+    "projectId": "olmart-staging-e2e",
+    "databaseId": "(default)"
+  },
+  "test": {
+    "projectId": "demo-olmart-test",
+    "databaseId": "(default)"
+  }
+}

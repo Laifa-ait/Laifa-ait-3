@@ -46,8 +46,8 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
     <div className="space-y-6 sticky top-24">
       {/* Short Term Booking Widget (Desktop only to prevent mobile duplication) */}
       {isShortTerm ? (
-        <div className="hidden lg:block bg-white rounded-3xl p-6 border border-slate-200 shadow-md space-y-5">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="hidden lg:block olma-soft-card rounded-[24px] p-5 space-y-4">
+          <div className="flex items-center justify-between pb-3.5 border-b border-[#E8EFF8]">
             <PropertyPrice
               price={property.price}
               period="night"
@@ -55,7 +55,7 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
               size="lg"
               variant="mineral"
             />
-            <span className="px-3 py-1 bg-emerald-50 text-emerald-800 font-bold text-xs rounded-full border border-emerald-200">
+            <span className="px-3 py-1 bg-[#EAF8F1] text-[#0F7A4D] font-bold text-xs rounded-full">
               {t('immo_sidebar_direct_booking', 'Réservation directe')}
             </span>
           </div>
@@ -71,21 +71,20 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
           <button
             type="button"
             onClick={onOpenBookingModal}
-            className="w-full py-4 px-6 bg-[#F59E0B] hover:bg-amber-600 text-slate-900 font-bold text-xs rounded-2xl uppercase tracking-wider transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            className="olma-soft-navy-cta w-full py-3.5 px-6 text-white font-bold text-xs rounded-full transition-[transform,box-shadow] active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Calendar className="w-4 h-4 text-slate-900" />
+            <Calendar className="w-4 h-4 text-white" />
             <span>{t('immo_sidebar_booking_request', 'Demande de réservation')}</span>
           </button>
 
-          <p className="text-[11px] text-stone-500 text-center font-medium">
+          <p className="text-[11px] text-[#52637A] text-center font-medium">
             {t('immo_sidebar_short_term_disclaimer', "Règlement direct lors de l'arrivée ou selon accord avec l'hôte. Aucun prélèvement bancaire en ligne sur Olmart.")}
           </p>
         </div>
       ) : (
-        /* Buy / Long Rent Action Card (Desktop only to prevent mobile duplication) */
-        <div className="hidden lg:block bg-white rounded-3xl p-6 border border-slate-200 shadow-md space-y-4">
-          <div className="space-y-1 pb-4 border-b border-slate-100">
-            <span className="text-xs uppercase tracking-wider font-bold text-slate-400">
+        <div className="hidden lg:block olma-soft-card rounded-[24px] p-5 space-y-4">
+          <div className="space-y-1 pb-3.5 border-b border-[#E8EFF8]">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-[#52637A]">
               {t('immo_sidebar_direct_contact', 'Mise en relation directe')}
             </span>
             <div>
@@ -102,7 +101,7 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
           <button
             type="button"
             onClick={onOpenVisitModal}
-            className="w-full py-3.5 px-5 bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-xs rounded-2xl uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            className="olma-soft-navy-cta w-full py-3.5 px-5 text-white font-bold text-xs rounded-full transition-[transform,box-shadow] active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
           >
             <Calendar className="w-4 h-4 text-white" />
             <span>{t('immo_action_plan_visit', 'Planifier une visite')}</span>
@@ -112,7 +111,7 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
             {property.contactPhone ? (
               <a
                 href={`tel:${property.contactPhone}`}
-                className="py-3 px-3 bg-amber-50 hover:bg-amber-100 text-[#1E3A8A] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-amber-200 transition text-center"
+                className="py-2.5 px-3 bg-[#E7F0FD] hover:bg-[#D8E7FC] text-[#1565F6] font-bold text-xs rounded-full flex items-center justify-center gap-1.5 transition-colors text-center"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{t('immo_action_call', 'Appeler')}</span>
@@ -121,7 +120,7 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
               <button
                 type="button"
                 onClick={onOpenDirectChat}
-                className="py-3 px-3 bg-amber-50 hover:bg-amber-100 text-[#1E3A8A] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-amber-200 transition cursor-pointer"
+                className="py-2.5 px-3 bg-[#E7F0FD] hover:bg-[#D8E7FC] text-[#1565F6] font-bold text-xs rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{t('immo_action_message', 'Message')}</span>
@@ -131,14 +130,14 @@ export const DetailSidebar: React.FC<DetailSidebarProps> = ({
             <button
               type="button"
               onClick={onOpenDirectChat}
-              className="py-3 px-3 bg-slate-50 hover:bg-slate-100 text-[#1E3A8A] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-200 transition cursor-pointer"
+              className="py-2.5 px-3 bg-[#EDF2FA] hover:bg-[#E2EBF8] text-[#0D2B5B] font-bold text-xs rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#1565F6]" />
               <span>{t('immo_sidebar_message_olmart', 'Message Olmart')}</span>
             </button>
           </div>
 
-          <p className="text-[11px] text-stone-500 text-center font-medium pt-1">
+          <p className="text-[11px] text-[#52637A] text-center font-medium pt-1">
             {t('immo_sidebar_legal_disclaimer', "Les transactions immobilières s'effectuent par acte notarié ou bail légal. Olmart ne perçoit aucun paiement de loyer ou de vente en ligne.")}
           </p>
         </div>

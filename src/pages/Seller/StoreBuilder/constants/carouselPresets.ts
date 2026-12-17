@@ -88,7 +88,6 @@ export const CAROUSEL_CAMPAIGN_PRESETS: CarouselCampaignPreset[] = [
         highlightPrice: "Jusqu'à -30%",
         ctaText: "Découvrir l'offre",
         link: "#catalog",
-        contentPosition: "bottom-left",
       },
       {
         id: "flash_2",
@@ -99,7 +98,6 @@ export const CAROUSEL_CAMPAIGN_PRESETS: CarouselCampaignPreset[] = [
         highlightPrice: "À partir de 3 900 DA",
         ctaText: "Voir les coffrets",
         link: "#catalog",
-        contentPosition: "bottom-left",
       },
       {
         id: "flash_3",
@@ -110,7 +108,6 @@ export const CAROUSEL_CAMPAIGN_PRESETS: CarouselCampaignPreset[] = [
         highlightPrice: "Livraison Rapide",
         ctaText: "Voir le catalogue",
         link: "#catalog",
-        contentPosition: "bottom-left",
       },
     ],
   },
@@ -133,7 +130,6 @@ export const CAROUSEL_CAMPAIGN_PRESETS: CarouselCampaignPreset[] = [
         highlightPrice: "Édition Studio",
         ctaText: "Explorer la collection",
         link: "#catalog",
-        contentPosition: "bottom-left",
       },
       {
         id: "lux_2",
@@ -144,7 +140,6 @@ export const CAROUSEL_CAMPAIGN_PRESETS: CarouselCampaignPreset[] = [
         highlightPrice: "Qualité Certifiée",
         ctaText: "Voir la sélection",
         link: "#catalog",
-        contentPosition: "center",
       },
     ],
   },

@@ -23,6 +23,13 @@ interface CatalogProductsSubPanelProps {
 
 const PAGE_STEP = 50;
 
+const FEED_TYPE_LABELS: Record<string, string> = {
+  featured_products: "Produits en vedette",
+  new_arrivals: "Nouveautés",
+  best_sellers: "Meilleures ventes",
+  product_grid: "Catalogue complet",
+};
+
 export const CatalogProductsSubPanel: React.FC<CatalogProductsSubPanelProps> = ({
   products,
   catalogStatus = "loaded",
@@ -89,11 +96,14 @@ export const CatalogProductsSubPanel: React.FC<CatalogProductsSubPanelProps> = (
             onChange={(e) => onSelectFeedId(e.target.value)}
             className="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
           >
-            {productFeedSections.map((sec) => (
-              <option key={sec.id} value={sec.id}>
-                {sec.title || sec.type} ({sec.type})
-              </option>
-            ))}
+            {productFeedSections.map((sec) => {
+              const typeLabel = FEED_TYPE_LABELS[sec.type] || sec.type;
+              return (
+                <option key={sec.id} value={sec.id}>
+                  {sec.title ? `${sec.title} · ${typeLabel}` : typeLabel}
+                </option>
+              );
+            })}
           </select>
         </div>
       )}
@@ -202,9 +212,9 @@ export const CatalogProductsSubPanel: React.FC<CatalogProductsSubPanelProps> = (
                       <div className="flex items-center gap-1.5">
                         <span className="text-[11px] font-medium text-slate-500 tabular-nums">{Number(p.price || 0).toLocaleString("fr-DZ")} DA</span>
                         {!meta.isPubliclyVisible ? (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">{meta.label}</span>
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">{meta.label}</span>
                         ) : !meta.isPurchasable ? (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-rose-100 text-rose-700">Rupture</span>
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Rupture</span>
                         ) : null}
                       </div>
                     </div>

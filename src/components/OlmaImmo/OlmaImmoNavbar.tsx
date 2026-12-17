@@ -1,9 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useOlmaBookingsCount } from '../../hooks/useOlmaBookingsCount';
 import { UnifiedMessagingDrawer } from '../Chat/UnifiedMessagingDrawer';
 import { SuperAppSwitcherModal } from '../common/SuperAppSwitcherModal';
 import { OlmaImmoUserMenu } from './OlmaImmoUserMenu';
@@ -13,7 +12,6 @@ export const OlmaImmoNavbar: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const location = useLocation();
   const { currentUser, openAuthModal } = useAuth();
-  const { activeBookingsCount } = useOlmaBookingsCount();
   const [isMessagingOpen, setIsMessagingOpen] = useState(false);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
@@ -26,22 +24,36 @@ export const OlmaImmoNavbar: React.FC = React.memo(() => {
     setIsMessagingOpen(true);
   }, [currentUser, openAuthModal]);
 
-  const isExplore = location.pathname === '/immo' && !location.search;
+  const isHome = location.pathname === '/immo' && !location.search;
+  const isMap = location.pathname === '/immo/map';
   const isBuy = location.search.includes('type=sale');
   const isRent = location.search.includes('type=rent_long');
-  const isVacation = location.search.includes('type=rent_short');
+  const isOwner =
+    location.pathname.startsWith('/immo/owner') || location.pathname.startsWith('/immo/publish');
+
+  const navLinks = [
+    { to: '/immo', label: t('nav_explorer', 'Explorer'), active: isHome },
+    { to: '/immo/map', label: t('immo_view_map', 'Carte'), active: isMap },
+    { to: '/immo?type=sale', label: t('nav_buy', 'Acheter'), active: isBuy },
+    { to: '/immo?type=rent_long', label: t('nav_rent', 'Louer'), active: isRent },
+    { to: '/immo/owner', label: t('nav_sell', 'Vendre'), active: isOwner },
+  ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F8FAFC]/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(30,58,138,0.03)]">
-      <div className="max-w-[1920px] 2xl:max-w-[2100px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
-          {/* Left: Minimalist OLMA Brand Text Logo & Applications Switcher */}
+    <header className="sticky top-0 z-40 bg-[#F7F9FC]/95 backdrop-blur-md md:border-b md:border-[#DCE5F2]/80">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[58px] sm:h-16 gap-2.5">
+          {/* Marque OLMA (noir marine gras) + IMMO (bleu cobalt) */}
           <div className="flex items-center gap-3 shrink-0">
-            <Link to="/immo" className="flex items-center gap-1.5 group">
-              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E293B] font-['Playfair_Display',serif] select-none">
+            <Link
+              to="/immo"
+              dir="ltr"
+              className="inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6] rounded-md"
+            >
+              <span className="text-[22px] sm:text-[24px] font-extrabold tracking-[-0.03em] text-[#0B1A33] leading-none">
                 OLMA
               </span>
-              <span className="text-[11px] sm:text-xs font-bold tracking-widest text-slate-500 uppercase">
+              <span className="text-[17px] sm:text-[18px] font-semibold tracking-[-0.01em] text-[#1565F6] leading-none">
                 IMMO
               </span>
             </Link>
@@ -49,86 +61,55 @@ export const OlmaImmoNavbar: React.FC = React.memo(() => {
             <button
               type="button"
               onClick={() => setIsSwitcherOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100/90 text-slate-700 hover:text-slate-950 hover:bg-slate-200/80 border border-slate-200/70 transition-all cursor-pointer shadow-2xs group"
-              title="Ouvrir les applications Olmart"
-              aria-label="Applications Olmart"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-medium text-[#475870] hover:text-[#0D2B5B] hover:bg-[#EDF2FA] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6]"
+              title={t('immo_open_apps_title', 'Ouvrir les applications Olmart')}
+              aria-label={t('nav_applications', 'Applications')}
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-amber-600 group-hover:scale-105 transition-transform" />
-              <span>{t('nav_applications')}</span>
+              <LayoutGrid className="w-4 h-4 text-[#1565F6]" />
+              <span>{t('nav_applications', 'Applications')}</span>
             </button>
           </div>
 
-          {/* Center: Travel Pill Navigation (Desktop) */}
-          <nav className="hidden lg:flex items-center p-1 bg-slate-100/80 rounded-full border border-slate-200/60 shadow-2xs">
-            <Link
-              to="/immo"
-              className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 ${
-                isExplore
-                  ? 'bg-[#1E293B] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-              }`}
-            >
-              {t('nav_explorer')}
-            </Link>
-
-            <Link
-              to="/immo?type=rent_short"
-              className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 flex items-center gap-1.5 relative ${
-                isVacation
-                  ? 'bg-[#1E293B] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-              }`}
-            >
-              <span>{t('nav_stays')}</span>
-              {activeBookingsCount > 0 && (
-                <span className="min-w-4 h-4 bg-[#059669] text-white text-[9px] font-extrabold rounded-full flex items-center justify-center px-1 shadow-2xs">
-                  {activeBookingsCount > 99 ? '99+' : activeBookingsCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              to="/immo?type=sale"
-              className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 ${
-                isBuy
-                  ? 'bg-[#1E293B] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-              }`}
-            >
-              {t('nav_buy')}
-            </Link>
-
-            <Link
-              to="/immo?type=rent_long"
-              className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 ${
-                isRent
-                  ? 'bg-[#1E293B] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-              }`}
-            >
-              {t('nav_rent')}
-            </Link>
+          {/* Navigation desktop épurée Soft-UI */}
+          <nav
+            aria-label={t('immo_nav_aria', 'Navigation Olma Immo')}
+            className="hidden md:flex items-center gap-1 bg-[#EDF2FA] p-1 rounded-full border border-white/90"
+          >
+            {navLinks.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={item.active ? 'page' : undefined}
+                className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-[background-color,color,box-shadow] duration-150 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6] ${
+                  item.active
+                    ? 'bg-white text-[#0D2B5B] font-semibold shadow-[0_3px_10px_rgba(13,43,91,0.08)]'
+                    : 'text-[#52637A] hover:text-[#0B1A33]'
+                }`}
+              >
+                <span>{item.label}</span>
+              </Link>
+            ))}
           </nav>
 
-          {/* Right: Language Selector + Minimalist User Profile Avatar */}
-          <div className="flex items-center gap-2">
-            <OlmaLanguageSelector variant="compact" />
-
+          {/* Actions droite fidèles à la maquette : + Ajouter, FR, Profil */}
+          <div className="flex items-center gap-2 shrink-0">
             <Link
-              to="/immo/owner"
+              to="/immo/publish"
               id="olma-immo-nav-owner-link"
-              className="text-xs font-medium text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-full border border-slate-200 hover:border-slate-300 transition-all hidden xl:inline-flex items-center cursor-pointer"
+              className="olma-soft-navy-cta inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-full text-white text-[13px] font-semibold transition-[transform,box-shadow,background-color] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6] focus-visible:ring-offset-1"
+              aria-label={t('nav_publish_property', 'Publier une annonce')}
             >
-              <span>{t('nav_publish_property')}</span>
+              <Plus className="w-[15px] h-[15px] stroke-[2.4] shrink-0" />
+              <span>{t('nav_add_short', 'Ajouter')}</span>
             </Link>
 
-            {/* Minimalist Profile Avatar in cool grey circle */}
+            <OlmaLanguageSelector variant="immo-soft" />
+
             <OlmaImmoUserMenu onOpenMessaging={handleOpenMessaging} />
           </div>
         </div>
       </div>
 
-      {/* Unified Messaging Drawer Modal */}
       {isMessagingOpen && (
         <UnifiedMessagingDrawer
           isOpen={isMessagingOpen}
@@ -136,7 +117,6 @@ export const OlmaImmoNavbar: React.FC = React.memo(() => {
         />
       )}
 
-      {/* Super-App Switcher Modal */}
       <SuperAppSwitcherModal
         isOpen={isSwitcherOpen}
         onClose={() => setIsSwitcherOpen(false)}

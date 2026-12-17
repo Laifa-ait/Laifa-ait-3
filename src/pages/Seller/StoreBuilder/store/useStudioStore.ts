@@ -23,11 +23,15 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
   zoom: 1,
   activeInspectorTab: "content",
   pendingSectionAction: null,
-  studioExperienceMode: "guided",
+  studioExperienceMode: "expert",
   activeStudioStep: 1,
-  unlockedStudioStep: 1,
+  unlockedStudioStep: 4,
   completedStudioSteps: [],
   sectionStepProgress: {},
+  activeCustomPageId: null,
+
+  setActiveCustomPageId: (pageId) =>
+    set((state) => (state.activeCustomPageId === pageId ? state : { activeCustomPageId: pageId })),
 
   selectSection: (sectionId, subElement) =>
     set((state) => {
@@ -135,12 +139,10 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
     set({ studioExperienceMode }),
 
   setActiveStudioStep: (step) =>
-    set((state) => {
-      if (state.studioExperienceMode === "guided" && step > state.unlockedStudioStep) {
-        return state;
-      }
-      return { activeStudioStep: step };
-    }),
+    set((state) => ({
+      activeStudioStep: step,
+      unlockedStudioStep: Math.max(state.unlockedStudioStep, step) as 1 | 2 | 3 | 4,
+    })),
 
   completeAndAdvanceStudioStep: (step) => {
     const nextStep = (step < 4 ? step + 1 : 4) as 1 | 2 | 3 | 4;
@@ -158,23 +160,20 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
     return nextStep;
   },
 
-  setSectionActiveStep: (key, step, forceUnlock = false) =>
+  setSectionActiveStep: (key, step) =>
     set((state) => {
       const prev = state.sectionStepProgress[key] || {
         activeStep: 1,
-        unlockedStep: 1,
+        unlockedStep: 4,
         completedSteps: [],
       };
-      if (!forceUnlock && state.studioExperienceMode === "guided" && step > prev.unlockedStep) {
-        return state;
-      }
       return {
         sectionStepProgress: {
           ...state.sectionStepProgress,
           [key]: {
             ...prev,
             activeStep: step,
-            unlockedStep: forceUnlock ? Math.max(prev.unlockedStep, step) : prev.unlockedStep,
+            unlockedStep: Math.max(prev.unlockedStep, step),
           },
         },
       };
@@ -184,7 +183,7 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
     const clampedNext = Math.min(maxStep, step + 1);
     const cur = get().sectionStepProgress[key] || {
       activeStep: 1,
-      unlockedStep: 1,
+      unlockedStep: maxStep,
       completedSteps: [],
     };
     const nextCompleted = cur.completedSteps.includes(step)
@@ -206,9 +205,9 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
 
   resetStepProgress: () =>
     set({
-      studioExperienceMode: "guided",
+      studioExperienceMode: "expert",
       activeStudioStep: 1,
-      unlockedStudioStep: 1,
+      unlockedStudioStep: 4,
       completedStudioSteps: [],
       sectionStepProgress: {},
     }),

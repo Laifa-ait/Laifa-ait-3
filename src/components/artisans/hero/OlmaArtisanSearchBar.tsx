@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  LocationSearchResult,
-  searchAlgerianLocations,
-} from "../../../data/algerianCommunesDatabase";
+  type LocationSearchResult,
+  searchWilayasQuick,
+  searchAlgerianLocationsLazy,
+} from "../../../data/algerianCommunesLazy";
 import { ALGERIA_WILAYAS } from "../../../constants/wilayas";
 import { ARTISAN_UI } from "../design/artisanTheme";
 
@@ -105,8 +106,10 @@ export const OlmaArtisanSearchBar: React.FC<OlmaArtisanSearchBarProps> = ({
           value={whereTerm}
           onChange={(e) => onWhereChange(e.target.value)}
           onFocus={() => {
-            if (whereTerm.trim().length >= 2) {
-              onWhereFocus(searchAlgerianLocations(whereTerm.trim(), 8));
+            const trimmed = whereTerm.trim();
+            if (trimmed.length >= 2) {
+              onWhereFocus(searchWilayasQuick(trimmed, 8));
+              void searchAlgerianLocationsLazy(trimmed, 8).then(onWhereFocus);
             }
           }}
           onKeyDown={onKeyDown}

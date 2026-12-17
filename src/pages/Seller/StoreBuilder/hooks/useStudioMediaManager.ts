@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { apiPut } from "../../../../lib/api";
 import { deleteStorageFile, uploadFileStrictWithProgress } from "../../../../services/storage.service";
@@ -33,6 +33,28 @@ export function useStudioMediaManager({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  const mediaGalleryRef = useRef<MediaGalleryItem[]>(mediaGallery);
+  useEffect(() => {
+    mediaGalleryRef.current = mediaGallery;
+  }, [mediaGallery]);
+
+  const activeUploadsRef = useRef(0);
+  const galleryMutationQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  const enqueueGalleryMutation = useCallback(async <T,>(task: () => Promise<T>): Promise<T> => {
+    const previous = galleryMutationQueueRef.current.catch(() => undefined);
+    let releaseQueue: () => void = () => undefined;
+    galleryMutationQueueRef.current = new Promise<void>((resolve) => {
+      releaseQueue = resolve;
+    });
+    await previous;
+    try {
+      return await task();
+    } finally {
+      releaseQueue();
+    }
+  }, []);
+
   const uploadMedia = useCallback(
     async (file: File, options: UploadStudioMediaOptions = {}): Promise<MediaGalleryItem> => {
       if (!userId) {
@@ -40,6 +62,7 @@ export function useStudioMediaManager({
         setUploadError(msg);
         throw new Error(msg);
       }
+      activeUploadsRef.current += 1;
       setIsUploading(true);
       setUploadProgress(0);
       setUploadError(null);
@@ -67,7 +90,8 @@ export function useStudioMediaManager({
         const safeName =
           file.name.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(-70).replace(/\.[^.]+$/, "") ||
           (descriptor.kind === "video" ? "video" : "image");
-        const fileName = `studio_${Date.now()}_${safeName}.${finalExt}`;
+        const uniqueSuffix = Math.random().toString(36).slice(2, 7);
+        const fileName = `studio_${Date.now()}_${uniqueSuffix}_${safeName}.${finalExt}`;
         const storagePath =
           descriptor.kind === "video" ? `shops/${userId}/videos/${fileName}` : `shops/${userId}/${fileName}`;
 
@@ -91,51 +115,61 @@ export function useStudioMediaManager({
           uploadedAt: new Date().toISOString(),
         };
 
-        const deduplicated = [item, ...mediaGallery.filter((e) => e.id !== item.id)];
-        if (deduplicated.length > MAX_STUDIO_GALLERY_ITEMS) {
-          toast("Capacité maximale de la médiathèque atteinte (500 médias). Les éléments les plus anciens ne sont plus listés.");
-        }
-        const nextGallery = deduplicated.slice(0, MAX_STUDIO_GALLERY_ITEMS);
-        try {
-          const response = await apiPut<{ success: boolean; data: StoreConfig }>("/api/v1/seller/store/config", {
-            mediaGallery: nextGallery.filter((entry) => !isSystemOrCatalogMedia(entry.id)),
-          });
-          if (response?.data) setStoreConfig(response.data);
-          setMediaGallery(nextGallery);
-          setUploadProgress(100);
-          return item;
-        } catch (configError) {
-          await deleteStorageFile(storagePath).catch(() => undefined);
-          throw configError;
-        }
+        return await enqueueGalleryMutation(async () => {
+          const currentGallery = mediaGalleryRef.current;
+          const deduplicated = [item, ...currentGallery.filter((e) => e.id !== item.id)];
+          if (deduplicated.length > MAX_STUDIO_GALLERY_ITEMS) {
+            toast("Capacité maximale de la médiathèque atteinte (500 médias). Les éléments les plus anciens ne sont plus listés.");
+          }
+          const nextGallery = deduplicated.slice(0, MAX_STUDIO_GALLERY_ITEMS);
+          try {
+            const response = await apiPut<{ success: boolean; data: StoreConfig }>("/api/v1/seller/store/config", {
+              mediaGallery: nextGallery.filter((entry) => !isSystemOrCatalogMedia(entry.id)),
+            });
+            mediaGalleryRef.current = nextGallery;
+            if (response?.data) setStoreConfig(response.data);
+            setMediaGallery(nextGallery);
+            setUploadProgress(100);
+            return item;
+          } catch (configError) {
+            await deleteStorageFile(storagePath).catch(() => undefined);
+            throw configError;
+          }
+        });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Échec de l'import média.";
         setUploadError(msg);
         throw err instanceof Error ? err : new Error(msg);
       } finally {
-        setIsUploading(false);
+        activeUploadsRef.current = Math.max(0, activeUploadsRef.current - 1);
+        if (activeUploadsRef.current === 0) setIsUploading(false);
       }
     },
-    [userId, mediaGallery, setMediaGallery, setStoreConfig]
+    [userId, enqueueGalleryMutation, setMediaGallery, setStoreConfig]
   );
 
   const deleteMedia = useCallback(
     async (id: string) => {
       if (!userId || isSystemOrCatalogMedia(id)) return;
-      const item = mediaGallery.find((entry) => entry.id === id);
-      const nextGallery = mediaGallery.filter((entry) => entry.id !== id);
-      await apiPut("/api/v1/seller/store/config", {
-        mediaGallery: nextGallery.filter((entry) => !isSystemOrCatalogMedia(entry.id)),
+      await enqueueGalleryMutation(async () => {
+        const currentGallery = mediaGalleryRef.current;
+        const item = currentGallery.find((entry) => entry.id === id);
+        const nextGallery = currentGallery.filter((entry) => entry.id !== id);
+        const response = await apiPut<{ success?: boolean; data?: StoreConfig }>("/api/v1/seller/store/config", {
+          mediaGallery: nextGallery.filter((entry) => !isSystemOrCatalogMedia(entry.id)),
+        });
+        mediaGalleryRef.current = nextGallery;
+        if (response?.data) setStoreConfig(response.data);
+        setMediaGallery(nextGallery);
+        const targetPath =
+          item?.storagePath ||
+          (item?.type === "video" ? `shops/${userId}/videos/${id}` : `shops/${userId}/${id}`);
+        if (targetPath && (id.startsWith("studio_") || Boolean(item?.storagePath))) {
+          await deleteStorageFile(targetPath).catch(() => undefined);
+        }
       });
-      setMediaGallery(nextGallery);
-      const targetPath =
-        item?.storagePath ||
-        (item?.type === "video" ? `shops/${userId}/videos/${id}` : `shops/${userId}/${id}`);
-      if (targetPath && (id.startsWith("studio_") || Boolean(item?.storagePath))) {
-        await deleteStorageFile(targetPath).catch(() => undefined);
-      }
     },
-    [userId, mediaGallery, setMediaGallery]
+    [userId, enqueueGalleryMutation, setMediaGallery, setStoreConfig]
   );
 
   return { uploadMedia, deleteMedia, isUploading, uploadProgress, uploadError };

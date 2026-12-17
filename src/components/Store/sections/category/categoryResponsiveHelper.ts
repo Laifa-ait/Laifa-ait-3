@@ -122,6 +122,8 @@ export function resolveCategoryDeviceProfile(
       ? Math.min(2, Math.max(1, rawSettings.columnsMobile))
       : 2;
 
+  const hasCustomTabletCols = typeof rawSettings.columnsTablet === "number" && rawSettings.columnsTablet >= 1;
+  const hasCustomMobileCols = typeof rawSettings.columnsMobile === "number" && rawSettings.columnsMobile >= 1;
   const columns = device === "mobile" ? colsMobile : device === "tablet" ? colsTablet : colsDesktop;
 
   return {
@@ -129,6 +131,7 @@ export function resolveCategoryDeviceProfile(
     hasCustomLayout: device === "tablet" ? hasCustomTabletLayout : device === "mobile" ? hasCustomMobileLayout : false,
     hasCustomCardSize: device === "tablet" ? hasCustomTabletSize : device === "mobile" ? hasCustomMobileSize : false,
     hasCustomAspectRatio: device === "tablet" ? hasCustomTabletRatio : device === "mobile" ? hasCustomMobileRatio : false,
+    hasCustomColumns: device === "tablet" ? hasCustomTabletCols : device === "mobile" ? hasCustomMobileCols : false,
   };
 }
 
@@ -204,7 +207,7 @@ export function resolveAntiHoleSpanClass(idx: number, total: number, cols: numbe
 export function resolveOuterAndMediaRadius(cardRadius: string): { outerRadiusClass: string; mediaRadiusClass: string } {
   if (cardRadius === "none") return { outerRadiusClass: "rounded-none", mediaRadiusClass: "rounded-none" };
   if (cardRadius === "sm") return { outerRadiusClass: "rounded-lg", mediaRadiusClass: "rounded-md" };
-  if (cardRadius === "lg") return { outerRadiusClass: "rounded-3xl", mediaRadiusClass: "rounded-2xl" };
+  if (cardRadius === "lg" || cardRadius === "xl" || cardRadius === "2xl") return { outerRadiusClass: "rounded-3xl", mediaRadiusClass: "rounded-2xl" };
   if (cardRadius === "full") return { outerRadiusClass: "rounded-full", mediaRadiusClass: "rounded-full" };
   return { outerRadiusClass: "rounded-2xl", mediaRadiusClass: "rounded-xl" };
 }

@@ -60,7 +60,25 @@ export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> =
         </button>
       );
     }
-    if (saveStatus === "offline" || saveStatus === "conflict" || saveStatus === "error") {
+    if (saveStatus === "conflict") {
+      return (
+        <button
+          type="button"
+          data-testid="topbar-save-status-conflict"
+          onClick={() => {
+            const banner = document.querySelector<HTMLElement>('[data-testid="studio-conflict-banner"]');
+            banner?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            banner?.querySelector<HTMLButtonElement>("button")?.focus();
+          }}
+          title="Conflit de version — utilisez la barre d'alerte ci-dessous pour choisir quelle version conserver"
+          className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-amber-700 hover:text-amber-900 cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <AlertCircle className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">Conflit</span>
+        </button>
+      );
+    }
+    if (saveStatus === "offline" || saveStatus === "error") {
       return (
         <button
           type="button"
@@ -70,7 +88,7 @@ export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> =
         >
           {saveStatus === "offline" ? <WifiOff className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
           <span className="hidden lg:inline">
-            {saveStatus === "offline" ? "Hors ligne" : saveStatus === "conflict" ? "Conflit" : "Erreur sauvegarde"}
+            {saveStatus === "offline" ? "Hors ligne" : "Erreur sauvegarde"}
           </span>
         </button>
       );

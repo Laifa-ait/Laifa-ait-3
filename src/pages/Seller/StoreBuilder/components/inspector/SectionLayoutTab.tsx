@@ -20,6 +20,16 @@ function buildContentPosition(h: "left" | "center" | "right", v: "top" | "center
   return v === "center" && h === "center" ? "center" : (`${v}-${h}` as BannerContentPosition);
 }
 
+function clearPromoSlidePositionOverrides(slides: unknown): Array<Record<string, unknown>> | undefined {
+  if (!Array.isArray(slides)) return undefined;
+  const list = slides as Array<Record<string, unknown>>;
+  if (!list.some((s) => Boolean(s?.contentPosition))) return undefined;
+  return list.map((s) => {
+    const { contentPosition: _ignored, ...rest } = s;
+    return rest;
+  });
+}
+
 export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
   sectionType, styles, settings, onStylesChange, onSettingsChange,
 }) => {
@@ -40,16 +50,21 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
   const heroIsFull =
     isHero && !heroIsFloating &&
     (settings.containerMode === "full" || styles.containerWidth === "full" ||
+      (Boolean(settings.fullTopWidth) && settings.containerMode !== "contained") ||
       (settings.heroLayout === "cinema-full" && settings.containerMode !== "contained" && styles.containerWidth !== "contained"));
 
   const handleContainerWidthChange = (widthId: "contained" | "full" | "narrow" | "floating") => {
     if (widthId === "floating") {
       onStylesChange("floatingCard", true);
       onStylesChange("containerWidth", "contained");
+      if (styles.paddingX === 0) onStylesChange("paddingX", undefined);
+      const deskRadius = (settings.heroDesktopConfig as Record<string, unknown> | undefined)?.borderRadiusPx;
+      const curRadius = typeof deskRadius === "number" ? deskRadius : (settings.borderRadiusPx as number | undefined);
       onSettingsChange({
         bannerFloating: true, containerMode: "contained", fullTopWidth: false,
         bannerShadow: (settings.bannerShadow as string) && settings.bannerShadow !== "none" ? settings.bannerShadow : "floating",
         bannerShadowEnabled: true,
+        ...(curRadius === 0 ? { borderRadiusPx: 24 } : {}),
       });
       return;
     }
@@ -59,6 +74,7 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
       onStylesChange("floatingCard", false);
     } else if (isHero) {
       onStylesChange("floatingCard", false);
+      if (styles.paddingX === 0) onStylesChange("paddingX", undefined);
     }
     if (isHero) {
       onSettingsChange({ containerMode: widthId === "full" ? "full" : "contained", fullTopWidth: widthId === "full", bannerFloating: false });
@@ -160,8 +176,10 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
                 onClick={() => {
                   const nextPos = buildContentPosition(align.id, resolvedPos.vertical);
                   const deskCfg = (settings.heroDesktopConfig as Record<string, unknown> | undefined) || {};
+                  const cleanedSlides = sectionType === "promo_carousel" ? clearPromoSlidePositionOverrides(settings.slides) : undefined;
                   onSettingsChange({
                     textAlignment: align.id, contentPosition: nextPos,
+                    ...(cleanedSlides ? { slides: cleanedSlides } : {}),
                     ...(isHero ? { textPosition9: nextPos, heroDesktopConfig: { ...deskCfg, textPosition9: nextPos, textAlign: align.id } } : {}),
                   });
                 }}
@@ -182,8 +200,10 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
                   onClick={() => {
                     const nextPos = buildContentPosition(resolvedPos.horizontal, vAlign.id);
                     const deskCfg = (settings.heroDesktopConfig as Record<string, unknown> | undefined) || {};
+                    const cleanedSlides = sectionType === "promo_carousel" ? clearPromoSlidePositionOverrides(settings.slides) : undefined;
                     onSettingsChange({
                       verticalAlignment: vAlign.id, contentPosition: nextPos,
+                      ...(cleanedSlides ? { slides: cleanedSlides } : {}),
                       ...(isHero ? { textPosition9: nextPos, heroDesktopConfig: { ...deskCfg, textPosition9: nextPos } } : {}),
                     });
                   }}

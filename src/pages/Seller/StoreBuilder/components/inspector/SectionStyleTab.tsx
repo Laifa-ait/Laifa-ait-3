@@ -1,5 +1,5 @@
 import React from "react";
-import { RotateCcw } from "lucide-react";
+import { ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import {
   CustomPageSectionStyles,
   CustomPageTheme,
@@ -9,8 +9,7 @@ import { SectionElementColorMatrix } from "./controls/SectionElementColorMatrix"
 import { SectionMaterialSubPanel } from "./controls/SectionMaterialSubPanel";
 import { EditorialTypographyControlBox } from "./controls/EditorialTypographyControlBox";
 import { SectionVisualEffectsSubPanel } from "./controls/SectionVisualEffectsSubPanel";
-import { StepWizardBar, StepWizardFooter, StepDefinition } from "./controls/StepWizardControls";
-import { useSectionStepProgress } from "../../hooks/useSectionStepProgress";
+import { SectionMediaAndButtonSubPanel } from "./controls/SectionMediaAndButtonSubPanel";
 
 interface SectionStyleTabProps {
   sectionId?: string;
@@ -29,37 +28,58 @@ interface SectionStyleTabProps {
   onSaveStep?: () => unknown | Promise<unknown>;
 }
 
-const STYLE_STEP_DEFS: StepDefinition[] = [
-  { id: 1, shortLabel: "1. Couleurs", title: "Couleurs de la section", subtitle: "Palette, couleurs de chaque zone et transparence." },
-  { id: 2, shortLabel: "2. Bords", title: "Coins & ombres", subtitle: "Arrondis des coins et ombre portée." },
-  { id: 3, shortLabel: "3. Aspect", title: "Photos, bordure & animation", subtitle: "Retouche photo, bordure du bloc et effet d'apparition." },
-  { id: 4, shortLabel: "4. Bouton", title: "Boutons & texte", subtitle: "Forme des boutons et style du texte." },
+const IMAGE_SECTIONS = new Set<string>([
+  "hero_banner", "promo_carousel", "featured_categories", "curated_collections",
+  "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video",
+]);
+
+interface QuickStylePreset {
+  id: string;
+  label: string;
+  styles: Partial<CustomPageSectionStyles>;
+  heroPatch?: Record<string, unknown>;
+}
+
+const QUICK_STYLE_PRESETS: QuickStylePreset[] = [
+  {
+    id: "clean",
+    label: "Épuré",
+    styles: { borderRadius: "md", shadow: "none", shadowEnabled: false, cardShadow: "none", usePerCornerRadius: false, useCornerColors: false },
+    heroPatch: { borderRadiusPx: 24, bannerShadow: "none", bannerShadowEnabled: false, usePerCornerRadius: false, useCornerColors: false },
+  },
+  {
+    id: "editorial",
+    label: "Éditorial",
+    styles: { borderRadius: "sm", shadow: "sm", shadowEnabled: true, cardShadow: "sm", usePerCornerRadius: false, useCornerColors: false },
+    heroPatch: { borderRadiusPx: 12, bannerShadow: "sm", bannerShadowEnabled: true, usePerCornerRadius: false, useCornerColors: false },
+  },
+  {
+    id: "elevated",
+    label: "Vitrine Luxe",
+    styles: { borderRadius: "lg", shadow: "floating", shadowEnabled: true, cardShadow: "md", usePerCornerRadius: false, useCornerColors: false },
+    heroPatch: { borderRadiusPx: 40, bannerShadow: "floating", bannerShadowEnabled: true, usePerCornerRadius: false, useCornerColors: false },
+  },
 ];
 
 export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
-  sectionId,
   sectionType,
   styles,
-  settings = {},
+  settings,
   theme,
   onStylesChange,
   onSettingsChange,
-  onSaveStep,
 }) => {
-  const {
-    activeStep,
-    unlockedStep,
-    completedSteps,
-    isExpert,
-    justSavedStep,
-    isSavingStep,
-    saveStepError,
-    selectStep,
-    goToPrevStep,
-    saveAndAdvanceStep,
-  } = useSectionStepProgress("style", 4, sectionId);
+  const hasImages = !sectionType || IMAGE_SECTIONS.has(sectionType);
 
-  const sectionOpacity = typeof settings.sectionOpacity === "number" ? settings.sectionOpacity : 100;
+  const syncHeroAndStyles = (
+    stylePatch: Partial<CustomPageSectionStyles>,
+    heroPatch?: Record<string, unknown>
+  ) => {
+    onStylesChange(stylePatch);
+    if (sectionType === "hero_banner" && onSettingsChange && heroPatch) {
+      onSettingsChange(heroPatch);
+    }
+  };
 
   const handleResetSectionStyles = () => {
     onStylesChange({
@@ -89,6 +109,7 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
               badgeTextColor: undefined, ctaBgColor: undefined, ctaTextColor: undefined,
               ctaBorderColor: undefined, useCornerColors: false, bannerShadow: "none",
               bannerShadowEnabled: false, bannerShadowColor: undefined, usePerCornerRadius: false,
+              paletteId: undefined,
             }
           : {}),
       });
@@ -97,81 +118,96 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
 
   return (
     <div className="space-y-3.5 select-none" data-testid="section-style-tab">
-      <div data-testid="section-style-stepper">
-        <StepWizardBar
-          steps={STYLE_STEP_DEFS}
-          activeStep={activeStep}
-          unlockedStep={unlockedStep}
-          completedSteps={completedSteps}
-          isExpert={isExpert}
-          testIdPrefix="style-step"
-          onSelectStep={selectStep}
-        />
+      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2" data-testid="section-style-presets">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11.5px] font-semibold text-slate-900 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-slate-600" />
+            <span>Style rapide de la section</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {QUICK_STYLE_PRESETS.map((preset) => {
+            const isPresetActive =
+              styles.borderRadius === preset.styles.borderRadius &&
+              (styles.shadow || "none") === (preset.styles.shadow || "none");
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`section-style-preset-${preset.id}`}
+                onClick={() => syncHeroAndStyles(preset.styles, preset.heroPatch)}
+                className={`h-8 px-2 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  isPresetActive
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-slate-200 bg-white hover:border-slate-900 text-slate-700"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {activeStep === 1 && (
-        <div className="space-y-3" data-testid="style-step-panel-1">
-          <ColorSchemePicker
-            styles={styles}
-            theme={theme}
-            onStylesChange={(fieldOrPatch, val) => {
-              onStylesChange(fieldOrPatch, val);
-              if (sectionType === "hero_banner" && onSettingsChange && typeof fieldOrPatch === "string") {
-                if (fieldOrPatch === "backgroundColor" && typeof val === "string") {
-                  onSettingsChange("bannerBgColor", val);
-                } else if (fieldOrPatch === "textColor" && typeof val === "string") {
-                  onSettingsChange("titleColor", val);
-                }
-              }
-            }}
-          />
-          <SectionElementColorMatrix
-            sectionType={sectionType}
-            styles={styles}
-            theme={theme}
-            onStylesChange={onStylesChange}
-            onSettingsChange={onSettingsChange}
-          />
-          {onSettingsChange && (
-            <div className="space-y-1.5 pt-3 border-t border-slate-200">
-              <div className="flex justify-between items-center text-xs tabular-nums">
-                <span className="font-medium text-slate-800">Transparence du bloc</span>
-                <span className="font-mono text-slate-900 font-semibold">{sectionOpacity}%</span>
-              </div>
-              <input
-                type="range"
-                min={50}
-                max={100}
-                step={5}
-                value={sectionOpacity}
-                onChange={(e) => onSettingsChange("sectionOpacity", Number(e.target.value))}
-                className="w-full accent-slate-900 cursor-pointer"
-              />
-            </div>
-          )}
-        </div>
-      )}
+      <ColorSchemePicker
+        styles={styles}
+        theme={theme}
+        onStylesChange={(fieldOrPatch, val) => {
+          onStylesChange(fieldOrPatch, val);
+          if (sectionType === "hero_banner" && onSettingsChange && typeof fieldOrPatch === "string") {
+            if (fieldOrPatch === "backgroundColor" && typeof val === "string") {
+              onSettingsChange("bannerBgColor", val);
+            } else if (fieldOrPatch === "textColor" && typeof val === "string") {
+              onSettingsChange("titleColor", val);
+            }
+          }
+        }}
+      />
+
+      <SectionElementColorMatrix
+        sectionType={sectionType}
+        styles={styles}
+        settings={settings}
+        theme={theme}
+        onStylesChange={onStylesChange}
+        onSettingsChange={onSettingsChange}
+      />
 
       <SectionVisualEffectsSubPanel
         sectionType={sectionType}
-        activeStep={activeStep as 1 | 2 | 3 | 4}
+        activeStep="all"
+        showImageFilters={false}
         styles={styles}
         theme={theme}
         onStylesChange={onStylesChange}
         onSettingsChange={onSettingsChange}
       />
 
-      {activeStep === 3 && (
-        <SectionMaterialSubPanel
-          sectionType={sectionType}
-          styles={styles}
-          theme={theme}
-          onStylesChange={onStylesChange}
-        />
-      )}
-
-      {activeStep === 4 && (
-        <div className="pt-1" data-testid="style-step-panel-4">
+      <details
+        data-testid="section-style-advanced-details"
+        className="group rounded-xl border border-slate-200 bg-white overflow-hidden"
+      >
+        <summary className="px-3 py-2.5 text-[11.5px] font-semibold text-slate-800 flex items-center justify-between cursor-pointer list-none hover:bg-slate-50 transition-colors">
+          <span>Options avancées (Photos, Matières, Typo)</span>
+          <ChevronDown className="w-3.5 h-3.5 text-slate-500 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="p-3 pt-1 space-y-3 border-t border-slate-100">
+          {hasImages && (
+            <SectionMediaAndButtonSubPanel
+              activeStep={3}
+              hasImages={true}
+              hasButtons={false}
+              styles={styles}
+              theme={theme}
+              syncHeroAndStyles={syncHeroAndStyles}
+            />
+          )}
+          <SectionMaterialSubPanel
+            sectionType={sectionType}
+            styles={styles}
+            theme={theme}
+            onStylesChange={onStylesChange}
+          />
           <EditorialTypographyControlBox
             letterSpacing={styles.letterSpacing ?? theme?.letterSpacing ?? 0}
             lineHeight={styles.lineHeight ?? theme?.lineHeight ?? 1.15}
@@ -181,18 +217,7 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
             onChange={(patch) => onStylesChange(patch)}
           />
         </div>
-      )}
-
-      <StepWizardFooter
-        activeStep={activeStep}
-        totalSteps={4}
-        justSavedStep={justSavedStep}
-        isSavingStep={isSavingStep}
-        saveStepError={saveStepError}
-        saveTestId="style-save-step-btn"
-        onPrev={goToPrevStep}
-        onSaveAndNext={() => void saveAndAdvanceStep(onSaveStep)}
-      />
+      </details>
 
       <button
         type="button"

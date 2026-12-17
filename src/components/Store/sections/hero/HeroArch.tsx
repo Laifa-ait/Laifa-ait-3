@@ -8,6 +8,7 @@ import {
   resolvePosition9FlexClasses,
 } from "./HeroMinimalTextAndGuides";
 import { sanitizeHeroTitle } from "./heroResponsiveHelper";
+import { isLightHexColor } from "./heroDiagnosticsHelper";
 import {
   resolveBannerEffectiveShadow,
   resolveHeroBackgroundStyle,
@@ -17,24 +18,31 @@ import {
   resolveHeroShadowAccentColor,
 } from "./heroVisualEffectsHelper";
 
-function resolveArchShapeClasses(shape: HeroArchShapeId): {
+function resolveArchShapeClasses(
+  shape: HeroArchShapeId,
+  suppressDefaultShadow: boolean,
+  isDarkSurface: boolean
+): {
   className: string;
   style?: React.CSSProperties;
 } {
+  const shadowSm = suppressDefaultShadow ? "" : "shadow-sm ";
+  const shadowMd = suppressDefaultShadow ? "" : "shadow-md ";
+  const borderTone = isDarkSurface ? "border-white/15" : "border-black/10";
   switch (shape) {
     case "capsule":
-      return { className: "rounded-full shadow-sm border border-black/10" };
+      return { className: `rounded-full ${shadowSm}border ${borderTone}` };
     case "asymmetric-leaf":
       return {
-        className: "shadow-sm border border-black/10",
+        className: `${shadowSm}border ${borderTone}`,
         style: { borderRadius: "80px 16px 80px 16px" },
       };
     case "floating-frame":
-      return { className: "rounded-3xl shadow-md border border-black/10" };
+      return { className: `rounded-3xl ${shadowMd}border ${borderTone}` };
     case "roman-arch":
     default:
       return {
-        className: "shadow-sm border border-black/10",
+        className: `${shadowSm}border ${borderTone}`,
         style: { borderRadius: "999px 999px 20px 20px" },
       };
   }
@@ -74,9 +82,10 @@ export const HeroArch: React.FC<HeroArchitecturalStyleProps> = ({
         ? "@2xl:col-span-5"
         : "@2xl:col-span-6";
 
-  const shapeSpec = resolveArchShapeClasses(profile.archShape);
+  const surfaceHex = settings.bannerBgColor || theme.canvasColor || theme.surfaceColor || "#FFFFFF";
+  const shapeSpec = resolveArchShapeClasses(profile.archShape, settings.imageShadow === "none", !isLightHexColor(surfaceHex));
   const posFlex = resolvePosition9FlexClasses(profile.textPosition9);
-  const safePad = Math.max(24, profile.innerPaddingPx);
+  const safePad = Math.max(16, profile.innerPaddingPx);
   const cleanTitle = sanitizeHeroTitle(settings.title, settings.spotlightProductTitle);
   const borderRadiusCss = resolveHeroBorderRadiusCss(settings, profile);
   const bgStyle = resolveHeroBackgroundStyle(settings, theme, theme.canvasColor);

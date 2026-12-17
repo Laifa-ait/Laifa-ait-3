@@ -29,28 +29,13 @@ vi.mock("../lib/api", () => ({
 
 describe("useStudioSaveManager Real Production Hook Tests", () => {
   const section1: CustomPageSection<"hero_banner"> = {
-    id: "sec_1",
-    type: "hero_banner",
-    title: "Bannière Hero",
-    settings: {
-      title: "Bienvenue",
-      imageUrl: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
-    },
-    styles: {},
-    isVisible: true,
-    order: 0,
+    id: "sec_1", type: "hero_banner", title: "Bannière Hero",
+    settings: { title: "Bienvenue", imageUrl: "https://images.unsplash.com/photo-1441986300917-64674bd600d8" },
+    styles: {}, isVisible: true, order: 0,
   };
-
   const section2: CustomPageSection<"featured_products"> = {
-    id: "sec_2",
-    type: "featured_products",
-    title: "Produits en Vedette",
-    settings: {
-      productIds: [],
-    },
-    styles: {},
-    isVisible: true,
-    order: 1,
+    id: "sec_2", type: "featured_products", title: "Produits en Vedette",
+    settings: { productIds: [] }, styles: {}, isVisible: true, order: 1,
   };
 
   beforeEach(() => {
@@ -197,5 +182,58 @@ describe("useStudioSaveManager Real Production Hook Tests", () => {
     expect(rawBackup).not.toBeNull();
     expect(JSON.parse(rawBackup!).sections).toHaveLength(1);
   });
-});
 
+  it("should still auto-save when puckData changes structurally even if sections[] remain identical", async () => {
+    vi.mocked(apiModule.apiPut).mockResolvedValue({ success: true, data: { draftRevision: 2 } });
+    const { result } = renderHook(() => useStudioSaveManager({ debounceMs: 500 }));
+
+    await act(async () => {
+      result.current.setLatestPuckData({ root: { props: { title: "Shop" } }, content: [{ type: "HeroBannerBlock", props: { id: "sec_1" } }] });
+      await result.current.saveDraft([section1]);
+    });
+    expect(apiModule.apiPut).toHaveBeenCalledTimes(1);
+
+    const updatedPuck = {
+      root: { props: { title: "Shop" } },
+      content: [
+        { type: "HeroBannerBlock", props: { id: "sec_1" } },
+        { type: "SectionContainer", props: { id: "cont_new", label: "Bloc" } },
+      ],
+    };
+
+    act(() => {
+      result.current.setLatestPuckData(updatedPuck);
+      result.current.triggerAutoSave([section1]);
+    });
+    expect(result.current.saveStatus).toBe("unsaved");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    expect(apiModule.apiPut).toHaveBeenCalledTimes(2);
+    expect(apiModule.apiPut).toHaveBeenLastCalledWith("/api/v1/seller/studio/layout/draft", expect.objectContaining({
+      puckData: updatedPuck,
+      puckSchemaVersion: 3,
+    }));
+  });
+
+  it("should halt retries, enter cooldown, keep local backup on 429 quota error, and skip no-op writes after markSyncedFromServer", async () => {
+    const quotaErr = Object.assign(new Error("QUOTA_EXCEEDED"), { status: 429 });
+    vi.mocked(apiModule.apiPut).mockRejectedValueOnce(quotaErr);
+    const { result } = renderHook(() => useStudioSaveManager({ debounceMs: 500 }));
+    act(() => { result.current.markSyncedFromServer([section1]); result.current.triggerAutoSave([section1]); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+    expect(apiModule.apiPut).not.toHaveBeenCalled();
+
+    let rev: number | null = 1;
+    await act(async () => { rev = await result.current.saveDraft([section1, section2]); });
+    expect(rev).toBeNull();
+    expect(apiModule.apiPut).toHaveBeenCalledTimes(1);
+    expect(result.current.saveStatus).toBe("error");
+    expect(window.localStorage.getItem("olmart_studio_unsaved_backup")).not.toBeNull();
+
+    act(() => { result.current.triggerAutoSave([section1]); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(apiModule.apiPut).toHaveBeenCalledTimes(1);
+  });
+});

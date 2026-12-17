@@ -60,7 +60,26 @@ export const MobileStudioHeader: React.FC<MobileStudioHeaderProps> = ({
         </button>
       );
     }
-    if (saveStatus === "error" || saveStatus === "conflict" || saveStatus === "offline") {
+    if (saveStatus === "conflict") {
+      return (
+        <button
+          type="button"
+          data-testid="mobile-save-status-conflict"
+          onClick={() => {
+            const banner = document.querySelector<HTMLElement>('[data-testid="studio-conflict-banner"]');
+            banner?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            banner?.querySelector<HTMLButtonElement>("button")?.focus();
+          }}
+          title="Conflit de version — utilisez la barre d'alerte pour choisir quelle version conserver"
+          aria-label="Conflit de version"
+          className="h-7 px-2 rounded-md bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
+        >
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>Conflit</span>
+        </button>
+      );
+    }
+    if (saveStatus === "error" || saveStatus === "offline") {
       return (
         <button
           type="button"
@@ -71,7 +90,7 @@ export const MobileStudioHeader: React.FC<MobileStudioHeaderProps> = ({
           className="h-7 px-2 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
         >
           {saveStatus === "offline" ? <WifiOff className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />}
-          <span>{saveStatus === "conflict" ? "Conflit" : saveStatus === "offline" ? "Hors ligne" : "Erreur"}</span>
+          <span>{saveStatus === "offline" ? "Hors ligne" : "Erreur"}</span>
         </button>
       );
     }

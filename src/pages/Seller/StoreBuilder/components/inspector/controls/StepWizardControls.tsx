@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2, Lock } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 
 export interface StepDefinition {
   id: number;
@@ -21,9 +21,7 @@ interface StepWizardBarProps {
 export const StepWizardBar: React.FC<StepWizardBarProps> = ({
   steps,
   activeStep,
-  unlockedStep,
   completedSteps,
-  isExpert = false,
   testIdPrefix,
   onSelectStep,
 }) => {
@@ -35,36 +33,24 @@ export const StepWizardBar: React.FC<StepWizardBarProps> = ({
         {steps.map((st) => {
           const isActive = st.id === activeStep;
           const isCompleted = completedSteps.includes(st.id);
-          const isLocked = !isExpert && st.id > unlockedStep && !isCompleted;
 
           return (
             <button
               key={st.id}
               type="button"
-              disabled={isLocked}
               data-testid={`${testIdPrefix}-tab-${st.id}`}
-              title={
-                isLocked
-                  ? "Terminez et enregistrez l'étape précédente pour débloquer celle-ci"
-                  : st.title
-              }
-              onClick={() => {
-                if (!isLocked) onSelectStep(st.id);
-              }}
-              className={`flex-1 min-w-0 h-7 px-2 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+              title={st.title}
+              onClick={() => onSelectStep(st.id)}
+              className={`flex-1 min-w-0 h-7 px-2 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isActive
-                  ? "bg-slate-900 text-white cursor-pointer"
-                  : isLocked
-                  ? "bg-slate-50 text-slate-400 cursor-not-allowed opacity-65"
+                  ? "bg-slate-900 text-white"
                   : isCompleted
-                  ? "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 cursor-pointer"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+                  ? "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               {isCompleted && !isActive ? (
                 <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-              ) : isLocked ? (
-                <Lock className="w-2.5 h-2.5 shrink-0" />
               ) : null}
               <span className="truncate">{st.shortLabel}</span>
             </button>
@@ -75,7 +61,7 @@ export const StepWizardBar: React.FC<StepWizardBarProps> = ({
       {currentMeta && (
         <div className="px-0.5">
           <span className="block text-[12px] font-semibold text-slate-900 truncate tabular-nums">
-            Étape {activeStep}/{steps.length} · {currentMeta.title}
+            {currentMeta.title}
           </span>
           {currentMeta.subtitle && (
             <span className="block text-[11px] text-slate-500 leading-snug mt-0.5">

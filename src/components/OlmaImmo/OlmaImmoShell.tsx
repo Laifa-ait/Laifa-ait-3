@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { OlmaImmoNavbar } from './OlmaImmoNavbar';
 import { OlmaImmoBottomNav } from './OlmaImmoBottomNav';
 import { cn } from '../../lib/utils';
@@ -44,6 +45,7 @@ export const OlmaImmoShell: React.FC<OlmaImmoShellProps> = React.memo(
     header,
     bottomNav,
   }) => {
+    const { t } = useTranslation();
     const headerNode = header !== undefined ? header : <OlmaImmoNavbar />;
     const bottomNavNode =
       bottomNav !== undefined
@@ -54,14 +56,14 @@ export const OlmaImmoShell: React.FC<OlmaImmoShellProps> = React.memo(
 
     return (
       <div
-        className="olma-immo-scope min-h-screen bg-[var(--olma-bg-base)] text-[var(--olma-text-primary)] flex flex-col font-sans selection:bg-[#1E3A8A]/20 selection:text-[#172554]"
+        className="olma-immo-scope min-h-screen bg-[var(--olma-bg-base)] text-[var(--olma-text-primary)] flex flex-col font-sans selection:bg-[#1565F6]/15 selection:text-[#0D2B5B]"
         data-testid="olma-immo-shell"
       >
         <a
           href="#olma-immo-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1E3A8A] focus:text-white focus:rounded-xl focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#F59E0B] text-xs font-bold uppercase tracking-wider"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--olma-brand-primary)] focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--olma-brand-accent)] text-sm font-semibold"
         >
-          Passer au contenu immobilier
+          {t('immo_skip_to_content', 'Passer au contenu immobilier')}
         </a>
 
         {headerNode}

@@ -1,18 +1,16 @@
 import React from "react";
 import { Camera } from "lucide-react";
 import {
-  CategoryItem,
-  CategoryCardSize,
-  CategoryImagePosition,
-  CategoryImageFit,
-  CategoryDeviceViewport,
+  CategoryItem, CategoryCardSize, CategoryImagePosition,
+  CategoryImageFit, CategoryDeviceViewport,
 } from "../../../../pages/Seller/StoreBuilder/constants/categoryPresetTypes";
 import {
-  resolveCategoryPhoto,
-  resolveCategoryImageClasses,
-  handleCategoryImageError,
+  resolveCategoryPhoto, resolveCategoryImageClasses, handleCategoryImageError,
 } from "./categoryImageHelper";
 import { resolveCategoryGridCols } from "./categoryResponsiveHelper";
+import {
+  DEFAULT_CATEGORY_DESIGN, resolveCategoryCardSurfaceStyle, type ResolvedCategoryDesign,
+} from "./categoryStyleUtils";
 
 interface CategoryShopifyStoriesProps {
   categories: CategoryItem[];
@@ -34,6 +32,7 @@ interface CategoryShopifyStoriesProps {
   imageFit?: CategoryImageFit;
   textColor?: string;
   primaryColor?: string;
+  design?: ResolvedCategoryDesign;
   isEditable?: boolean;
   selectedSectionId?: string | null;
   selectedSubElement?: string | null;
@@ -44,33 +43,16 @@ interface CategoryShopifyStoriesProps {
 }
 
 export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
-  categories,
-  bubbleSize,
-  bubbleRing,
-  columnsDesktop,
-  columnsTablet,
-  columnsMobile,
-  cardSize = "balanced",
-  previewViewport = "desktop",
-  gapClass,
-  hoverImgClass = "",
-  hoverCardClass = "",
-  showTitle = true,
-  showBadge,
-  showItemCount,
-  cardSkin = "editorial",
-  imagePosition = "center",
-  imageFit = "cover",
-  textColor = "#0F172A",
-  primaryColor = "#0F172A",
-  isEditable,
-  selectedSectionId,
-  selectedSubElement,
-  sectionId,
-  getCountLabel,
-  onCardClick,
-  onEditItem,
+  categories, bubbleSize, bubbleRing, columnsDesktop, columnsTablet, columnsMobile,
+  cardSize = "balanced", previewViewport = "desktop", gapClass, hoverImgClass = "",
+  hoverCardClass = "", showTitle = true, showBadge, showItemCount, cardSkin = "editorial",
+  imagePosition = "center", imageFit = "cover", textColor, primaryColor,
+  design = DEFAULT_CATEGORY_DESIGN, isEditable, selectedSectionId, selectedSubElement,
+  sectionId, getCountLabel, onCardClick, onEditItem,
 }) => {
+  const d = design;
+  const resolvedText = textColor || d.cardTextColor;
+  const resolvedAccent = primaryColor || d.accentColor;
   const effectiveScale =
     cardSize === "compact" || bubbleSize === "sm"
       ? "compact"
@@ -79,48 +61,28 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
       : "balanced";
 
   const isMobile = previewViewport === "mobile";
-  const isDarkSkin = cardSkin === "dark-glass";
-
-  // Fluid circle max-width so medallions never overflow narrow columns or preview panes
+  const isDarkSkin = cardSkin === "dark-glass" || d.isDarkSurface;
   const circleMaxWidthClass = isMobile
-    ? effectiveScale === "compact"
-      ? "max-w-[84px]"
-      : effectiveScale === "large"
-      ? "max-w-[120px]"
-      : "max-w-[100px]"
-    : effectiveScale === "compact"
-    ? "max-w-[96px]"
-    : effectiveScale === "large"
-    ? "max-w-[156px]"
-    : "max-w-[124px]";
+    ? effectiveScale === "compact" ? "max-w-[84px]" : effectiveScale === "large" ? "max-w-[120px]" : "max-w-[100px]"
+    : effectiveScale === "compact" ? "max-w-[96px]" : effectiveScale === "large" ? "max-w-[156px]" : "max-w-[124px]";
 
-  const ringFrameClass =
+  const ringWrapperStyle: React.CSSProperties | undefined =
     bubbleRing === "none"
-      ? ""
+      ? undefined
       : bubbleRing === "solid"
-      ? isDarkSkin
-        ? "p-[2px] ring-1 ring-white/40"
-        : "p-[2px] ring-1 ring-slate-900/75"
-      : isDarkSkin
-      ? "p-[3px] bg-slate-800 ring-1 ring-white/15 group-hover:ring-white/35"
-      : "p-[3px] bg-white ring-1 ring-slate-200/90 group-hover:ring-slate-400";
+      ? { padding: "2px", border: `2px solid ${resolvedAccent}` }
+      : {
+          padding: "3px",
+          backgroundImage: `linear-gradient(135deg, ${d.accentColor}, ${d.badgeBgColor})`,
+        };
 
-  const cardSurfaceClass = isDarkSkin
-    ? "bg-slate-900 border border-white/10 rounded-2xl p-3 @[768px]:p-4 text-white"
-    : cardSkin === "framed"
-    ? "bg-white border border-slate-200/85 rounded-2xl p-3 @[768px]:p-4 hover:border-slate-300"
-    : cardSkin === "soft-tint"
-    ? "bg-slate-50/90 border border-slate-200/60 rounded-2xl p-3 @[768px]:p-4 hover:bg-white"
-    : "bg-transparent p-1.5 @[768px]:p-2 rounded-2xl";
+  const hasBoxedSurface = isDarkSkin || cardSkin === "framed" || cardSkin === "soft-tint" || d.hasCustomCardBg || Boolean(d.cardMaterial);
+  const cardSurfaceStyle = resolveCategoryCardSurfaceStyle(d, {
+    respectTransparentEditorial: cardSkin === "editorial",
+  });
 
   const responsiveCols = resolveCategoryGridCols(
-    columnsDesktop,
-    columnsMobile,
-    cardSize,
-    previewViewport,
-    columnsTablet,
-    "bubbles",
-    categories.length
+    columnsDesktop, columnsMobile, cardSize, previewViewport, columnsTablet, "bubbles", categories.length
   );
 
   return (
@@ -129,43 +91,36 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
         const photoUrl = resolveCategoryPhoto(cat, idx);
         const { posClass, fitClass } = resolveCategoryImageClasses(cat, imagePosition, imageFit);
         const countText = getCountLabel(cat);
-        const idxLabel = String(idx + 1).padStart(2, "0");
-        const isCardSelected =
-          isEditable &&
-          selectedSectionId === sectionId &&
-          selectedSubElement === `category-items:${idx}`;
-
-        const appliedHoverClass =
-          cardSkin === "editorial" ? "hover:-translate-y-0.5" : hoverCardClass;
+        const isCardSelected = isEditable && selectedSectionId === sectionId && selectedSubElement === `category-items:${idx}`;
 
         return (
           <article
             key={cat.id || idx}
             onClick={(e) => onCardClick(cat, idx, e)}
-            className={`group relative col-span-1 flex flex-col items-center text-center cursor-pointer select-none transition-all duration-200 ease-out ${cardSurfaceClass} ${appliedHoverClass} ${
-              isCardSelected ? "ring-2 ring-[#2563EB] ring-offset-1" : ""
-            }`}
+            style={hasBoxedSurface ? cardSurfaceStyle : undefined}
+            className={`group relative col-span-1 flex flex-col items-center text-center cursor-pointer select-none transition-all duration-200 ease-out rounded-2xl ${
+              hasBoxedSurface ? "border p-3 @[768px]:p-4" : "bg-transparent p-1.5 @[768px]:p-2"
+            } ${hoverCardClass} ${isCardSelected ? "ring-2 ring-[#2563EB] ring-offset-1" : ""}`}
           >
-            {/* Clean fluid circular photo medallion */}
             <div className={`relative w-full ${circleMaxWidthClass} aspect-square mx-auto shrink-0`}>
               <div
-                className={`w-full h-full rounded-full transition-all duration-200 ease-out ${ringFrameClass}`}
+                data-testid="category-bubble-ring"
+                data-ring-mode={bubbleRing}
+                style={ringWrapperStyle}
+                className="w-full h-full rounded-full transition-all duration-200 ease-out"
               >
-                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100">
+                <div className={`w-full h-full rounded-full overflow-hidden bg-slate-100 ${bubbleRing === "gradient" ? "ring-2 ring-white" : ""}`}>
                   <img
-                    src={photoUrl}
-                    alt={cat.name}
-                    referrerPolicy="no-referrer"
-                    onError={(e) => handleCategoryImageError(e, idx)}
-                    className={`w-full h-full ${posClass} ${fitClass} transition-transform duration-300 ease-out group-hover:scale-[1.04] ${hoverImgClass}`}
+                    src={photoUrl} alt={cat.name} referrerPolicy="no-referrer"
+                    onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }}
+                    className={`w-full h-full ${posClass} ${fitClass} transition-transform duration-300 ease-out ${hoverImgClass}`}
                   />
                 </div>
               </div>
 
               {isEditable && (
                 <button
-                  type="button"
-                  onClick={(e) => onEditItem(idx, e)}
+                  type="button" onClick={(e) => onEditItem(idx, e)}
                   className={`absolute top-0.5 right-0.5 z-20 w-6 h-6 rounded-full bg-white/95 text-slate-700 border border-slate-200/90 shadow-xs flex items-center justify-center cursor-pointer transition-opacity duration-150 ${
                     isCardSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                   }`}
@@ -176,49 +131,30 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
               )}
             </div>
 
-            {/* Clean unboxed caption directly beneath the circle */}
-            <div className="mt-2.5 w-full flex flex-col items-center gap-0.5 px-1">
-              {showBadge && cat.badge && (
-                <span
-                  className="text-[10px] font-medium tracking-wide truncate max-w-full"
-                  style={{ color: isDarkSkin ? "#94A3B8" : cat.badgeColor || primaryColor }}
-                >
-                  {cat.badge}
-                </span>
-              )}
+            {(showTitle || (showBadge && Boolean(cat.badge)) || (showItemCount && Boolean(countText))) && (
+              <div className="mt-2.5 w-full flex flex-col items-center gap-0.5 px-1">
+                {showBadge && cat.badge && (
+                  <span className="text-[10px] font-medium tracking-wide truncate max-w-full" style={{ color: cat.badgeColor || resolvedAccent }}>
+                    {cat.badge}
+                  </span>
+                )}
 
-              {showTitle ? (
-                <>
+                {showTitle && (
                   <h3
-                    className={`font-semibold ${
-                      effectiveScale === "large"
-                        ? "text-sm @[768px]:text-base"
-                        : "text-xs @[768px]:text-sm"
-                    } tracking-tight leading-snug line-clamp-1`}
-                    style={{ color: isDarkSkin ? "#FFFFFF" : textColor }}
+                    className={`font-semibold ${effectiveScale === "large" ? "text-sm @[768px]:text-base" : "text-xs @[768px]:text-sm"} tracking-tight leading-snug line-clamp-1`}
+                    style={{ color: resolvedText }}
                   >
                     {cat.name}
                   </h3>
-                  {showItemCount && countText && (
-                    <span
-                      className={`text-[11px] font-normal tabular-nums line-clamp-1 ${
-                        isDarkSkin ? "text-slate-400" : "text-slate-500"
-                      }`}
-                    >
-                      {countText}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span
-                  className={`text-[11px] font-medium tabular-nums truncate ${
-                    isDarkSkin ? "text-slate-400" : "text-slate-500"
-                  }`}
-                >
-                  {countText || idxLabel}
-                </span>
-              )}
-            </div>
+                )}
+
+                {showItemCount && countText && (
+                  <span style={{ color: d.mutedTextColor }} className="text-[11px] font-normal tabular-nums line-clamp-1">
+                    {countText}
+                  </span>
+                )}
+              </div>
+            )}
           </article>
         );
       })}

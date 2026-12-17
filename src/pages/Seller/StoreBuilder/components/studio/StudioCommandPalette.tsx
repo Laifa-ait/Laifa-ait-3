@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
   Search, Plus, Monitor, Tablet, Smartphone, Sparkles, Layers,
   Home, QrCode, Play, Edit3, UploadCloud, Undo2, Redo2, Palette,
-  Settings, FileText, LayoutTemplate,
+  Settings, FileText, LayoutTemplate, ClipboardList,
 } from "lucide-react";
 import { CustomPageSectionType } from "../../../../../domains/seller/customPage.types";
 import { SECTION_CATALOG } from "../../constants/sectionCatalog";
@@ -56,6 +56,7 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
     { id: "atelier", label: "Studio & Finitions créatives", keywords: "studio finitions matieres effets", icon: Palette, run: () => onSelectNavMode?.("atelier") },
     { id: "sections", label: "Structure & Sections de page", keywords: "sections structure blocs accueil", icon: Layers, run: () => onSelectNavMode?.("sections") },
     { id: "catalog", label: "Catalogue produits", keywords: "catalogue produits articles stock", icon: Layers, run: () => onSelectNavMode?.("catalog") },
+    { id: "orders", label: "Commandes & Suivi", keywords: "commandes ventes clients livraison cod", icon: ClipboardList, run: () => onSelectNavMode?.("orders") },
     { id: "media", label: "Médiathèque & Images", keywords: "medias images photos bannières", icon: LayoutTemplate, run: () => onSelectNavMode?.("media") },
     { id: "header", label: "En-tête & navigation", keywords: "entete header logo menu", icon: LayoutTemplate, run: () => onSelectNavMode?.("header") },
     { id: "pages", label: "Pages personnalisées", keywords: "pages politiques livraison", icon: FileText, run: () => onSelectNavMode?.("pages") },

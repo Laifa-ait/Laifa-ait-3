@@ -1,0 +1,39 @@
+:root {
+  --ds-immo-color-primary: #0d2b5b;
+  --ds-immo-color-primary-dark: #081e42;
+  --ds-immo-color-primary-light: #193f7a;
+  --ds-immo-color-on-primary: #ffffff;
+  --ds-immo-color-secondary: #475870;
+  --ds-immo-color-accent: #1565f6;
+  --ds-immo-color-accent-dark: #104fc4;
+  --ds-immo-color-accent-soft: #e7f0fd;
+  --ds-immo-color-on-accent: #ffffff;
+  --ds-immo-color-canvas: #f7f9fc;
+  --ds-immo-color-surface: #ffffff;
+  --ds-immo-color-surface-secondary: #edf2fa;
+  --ds-immo-color-border-default: #dce5f2;
+  --ds-immo-color-border-strong: #c3d2e6;
+  --ds-immo-color-text-primary: #0b1a33;
+  --ds-immo-color-text-secondary: #52637a;
+  --ds-immo-color-text-muted: #475870;
+  --ds-immo-color-status-success: #0f7a4d;
+  --ds-immo-color-status-success-light: #eaf8f1;
+  --ds-immo-color-status-danger: #b91c1c;
+  --ds-immo-color-status-danger-light: #fef2f2;
+  --ds-immo-spacing-xs: 4px;
+  --ds-immo-spacing-sm: 8px;
+  --ds-immo-spacing-md: 12px;
+  --ds-immo-spacing-lg: 16px;
+  --ds-immo-spacing-xl: 24px;
+  --ds-immo-spacing-2xl: 32px;
+  --ds-immo-spacing-3xl: 48px;
+  --ds-immo-spacing-4xl: 64px;
+  --ds-immo-rounded-sm: 8px;
+  --ds-immo-rounded-md: 12px;
+  --ds-immo-rounded-lg: 16px;
+  --ds-immo-rounded-xl: 18px;
+  --ds-immo-rounded-2xl: 22px;
+  --ds-immo-rounded-3xl: 26px;
+  --ds-immo-rounded-full: 9999px;
+}
+

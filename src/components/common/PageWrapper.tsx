@@ -8,7 +8,7 @@ export const PageWrapper: React.FC<{ children: React.ReactNode }> = ({ children 
   if (isDashboard) return <>{children}</>;
 
   return (
-    <div className="animate-[fade-in_0.25s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+    <div className="animate-[page-fade-in_0.2s_ease-out]">
       {children}
     </div>
   );

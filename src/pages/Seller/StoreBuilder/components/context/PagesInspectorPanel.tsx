@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CollectionPageDesignConfig, CustomPageSection, SellerStoreConfig, StoreCustomPageItem,
 } from "../../../../../domains/seller/customPage.types";
 import { PageEditorDrawer, slugifyPagePath } from "./PageEditorDrawer";
+import { extractSaveErrorMessage } from "../../utils/studioConfigSanitizers";
+import { useStudioStore } from "../../store/useStudioStore";
 import {
-  AlertTriangle, Copy, Edit3, Eye, EyeOff, FileText, FolderKanban, HelpCircle,
+  AlertCircle, AlertTriangle, Copy, Edit3, Eye, EyeOff, FileText, FolderKanban, HelpCircle,
   Home, Info, Layers, PhoneCall, Plus, RotateCcw, SlidersHorizontal, Trash2, Truck,
 } from "lucide-react";
 
@@ -21,6 +23,12 @@ const DEFAULT_COLLECTION_CONFIG: CollectionPageDesignConfig = {
   showStockBadge: true, showCtaButton: false, ctaLabel: "Voir le produit",
 };
 
+const COLLECTION_HEADER_STYLES: Array<{ id: CollectionPageDesignConfig["headerStyle"]; label: string }> = [
+  { id: "hero-image", label: "Image bannière" },
+  { id: "split-banner", label: "Bannière scindée" },
+  { id: "minimal", label: "Minimal" },
+];
+
 function navigateCanvasTo(detail: { viewMode: "home" | "category" | "collection" | "custom-page"; customPage?: StoreCustomPageItem }) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("studio:navigate-page", { detail }));
 }
@@ -30,6 +38,7 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
 }) => {
   const shopSlug = storeConfig?.shopSlug || "ma-boutique";
   const customPages = storeConfig?.customPages || [];
+  const activeCustomPageId = useStudioStore((s) => s.activeCustomPageId);
   const [collectionConfig, setCollectionConfig] = useState<CollectionPageDesignConfig>(
     storeConfig?.collectionPageConfig || DEFAULT_COLLECTION_CONFIG
   );
@@ -37,6 +46,11 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
   const [editingPage, setEditingPage] = useState<StoreCustomPageItem | null>(null);
   const [pendingDeletePageId, setPendingDeletePageId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (storeConfig?.collectionPageConfig) setCollectionConfig(storeConfig.collectionPageConfig);
+  }, [storeConfig?.collectionPageConfig]);
 
   const visibleCount = sections.filter((s) => s.isVisible).length;
   const systemPages = [
@@ -50,15 +64,25 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
     { id: "returns", title: "Retours", path: `/store/${shopSlug}#returns`, status: "Actif", icon: RotateCcw, view: "home" as const },
   ];
 
-  const persistPages = async (nextPages: StoreCustomPageItem[]) => {
-    if (!onSaveConfig) return;
+  const persistPages = async (nextPages: StoreCustomPageItem[]): Promise<boolean> => {
+    if (!onSaveConfig) return true;
     setIsSaving(true);
-    try { await onSaveConfig({ customPages: nextPages }); } finally { setIsSaving(false); }
+    setSaveError(null);
+    try {
+      await onSaveConfig({ customPages: nextPages });
+      return true;
+    } catch (err: unknown) {
+      setSaveError(extractSaveErrorMessage(err, "Impossible d'enregistrer les pages."));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleSavePage = async (page: StoreCustomPageItem) => {
     const exists = customPages.some((p) => p.id === page.id);
-    await persistPages(exists ? customPages.map((p) => (p.id === page.id ? page : p)) : [...customPages, page]);
+    const ok = await persistPages(exists ? customPages.map((p) => (p.id === page.id ? page : p)) : [...customPages, page]);
+    if (!ok) return;
     setShowEditor(false); setEditingPage(null);
     navigateCanvasTo({ viewMode: "custom-page", customPage: page });
   };
@@ -75,7 +99,8 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
   };
 
   const handleConfirmDelete = async (pageId: string) => {
-    await persistPages(customPages.filter((p) => p.id !== pageId));
+    const ok = await persistPages(customPages.filter((p) => p.id !== pageId));
+    if (!ok) return;
     setPendingDeletePageId(null);
     navigateCanvasTo({ viewMode: "home" });
   };
@@ -83,8 +108,15 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
   const updateCollectionField = async <K extends keyof CollectionPageDesignConfig>(key: K, val: CollectionPageDesignConfig[K]) => {
     const next = { ...collectionConfig, [key]: val };
     setCollectionConfig(next);
+    setSaveError(null);
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("studio:collection-config-updated", { detail: { collectionPageConfig: next } }));
-    if (onSaveConfig) await onSaveConfig({ collectionPageConfig: next });
+    if (onSaveConfig) {
+      try {
+        await onSaveConfig({ collectionPageConfig: next });
+      } catch (err: unknown) {
+        setSaveError(extractSaveErrorMessage(err, "Impossible d'enregistrer le style d'en-tête."));
+      }
+    }
   };
 
   return (
@@ -93,6 +125,12 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
         <h3 className="text-[13px] font-semibold text-slate-900">Pages &amp; Architecture</h3>
         <p className="text-[11px] text-slate-500 mt-0.5">8 pages système, pages personnalisées et SEO</p>
       </div>
+
+      {saveError && (
+        <div role="alert" data-testid="pages-save-error" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium flex items-start gap-1.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /><span>{saveError}</span>
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
@@ -136,26 +174,27 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
             customPages.map((cp) => {
               const isPublished = cp.isPublished ?? true;
               const isPendingDelete = pendingDeletePageId === cp.id;
+              const isActiveOnCanvas = activeCustomPageId === cp.id;
               return (
-                <div key={cp.id} className="p-2.5 bg-white space-y-2">
+                <div key={cp.id} className={`p-2.5 space-y-2 ${isActiveOnCanvas ? "bg-blue-50/40" : "bg-white"}`}>
                   <div className="flex items-center justify-between gap-2">
-                    <button type="button" onClick={() => navigateCanvasTo({ viewMode: "custom-page", customPage: cp })} className="flex items-center gap-2 min-w-0 text-left cursor-pointer">
-                      <FileText className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    <button type="button" onClick={() => navigateCanvasTo({ viewMode: "custom-page", customPage: cp })} className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer">
+                      <FileText className={`w-3.5 h-3.5 shrink-0 ${isActiveOnCanvas ? "text-[#005BD3]" : "text-slate-500"}`} />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[12px] font-semibold text-slate-900 truncate">{cp.title}</span>
-                          <span className={`text-[10px] font-medium ${isPublished ? "text-emerald-700" : "text-slate-400"}`}>
-                            · {isPublished ? "Publiée" : "Masquée"}
+                          <span className={`text-[10px] font-medium shrink-0 ${isActiveOnCanvas ? "text-[#005BD3]" : isPublished ? "text-emerald-700" : "text-slate-400"}`}>
+                            · {isActiveOnCanvas ? "Ouverte" : isPublished ? "Publiée" : "Masquée"}
                           </span>
                         </div>
                         <p className="text-[10px] font-mono text-slate-400 truncate">/p/{cp.slug} · {cp.templateId || "default"}</p>
                       </div>
                     </button>
                     <div className="flex items-center gap-0.5 shrink-0">
-                      <button type="button" onClick={() => handleTogglePublish(cp.id)} data-testid={`toggle-page-visibility-${cp.id}`} className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">{isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}</button>
-                      <button type="button" onClick={() => { setEditingPage(cp); setShowEditor(true); }} data-testid={`edit-page-${cp.id}`} className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"><Edit3 className="w-3.5 h-3.5" /></button>
-                      <button type="button" onClick={() => handleDuplicatePage(cp)} data-testid={`duplicate-page-${cp.id}`} className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
-                      <button type="button" onClick={() => setPendingDeletePageId(cp.id)} data-testid={`request-delete-page-${cp.id}`} className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={() => void handleTogglePublish(cp.id)} data-testid={`toggle-page-visibility-${cp.id}`} title={isPublished ? "Masquer la page" : "Publier la page"} aria-label={isPublished ? "Masquer la page" : "Publier la page"} className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">{isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}</button>
+                      <button type="button" onClick={() => { setEditingPage(cp); setShowEditor(true); }} data-testid={`edit-page-${cp.id}`} title="Modifier les paramètres de la page" aria-label="Modifier les paramètres de la page" className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"><Edit3 className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={() => void handleDuplicatePage(cp)} data-testid={`duplicate-page-${cp.id}`} title="Dupliquer la page" aria-label="Dupliquer la page" className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={() => setPendingDeletePageId(cp.id)} data-testid={`request-delete-page-${cp.id}`} title="Supprimer la page" aria-label="Supprimer la page" className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
 
@@ -169,7 +208,7 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
                       </div>
                       <div className="flex justify-end gap-2">
                         <button type="button" onClick={() => setPendingDeletePageId(null)} className="px-2.5 py-1 rounded bg-white border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer">Annuler</button>
-                        <button type="button" data-testid={`confirm-delete-page-btn-${cp.id}`} onClick={() => handleConfirmDelete(cp.id)} className="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer">Supprimer</button>
+                        <button type="button" data-testid={`confirm-delete-page-btn-${cp.id}`} onClick={() => void handleConfirmDelete(cp.id)} className="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer">Supprimer</button>
                       </div>
                     </div>
                   )}
@@ -186,8 +225,8 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
           <h4 className="text-[12px] font-semibold text-slate-900">En-tête des pages collections</h4>
         </div>
         <div className="grid grid-cols-3 gap-1.5">
-          {(["hero-image", "split-banner", "minimal"] as const).map((style) => (
-            <button key={style} type="button" onClick={() => updateCollectionField("headerStyle", style)} className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${collectionConfig.headerStyle === style ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{style}</button>
+          {COLLECTION_HEADER_STYLES.map((style) => (
+            <button key={style.id} type="button" onClick={() => void updateCollectionField("headerStyle", style.id)} className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${collectionConfig.headerStyle === style.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{style.label}</button>
           ))}
         </div>
       </div>

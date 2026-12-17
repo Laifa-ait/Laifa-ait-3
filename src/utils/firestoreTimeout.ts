@@ -13,6 +13,16 @@ export function resetFirestoreAdminCircuit(): void {
   consecutiveTimeouts = 0;
 }
 
+export function tripFirestoreQuotaCircuit(label = "firestore_op"): void {
+  const wasOpen = Date.now() < circuitOpenUntil;
+  circuitOpenUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
+  if (!wasOpen) {
+    safeLogger.warn(
+      `[Firestore Core] ⚡ Quota limit exceeded (RESOURCE_EXHAUSTED) on (${label}). Circuit breaker opened for ${CIRCUIT_COOLDOWN_MS / 1000}s.`
+    );
+  }
+}
+
 export function isFirestoreQuotaError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
@@ -74,10 +84,7 @@ export async function withFirestoreDeadline<T>(
       msg.includes("169.254.169.254");
 
     if (isQuota) {
-      circuitOpenUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
-      safeLogger.warn(
-        `[Firestore Core] ⚡ Quota limit exceeded (RESOURCE_EXHAUSTED) on (${label}). Circuit breaker opened for ${CIRCUIT_COOLDOWN_MS / 1000}s.`
-      );
+      tripFirestoreQuotaCircuit(label);
     } else if (isDeadlineOrAuth) {
       consecutiveTimeouts++;
       if (consecutiveTimeouts >= 2) {

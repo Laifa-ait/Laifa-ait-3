@@ -70,7 +70,9 @@ export function getCategoryLayoutCapabilities(
     layout === "overlay" ||
     layout === "bento" ||
     layout === "glass-dock" ||
-    layout === "accordion";
+    layout === "accordion" ||
+    layout === "carousel" ||
+    layout === "magazine";
 
   const fixedFlowLayouts = ["bento", "accordion", "magazine", "carousel"];
   const supportsColumnsDesktop = !fixedFlowLayouts.includes(layout);
@@ -85,7 +87,7 @@ export function getCategoryLayoutCapabilities(
   const recommendedTabletCols =
     layout === "mesh-3d"
       ? [1]
-      : [2];
+      : [2, 3];
 
   const recommendedMobileCols =
     layout === "mesh-3d" || layout === "overlay" || layout === "pills"

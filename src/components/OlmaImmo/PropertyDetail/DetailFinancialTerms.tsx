@@ -42,17 +42,17 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
   const signatureTotal = advanceTotal + depositTotal;
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-5">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-amber-50 rounded-2xl text-[#1E3A8A]">
+    <div className="olma-soft-card rounded-[22px] p-5 sm:p-6 space-y-5">
+      <div className="flex items-center justify-between pb-3 border-b border-[#E3EAF5]">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 bg-[#E7F0FD] rounded-2xl text-[#1565F6]">
             <DollarSign className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#1E3A8A] font-['Playfair_Display',serif]">
+            <h3 className="text-base font-extrabold text-[#0B1A33] tracking-tight">
               {t('immo_finance_title', 'Conditions Financières & Commerciales')}
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#52637A]">
               {t('immo_finance_subtitle', 'Modalités indicatives de paiement et charges incluses')}
             </p>
           </div>
@@ -61,12 +61,12 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
         <div className="flex items-center gap-2">
           {/* Badge Négociabilité */}
           {isNegotiable ? (
-            <span className="px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300 rounded-full text-xs font-bold flex items-center gap-1">
+            <span className="px-3 py-1 bg-[#E7F0FD] text-[#1565F6] border border-[#CFE0FB] rounded-full text-xs font-bold flex items-center gap-1">
               <Handshake className="w-3.5 h-3.5" />
               <span>{t('immo_finance_negotiable', 'Négociable')}</span>
             </span>
           ) : (
-            <span className="px-3 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-semibold">
+            <span className="px-3 py-1 bg-[#EDF2FA] text-[#475870] border border-[#DDE6F4] rounded-full text-xs font-semibold">
               {t('immo_finance_fixed_price', 'Prix Ferme')}
             </span>
           )}
@@ -74,11 +74,11 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
           <button
             type="button"
             onClick={handleToggle}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 active:scale-95"
+            className="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer bg-[#F7F9FC] hover:bg-[#EDF2FA] text-[#33465E] border border-[#DDE6F4] active:scale-95"
             aria-label={isOpen ? t('immo_finance_hide', 'Masquer') : t('immo_finance_show', 'Afficher')}
           >
             <span>{isOpen ? t('immo_finance_hide', 'Masquer') : t('immo_finance_show', 'Afficher')}</span>
-            {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-slate-500" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-500" />}
+            {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-[#52637A]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#52637A]" />}
           </button>
         </div>
       </div>
@@ -87,20 +87,20 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
         <>
           {/* Bail & Avance Locative (Location Longue Durée) */}
           {isRentLong && advanceMonths && (
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+            <div className="p-4 bg-[#F7F9FC] rounded-2xl border border-[#E3EAF5] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-[#1E3A8A] uppercase tracking-wider">
+                <span className="text-xs font-extrabold text-[#0B1A33] uppercase tracking-wider">
                   {t('immo_finance_advance_required', 'Avance Locative Exigée à la Signature')}
                 </span>
-                <span className="px-2.5 py-0.5 bg-[#1E3A8A] text-white font-bold text-[11px] rounded-full">
+                <span className="px-2.5 py-0.5 bg-[#0D2B5B] text-white font-bold text-[11px] rounded-full">
                   {advanceMonths} {t('immo_finance_months', 'Mois')} ({advanceMonths === 12 ? t('immo_finance_one_year', '1 An') : `${advanceMonths}M`})
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
-                <div className="p-2.5 bg-white rounded-xl border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block uppercase font-bold">{t('immo_finance_monthly_rent', 'Loyer Mensuel')}</span>
-                  <span className="text-xs sm:text-sm font-black text-[#1E3A8A]">
+                <div className="p-2.5 bg-white rounded-xl border border-[#E3EAF5]">
+                  <span className="text-[10px] text-[#52637A] block uppercase font-bold">{t('immo_finance_monthly_rent', 'Loyer Mensuel')}</span>
+                  <span className="text-xs sm:text-sm font-black text-[#1565F6] tabular-nums">
                     {formatDZD(property.price)} DA
                   </span>
                 </div>
@@ -140,7 +140,7 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
 
           {/* Charges & Utilitaires */}
           <div className="space-y-2">
-            <span className="text-xs font-bold text-[#1E3A8A] block">
+            <span className="text-xs font-bold text-[#0B1A33] block">
               {t('immo_finance_utilities_title', 'Réseaux & Charges de Copropriété :')}
             </span>
 
@@ -217,7 +217,7 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
           <button
             type="button"
             onClick={handleToggle}
-            className="text-xs font-bold text-[#1E3A8A] hover:text-[#F59E0B] hover:underline cursor-pointer shrink-0 ml-2"
+            className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ml-2"
           >
             {t('immo_finance_unfold', 'Déplier')}
           </button>

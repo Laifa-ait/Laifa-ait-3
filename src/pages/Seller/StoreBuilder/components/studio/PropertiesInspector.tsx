@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { Eye, EyeOff, Maximize2 } from "lucide-react";
-import { SectionInspectorPanel } from "../inspector/SectionInspectorPanel";
+import { StudioPuckInspectorBridge } from "../../engine/StudioPuckInspectorBridge";
 import { StoreIdentityEditor } from "../identity/StoreIdentityEditor";
 import { StudioNavMode } from "./studio.types";
 import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
@@ -9,15 +9,16 @@ import {
   MediaFolderCategory, MediaGalleryItem, SellerStoreConfig,
 } from "../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../domains/product/product.types";
+import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
 
-const ThemeInspectorPanel = React.lazy(() => import("../context/ThemeInspectorPanel").then((m) => ({ default: m.ThemeInspectorPanel })));
-const MediaInspectorPanel = React.lazy(() => import("../context/MediaInspectorPanel").then((m) => ({ default: m.MediaInspectorPanel })));
-const StoreSettingsInspectorPanel = React.lazy(() => import("../context/StoreSettingsInspectorPanel").then((m) => ({ default: m.StoreSettingsInspectorPanel })));
-const PagesInspectorPanel = React.lazy(() => import("../context/PagesInspectorPanel").then((m) => ({ default: m.PagesInspectorPanel })));
-const CatalogInspectorPanel = React.lazy(() => import("../context/CatalogInspectorPanel").then((m) => ({ default: m.CatalogInspectorPanel })));
-const OrdersInspectorPanel = React.lazy(() => import("../context/OrdersInspectorPanel").then((m) => ({ default: m.OrdersInspectorPanel })));
-const SetupGuideInspectorPanel = React.lazy(() => import("../context/SetupGuideInspectorPanel").then((m) => ({ default: m.SetupGuideInspectorPanel })));
-const HeaderNavigationInspectorPanel = React.lazy(() => import("../context/HeaderNavigationInspectorPanel").then((m) => ({ default: m.HeaderNavigationInspectorPanel })));
+const ThemeInspectorPanel = lazyWithRetry(() => import("../context/ThemeInspectorPanel"), "ThemeInspectorPanel");
+const MediaInspectorPanel = lazyWithRetry(() => import("../context/MediaInspectorPanel"), "MediaInspectorPanel");
+const StoreSettingsInspectorPanel = lazyWithRetry(() => import("../context/StoreSettingsInspectorPanel"), "StoreSettingsInspectorPanel");
+const PagesInspectorPanel = lazyWithRetry(() => import("../context/PagesInspectorPanel"), "PagesInspectorPanel");
+const CatalogInspectorPanel = lazyWithRetry(() => import("../context/CatalogInspectorPanel"), "CatalogInspectorPanel");
+const OrdersInspectorPanel = lazyWithRetry(() => import("../context/OrdersInspectorPanel"), "OrdersInspectorPanel");
+const SetupGuideInspectorPanel = lazyWithRetry(() => import("../context/SetupGuideInspectorPanel"), "SetupGuideInspectorPanel");
+const HeaderNavigationInspectorPanel = lazyWithRetry(() => import("../context/HeaderNavigationInspectorPanel"), "HeaderNavigationInspectorPanel");
 
 interface PropertiesInspectorProps {
   navMode: StudioNavMode;
@@ -93,8 +94,8 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
         </div>
       )}
       {navMode === "sections" ? (
-        <SectionInspectorPanel
-          section={selectedSection} sections={sections} products={products} storeConfig={storeConfig}
+        <StudioPuckInspectorBridge
+          selectedSection={selectedSection} sections={sections} products={products} storeConfig={storeConfig}
           currentTheme={currentTheme} onUpdateSection={onUpdateSection} onSelectSection={onSelectSection} onSaveStep={onSaveDraft}
         />
       ) : navMode === "identity" ? (

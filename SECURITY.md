@@ -8,8 +8,8 @@ Chez OLMART, la sécurité des données de nos utilisateurs, des commerçants et
 
 | Version | Prise en charge |
 | :--- | :--- |
-| `1.0.x` (Branche `main`) |  Prise en charge active (correctifs de sécurité immédiats) |
-| `< 1.0.0` | ❌ Obsolète |
+| `1.6.x` (Branche `main`) | Prise en charge active (correctifs de sécurité immédiats) |
+| `< 1.6.0` | ❌ Obsolète |
 
 ---
 
@@ -55,11 +55,18 @@ Tout développement sur la plateforme doit se conformer aux piliers de sécurit�
 - Le SDK client (`firebase/firestore`, `firebase/auth`) ne doit jamais être exécuté côté serveur Node.js.
 - Le SDK d'administration (`firebase-admin`) ne doit jamais être inclus dans le bundle frontend.
 
+### E. Protection Applicative, Attestation & Contenu Studio
+- **CSRF Fail-Closed en Production :** `CSRF_SECRET` (>= 32 caractères) est obligatoire au démarrage en production (`NODE_ENV=production`).
+- **Firebase App Check (`X-Firebase-AppCheck`) :** Vérification d'attestation client sur `/api/v1/*` (`APP_CHECK_MONITOR` / `APP_CHECK_ENFORCE`).
+- **Validation & Sanitisation Studio / Puck :** Tous les layouts et contenus riches du Studio Vendeur (y compris le moteur Puck) sont validés côté serveur (`src/security/puckLayoutValidator.ts`, `src/security/puckRichTextSanitizer.ts`, `isomorphic-dompurify` et `safeNavigationHref.ts`).
+- **Fail-Closed Bases Firestore :** Appairage strict `FIREBASE_PROJECT_ID` / `FIREBASE_DATABASE_ID` contrôlé contre `config/firestore-databases.json`.
+
 ---
 
 ## 📋 4. Règles de Détection et d'Analyse Automatisée
 
-Le pipeline CI exécute à chaque commit et pull request :
-- Linter strict ESLint & TypeScript sans contournement (`any` interdit).
-- Tests d'intégration de sécurité Vitest sur les émulateurs locaux Firebase.
-- Analyse automatisée des dépendances et recherche de fuite de secrets.
+Le pipeline CI (`Olmart CI` + `trivy-scheduled-scan.yml`) exécute en continu :
+- Linter strict ESLint (`--max-warnings=0`, `max-lines <= 250`, zéro `any`) & TypeScript strict (`tsc --noEmit`).
+- Audit des règles Firestore (`npm run lint:firestore-rules`) et validation des configurations Cloud Build (`npm run validate:cloudbuild`).
+- Tests unitaires shardés, tests d'intégration de sécurité RBAC/Escrow et tests de concurrence ACID sur émulateurs Firebase.
+- Audit des dépendances de production (`npm run audit:ci`), scan Trivy FS & Image Docker (`HIGH`/`CRITICAL` bloquant), vérification d'expiration de `.trivyignore.yaml` (`scripts/check-trivyignore-expiry.mjs`, voir `docs/TRIVY_EXCEPTIONS_POLICY.md`) et génération de SBOM CycloneDX.

@@ -1,14 +1,8 @@
 import React, { useState } from "react";
 import { Monitor, Tablet, Smartphone, RotateCcw, EyeOff, CheckCircle2 } from "lucide-react";
-import type {
-  CustomPageSection, CustomPageSectionStyles, CustomPageTheme,
-} from "../../../../../domains/seller/customPage.types";
+import type { CustomPageSection, CustomPageSectionStyles, CustomPageTheme } from "../../../../../domains/seller/customPage.types";
 import {
-  resolveResponsiveSectionValues,
-  StudioViewportDevice,
-  SectionResponsiveConfig,
-  DeviceResponsiveOverride,
-  ResolvedSectionResponsiveValues,
+  resolveResponsiveSectionValues, StudioViewportDevice, SectionResponsiveConfig, DeviceResponsiveOverride, ResolvedSectionResponsiveValues,
 } from "../../../../../components/Store/sections/responsiveInheritanceHelper";
 import { useStudioStore } from "../../store/useStudioStore";
 
@@ -18,18 +12,10 @@ interface SectionResponsiveTabProps {
   styles?: CustomPageSectionStyles;
   theme?: CustomPageTheme;
   onSettingsChange: (fieldOrPatch: string | Record<string, unknown>, value?: unknown) => void;
-  onStylesChange?: (
-    fieldOrPatch: keyof CustomPageSectionStyles | Partial<CustomPageSectionStyles>,
-    value?: unknown
-  ) => void;
+  onStylesChange?: (fieldOrPatch: keyof CustomPageSectionStyles | Partial<CustomPageSectionStyles>, value?: unknown) => void;
 }
 
-const DEVICE_TABS: Array<{
-  id: StudioViewportDevice;
-  label: string;
-  sub: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
+const DEVICE_TABS: Array<{ id: StudioViewportDevice; label: string; sub: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: "desktop", label: "Ordinateur", sub: "Par défaut", icon: Monitor },
   { id: "tablet", label: "Tablette", sub: "Personnalisé", icon: Tablet },
   { id: "mobile", label: "Mobile", sub: "Personnalisé", icon: Smartphone },
@@ -43,35 +29,37 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
   const [activeDevice, setActiveDevice] = useState<StudioViewportDevice>(studioViewport || "desktop");
   React.useEffect(() => { if (studioViewport) setActiveDevice(studioViewport); }, [studioViewport]);
 
-  const handleSelectDevice = (dev: StudioViewportDevice) => {
-    setActiveDevice(dev);
-    setStudioViewport(dev);
-  };
-
+  const handleSelectDevice = (dev: StudioViewportDevice) => { setActiveDevice(dev); setStudioViewport(dev); };
   const syntheticSection: CustomPageSection = section || {
     id: "preview", type: "hero_banner", title: "", isVisible: true, order: 0,
     settings: settings as CustomPageSection["settings"], styles,
   };
   const isHero = syntheticSection.type === "hero_banner";
-
   const resolved = resolveResponsiveSectionValues(syntheticSection, theme, activeDevice);
   const responsiveConfig = ((settings.responsive || {}) as SectionResponsiveConfig);
   const currentDeviceOverrides: DeviceResponsiveOverride =
-    activeDevice === "tablet" ? responsiveConfig.tablet || {}
-    : activeDevice === "mobile" ? responsiveConfig.mobile || {} : {};
+    activeDevice === "tablet" ? responsiveConfig.tablet || {} : activeDevice === "mobile" ? responsiveConfig.mobile || {} : {};
+  const activeHeroDevKey = activeDevice === "mobile" ? "heroMobileConfig" : activeDevice === "tablet" ? "heroTabletConfig" : "heroDesktopConfig";
+  const activeHeroDevCfg = (isHero ? settings[activeHeroDevKey] : undefined) as Record<string, unknown> | undefined;
 
   const updateDeviceOverride = (patch: Partial<DeviceResponsiveOverride>) => {
     if (activeDevice === "desktop") {
       const desktopPatch: Record<string, unknown> = {};
-      if ("titleFontSizePx" in patch) desktopPatch.titleFontSizePx = patch.titleFontSizePx;
-      if ("bodyFontSizePx" in patch) desktopPatch.bodyFontSizePx = patch.bodyFontSizePx;
+      const nextHeroDesk: Record<string, unknown> = { ...(activeHeroDevCfg || {}) };
+      let heroDeskTouched = false;
+      if ("titleFontSizePx" in patch) {
+        desktopPatch.titleFontSizePx = patch.titleFontSizePx;
+        if (isHero) { nextHeroDesk.titleFontSizePx = patch.titleFontSizePx; heroDeskTouched = true; }
+      }
+      if ("bodyFontSizePx" in patch) {
+        desktopPatch.bodyFontSizePx = patch.bodyFontSizePx;
+        if (isHero) { desktopPatch.subtitleFontSizePx = patch.bodyFontSizePx; nextHeroDesk.subtitleFontSizePx = patch.bodyFontSizePx; heroDeskTouched = true; }
+      }
       if ("textAlignment" in patch) {
         desktopPatch.textAlignment = patch.textAlignment;
-        if (isHero) {
-          const prevDesk = (settings.heroDesktopConfig as Record<string, unknown> | undefined) || {};
-          desktopPatch.heroDesktopConfig = { ...prevDesk, textAlign: patch.textAlignment };
-        }
+        if (isHero) { nextHeroDesk.textAlign = patch.textAlignment; heroDeskTouched = true; }
       }
+      if (heroDeskTouched) desktopPatch.heroDesktopConfig = nextHeroDesk;
       if ("columns" in patch) desktopPatch.columnsDesktop = patch.columns;
       if ("hidden" in patch) desktopPatch.hideOnDesktop = patch.hidden;
       if (Object.keys(desktopPatch).length > 0) onSettingsChange(desktopPatch);
@@ -82,23 +70,19 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
 
     const nextDeviceObj: DeviceResponsiveOverride = { ...currentDeviceOverrides, ...patch };
     Object.keys(nextDeviceObj).forEach((k) => {
-      const key = k as keyof DeviceResponsiveOverride;
-      if (nextDeviceObj[key] === undefined) delete nextDeviceObj[key];
+      if (nextDeviceObj[k as keyof DeviceResponsiveOverride] === undefined) delete nextDeviceObj[k as keyof DeviceResponsiveOverride];
     });
-
     const legacySync: Record<string, unknown> = {};
     if (activeDevice === "mobile" && "hidden" in patch) legacySync.hideOnMobile = Boolean(patch.hidden);
     if (activeDevice === "tablet" && "hidden" in patch) legacySync.hideOnTablet = Boolean(patch.hidden);
-    if (isHero && "textAlignment" in patch) {
-      const devKey = activeDevice === "mobile" ? "heroMobileConfig" : "heroTabletConfig";
-      const prevCfg = (settings[devKey] as Record<string, unknown> | undefined) || {};
-      legacySync[devKey] = { ...prevCfg, textAlign: patch.textAlignment };
+    if (isHero && ("titleFontSizePx" in patch || "bodyFontSizePx" in patch || "textAlignment" in patch)) {
+      const nextHeroDev: Record<string, unknown> = { ...(activeHeroDevCfg || {}) };
+      if ("titleFontSizePx" in patch) nextHeroDev.titleFontSizePx = patch.titleFontSizePx;
+      if ("bodyFontSizePx" in patch) nextHeroDev.subtitleFontSizePx = patch.bodyFontSizePx;
+      if ("textAlignment" in patch) nextHeroDev.textAlign = patch.textAlignment;
+      legacySync[activeHeroDevKey] = nextHeroDev;
     }
-
-    onSettingsChange({
-      ...legacySync,
-      responsive: { ...responsiveConfig, [activeDevice]: nextDeviceObj },
-    });
+    onSettingsChange({ ...legacySync, responsive: { ...responsiveConfig, [activeDevice]: nextDeviceObj } });
   };
 
   const clearDeviceOverrides = (device: "tablet" | "mobile") => {
@@ -107,10 +91,22 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
     const patch: Record<string, unknown> = { responsive: nextResponsive };
     if (device === "mobile") patch.hideOnMobile = false;
     if (device === "tablet") patch.hideOnTablet = false;
+    if (isHero) {
+      const devKey = device === "mobile" ? "heroMobileConfig" : "heroTabletConfig";
+      const cleanedHero = { ...((settings[devKey] as Record<string, unknown> | undefined) || {}) };
+      delete cleanedHero.titleFontSizePx;
+      delete cleanedHero.subtitleFontSizePx;
+      delete cleanedHero.textAlign;
+      patch[devKey] = Object.keys(cleanedHero).length > 0 ? cleanedHero : undefined;
+    }
     onSettingsChange(patch);
   };
 
-  const hasAnyOverride = activeDevice !== "desktop" && Object.keys(currentDeviceOverrides).length > 0;
+  const hasHeroDeviceTypoOverride = Boolean(
+    isHero && activeDevice !== "desktop" &&
+    (activeHeroDevCfg?.titleFontSizePx !== undefined || activeHeroDevCfg?.subtitleFontSizePx !== undefined || activeHeroDevCfg?.textAlign !== undefined)
+  );
+  const hasAnyOverride = activeDevice !== "desktop" && (Object.keys(currentDeviceOverrides).length > 0 || hasHeroDeviceTypoOverride);
 
   const renderSourceBadge = (field: keyof ResolvedSectionResponsiveValues["inheritanceSource"]) => {
     const src = resolved.inheritanceSource[field];
@@ -170,7 +166,7 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <input type="range" min={18} max={64} step={1} data-testid="responsive-title-size-slider" value={resolved.titleFontSizePx} onChange={(e) => updateDeviceOverride({ titleFontSizePx: Number(e.target.value) })} className="flex-1 accent-slate-900 cursor-pointer" />
-          {activeDevice !== "desktop" && currentDeviceOverrides.titleFontSizePx !== undefined && (
+          {activeDevice !== "desktop" && (currentDeviceOverrides.titleFontSizePx !== undefined || activeHeroDevCfg?.titleFontSizePx !== undefined) && (
             <button type="button" title="Revenir au réglage par défaut" onClick={() => updateDeviceOverride({ titleFontSizePx: undefined })} className="p-1 rounded border border-slate-200 text-slate-500 hover:text-slate-900 cursor-pointer">
               <RotateCcw className="w-3 h-3" />
             </button>
@@ -186,7 +182,7 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
             <span className="font-mono text-xs font-semibold text-slate-900">{resolved.bodyFontSizePx}px</span>
           </div>
         </div>
-        <input type="range" min={12} max={22} step={1} value={resolved.bodyFontSizePx} onChange={(e) => updateDeviceOverride({ bodyFontSizePx: Number(e.target.value) })} className="w-full accent-slate-900 cursor-pointer" />
+        <input type="range" min={12} max={22} step={1} data-testid="responsive-body-size-slider" value={resolved.bodyFontSizePx} onChange={(e) => updateDeviceOverride({ bodyFontSizePx: Number(e.target.value) })} className="w-full accent-slate-900 cursor-pointer" />
       </div>
 
       <div className="space-y-1.5 pt-2 border-t border-slate-200 tabular-nums">
@@ -197,7 +193,7 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
             <span className="font-mono text-xs font-semibold text-slate-900">{resolved.paddingY}px</span>
           </div>
         </div>
-        <input type="range" min={8} max={120} step={4} data-testid="responsive-padding-y-slider" value={resolved.paddingY} onChange={(e) => updateDeviceOverride({ paddingY: Number(e.target.value) })} className="w-full accent-slate-900 cursor-pointer" />
+        <input type="range" min={0} max={120} step={4} data-testid="responsive-padding-y-slider" value={resolved.paddingY} onChange={(e) => updateDeviceOverride({ paddingY: Number(e.target.value) })} className="w-full accent-slate-900 cursor-pointer" />
       </div>
 
       {["featured_products", "new_arrivals", "best_sellers", "product_grid", "featured_categories", "curated_collections", "verified_reviews"].includes(syntheticSection.type) && (

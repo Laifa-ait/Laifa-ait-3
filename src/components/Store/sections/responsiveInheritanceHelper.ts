@@ -116,6 +116,13 @@ function resolveSource<T>(
   return "desktop";
 }
 
+function resolveHeroTokenTitlePx(token: unknown, viewport: StudioViewportDevice): number {
+  const t = token === "sm" || token === "md" || token === "lg" || token === "xl" ? token : "lg";
+  if (viewport === "mobile") return t === "sm" ? 20 : t === "md" ? 24 : t === "xl" ? 32 : 28;
+  if (viewport === "tablet") return t === "sm" ? 24 : t === "md" ? 30 : t === "xl" ? 40 : 34;
+  return t === "sm" ? 30 : t === "md" ? 36 : t === "xl" ? 52 : 42;
+}
+
 export function resolveResponsiveSectionValues(
   section: CustomPageSection,
   theme?: CustomPageTheme,
@@ -126,31 +133,50 @@ export function resolveResponsiveSectionValues(
   const rawResponsive = (settings.responsive || {}) as SectionResponsiveConfig;
   const tablet: DeviceResponsiveOverride = rawResponsive.tablet || {};
   const mobile: DeviceResponsiveOverride = rawResponsive.mobile || {};
+  const isHero = section.type === "hero_banner";
+  const heroDesk = (isHero ? settings.heroDesktopConfig : undefined) as Record<string, unknown> | undefined;
+  const heroTab = (isHero ? settings.heroTabletConfig : undefined) as Record<string, unknown> | undefined;
+  const heroMob = (isHero ? settings.heroMobileConfig : undefined) as Record<string, unknown> | undefined;
 
-  const dTitle =
-    typeof settings.titleFontSizePx === "number" ? settings.titleFontSizePx
-    : typeof theme?.titleFontSizePx === "number" ? theme.titleFontSizePx : 36;
-  const dBody =
-    typeof settings.bodyFontSizePx === "number" ? settings.bodyFontSizePx
-    : typeof theme?.bodyFontSizePx === "number" ? theme.bodyFontSizePx : 15;
+  const dTitle = isHero
+    ? (typeof heroDesk?.titleFontSizePx === "number" ? heroDesk.titleFontSizePx
+      : typeof settings.titleFontSizePx === "number" ? settings.titleFontSizePx
+      : resolveHeroTokenTitlePx(heroDesk?.titleSize ?? settings.titleSizeDesktop, "desktop"))
+    : (typeof settings.titleFontSizePx === "number" ? settings.titleFontSizePx
+      : typeof theme?.titleFontSizePx === "number" ? theme.titleFontSizePx : 36);
+  const dBody = isHero
+    ? (typeof heroDesk?.subtitleFontSizePx === "number" ? heroDesk.subtitleFontSizePx
+      : typeof settings.subtitleFontSizePx === "number" ? settings.subtitleFontSizePx
+      : typeof settings.bodyFontSizePx === "number" ? settings.bodyFontSizePx
+      : typeof theme?.bodyFontSizePx === "number" ? theme.bodyFontSizePx : 16)
+    : (typeof settings.bodyFontSizePx === "number" ? settings.bodyFontSizePx
+      : typeof theme?.bodyFontSizePx === "number" ? theme.bodyFontSizePx : 15);
   const dPadY = resolveBasePaddingY(styles.paddingY, theme?.spacingYPx);
   const dPadX = typeof styles.paddingX === "number" ? styles.paddingX : 20;
+  const rawDeskAlign = isHero ? (heroDesk?.textAlign ?? settings.textAlignment) : settings.textAlignment;
   const dAlign: "left" | "center" | "right" =
-    settings.textAlignment === "center" || settings.textAlignment === "right" ? settings.textAlignment : "left";
+    rawDeskAlign === "center" || rawDeskAlign === "right" ? rawDeskAlign : "left";
   const dCols = typeof settings.columnsDesktop === "number" ? settings.columnsDesktop : 4;
   const tColsSetting = typeof settings.columnsTablet === "number" ? settings.columnsTablet : undefined;
   const mColsSetting = typeof settings.columnsMobile === "number" ? settings.columnsMobile : undefined;
+
+  const tabTitleOv = tablet.titleFontSizePx ?? (typeof heroTab?.titleFontSizePx === "number" ? heroTab.titleFontSizePx : undefined);
+  const mobTitleOv = mobile.titleFontSizePx ?? (typeof heroMob?.titleFontSizePx === "number" ? heroMob.titleFontSizePx : undefined);
+  const tabBodyOv = tablet.bodyFontSizePx ?? (typeof heroTab?.subtitleFontSizePx === "number" ? heroTab.subtitleFontSizePx : undefined);
+  const mobBodyOv = mobile.bodyFontSizePx ?? (typeof heroMob?.subtitleFontSizePx === "number" ? heroMob.subtitleFontSizePx : undefined);
+  const tabAlignOv = tablet.textAlignment ?? (heroTab?.textAlign as "left" | "center" | "right" | undefined);
+  const mobAlignOv = mobile.textAlignment ?? (heroMob?.textAlign as "left" | "center" | "right" | undefined);
 
   const hideOnDesktop = Boolean(settings.hideOnDesktop);
   const hideOnTablet = Boolean(tablet.hidden ?? settings.hideOnTablet ?? false);
   const hideOnMobile = Boolean(mobile.hidden ?? settings.hideOnMobile ?? false);
 
   const titleFontSizePx =
-    viewport === "mobile" ? mobile.titleFontSizePx ?? tablet.titleFontSizePx ?? dTitle
-    : viewport === "tablet" ? tablet.titleFontSizePx ?? dTitle : dTitle;
+    viewport === "mobile" ? mobTitleOv ?? tabTitleOv ?? dTitle
+    : viewport === "tablet" ? tabTitleOv ?? dTitle : dTitle;
   const bodyFontSizePx =
-    viewport === "mobile" ? mobile.bodyFontSizePx ?? tablet.bodyFontSizePx ?? dBody
-    : viewport === "tablet" ? tablet.bodyFontSizePx ?? dBody : dBody;
+    viewport === "mobile" ? mobBodyOv ?? tabBodyOv ?? dBody
+    : viewport === "tablet" ? tabBodyOv ?? dBody : dBody;
   const paddingY =
     viewport === "mobile" ? mobile.paddingY ?? tablet.paddingY ?? dPadY
     : viewport === "tablet" ? tablet.paddingY ?? dPadY : dPadY;
@@ -158,8 +184,8 @@ export function resolveResponsiveSectionValues(
     viewport === "mobile" ? mobile.paddingX ?? tablet.paddingX ?? dPadX
     : viewport === "tablet" ? tablet.paddingX ?? dPadX : dPadX;
   const textAlignment =
-    viewport === "mobile" ? mobile.textAlignment ?? tablet.textAlignment ?? dAlign
-    : viewport === "tablet" ? tablet.textAlignment ?? dAlign : dAlign;
+    viewport === "mobile" ? mobAlignOv ?? tabAlignOv ?? dAlign
+    : viewport === "tablet" ? tabAlignOv ?? dAlign : dAlign;
   const columns =
     viewport === "mobile"
       ? mobile.columns ?? mColsSetting ?? tablet.columns ?? tColsSetting ?? Math.min(dCols, 2)
@@ -172,11 +198,11 @@ export function resolveResponsiveSectionValues(
   return {
     titleFontSizePx, bodyFontSizePx, paddingY, paddingX, textAlignment, columns, isHiddenOnViewport,
     inheritanceSource: {
-      titleFontSizePx: resolveSource(viewport, mobile.titleFontSizePx, tablet.titleFontSizePx),
-      bodyFontSizePx: resolveSource(viewport, mobile.bodyFontSizePx, tablet.bodyFontSizePx),
+      titleFontSizePx: resolveSource(viewport, mobTitleOv, tabTitleOv),
+      bodyFontSizePx: resolveSource(viewport, mobBodyOv, tabBodyOv),
       paddingY: resolveSource(viewport, mobile.paddingY, tablet.paddingY),
       paddingX: resolveSource(viewport, mobile.paddingX, tablet.paddingX),
-      textAlignment: resolveSource(viewport, mobile.textAlignment, tablet.textAlignment),
+      textAlignment: resolveSource(viewport, mobAlignOv, tabAlignOv),
       columns: resolveSource(viewport, mobile.columns ?? mColsSetting, tablet.columns ?? tColsSetting),
     },
   };

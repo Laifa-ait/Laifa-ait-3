@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ShoppingBag, ArrowUpRight } from "lucide-react";
+import { ShoppingBag, Plus, Check } from "lucide-react";
 import { ArtisticCardMaterial, ArtisticFrameShape, CustomPageTheme } from "../../../domains/seller/customPage.types";
 import { Product } from "../../../domains/product/product.types";
+import { useOptionalCart } from "../../../context/CartContext";
 import { WishlistHeartButton, ProductStockProgressBar, ProductStarRating } from "./ProductFeedEcommerceWidgets";
 import { resolveCatalogProductFrameVisuals, resolveEffectiveFrameShape } from "../ArtisticFrameWrapper";
 import { resolveCardMaterialClasses } from "../ArtisticAtmosphereLayer";
@@ -68,14 +69,14 @@ function resolveCardTokens(
   }
   if (cardStyle === "elevated") {
     return {
-      outer: `bg-[var(--store-surface,#FFFFFF)] border border-black/[0.05] p-2.5 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.12)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_20px_44px_-10px_rgba(15,23,42,0.16)] ${isArch ? "rounded-t-[999px] rounded-b-xl" : "rounded-2xl"}`,
+      outer: `bg-[var(--store-surface,#FFFFFF)] border border-black/[0.05] p-2.5 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.12)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_20px_44px_-10px_rgba(15,23,42,0.16)] ${isArch ? "rounded-t-[999px] rounded-b-xl" : "rounded-2xl"}`,
       media: isArch ? "rounded-t-[999px] rounded-b-lg" : "rounded-xl",
       body: isList ? "py-1 pe-2 flex-1" : "pt-3 pb-1 px-1",
       outerStyle,
     };
   }
   return {
-    outer: `bg-[var(--store-surface,#FFFFFF)] border border-[var(--store-border,#E2E8F0)] shadow-2xs hover:shadow-sm transition-all duration-200 hover:-translate-y-0.5 overflow-hidden ${isList ? "p-2.5 rounded-xl" : isArch ? "rounded-t-[999px] rounded-b-xl" : "rounded-xl"}`,
+    outer: `bg-[var(--store-surface,#FFFFFF)] border border-[var(--store-border,#E2E8F0)] shadow-2xs hover:shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 overflow-hidden ${isList ? "p-2.5 rounded-xl" : isArch ? "rounded-t-[999px] rounded-b-xl" : "rounded-xl"}`,
     media: isList ? "rounded-lg" : isArch ? "rounded-t-[999px]" : "rounded-t-xl rounded-b-none",
     body: isList ? "py-1 pe-2 flex-1" : "p-3 @sm:p-3.5",
     outerStyle,
@@ -86,10 +87,12 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   product, layoutMode = "grid", cardStyle = "modern", aspectRatio = "4/5", imagePosition = "center", imageFit = "cover",
   accentColor, cardBgColor, cardTextColor, cardBorderColor, priceColor, badgeBgColor, badgeTextColor,
   cardMaterial, frameShape, showCategory = true, showStockBadge = true, showQuickWishlist = true,
-  showStockProgressBar = false, showCompareAtPrice = true, showStarRating = true, theme, isEditable, triggerDesignFocus,
+  showStockProgressBar = false, showCompareAtPrice = true, showStarRating = true, ctaText, theme, isEditable, triggerDesignFocus,
 }) => {
   const navigate = useNavigate();
+  const cartContext = useOptionalCart();
   const [imgBroken, setImgBroken] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   const isHorizontalList = layoutMode === "vertical" || layoutMode === "list";
   const effectiveShape = resolveEffectiveFrameShape(theme, frameShape);
@@ -109,6 +112,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
 
   const soldCount = Number(product.salesCount || 0);
   const stockCount = typeof product.stock === "number" ? Math.max(0, product.stock) : 1;
+  const isOutOfStock = stockCount <= 0;
   const reviewsCount = Number(product.stats?.reviewCount || 0);
   const ratingValue = Number(product.stats?.averageRating || product.rating || 0);
   const primaryColor = accentColor || theme.accentColor || theme.primaryColor || `var(--store-primary, ${DEFAULT_MODERN_THEME.primaryColor})`;
@@ -116,6 +120,16 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const resolvedPriceColor = priceColor || theme.priceColor || titleColor;
   const resolvedBadgeBg = badgeBgColor || theme.accentBadgeColor || primaryColor;
   const resolvedBadgeText = badgeTextColor || theme.badgeTextColor || readableTextColor(resolvedBadgeBg);
+  const buttonBg = theme.buttonColor || primaryColor;
+  const buttonText = theme.buttonTextColor || readableTextColor(buttonBg);
+  const buttonRadius =
+    theme.buttonStyle === "pill"
+      ? "999px"
+      : theme.buttonStyle === "sharp"
+      ? "0px"
+      : theme.borderRadiusPx
+      ? `${Math.min(12, theme.borderRadiusPx)}px`
+      : "8px";
 
   const isArchShape = !isHorizontalList && (effectiveShape === "arch-minimal" || effectiveShape === "casbah-arch");
   const isGalleryFrame = !isHorizontalList && effectiveShape === "polaroid-atelier";
@@ -123,15 +137,14 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const materialClass = cardStyle !== "minimal" ? resolveCardMaterialClasses(theme.cardMaterial, cardMaterial, isDarkColor(cardBgColor || theme.surfaceColor)) : "";
   const themeShadowClass = cardStyle === "modern" && theme.cardShadow ? resolveShadowClass(theme.cardShadow) : "";
 
+  // High-signal badges only — avoid cluttering every photo with generic "En stock" pills
   const singleStatusLabel =
-    stockCount <= 0
+    isOutOfStock
       ? "Rupture"
       : showCompareAtPrice !== false && discountPct > 0
       ? `-${discountPct}%`
       : stockCount <= 3
       ? `Limité (${stockCount})`
-      : showStockBadge
-      ? "En stock"
       : null;
 
   const primaryImgUrl = product.image || product.images?.[0] || "";
@@ -144,6 +157,28 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
     if (e.currentTarget.closest('[data-studio-interactive="true"]')) {
       e.stopPropagation();
       window.dispatchEvent(new CustomEvent("studio:simulate-cart-add", { detail: { product } }));
+      return;
+    }
+    navigate(`/product/${product.id}`);
+  };
+
+  const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    if (isEditable) {
+      triggerDesignFocus?.(e, "selection");
+      return;
+    }
+    if (e.currentTarget.closest('[data-studio-interactive="true"]')) {
+      window.dispatchEvent(new CustomEvent("studio:simulate-cart-add", { detail: { product } }));
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1600);
+      return;
+    }
+    if (cartContext?.addToCart) {
+      cartContext.addToCart(product);
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1600);
       return;
     }
     navigate(`/product/${product.id}`);
@@ -178,24 +213,24 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
         )}
         {showStockBadge && singleStatusLabel && (
           <div className={`pointer-events-none absolute z-20 ${isArchShape ? "bottom-2.5 inset-x-0 flex justify-center" : "bottom-2.5 start-2.5"}`}>
-            <span data-testid="product-card-badge" style={{ backgroundColor: stockCount <= 0 ? "#be123c" : resolvedBadgeBg, color: resolvedBadgeText }} className="inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-semibold tracking-wide shadow-2xs whitespace-nowrap">
+            <span data-testid="product-card-badge" style={{ backgroundColor: isOutOfStock ? "#be123c" : resolvedBadgeBg, color: isOutOfStock ? "#FFFFFF" : resolvedBadgeText }} className="inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-semibold tracking-wide shadow-2xs whitespace-nowrap">
               {singleStatusLabel}
             </span>
           </div>
         )}
       </div>
 
-      <div className={`flex flex-col justify-between min-w-0 ${tokens.body}`}>
+      <div className={`flex flex-col justify-between min-w-0 flex-1 ${tokens.body}`}>
         <div>
           <div className="flex items-center justify-between gap-2">
             {showCategory ? (
-              <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400 truncate">
+              <span className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-slate-400 truncate">
                 {product.category ? `${product.category}${product.brand ? ` · ${product.brand}` : ""}` : "Collection"}
               </span>
             ) : <span />}
             {showStarRating && ratingValue > 0 && <ProductStarRating rating={ratingValue} reviewsCount={reviewsCount} />}
           </div>
-          <h4 data-testid="product-card-title" className={`${isHorizontalList ? "text-sm @sm:text-base font-semibold line-clamp-2" : "text-[15px] font-semibold line-clamp-1"} leading-snug mt-1 break-words transition-opacity group-hover:opacity-80 ${isGalleryFrame ? "tracking-tight" : ""}`} style={{ color: titleColor }}>
+          <h4 data-testid="product-card-title" className={`${isHorizontalList ? "text-sm @sm:text-base font-semibold line-clamp-2" : "text-[14.5px] font-semibold line-clamp-2 min-h-[2.45rem]"} leading-snug mt-1 break-words transition-opacity group-hover:opacity-80 ${isGalleryFrame ? "tracking-tight" : ""}`} style={{ color: titleColor }}>
             {product.name}
           </h4>
           {isHorizontalList && product.description && <p className="text-xs text-slate-500 line-clamp-1 mt-1 hidden @sm:block break-words">{product.description}</p>}
@@ -204,20 +239,51 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
           )}
         </div>
 
-        <div className="mt-2.5 flex items-baseline justify-between gap-2 pt-2 border-t border-black/[0.05]" style={{ borderColor: cardBorderColor || undefined }}>
-          <div className="flex flex-wrap items-baseline gap-2 min-w-0">
-            <span data-testid="product-card-price" className="text-[15px] font-bold tracking-tight tabular-nums whitespace-nowrap" style={{ color: resolvedPriceColor }}>
-              {displayPrice.toLocaleString("fr-DZ")} DA
-            </span>
-            {showCompareAtPrice !== false && comparePrice && comparePrice > displayPrice && (
-              <span className="text-xs text-slate-400 line-through tabular-nums whitespace-nowrap">{comparePrice.toLocaleString("fr-DZ")} DA</span>
-            )}
+        <div className="mt-2.5 pt-2.5 border-t border-black/[0.06] space-y-2.5" style={{ borderColor: cardBorderColor || undefined }}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 min-w-0">
+            <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+              <span data-testid="product-card-price" className="text-[15px] font-bold tracking-tight tabular-nums whitespace-nowrap" style={{ color: resolvedPriceColor }}>
+                {displayPrice.toLocaleString("fr-DZ")} DA
+              </span>
+              {showCompareAtPrice !== false && comparePrice && comparePrice > displayPrice && (
+                <span className="text-xs text-slate-400 line-through tabular-nums whitespace-nowrap">{comparePrice.toLocaleString("fr-DZ")} DA</span>
+              )}
+            </div>
           </div>
-          {isHorizontalList && (
-            <span style={{ color: primaryColor }} className="inline-flex items-center gap-1 text-xs font-semibold shrink-0 whitespace-nowrap">
-              <span>Découvrir</span><ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
-          )}
+
+          <button
+            type="button"
+            disabled={isOutOfStock}
+            data-testid="product-card-quick-add-btn"
+            aria-label={isOutOfStock ? `${product.name} en rupture de stock` : `Ajouter ${product.name} au panier`}
+            onClick={handleQuickAdd}
+            style={
+              isOutOfStock
+                ? { borderRadius: buttonRadius }
+                : theme.buttonStyle === "outline"
+                ? { backgroundColor: "transparent", color: buttonBg, border: `1.5px solid ${buttonBg}`, borderRadius: buttonRadius }
+                : { backgroundColor: justAdded ? "#047857" : buttonBg, color: justAdded ? "#FFFFFF" : buttonText, borderRadius: buttonRadius }
+            }
+            className={`w-full h-9 px-3 text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-opacity whitespace-nowrap ${
+              isOutOfStock
+                ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+                : "hover:opacity-90 active:scale-[0.99] cursor-pointer"
+            }`}
+          >
+            {isOutOfStock ? (
+              <span>Rupture</span>
+            ) : justAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5 shrink-0" />
+                <span>Ajouté</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span>{ctaText || "Ajouter au panier"}</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </article>

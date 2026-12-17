@@ -52,7 +52,8 @@ export function resolveInitialStudioHistory(
   storageKey: string | undefined,
   maxSteps: number,
   initialSections: CustomPageSection[],
-  initialTheme?: CustomPageTheme
+  initialTheme?: CustomPageTheme,
+  initialPuckData?: Record<string, unknown> | null
 ): {
   past: StudioSessionSnapshot[];
   present: StudioSessionSnapshot;
@@ -67,6 +68,7 @@ export function resolveInitialStudioHistory(
         : {
             sections: fastDeepClone(initialSections),
             theme: initialTheme ? fastDeepClone(initialTheme) : undefined,
+            puckData: initialPuckData ? fastDeepClone(initialPuckData) : undefined,
             actionLabel: "Initialisation",
             timestamp: Date.now(),
           },

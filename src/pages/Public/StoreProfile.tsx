@@ -1,6 +1,5 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
-import { Store, Package, Layout, FileText } from "lucide-react";
 import { StoreAboutView } from "../../components/Store/StoreAboutView";
 import { StoreProfileHeader } from "../../components/Store/StoreProfileHeader";
 import { StoreBoutiqueNavbar } from "../../components/Store/StoreBoutiqueNavbar";
@@ -18,6 +17,8 @@ import {
 } from "../../components/Store/useStoreFontLoader";
 import { buildFiveActsHomeLayout } from "../Seller/StoreBuilder/constants/fiveActsLayoutPreset";
 import { DEFAULT_MODERN_THEME } from "../Seller/StoreBuilder/constants/studioThemeDefaults";
+import { PuckPublicRenderer } from "../Seller/StoreBuilder/engine/PuckPublicRenderer";
+import { isValidOlmartPuckDataStructure } from "../Seller/StoreBuilder/engine/puck.migrations";
 import { useStoreProfile } from "./hooks/useStoreProfile";
 import { PublicStoreInfo } from "./hooks/storeProfileVipHelper";
 import { apiPost } from "../../lib/api";
@@ -133,7 +134,6 @@ export const StoreProfile: React.FC = () => {
   const storeThemeStyles = React.useMemo(() => buildStoreThemeCssVariables(theme), [theme]);
   const primary = theme.primaryColor || DEFAULT_MODERN_THEME.primaryColor;
   const textColor = theme.secondaryColor || DEFAULT_MODERN_THEME.secondaryColor;
-  const accentColor = theme.accentColor || primary;
   const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
 
   if (loading) return <StoreLoadingState message={d("loading")} />;
@@ -159,155 +159,156 @@ export const StoreProfile: React.FC = () => {
   const seoDesc = storeInfo.seo?.metaDescription || storeInfo.shopDescription || `Découvrez ${storeInfo.shopName} sur Olmart.`;
   const seoImage = storeInfo.seo?.ogImage || storeInfo.bannerUrl || storeInfo.logoUrl;
   const canonicalUrl = `https://olmart.dz/store/${storeInfo.shopSlug || storeInfo.sellerId || storeInfo.id}`;
-  const publishedCustomPages = (storeInfo.customPages || []).filter((cp) => cp.isPublished !== false && !cp.isHome);
+  const activeHeaderView = activeCustomPage
+    ? `page:${activeCustomPage.slug}`
+    : isCollectionViewOpen || activeTab === "products"
+    ? "collection"
+    : activeTab;
 
   return (
-    <div id="storefront-root" style={storeThemeStyles} className="@container/store @container relative min-h-screen pb-16 transition-colors overflow-hidden">
+    <div id="storefront-root" style={storeThemeStyles} className="@container/store @container relative min-h-screen pb-16 transition-colors overflow-x-clip">
       <ArtisticAtmosphereLayer theme={theme} />
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
         <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Olmart Algérie" />
+        <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDesc} />
         {seoImage && <meta property="og:image" content={seoImage} />}
+        {seoImage && <meta property="og:image:alt" content={storeInfo.shopName} />}
+        <meta name="twitter:card" content={seoImage ? "summary_large_image" : "summary"} />
+        <meta name="twitter:title" content={seoTitle} />
+        <meta name="twitter:description" content={seoDesc} />
+        {seoImage && <meta name="twitter:image" content={seoImage} />}
       </Helmet>
 
-      <div className="relative z-10">
-        <StoreBoutiqueNavbar storeInfo={storeInfo} isOwner={sp.isOwner} isDraftPreview={isDraftPreview} />
-        <StoreCustomHeaderBar
-          storeConfig={storeInfo as unknown as StoreConfig}
-          theme={theme}
-          shopName={storeInfo.shopName}
-          isEditable={false}
-          disableSticky={true}
-          onNavigateView={(mode) => {
-            setActiveCustomPage(null);
-            if (mode === "collection") {
-              setActiveRayonView(null);
-              setIsCollectionViewOpen(true);
-            } else {
-              setIsCollectionViewOpen(false);
-              setActiveTab("home");
-            }
-          }}
+      <div className="relative z-40">
+        <StoreBoutiqueNavbar
+          storeInfo={storeInfo}
+          isOwner={sp.isOwner}
+          isDraftPreview={isDraftPreview}
+          isFollowing={sp.isFollowing}
+          followLoading={sp.followLoading}
+          onFollowToggle={sp.handleFollowToggle}
         />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <StoreProfileHeader
-          storeInfo={storeInfo} productsCount={totalProductsCount} isOwner={sp.isOwner}
-          uploadingBanner={sp.uploadingBanner} uploadingLogo={sp.uploadingLogo}
-          isFollowing={sp.isFollowing} followLoading={sp.followLoading} d={d}
-          onBannerSelect={sp.handleBannerFileSelect} onLogoSelect={sp.handleLogoFileSelect} onFollowToggle={sp.handleFollowToggle}
-        />
+      <StoreCustomHeaderBar
+        storeConfig={storeInfo as unknown as StoreConfig}
+        theme={theme}
+        shopName={storeInfo.shopName}
+        isEditable={false}
+        disableSticky={false}
+        activeView={activeHeaderView}
+        onNavigateView={(mode) => {
+          setActiveCustomPage(null);
+          if (mode === "collection") {
+            setActiveRayonView(null);
+            setIsCollectionViewOpen(true);
+          } else {
+            setIsCollectionViewOpen(false);
+            setActiveTab("home");
+          }
+        }}
+      />
 
-        <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} className="my-4" />
-
-        <div className="flex items-center gap-2 border-b border-black/[0.08] mb-6 pb-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {[
-            { id: "home" as const, label: "Accueil Vitrine", icon: Layout, active: activeTab === "home" && !isCollectionViewOpen && !activeCustomPage },
-            { id: "products" as const, label: "Catalogue & Collections", icon: Package, active: activeTab === "products" || (isCollectionViewOpen && !activeCustomPage), count: totalProductsCount },
-            { id: "about" as const, label: "Histoire & Maison", icon: Store, active: activeTab === "about" && !isCollectionViewOpen && !activeCustomPage },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => { setActiveCustomPage(null); setIsCollectionViewOpen(false); setActiveTab(tab.id); }}
-                style={tab.active ? { backgroundColor: primary, color: "#FFFFFF" } : { color: textColor }}
-                className={`px-4 py-2 rounded-full font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                  tab.active ? "shadow-sm" : "bg-black/[0.04] hover:bg-black/[0.08]"
-                }`}
-              >
-                <Icon className="w-4 h-4" style={{ color: tab.active ? "#FFFFFF" : accentColor }} />
-                <span>{tab.label}</span>
-                {typeof tab.count === "number" && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/15 tabular-nums">{tab.count}</span>
-                )}
-              </button>
-            );
-          })}
-          {publishedCustomPages.map((cp) => {
-            const isCpActive = activeCustomPage?.id === cp.id;
-            return (
-              <button
-                key={cp.id}
-                type="button"
-                onClick={() => {
-                  setActiveCustomPage(cp);
-                  setIsCollectionViewOpen(cp.templateId === "collection");
-                  setActiveRayonView(null);
-                  setActiveTab("home");
-                }}
-                style={isCpActive ? { backgroundColor: primary, color: "#FFFFFF" } : { color: textColor }}
-                className={`px-4 py-2 rounded-full font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
-                  isCpActive ? "shadow-sm" : "bg-black/[0.04] hover:bg-black/[0.08]"
-                }`}
-              >
-                <FileText className="w-4 h-4" style={{ color: isCpActive ? "#FFFFFF" : accentColor }} />
-                <span>{cp.title}</span>
-              </button>
-            );
-          })}
-        </div>
-
+      <main className="relative z-10">
         {sp.productsError && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-900 flex flex-wrap items-center justify-between gap-3"
-          >
-            <div>
-              <h3 className="text-sm font-bold">{d("productsError")}</h3>
-              <p className="text-xs text-rose-800/90 mt-0.5">{d("productsErrorDesc")}</p>
-            </div>
-            <button
-              type="button"
-              onClick={sp.reloadStore}
-              className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            <div
+              role="alert"
+              className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-900 flex flex-wrap items-center justify-between gap-3"
             >
-              {d("retry")}
-            </button>
-          </div>
-        )}
-
-        {!sp.productsError && products.length === 0 && (
-          <div className="mb-6 rounded-2xl border border-black/10 bg-white/80 px-5 py-4 flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold" style={{ color: textColor }}>{d("emptyStore")}</h3>
-              <p className="text-xs opacity-75 mt-0.5" style={{ color: textColor }}>{d("emptyDesc")}</p>
+              <div>
+                <h3 className="text-sm font-bold">{d("productsError")}</h3>
+                <p className="text-xs text-rose-800/90 mt-0.5">{d("productsErrorDesc")}</p>
+              </div>
+              <button
+                type="button"
+                onClick={sp.reloadStore}
+                className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                {d("retry")}
+              </button>
             </div>
           </div>
         )}
 
         {isCollectionViewOpen || activeTab === "products" ? (
-          <StoreCollectionPageView
-            activeCategory={activeRayonView} allCategories={allStoreRayons} products={products}
-            theme={theme} config={storeInfo.collectionPageConfig}
-            pageTitle={activeCustomPage?.title}
-            pageSubtitle={activeCustomPage?.subtitle}
-            pageBannerUrl={activeCustomPage?.bannerUrl}
-            onSelectCategory={(cat) => setActiveRayonView(cat)}
-            onBackToHome={() => { setIsCollectionViewOpen(false); setActiveRayonView(null); setActiveCustomPage(null); setActiveTab("home"); }}
-          />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} className="mb-5" />
+            <StoreCollectionPageView
+              activeCategory={activeRayonView} allCategories={allStoreRayons} products={products}
+              theme={theme} config={storeInfo.collectionPageConfig}
+              pageTitle={activeCustomPage?.title}
+              pageSubtitle={activeCustomPage?.subtitle}
+              pageBannerUrl={activeCustomPage?.bannerUrl || storeInfo.bannerUrl}
+              onSelectCategory={(cat) => setActiveRayonView(cat)}
+              onBackToHome={() => { setIsCollectionViewOpen(false); setActiveRayonView(null); setActiveCustomPage(null); setActiveTab("home"); }}
+            />
+          </div>
         ) : activeTab === "about" ? (
-          <StoreAboutView
-            storeInfo={storeInfo} isOwner={sp.isOwner} isEditingAbout={sp.isEditingAbout}
-            setIsEditingAbout={sp.setIsEditingAbout} savingAbout={sp.savingAbout}
-            editForm={sp.editForm} setEditForm={sp.setEditForm} saveAboutInfo={sp.handleSaveAbout}
-            totalCount={totalProductsCount} isRTL={sp.isRTL} d={d} t={sp.t}
-          />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <StoreProfileHeader
+              storeInfo={storeInfo} productsCount={totalProductsCount} isOwner={sp.isOwner}
+              uploadingBanner={sp.uploadingBanner} uploadingLogo={sp.uploadingLogo}
+              isFollowing={sp.isFollowing} followLoading={sp.followLoading} d={d}
+              onBannerSelect={sp.handleBannerFileSelect} onLogoSelect={sp.handleLogoFileSelect} onFollowToggle={sp.handleFollowToggle}
+            />
+            <StoreAboutView
+              storeInfo={storeInfo} isOwner={sp.isOwner} isEditingAbout={sp.isEditingAbout}
+              setIsEditingAbout={sp.setIsEditingAbout} savingAbout={sp.savingAbout}
+              editForm={sp.editForm} setEditForm={sp.setEditForm} saveAboutInfo={sp.handleSaveAbout}
+              totalCount={totalProductsCount} isRTL={sp.isRTL} d={d} t={sp.t}
+            />
+          </div>
+        ) : (activeCustomPage &&
+            isValidOlmartPuckDataStructure(activeCustomPage.puckData) &&
+            activeCustomPage.puckData.content.length > 0) ||
+          (!activeCustomPage &&
+            isValidOlmartPuckDataStructure(publishedLayout?.puckData) &&
+            publishedLayout.puckData.content.length > 0) ? (
+          <div data-testid="storefront-public-sections" className="flex flex-col" style={{ gap: `${sectionGapPx}px` }}>
+            <PuckPublicRenderer
+              puckData={activeCustomPage ? activeCustomPage.puckData : publishedLayout?.puckData}
+              fallbackSections={displayedSections}
+              theme={theme}
+              products={products}
+              storeConfig={storeInfo as unknown as StoreConfig}
+              sectionGapPx={sectionGapPx}
+            />
+            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+              <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} />
+            </div>
+          </div>
         ) : (
-          <div className="flex flex-col" style={{ gap: `${sectionGapPx}px` }}>
-            {displayedSections.map((section) => (
-              <div key={section.id} data-section-type={section.type}>
-                <StoreSectionRenderer section={section} theme={theme} products={products} isEditable={false} />
-              </div>
+          <div data-testid="storefront-public-sections" className="flex flex-col" style={{ gap: `${sectionGapPx}px` }}>
+            {displayedSections.map((section, idx) => (
+              <React.Fragment key={section.id}>
+                <div data-section-type={section.type}>
+                  <StoreSectionRenderer section={section} theme={theme} products={products} isEditable={false} />
+                </div>
+                {idx === 0 && (
+                  <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+                    <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} />
+                    {!sp.productsError && products.length === 0 && (
+                      <div className="mt-4 rounded-2xl border border-black/10 bg-white/80 px-5 py-4 flex items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-sm font-bold" style={{ color: textColor }}>{d("emptyStore")}</h3>
+                          <p className="text-xs opacity-75 mt-0.5" style={{ color: textColor }}>{d("emptyDesc")}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </React.Fragment>
             ))}
           </div>
         )}
-      </div>
+      </main>
 
       <StoreProfileModals
         adjustingImage={sp.adjustingImage} setAdjustingImage={sp.setAdjustingImage}

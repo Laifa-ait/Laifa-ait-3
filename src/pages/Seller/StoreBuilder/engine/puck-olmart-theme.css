@@ -1,0 +1,217 @@
+/* Olmart Studio 3.0 — Harmonized visual overrides for Puck embedded primitives */
+
+.olmart-puck-studio-root {
+  --puck-color-azure-04: #005bd3;
+  --puck-color-azure-05: #004bb0;
+  --puck-color-azure-06: #2563eb;
+  --puck-color-azure-09: #dbeafe;
+  --puck-color-azure-11: #eef4ff;
+  --puck-color-azure-12: #f5f9ff;
+  --puck-color-grey-01: #0f172a;
+  --puck-color-grey-02: #1e293b;
+  --puck-color-grey-04: #475569;
+  --puck-color-grey-06: #64748b;
+  --puck-color-grey-09: #e2e8f0;
+  --puck-color-grey-10: #f1f5f9;
+  --puck-color-grey-11: #f8fafc;
+  --puck-color-white: #ffffff;
+  --puck-font-family: inherit;
+  --puck-slot-component-color-overlay: transparent;
+}
+
+/* Preserve Olmart's bounded flex viewport chain through Puck's root wrapper */
+.olmart-puck-studio-root > .Puck {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Strip Puck's outer viewport frame padding inside Olmart's native LiveCanvasPreview frame */
+.olmart-puck-canvas-host [class*="PuckCanvas-inner"],
+.olmart-puck-canvas-host [class*="PuckPreview"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 220px;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* Allow smooth vertical touch scrolling inside the seller page preview while keeping drag handles active */
+.olmart-puck-canvas-host,
+.olmart-puck-canvas-host [data-puck-dropzone],
+.olmart-puck-canvas-host [data-puck-component] {
+  touch-action: pan-y;
+}
+
+/* Override Puck's `[data-puck-component] * { pointer-events: none }` for Olmart's section floating dock & direct canvas targets */
+.olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"],
+.olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"] *,
+.olmart-puck-canvas-host [data-puck-component] [data-studio-interactive-control="true"],
+.olmart-puck-canvas-host [data-puck-component] [data-studio-interactive-control="true"] *,
+.olmart-puck-canvas-host [data-puck-component] [data-testid="hero-pure-photo"],
+.olmart-puck-canvas-host [data-puck-component] [data-testid="hero-single-cta-btn"],
+.olmart-puck-canvas-host [data-puck-component] [data-testid="hero-single-cta-btn"] * {
+  pointer-events: auto !important;
+}
+
+.olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"] {
+  cursor: default !important;
+  touch-action: pan-x !important;
+}
+
+.olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"] button:not(:disabled) {
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+
+.olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"] button:disabled {
+  pointer-events: none !important;
+}
+
+.olmart-puck-canvas-host [data-puck-drag-handle],
+.olmart-puck-canvas-host [class*="ActionBarAction--grab"] {
+  touch-action: none;
+}
+
+.olmart-puck-inspector-host [class*="PuckFields"] {
+  padding: 12px !important;
+  background: #ffffff;
+}
+
+.olmart-puck-blocks-drawer [class*="ComponentList"] {
+  padding: 0 !important;
+}
+
+/* Studio 3.1 — Unified Olmart ActionBar inside Puck overlay */
+.olmart-unified-actionbar {
+  --puck-actionbar-color-bg: transparent;
+  --puck-actionbar-color-text: #0f172a;
+  --puck-actionbar-color-separator: #e2e8f0;
+  --puck-actionbar-color-action-hover: #0f172a;
+  --puck-actionbar-color-action-active: #005bd3;
+  --puck-actionbar-color-action-disabled: #94a3b8;
+  --puck-actionbar-opacity-text: 1;
+  --puck-actionbar-opacity-action-disabled: 0.42;
+  --puck-actionbar-action-space: 5px;
+  --puck-actionbar-font-size: 11px;
+  --puck-color-text-inverse: #0f172a;
+  --puck-color-border-inverse: #e2e8f0;
+  --puck-opacity-text-inverse: 1;
+  --puck-color-interactive-inverse-hover: #0f172a;
+  --puck-color-interactive-inverse-active: #005bd3;
+}
+
+.olmart-unified-actionbar [class*="ActionBar_"] {
+  background: transparent !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  min-height: 30px !important;
+}
+
+.olmart-unified-actionbar [class*="ActionBar-group"] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px;
+  border-inline-start-color: #e2e8f0 !important;
+  padding-inline: 3px !important;
+}
+
+.olmart-unified-actionbar [class*="ActionBar-label"] {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding-inline: 6px !important;
+  margin-inline: 0 !important;
+  max-width: 136px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.olmart-unified-actionbar [class*="ActionBarAction"] {
+  color: #334155 !important;
+  opacity: 1 !important;
+  min-width: 28px;
+  min-height: 28px;
+  margin-inline: 0 !important;
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+
+.olmart-unified-actionbar [class*="ActionBarAction"] svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.olmart-unified-actionbar [class*="ActionBarAction--disabled"] {
+  color: #94a3b8 !important;
+  opacity: 0.42 !important;
+}
+
+.olmart-unified-actionbar [class*="ActionBarAction"]:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.olmart-unified-actionbar [class*="ActionBar-separator"] {
+  background: #e2e8f0 !important;
+}
+
+/* Studio 3.1 — Rich Editorial TipTap prose typography */
+.olmart-puck-richtext p {
+  margin: 0 0 0.65em 0;
+}
+.olmart-puck-richtext p:last-child {
+  margin-bottom: 0;
+}
+.olmart-puck-richtext h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.75em 0 0.4em;
+  color: #0f172a;
+}
+.olmart-puck-richtext h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0.65em 0 0.35em;
+  color: #0f172a;
+}
+.olmart-puck-richtext ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+  margin: 0.5em 0;
+}
+.olmart-puck-richtext ol {
+  list-style: decimal;
+  padding-inline-start: 1.25rem;
+  margin: 0.5em 0;
+}
+.olmart-puck-richtext blockquote {
+  border-inline-start: 3px solid #005bd3;
+  padding-inline-start: 0.85rem;
+  margin: 0.65em 0;
+  font-style: italic;
+  color: #334155;
+}
+.olmart-puck-richtext a {
+  color: #005bd3;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.olmart-puck-richtext .ProseMirror {
+  outline: none;
+  min-height: 2.5rem;
+}
+

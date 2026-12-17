@@ -1,11 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { CategoryItem, CollectionPageDesignConfig, CustomPageTheme } from "../../domains/seller/customPage.types";
 import { Product } from "../../domains/product/product.types";
-import {
-  isCatalogProductPubliclyActive,
-  parseProductTimestampMs,
-  resolveCategoryAssignedProducts,
-} from "../../domains/seller/studioCatalogResolver";
+import { isCatalogProductPubliclyActive, parseProductTimestampMs, resolveCategoryAssignedProducts } from "../../domains/seller/studioCatalogResolver";
 import { ArrowLeft, Search, SlidersHorizontal, PackageOpen, Sparkles, Grid, LayoutList } from "lucide-react";
 import { SectionProductItemCard } from "./sections/SectionProductItemCard";
 import { EditorialHeading } from "./EditorialHeading";
@@ -29,7 +25,7 @@ interface StoreCollectionPageViewProps {
 const INITIAL_PAGE_LIMIT = 48;
 
 export const StoreCollectionPageView: React.FC<StoreCollectionPageViewProps> = ({
-  activeCategory, allCategories, products, theme, config, pageTitle, pageSubtitle,
+  activeCategory, allCategories, products, theme, config, pageTitle, pageSubtitle, pageBannerUrl,
   isStudioPreview = false, previewViewport, onSelectCategory, onBackToHome,
 }) => {
   const effectiveViewport = useStorefrontViewport(previewViewport);
@@ -37,6 +33,10 @@ export const StoreCollectionPageView: React.FC<StoreCollectionPageViewProps> = (
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "newest">("featured");
   const [colsOverride, setColsOverride] = useState<2 | 3 | 4 | null>(null);
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_PAGE_LIMIT);
+  const [failedBannerUrl, setFailedBannerUrl] = useState<string | null>(null);
+  const resolvedBannerUrl = (activeCategory?.imageUrl || pageBannerUrl || "").trim();
+  const showHeaderBanner = Boolean(resolvedBannerUrl && failedBannerUrl !== resolvedBannerUrl && config?.headerStyle !== "minimal");
+  const overlayOpacity = Math.max(20, Math.min(80, config?.headerOverlayOpacity ?? 45)) / 100;
 
   const showSearch = config?.showSearch !== false;
   const showSortDropdown = config?.showSortDropdown !== false;
@@ -113,12 +113,33 @@ export const StoreCollectionPageView: React.FC<StoreCollectionPageViewProps> = (
         )}
       </div>
 
-      <header className="pt-8 sm:pt-12 pb-6 px-4 sm:px-8 max-w-7xl w-full mx-auto">
-        <span className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] mb-2" style={{ color: accentColor }}>
-          {activeCategory?.badge || "COLLECTION STUDIO"}
-        </span>
-        <EditorialHeading as="h1" text={title} theme={theme} accentColorOverride={accentColor} className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight break-words text-balance" style={{ color: textColor }} />
-        {subtitle && <p className="text-xs sm:text-sm opacity-65 max-w-xl mt-2 leading-relaxed break-words">{subtitle}</p>}
+      <header className="pt-6 sm:pt-8 pb-6 px-4 sm:px-8 max-w-7xl w-full mx-auto">
+        {showHeaderBanner && config?.headerStyle === "split-banner" ? (
+          <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-5 items-center rounded-2xl border border-slate-200/80 bg-white overflow-hidden" data-testid="collection-official-banner">
+            <div className="p-6 sm:p-8">
+              <span className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] mb-2" style={{ color: accentColor }}>{activeCategory?.badge || "COLLECTION STUDIO"}</span>
+              <EditorialHeading as="h1" text={title} theme={theme} accentColorOverride={accentColor} className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight break-words text-balance" style={{ color: textColor }} />
+              {subtitle && <p className="text-xs sm:text-sm opacity-70 mt-2 leading-relaxed break-words">{subtitle}</p>}
+            </div>
+            <img src={resolvedBannerUrl} alt={activeCategory?.name || "Bannière officielle"} onError={() => setFailedBannerUrl(resolvedBannerUrl)} className="w-full h-44 sm:h-56 object-cover" />
+          </div>
+        ) : showHeaderBanner ? (
+          <div className="relative rounded-2xl overflow-hidden min-h-[170px] sm:min-h-[210px] flex items-end p-6 sm:p-8" data-testid="collection-official-banner">
+            <img src={resolvedBannerUrl} alt={activeCategory?.name || "Bannière officielle"} onError={() => setFailedBannerUrl(resolvedBannerUrl)} className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0" style={{ backgroundColor: `rgba(15, 23, 42, ${overlayOpacity})` }} />
+            <div className="relative z-10 text-white max-w-2xl">
+              <span className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] mb-1.5 text-white/85">{activeCategory?.badge || "COLLECTION STUDIO"}</span>
+              <EditorialHeading as="h1" text={title} theme={theme} accentColorOverride="#FFFFFF" className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight break-words text-balance text-white" />
+              {subtitle && <p className="text-xs sm:text-sm text-white/85 max-w-xl mt-2 leading-relaxed break-words">{subtitle}</p>}
+            </div>
+          </div>
+        ) : (
+          <>
+            <span className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] mb-2" style={{ color: accentColor }}>{activeCategory?.badge || "COLLECTION STUDIO"}</span>
+            <EditorialHeading as="h1" text={title} theme={theme} accentColorOverride={accentColor} className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight break-words text-balance" style={{ color: textColor }} />
+            {subtitle && <p className="text-xs sm:text-sm opacity-65 max-w-xl mt-2 leading-relaxed break-words">{subtitle}</p>}
+          </>
+        )}
       </header>
 
       <div className="px-4 sm:px-8 pb-8 max-w-7xl w-full mx-auto flex-1 flex flex-col">
@@ -213,10 +234,7 @@ export const StoreCollectionPageView: React.FC<StoreCollectionPageViewProps> = (
             </div>
             {filteredProducts.length > visibleLimit && (
               <div className="text-center pt-2">
-                <button
-                  type="button" onClick={() => setVisibleLimit((prev) => prev + INITIAL_PAGE_LIMIT)}
-                  className="px-5 py-2.5 rounded-full bg-white border border-black/15 text-xs font-bold text-zinc-800 hover:bg-zinc-50 cursor-pointer shadow-2xs"
-                >
+                <button type="button" onClick={() => setVisibleLimit((prev) => prev + INITIAL_PAGE_LIMIT)} className="px-5 py-2.5 rounded-full bg-white border border-black/15 text-xs font-bold text-zinc-800 hover:bg-zinc-50 cursor-pointer shadow-2xs">
                   Afficher plus d&apos;articles ({filteredProducts.length - visibleLimit} restants)
                 </button>
               </div>

@@ -3,20 +3,12 @@ import { CustomPageSection, CustomPageTheme } from "../../../domains/seller/cust
 import { Product } from "../../../domains/product/product.types";
 import { resolveCategoryAssignedProducts } from "../../../domains/seller/studioCatalogResolver";
 import {
-  CategoryItem,
-  CategoryCardRadius,
-  CategoryHoverEffect,
-  CategoryTextPosition,
-  CategoryImagePosition,
-  CategoryImageFit,
+  CategoryItem, CategoryCardRadius, CategoryHoverEffect,
+  CategoryTextPosition, CategoryImagePosition, CategoryImageFit,
 } from "../../../pages/Seller/StoreBuilder/constants/categoryPresetTypes";
 import {
-  buildSectionContainerStyle,
-  resolveBorderRadiusClass,
-  resolveContainerWidthClass,
-  resolveShadowClass,
-  resolveAnimationClass,
-  SectionDividerRenderer,
+  buildSectionContainerStyle, resolveBorderRadiusClass, resolveContainerWidthClass,
+  resolveShadowClass, resolveAnimationClass, SectionDividerRenderer,
 } from "./sectionStyleHelper";
 import { CategoryMesh3DRow } from "./category/CategoryMesh3DRow";
 import { CategoryShopifyBento } from "./category/CategoryShopifyBento";
@@ -25,12 +17,12 @@ import { CategoryShopifyPills } from "./category/CategoryShopifyPills";
 import { CategoryShopifyCards } from "./category/CategoryShopifyCards";
 import { CategoryEditorialModels } from "./category/CategoryEditorialModels";
 import {
-  resolveCategoryGridCols,
-  resolveCategoryGapClass,
-  resolveOuterAndMediaRadius,
-  useCategoryContainerDevice,
-  resolveCategoryDeviceProfile,
+  resolveCategoryGridCols, resolveCategoryGapClass, resolveOuterAndMediaRadius,
+  useCategoryContainerDevice, resolveCategoryDeviceProfile,
 } from "./category/categoryResponsiveHelper";
+import { resolveCategoryDesign } from "./category/categoryStyleUtils";
+import { handleSmartLinkClick, safeNavigationHref } from "./safeNavigationHref";
+import type { SectionResponsiveConfig } from "./responsiveInheritanceHelper";
 import { useStudioStore } from "../../../pages/Seller/StoreBuilder/store/useStudioStore";
 import { EditorialHeading } from "../EditorialHeading";
 
@@ -53,13 +45,7 @@ const ASPECT_CLASS_MAP: Record<string, string> = {
 };
 
 export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps> = ({
-  section,
-  theme,
-  products,
-  isEditable,
-  isSelected,
-  onSelect,
-  previewViewport = "desktop",
+  section, theme, products, isEditable, isSelected, onSelect, previewViewport = "desktop",
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -76,6 +62,7 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
 
   const activeDevice = useCategoryContainerDevice(containerRef, previewViewport, Boolean(isEditable));
   const deviceProfile = resolveCategoryDeviceProfile(rawSettings, activeDevice);
+  const responsiveCfg = (rawSettings.responsive || {}) as SectionResponsiveConfig;
 
   const categories = Array.isArray(rawSettings.categories) ? (rawSettings.categories as CategoryItem[]) : [];
   const indexedVisible = categories.map((cat, origIdx) => ({ cat, origIdx })).filter((entry) => !entry.cat.hidden);
@@ -97,9 +84,19 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
   const showBadge = Boolean(rawSettings.showBadge);
   const showItemCount = Boolean(rawSettings.showItemCount);
   const textAlign = (rawSettings.textAlignment as string) || "left";
+
   const columnsDesktop = Number(rawSettings.columnsDesktop ?? 4);
-  const columnsTablet = typeof rawSettings.columnsTablet === "number" ? rawSettings.columnsTablet : columnsDesktop <= 2 ? 2 : 3;
-  const columnsMobile = Number(rawSettings.columnsMobile ?? (layout === "pills" || layout === "mesh-3d" ? 1 : 2));
+  const columnsTablet =
+    typeof responsiveCfg.tablet?.columns === "number"
+      ? responsiveCfg.tablet.columns
+      : typeof rawSettings.columnsTablet === "number"
+      ? rawSettings.columnsTablet
+      : undefined;
+  const columnsMobile =
+    typeof responsiveCfg.mobile?.columns === "number"
+      ? responsiveCfg.mobile.columns
+      : Number(rawSettings.columnsMobile ?? (layout === "pills" || layout === "mesh-3d" ? 1 : 2));
+
   const gapSize = (rawSettings.gapSize as string) || "normal";
   const bubbleSize = (rawSettings.bubbleSize as string) || "md";
   const bubbleRing = (rawSettings.bubbleRing as string) || "gradient";
@@ -107,17 +104,26 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
   const cardSkin = (rawSettings.cardSkin as string) || "editorial";
   const imagePosition = (rawSettings.imagePosition as CategoryImagePosition) || "center";
   const imageFit = (rawSettings.imageFit as CategoryImageFit) || "cover";
+  const design = resolveCategoryDesign(styles, theme, cardSkin, activeDevice);
 
   const triggerSubTab = (subTab: "style" | "items" | "presets", e?: React.MouseEvent, categoryIndex?: number) => {
     if (!isEditable) return;
     if (e) e.stopPropagation();
-    if (onSelect) onSelect();
+    onSelect?.();
     setActiveInspectorTab("content");
     selectSection(section.id, typeof categoryIndex === "number" ? `category-${subTab}:${categoryIndex}` : `category-${subTab}`);
   };
 
   const openCategoryPage = (cat: CategoryItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    const trimmedLink = (cat.link || "").trim();
+    if (trimmedLink && !trimmedLink.startsWith("#rayon:")) {
+      const safeHref = safeNavigationHref(trimmedLink);
+      if (safeHref) {
+        if (e) handleSmartLinkClick(safeHref, e, cat.name);
+        return;
+      }
+    }
     window.dispatchEvent(new CustomEvent("studio:navigate-page", { detail: { viewMode: "category", categorySlug: cat.slug, categoryItem: cat } }));
   };
 
@@ -133,47 +139,30 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
   };
 
   const containerGridColsClass = resolveCategoryGridCols(
-    columnsDesktop,
-    columnsMobile,
-    cardSize,
-    activeDevice,
-    columnsTablet,
-    layout,
-    visibleCategories.length
+    columnsDesktop, columnsMobile, cardSize, activeDevice, columnsTablet, layout, visibleCategories.length
   );
   const gapClass = resolveCategoryGapClass(gapSize, cardSize);
   const { outerRadiusClass } = resolveOuterAndMediaRadius(cardRadius);
   const aspectRatioClass = ASPECT_CLASS_MAP[aspectRatio] || "aspect-[4/5]";
 
   const sharedProps = {
-    categories: visibleCategories,
-    cardRadius,
-    cardRadiusClass: outerRadiusClass,
-    aspectRatioClass,
+    categories: visibleCategories, cardRadius, cardRadiusClass: outerRadiusClass, aspectRatioClass,
     hoverImgClass: hoverEffect === "zoom" ? "group-hover:scale-[1.03]" : "",
-    hoverCardClass: hoverEffect === "none" ? "" : hoverEffect === "glow" ? "hover:border-slate-900 hover:shadow-xs" : "hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.1)]",
-    textPosition,
-    overlayOpacity,
-    glassmorphism,
-    showTitle,
-    showBadge,
-    showItemCount,
-    gapClass,
-    cardSize,
-    cardSkin,
-    columnsDesktop,
-    columnsTablet,
-    columnsMobile,
-    imagePosition,
-    imageFit,
-    primaryColor: styles.badgeBgColor || styles.iconColor || theme.primaryColor,
-    textColor: styles.cardTextColor || styles.textColor,
+    hoverCardClass:
+      hoverEffect === "lift"
+        ? "hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)]"
+        : hoverEffect === "glow"
+        ? design.isDarkSurface
+          ? "hover:border-white/75 hover:ring-1 hover:ring-white/30"
+          : "hover:border-slate-900 hover:ring-1 hover:ring-slate-900/15"
+        : "",
+    textPosition, overlayOpacity, glassmorphism, showTitle, showBadge, showItemCount,
+    gapClass, cardSize, cardSkin, columnsDesktop, columnsTablet, columnsMobile,
+    imagePosition, imageFit, design,
+    primaryColor: design.badgeBgColor,
+    textColor: design.cardTextColor,
     previewViewport: activeDevice,
-    isEditable,
-    selectedSectionId,
-    selectedSubElement,
-    sectionId: section.id,
-    getCountLabel,
+    isEditable, selectedSectionId, selectedSubElement, sectionId: section.id, getCountLabel,
     onCardClick: (cat: CategoryItem, visibleIdx: number, e: React.MouseEvent) => {
       if (isEditable) triggerSubTab("items", e, resolveOriginalIndex(visibleIdx));
       else openCategoryPage(cat, e);
@@ -184,13 +173,14 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
 
   const resolvedHeadingColor = styles.headingColor || (rawSettings.titleColor as string) || styles.textColor || theme.secondaryColor || "#111827";
   const resolvedSubtitleColor = styles.subtitleColor || (rawSettings.subtitleColor as string) || styles.textColor || theme.mutedTextColor;
+  const shadowClass = styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow);
 
   return (
     <div
       ref={containerRef}
       onClick={isEditable ? onSelect : undefined}
       style={buildSectionContainerStyle(styles, "transparent", "var(--store-secondary, #17191C)", theme)}
-      className={`@container transition-all relative select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)}${isEditable && !isSelected ? " cursor-pointer" : ""}`}
+      className={`@container transition-all relative select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${shadowClass} ${resolveAnimationClass(styles.animation)}${isEditable && !isSelected ? " cursor-pointer" : ""}`}
     >
       <div className={resolveContainerWidthClass(styles.containerWidth)}>
         {(title || subtitle) && (
@@ -198,19 +188,20 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
             <div className="flex-1 min-w-0">
               {title && (
                 <EditorialHeading
-                  as="h2"
-                  text={title}
-                  theme={theme}
-                  sectionStyles={styles}
+                  as="h2" text={title} theme={theme} sectionStyles={styles}
                   accentColorOverride={styles.kickerColor || styles.iconColor || theme.accentColor}
                   isEditable={isEditable}
                   editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
                   onClick={(e) => isEditable && triggerSubTab("style", e)}
-                  className={`text-base @[768px]:text-xl @[1024px]:text-2xl font-extrabold tracking-tight rounded px-1 break-words ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-[#26658C]" : ""}`}
-                  style={{ color: resolvedHeadingColor }}
+                  className={`font-extrabold tracking-tight rounded px-1 break-words ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-[#26658C]" : ""}`}
+                  style={{ color: resolvedHeadingColor, fontSize: `${design.titlePx}px` }}
                 />
               )}
-              {subtitle && <p className="text-[11px] @[768px]:text-xs @[1024px]:text-sm opacity-80 mt-0.5 break-words" style={{ color: resolvedSubtitleColor }}>{subtitle}</p>}
+              {subtitle && (
+                <p className="opacity-80 mt-0.5 break-words" style={{ color: resolvedSubtitleColor, fontSize: `${design.subtitlePx}px` }}>
+                  {subtitle}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -231,15 +222,11 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
           <CategoryEditorialModels {...sharedProps} layout={layout} containerGridColsClass={containerGridColsClass} />
         ) : (
           <CategoryShopifyCards
-            {...sharedProps}
-            layout={layout}
-            carouselRef={carouselRef}
-            containerGridColsClass={containerGridColsClass}
+            {...sharedProps} layout={layout} carouselRef={carouselRef} containerGridColsClass={containerGridColsClass}
             effectiveOverlay={layout === "overlay" || textPosition === "overlay-bottom" || textPosition === "overlay-center"}
           />
         )}
       </div>
-
       <SectionDividerRenderer divider={styles.divider} color={styles.dividerColor} theme={theme} />
     </div>
   );

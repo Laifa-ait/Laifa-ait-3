@@ -48,18 +48,18 @@ export const NeighborPriceBarometer: React.FC<NeighborPriceBarometerProps> = ({
   }
 
   return (
-    <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3.5">
+    <div className="bg-[#F7F9FC] rounded-2xl p-4 sm:p-5 border border-[#E3EAF5] space-y-3.5">
       {/* Top row with Title & Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-[#1E3A8A] text-white flex items-center justify-center shadow-2xs">
-            <BarChart2 className="w-4 h-4 text-[#F59E0B]" />
+          <span className="w-7 h-7 rounded-lg bg-[#0D2B5B] text-white flex items-center justify-center shadow-2xs">
+            <BarChart2 className="w-4 h-4 text-[#93C5FD]" />
           </span>
           <div>
-            <h4 className="text-xs sm:text-sm font-bold text-[#1E3A8A]">
+            <h4 className="text-xs sm:text-sm font-bold text-[#0B1A33]">
               {t('immo_barometer_sector_prices', 'Prix comparés dans le secteur ({{location}})', { location: commune || wilaya })}
             </h4>
-            <p className="text-[11px] text-stone-500 font-medium">
+            <p className="text-[11px] text-[#52637A] font-medium">
               {t('immo_barometer_nearby_count', '{{count}} autres logements géolocalisés à proximité immédiate', { count: neighbors.length })}
             </p>
           </div>
@@ -68,20 +68,20 @@ export const NeighborPriceBarometer: React.FC<NeighborPriceBarometerProps> = ({
         <button
           type="button"
           onClick={onToggleShowNeighbors}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer active:scale-95 shrink-0 ${
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border cursor-pointer active:scale-95 shrink-0 ${
             showNeighborsOnMap
-              ? 'bg-white text-stone-800 border-stone-300 shadow-2xs hover:bg-stone-50'
-              : 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-sm'
+              ? 'bg-white text-[#0B1A33] border-[#DDE6F4] shadow-2xs hover:bg-[#EDF2FA]'
+              : 'bg-[#0D2B5B] text-white border-[#0D2B5B] shadow-xs'
           }`}
         >
           {showNeighborsOnMap ? (
             <>
-              <EyeOff className="w-3.5 h-3.5 text-stone-500" />
+              <EyeOff className="w-3.5 h-3.5 text-[#52637A]" />
               <span>{t('immo_barometer_hide_neighbors', 'Masquer repères voisins')}</span>
             </>
           ) : (
             <>
-              <Eye className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <Eye className="w-3.5 h-3.5 text-[#93C5FD]" />
               <span>{t('immo_barometer_show_neighbors', 'Afficher voisins sur la carte ({{count}})', { count: neighbors.length })}</span>
             </>
           )}
@@ -89,12 +89,12 @@ export const NeighborPriceBarometer: React.FC<NeighborPriceBarometerProps> = ({
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-3 gap-2 pt-1 border-t border-stone-200/60">
-        <div className="bg-white p-2.5 rounded-xl border border-stone-200/80">
-          <span className="text-[10px] uppercase font-bold text-stone-400 block truncate">
+      <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[#E3EAF5]">
+        <div className="bg-white p-2.5 rounded-xl border border-[#E3EAF5]">
+          <span className="text-[10px] uppercase font-bold text-[#52637A] block truncate">
             {t('immo_barometer_this_price', 'Prix ce logement')}
           </span>
-          <span className="text-xs sm:text-sm font-black text-[#1E3A8A] block mt-0.5">
+          <span className="text-xs sm:text-sm font-black text-[#1565F6] block mt-0.5 tabular-nums">
             {formatPriceAlgeria(currentPrice)}
           </span>
         </div>
@@ -135,7 +135,7 @@ export const NeighborPriceBarometer: React.FC<NeighborPriceBarometerProps> = ({
                 key={n.id}
                 type="button"
                 onClick={() => onSelectNeighbor(n.id)}
-                className="px-2 py-0.5 rounded-md bg-white border border-stone-200 text-[10px] font-bold text-stone-700 hover:border-[#1E3A8A] hover:text-[#1E3A8A] transition cursor-pointer shrink-0"
+                className="px-2 py-0.5 rounded-md bg-white border border-[#DDE6F4] text-[10px] font-bold text-[#33465E] hover:border-[#1565F6] hover:text-[#1565F6] transition-colors cursor-pointer shrink-0"
               >
                 {formatPriceAlgeria(n.price)}
               </button>

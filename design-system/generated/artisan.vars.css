@@ -1,0 +1,31 @@
+:root {
+  --ds-artisan-color-primary: #c24a03;
+  --ds-artisan-color-primary-hover: #9a3412;
+  --ds-artisan-color-on-primary: #f5f6f7;
+  --ds-artisan-color-safety-orange-vivid: #e85d04;
+  --ds-artisan-color-on-safety-vivid: #111418;
+  --ds-artisan-color-safety-gold: #f2a900;
+  --ds-artisan-color-anthracite: #1e242b;
+  --ds-artisan-color-anthracite-elevated: #272f38;
+  --ds-artisan-color-on-anthracite: #f5f6f7;
+  --ds-artisan-color-canvas: #f5f6f7;
+  --ds-artisan-color-surface: #ffffff;
+  --ds-artisan-color-surface-subtle: #eaecf0;
+  --ds-artisan-color-surface-tint: #fef7e6;
+  --ds-artisan-color-accent-tint: #fff3eb;
+  --ds-artisan-color-ink: #1e242b;
+  --ds-artisan-color-ink-secondary: #3f4852;
+  --ds-artisan-color-ink-muted: #5c6670;
+  --ds-artisan-spacing-xs: 4px;
+  --ds-artisan-spacing-sm: 8px;
+  --ds-artisan-spacing-md: 16px;
+  --ds-artisan-spacing-lg: 24px;
+  --ds-artisan-spacing-xl: 32px;
+  --ds-artisan-spacing-2xl: 48px;
+  --ds-artisan-rounded-sm: 6px;
+  --ds-artisan-rounded-md: 8px;
+  --ds-artisan-rounded-lg: 12px;
+  --ds-artisan-rounded-xl: 16px;
+  --ds-artisan-rounded-full: 9999px;
+}
+

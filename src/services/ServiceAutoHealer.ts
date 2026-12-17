@@ -78,7 +78,7 @@ export function getLastSelfHealReport(): SystemSelfHealReport | null {
   return lastReport;
 }
 
-export function startServiceWatchdog(intervalMs = 60_000): void {
+export function startServiceWatchdog(intervalMs = 300_000): void {
   if (isTestEnv() || watchdogTimer) return;
   watchdogTimer = setInterval(() => {
     verifyAndHealAllServices().catch(() => {});

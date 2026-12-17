@@ -186,6 +186,7 @@ export function areStudioValuesEqual(a: unknown, b: unknown): boolean {
 export interface StudioSessionSnapshot {
   sections: CustomPageSection[];
   theme?: CustomPageTheme;
+  puckData?: Record<string, unknown> | null;
   actionLabel?: string;
   timestamp: number;
 }

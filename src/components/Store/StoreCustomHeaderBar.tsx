@@ -1,7 +1,5 @@
-import React, { useState } from "react";
-import {
-  Search, ShoppingBag, Truck, ShieldCheck, MessageCircle, AlertTriangle, Store, Clock, X,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Search, ShoppingBag, Truck, ShieldCheck, MessageCircle, AlertTriangle, Store, Clock, X } from "lucide-react";
 import { CustomPageTheme, SellerStoreConfig, StoreNavMenuLink } from "../../domains/seller/customPage.types";
 import { useOptionalCart } from "../../context/CartContext";
 import { useOptionalUI } from "../../context/UIContext";
@@ -14,6 +12,7 @@ interface StoreCustomHeaderBarProps {
   shopName?: string;
   isEditable?: boolean;
   disableSticky?: boolean;
+  activeView?: string;
   onSelectHeader?: () => void;
   onNavigateView?: (mode: "home" | "collection") => void;
 }
@@ -24,11 +23,13 @@ const SECTION_ANCHOR_BY_TARGET: Record<string, string> = {
 
 export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
   storeConfig, theme, shopName = "Ma Boutique", isEditable = false,
-  disableSticky = false, onSelectHeader, onNavigateView,
+  disableSticky = false, activeView = "home", onSelectHeader, onNavigateView,
 }) => {
   const cartContext = useOptionalCart();
   const uiContext = useOptionalUI();
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  useEffect(() => { setLogoFailed(false); }, [storeConfig?.logoUrl]);
 
   const announcement = storeConfig?.announcementBar;
   const headerCfg = storeConfig?.headerConfig;
@@ -49,10 +50,30 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
   const announcementText = announcement?.textColor || readableTextColor(announcementBg);
 
   const itemCount = cartContext?.cart ? cartContext.cart.reduce((acc, item) => acc + (item.quantity || 1), 0) : 0;
-  const navLinks: StoreNavMenuLink[] =
+  const publishedCustomPages = (storeConfig?.customPages || []).filter((cp) => cp.isPublished !== false && !cp.isHome);
+  const baseNavLinks: StoreNavMenuLink[] =
     headerCfg?.navLinks && headerCfg.navLinks.length > 0
       ? headerCfg.navLinks
-      : [{ id: "nav-home", label: "Accueil", target: "home" }, { id: "nav-cat", label: "Catalogue", target: "collection" }];
+      : [
+          { id: "nav-home", label: "Accueil", target: "home" },
+          { id: "nav-cat", label: "Catalogue", target: "collection" },
+          { id: "nav-about", label: "À propos", target: "about" },
+        ];
+  const existingPageSlugs = new Set(baseNavLinks.filter((l) => l.target === "page" && l.pageSlug).map((l) => l.pageSlug));
+  const navLinks: StoreNavMenuLink[] = [
+    ...baseNavLinks,
+    ...publishedCustomPages
+      .filter((cp) => !existingPageSlugs.has(cp.slug))
+      .map((cp) => ({ id: `nav-cp-${cp.id}`, label: cp.title, target: "page" as const, pageSlug: cp.slug })),
+  ];
+
+  const isNavLinkActive = (link: StoreNavMenuLink): boolean => {
+    if (link.target === "home") return activeView === "home";
+    if (link.target === "collection") return activeView === "collection" || activeView === "products";
+    if (link.target === "about") return activeView === "about";
+    if (link.target === "page" && link.pageSlug) return activeView === `page:${link.pageSlug}`;
+    return false;
+  };
 
   const handleNavClick = (link: StoreNavMenuLink, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -90,7 +111,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
   };
 
   return (
-    <div
+    <header
       onClick={handleHeaderSurfaceClick} data-testid="store-custom-header-bar"
       style={{ backgroundColor: surfaceColor, color: secondaryColor, fontFamily: theme.bodyFontFamily || theme.fontFamily || "var(--store-font-body, inherit)" }}
       className={`w-full border-b border-black/10 select-none ${isSticky ? "sticky top-0 z-30" : ""} ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-slate-900/20 transition-shadow" : ""}`}
@@ -123,16 +144,16 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <button
           type="button" onClick={(e) => handleNavClick({ id: "logo-home", label: "Accueil", target: "home" }, e)}
-          className={`flex items-center gap-2.5 text-start cursor-pointer ${layout === "center" ? "mx-auto sm:mx-0 order-1" : ""}`}
+          className={`flex items-center gap-2.5 text-start cursor-pointer ${layout === "center" ? "mx-auto @md:mx-0 order-1" : ""}`}
         >
-          {storeConfig?.logoUrl ? (
-            <img src={storeConfig.logoUrl} alt={displayShopName} className="w-9 h-9 rounded-xl object-cover border border-black/10" />
+          {storeConfig?.logoUrl && !logoFailed ? (
+            <img src={storeConfig.logoUrl} alt={displayShopName} referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} className="w-9 h-9 rounded-xl object-cover border border-black/10 shrink-0 bg-slate-100" />
           ) : (
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold shadow-2xs" style={{ backgroundColor: primaryColor, color: readableTextColor(primaryColor) }}>
-              <Store className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-[13px] tracking-tight shadow-2xs shrink-0" style={{ backgroundColor: primaryColor, color: readableTextColor(primaryColor) }}>
+              {displayShopName.trim() ? displayShopName.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") : <Store className="w-4 h-4" />}
             </div>
           )}
           <div>
@@ -148,12 +169,18 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </button>
 
         {layout !== "minimal" && (
-          <nav className="flex flex-wrap items-center gap-4 text-[12.5px] font-bold">
-            {navLinks.map((link) => (
-              <button key={link.id} type="button" onClick={(e) => handleNavClick(link, e)} style={{ color: secondaryColor }} className="opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
-                {link.label}
-              </button>
-            ))}
+          <nav aria-label="Navigation de la boutique" className="flex flex-wrap items-center gap-4 text-[12.5px] font-bold">
+            {navLinks.map((link) => {
+              const isActive = !isEditable && isNavLinkActive(link);
+              return (
+                <button
+                  key={link.id} type="button" data-testid={`header-nav-${link.target}`} aria-current={isActive ? "page" : undefined}
+                  onClick={(e) => handleNavClick(link, e)}
+                  style={{ color: secondaryColor, borderBottomColor: isActive ? primaryColor : "transparent" }}
+                  className={`py-1 border-b-2 transition-opacity cursor-pointer ${isActive ? "opacity-100" : "opacity-75 hover:opacity-100"}`}
+                >{link.label}</button>
+              );
+            })}
           </nav>
         )}
 
@@ -162,18 +189,19 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
             <button
               type="button" onClick={(e) => handleNavClick({ id: "search-cat", label: "Catalogue", target: "collection" }, e)}
               style={{ backgroundColor: canvasColor, color: secondaryColor }}
-              className="hidden sm:flex items-center h-8 px-2.5 rounded-lg border border-black/10 opacity-75 hover:opacity-100 text-[11.5px] gap-1.5 cursor-pointer"
+              className="hidden @md:flex items-center h-8 px-2.5 rounded-lg border border-black/10 opacity-75 hover:opacity-100 text-[11.5px] gap-1.5 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" style={{ color: primaryColor }} /><span>Rechercher...</span>
             </button>
           )}
           {commerce?.whatsappOrderEnabled && (
             <span title={commerce.whatsappNumber || "Commande directe WhatsApp"} className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
-              <MessageCircle className="w-3.5 h-3.5" /><span className="hidden sm:inline">WhatsApp Direct</span>
+              <MessageCircle className="w-3.5 h-3.5" /><span className="hidden @md:inline">WhatsApp Direct</span>
             </span>
           )}
           <button
             type="button" data-testid="header-cart-btn"
+            aria-label="Panier d'achat"
             onClick={(e) => { if (!isEditable) { e.stopPropagation(); uiContext?.setIsCartOpen(true); } }}
             className="h-8 px-2.5 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
             style={{
@@ -192,7 +220,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
       </div>
 
       {showTrustBar && (
-        <div style={{ backgroundColor: canvasColor, color: secondaryColor }} className="px-4 py-1.5 border-t border-black/10 flex flex-wrap items-center justify-center gap-4 text-[11px] font-semibold opacity-90">
+        <div style={{ backgroundColor: canvasColor, color: secondaryColor }} className="px-4 py-1.5 border-t border-black/10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-semibold opacity-90">
           {(commerce?.codEnabled ?? true) && (
             <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" style={{ color: primaryColor }} />Paiement à la livraison (COD)</span>
           )}
@@ -207,6 +235,6 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
           )}
         </div>
       )}
-    </div>
+    </header>
   );
 };
