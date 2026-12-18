@@ -9,6 +9,70 @@ export interface AnalyticsEvent {
   userEmail?: string;
 }
 
+export type AnalyticsPrimitive = string | number | boolean | null;
+
+export interface ServerAnalyticsEventPayload {
+  name: string;
+  path?: string;
+  category?: string;
+  productId?: string;
+  clientTimestamp: number;
+  metadata?: Record<string, AnalyticsPrimitive>;
+}
+
+export function sanitizeAnalyticsMetadata(
+  rawMetadata: Record<string, unknown> | undefined
+): Record<string, AnalyticsPrimitive> | undefined {
+  if (!rawMetadata || typeof rawMetadata !== 'object') return undefined;
+  const sanitized: Record<string, AnalyticsPrimitive> = {};
+  let hasEntries = false;
+
+  for (const [key, value] of Object.entries(rawMetadata)) {
+    const safeKey = key.trim().slice(0, 64);
+    if (!safeKey) continue;
+    if (typeof value === 'string') {
+      sanitized[safeKey] = value.slice(0, 256);
+      hasEntries = true;
+    } else if (typeof value === 'number') {
+      if (Number.isFinite(value)) {
+        sanitized[safeKey] = value;
+        hasEntries = true;
+      }
+    } else if (typeof value === 'boolean' || value === null) {
+      sanitized[safeKey] = value;
+      hasEntries = true;
+    }
+  }
+
+  return hasEntries ? sanitized : undefined;
+}
+
+export function toServerAnalyticsPayload(
+  event: AnalyticsEvent,
+  pathname?: string
+): ServerAnalyticsEventPayload {
+  const metadata = sanitizeAnalyticsMetadata(event.metadata);
+  const payload: ServerAnalyticsEventPayload = {
+    name: event.name.slice(0, 64),
+    clientTimestamp: Number.isFinite(event.timestamp) ? event.timestamp : Date.now(),
+  };
+
+  if (pathname) {
+    payload.path = pathname.slice(0, 256);
+  }
+  if (typeof event.metadata?.category === 'string' && event.metadata.category.trim()) {
+    payload.category = event.metadata.category.trim().slice(0, 100);
+  }
+  if (typeof event.metadata?.productId === 'string' && event.metadata.productId.trim()) {
+    payload.productId = event.metadata.productId.trim().slice(0, 128);
+  }
+  if (metadata) {
+    payload.metadata = metadata;
+  }
+
+  return payload;
+}
+
 class AnalyticsEngine {
   private eventQueue: AnalyticsEvent[] = [];
   private flushTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -60,7 +124,8 @@ class AnalyticsEngine {
 
   private async flushEvents() {
     if (this.eventQueue.length === 0) return;
-    const eventsToSend = [...this.eventQueue];
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : undefined;
+    const eventsToSend = this.eventQueue.map((event) => toServerAnalyticsPayload(event, currentPath));
     this.eventQueue = [];
     
     try {

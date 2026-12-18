@@ -10,7 +10,7 @@ export const analyticsRouter = Router();
 const MAX_EVENTS_PER_BATCH = 50;
 const MAX_PAYLOAD_BYTES = 32 * 1024;
 
-const AnalyticsEventSchema = z
+export const AnalyticsEventSchema = z
   .object({
     name: z.string().min(1).max(64).optional(),
     type: z.string().min(1).max(64).optional(),

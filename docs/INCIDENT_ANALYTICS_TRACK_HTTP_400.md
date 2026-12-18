@@ -1,8 +1,9 @@
 # Note d'Incident — HTTP 400 sur `POST /api/v1/analytics/track`
 
-* **Statut :** Documenté uniquement (**non corrigé** dans le cadre de l'intégration Google Gemini DemoLab, conformément à la consigne de ne modifier aucune logique métier ni API).
+* **Statut :** **Résolu** (`2026-12-18`) — les deux émetteurs client ont été alignés sur `AnalyticsEventSchema.strict()` sans relâcher la validation serveur ni fuiter de PII (`userEmail`, `id`).
 * **Date d'audit :** 2026-12-06
-* **Sévérité :** Moyenne (bruit réseau HTTP 400 systématique côté client ; aucun crash applicatif car le serveur répond proprement et le client intercepte l'erreur).
+* **Date de résolution :** 2026-12-18
+* **Sévérité :** Moyenne (bruit réseau HTTP 400 systématique côté client et exposition `userEmail` éliminés).
 
 ---
 
@@ -24,9 +25,9 @@ Or **les deux appelants client actuels envoient des champs absents du schéma**,
 
 ---
 
-## Piste de correction ultérieure (hors périmètre de cette tâche)
+## Correction appliquée (`2026-12-18`)
 
-Lors d'une tâche dédiée, aligner les deux émetteurs client (`src/utils/performance.ts` et `src/utils/analyticsEngine.ts`) sur le contrat strict de `AnalyticsEventSchema` :
-* Mapper `url` -> `path`, `timestamp` -> `clientTimestamp`, `data` -> `metadata` (valeurs numériques/primitives uniquement).
-* Retirer `id` et `userEmail` du payload réseau envoyé à `/api/v1/analytics/track` (éviter toute fuite PII).
-* Ajouter un test unitaire Vitest couvrant les deux payloads client contre `AnalyticsEventSchema`.
+* **`src/domains/marketing/analytics.routes.ts` :** Export de `AnalyticsEventSchema` (validation `.strict()` inchangée côté serveur).
+* **`src/utils/performance.ts` :** Extraction de `buildPerformanceAnalyticsEvent()` envoyant uniquement `{ type, name, path, clientTimestamp, metadata }` (métriques entières finies uniquement, header `X-Requested-With: XMLHttpRequest`).
+* **`src/utils/analyticsEngine.ts` :** Extraction de `sanitizeAnalyticsMetadata()` et `toServerAnalyticsPayload()` — `userEmail` et `id` restent strictement locaux (`localStorage` pour le tableau admin existant) et ne sont **jamais** transmis sur le réseau.
+* **`src/tests/analyticsTrackContract.test.ts` :** Tests unitaires + HTTP (`supertest`) vérifiant les deux payloads contre `AnalyticsEventSchema` et confirmant que tout ancien payload contenant `userEmail` / `id` / `timestamp` continue d'être rejeté en `HTTP 400`.
