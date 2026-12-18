@@ -1,6 +1,6 @@
 # check=skip=SecretsUsedInArgOrEnv
 # Stage 1: Build stage
-FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS builder
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS builder
 WORKDIR /app
 
 # Client build arguments and environment variables (public Firebase web app config;
@@ -39,7 +39,7 @@ RUN RESOLVED_DB_ID="${VITE_FIREBASE_DATABASE_ID:-$(node -p "const c = require('.
     npm run build
 
 # Stage 2: Production stage
-FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runner
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
