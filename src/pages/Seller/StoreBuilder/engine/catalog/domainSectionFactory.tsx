@@ -115,7 +115,7 @@ function createDomainComponentConfig(
       schemaVersion: OLMART_PUCK_SCHEMA_VERSION,
     },
     resolveData: (data, { trigger }) => {
-      if (trigger !== "load" && trigger !== "insert") return data;
+      if (trigger !== "insert") return data;
       const existingSettings = data.props.settings && typeof data.props.settings === "object" ? data.props.settings : {};
       const missingDefault = Object.keys(meta.defaultSettings).some((key) => !(key in existingSettings));
       if (data.props.sectionType === meta.sectionType && data.props.schemaVersion === OLMART_PUCK_SCHEMA_VERSION && !missingDefault) {

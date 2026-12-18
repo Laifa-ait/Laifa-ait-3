@@ -37,11 +37,20 @@ export function useIsInsidePuckEditor(): boolean {
   return useContext(PuckEditorPresenceContext).isInsidePuckEditor;
 }
 
+function stripEmptyZones(data: OlmartPuckData): Record<string, unknown> {
+  const record = data as unknown as Record<string, unknown>;
+  const zones = record.zones as Record<string, unknown> | undefined;
+  if (!zones || Object.keys(zones).length > 0) return record;
+  const { zones: _emptyZones, ...rest } = record;
+  return rest;
+}
+
 interface PuckSyncBridgeProps {
   externalData: OlmartPuckData;
   selectedSectionId: string | null;
   onSelectSection: (id: string | null) => void;
   lastEmittedSignatureRef: React.MutableRefObject<string>;
+  lastEmittedDataRef: React.MutableRefObject<OlmartPuckData>;
 }
 
 const PuckSyncBridge: React.FC<PuckSyncBridgeProps> = ({
@@ -49,6 +58,7 @@ const PuckSyncBridge: React.FC<PuckSyncBridgeProps> = ({
   selectedSectionId,
   onSelectSection,
   lastEmittedSignatureRef,
+  lastEmittedDataRef,
 }) => {
   const dispatch = useOlmartPuck((s) => s.dispatch);
   const getSelectorForId = useOlmartPuck((s) => s.getSelectorForId);
@@ -70,11 +80,13 @@ const PuckSyncBridge: React.FC<PuckSyncBridgeProps> = ({
     }
     if (externalSig === lastAppliedExternalSigRef.current) return;
     lastAppliedExternalSigRef.current = externalSig;
+    lastEmittedSignatureRef.current = externalSig;
+    lastEmittedDataRef.current = externalData;
     dispatch({
       type: "setData",
       data: externalData,
     });
-  }, [dispatch, externalData, externalSig, lastEmittedSignatureRef]);
+  }, [dispatch, externalData, externalSig, lastEmittedDataRef, lastEmittedSignatureRef]);
 
   // One-way directional sync: Olmart selection -> Puck canvas (only when selectedSectionId changed externally)
   useEffect(() => {
@@ -149,7 +161,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
 
   const handlePuckChange = useCallback(
     (nextData: OlmartPuckData) => {
-      if (areStudioValuesEqual(nextData, lastEmittedDataRef.current)) return;
+      if (areStudioValuesEqual(stripEmptyZones(nextData), stripEmptyZones(lastEmittedDataRef.current))) return;
       const nextSig = JSON.stringify(nextData);
       if (nextSig === lastEmittedSignatureRef.current) return;
       lastEmittedSignatureRef.current = nextSig;
@@ -198,6 +210,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
               selectedSectionId={selectedSectionId}
               onSelectSection={onSelectSection}
               lastEmittedSignatureRef={lastEmittedSignatureRef}
+              lastEmittedDataRef={lastEmittedDataRef}
             />
             {children}
           </Puck>

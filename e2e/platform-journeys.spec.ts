@@ -506,19 +506,24 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
     await page.click('button[type="submit"]');
 
     await page.waitForURL((url) => url.pathname === '/dashboard/seller/studio', { timeout: 15000 });
-    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-testid="studio-experience-mode-toggle"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('body')).not.toContainText('simulation échec sauvegarde étape 1');
+    await page.click('[data-testid="studio-experience-mode-toggle"]');
+    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 1/4');
 
-    // 2. Guided Step 1: First save fails -> Step 2 must stay locked with inline error; retry succeeds -> Step 2 opens
-    await expect(page.locator('[data-testid="studio-journey-step-2"]')).toBeDisabled();
+    // 2. Guided Step 1: Navigation is non-blocking, first save failure stays on Step 1/4 with inline error; retry succeeds -> Step 2/4
+    await expect(page.locator('[data-testid="studio-journey-step-2"]')).toBeEnabled();
     await page.click('[data-testid="studio-save-and-advance-btn"]');
     await expect(page.locator('[data-testid="studio-step-save-error"]')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('[data-testid="studio-journey-step-2"]')).toBeDisabled();
+    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 1/4');
 
     await page.click('[data-testid="studio-save-and-advance-btn"]');
-    await expect(page.locator('[data-testid="studio-journey-step-2"]')).toBeEnabled({ timeout: 10000 });
+    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 2/4', { timeout: 10000 });
 
     // Advance Step 2 (Theme) -> Step 3 (Sections & Hero Banner)
     await page.click('[data-testid="studio-save-and-advance-btn"]');
+    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 3/4', { timeout: 10000 });
     await expect(page.locator('[data-testid="hero-content-editor"]')).toBeVisible({ timeout: 10000 });
 
     // 3. Edit Hero Banner Title via Step 4 of HeroContentEditor & verify live canvas updates

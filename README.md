@@ -63,7 +63,7 @@ L'application est structurée selon une approche modulaire guidée par le domain
 
 * **Frontend** : React 19.0 + TypeScript 5.8 Strict + Tailwind CSS 4.3 + Zustand 5 + TanStack Query 5.
 * **Compilateurs de production** :
-  * **Vite 8.3 (Oxc & Rolldown en Rust)** pour le bundle client.
+  * **Vite 8.4 (Oxc & Rolldown en Rust)** pour le bundle client.
   * **Esbuild** pour le bundle serveur autonome (`dist/server.cjs`).
 * **Backend** : Node.js 22 (Express 4 + Firebase Admin SDK 13 + Pino Logger).
 * **AI Engine** : SDK officiel `@google/genai` exécuté exclusivement côté serveur.
@@ -73,7 +73,7 @@ L'application est structurée selon une approche modulaire guidée par le domain
 ## 📋 Prérequis & Environnement Strict
 
 L'infrastructure CI et la production exigent des versions verrouillées pour prévenir toute dérive (`lockfile drift`) :
-* **Node.js** : `v22.23.5` (défini dans `.nvmrc` et `package.json`)
+* **Node.js** : `v22.24.0` (défini dans `.nvmrc` et `package.json`)
 * **npm** : `10.9.4` (`packageManager` verrouillé dans `package.json`)
 * **Java Runtime (JRE)** : `17+` (requis uniquement pour l'exécution locale de la suite d'émulateurs Firebase)
 
