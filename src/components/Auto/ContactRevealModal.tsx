@@ -31,8 +31,8 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
       setRevealed({
         listingId,
         sellerDisplayName,
-        phoneNumber: "+213 550 12 34 56",
-        whatsappUrl: "https://wa.me/213550123456",
+        phoneNumber: "",
+        whatsappUrl: "",
         expiresInSeconds: 900,
       });
       return;
@@ -122,30 +122,42 @@ export const ContactRevealModal: React.FC<ContactRevealModalProps> = ({
               <span className="text-[11px] uppercase tracking-wider text-[#5B6270] font-bold">
                 Numéro direct du vendeur
               </span>
-              <div className="text-xl font-mono font-black text-[#111317] tracking-wider tabular-nums">
-                {revealed.phoneNumber}
+              {revealed.phoneNumber ? (
+                <div className="text-xl font-mono font-black text-[#111317] tracking-wider tabular-nums">
+                  {revealed.phoneNumber}
+                </div>
+              ) : (
+                <p className="text-xs font-bold text-[#5B6270]">
+                  Numéro non renseigné par le vendeur
+                </p>
+              )}
+            </div>
+
+            {(revealed.phoneNumber || revealed.whatsappUrl) && (
+              <div className="grid grid-cols-2 gap-3">
+                {revealed.phoneNumber && (
+                  <a
+                    href={`tel:${revealed.phoneNumber}`}
+                    className="h-11 px-3 bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Phone className="w-4 h-4" />
+                    <span>Appeler</span>
+                  </a>
+                )}
+
+                {revealed.whatsappUrl && (
+                  <a
+                    href={revealed.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-11 px-3 bg-[#111317] hover:bg-[#1D2129] text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
               </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <a
-                href={`tel:${revealed.phoneNumber}`}
-                className="h-11 px-3 bg-[#C81E2B] hover:bg-[#A61722] text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
-              >
-                <Phone className="w-4 h-4" />
-                <span>Appeler</span>
-              </a>
-
-              <a
-                href={revealed.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-11 px-3 bg-[#111317] hover:bg-[#1D2129] text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
+            )}
           </div>
         )}
       </div>

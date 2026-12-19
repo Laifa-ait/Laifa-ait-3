@@ -21,8 +21,9 @@ describe("AdminProductService", () => {
   });
 
   describe("checkProductExternalContact", () => {
-    it("should detect Algerian phone numbers", () => {
-      expect(checkProductExternalContact("Contact: 0555123456")).toBe(true);
+    it("should allow Algerian phone numbers and WhatsApp links", () => {
+      expect(checkProductExternalContact("Contact: 0555123456")).toBe(false);
+      expect(checkProductExternalContact("WhatsApp: https://wa.me/213555123456")).toBe(false);
       expect(checkProductExternalContact("No contact info here!")).toBe(false);
     });
 
@@ -30,7 +31,7 @@ describe("AdminProductService", () => {
       expect(checkProductExternalContact("Mail me at test@olmart.dz")).toBe(true);
     });
 
-    it("should detect web URLs", () => {
+    it("should detect non-WhatsApp web URLs", () => {
       expect(checkProductExternalContact("Visit www.olmart.dz")).toBe(true);
     });
   });

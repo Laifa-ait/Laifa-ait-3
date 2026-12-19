@@ -115,6 +115,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           // Fetch user data from Cloud via sessionStorage-shielded REST endpoints
           let cloudCart: CartItem[] = [];
           let cloudWishlist: string[] = [];
+          let cloudCartLoaded = false;
+          let cloudWishlistLoaded = false;
 
           try {
             const cartRes = await fetchWithClientCache<{ items?: CartItem[] }>(
@@ -124,6 +126,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             );
             if (cartRes && Array.isArray(cartRes.items)) {
               cloudCart = cartRes.items;
+              cloudCartLoaded = true;
             }
           } catch (err) {
             safeLogger.warn("CartContext: Cloud cart fetch failed, falling back to local storage", { err: err instanceof Error ? err.message : String(err) });
@@ -137,19 +140,24 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             );
             if (wishRes && Array.isArray(wishRes.items)) {
               cloudWishlist = wishRes.items;
+              cloudWishlistLoaded = true;
             }
           } catch (err) {
             safeLogger.warn("CartContext: Cloud wishlist fetch failed, falling back to local storage", { err: err instanceof Error ? err.message : String(err) });
           }
 
-          // Fallback to localStorage if cloud is empty
-          if (cloudCart.length === 0) {
+          // Fallback to localStorage only when the cloud fetch failed (not when cloud legitimately returned [])
+          if (!cloudCartLoaded) {
             const localUserCart = localStorage.getItem(userCartKey);
             if (localUserCart) cloudCart = safeParse(localUserCart, []);
+          } else if (cloudCart.length === 0 && !(!prevUserRef.current && guestCart.length > 0)) {
+            localStorage.setItem(userCartKey, "[]");
           }
-          if (cloudWishlist.length === 0) {
+          if (!cloudWishlistLoaded) {
             const localUserWish = localStorage.getItem(userWishlistKey);
             if (localUserWish) cloudWishlist = safeParse(localUserWish, []);
+          } else if (cloudWishlist.length === 0 && !(!prevUserRef.current && guestWishlist.length > 0)) {
+            localStorage.setItem(userWishlistKey, "[]");
           }
 
           // MERGE Guest Cart into User Cart if transition just happened

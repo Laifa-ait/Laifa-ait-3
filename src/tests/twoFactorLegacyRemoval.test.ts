@@ -86,6 +86,16 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
       return {} as unknown as ReturnType<typeof db.collection>;
     });
+
+    vi.spyOn(db, "runTransaction").mockImplementation(async (cb) => {
+      const fakeTx = {
+        get: vi.fn((ref: { get: () => Promise<unknown> }) => ref.get()),
+        update: vi.fn((ref: { update: (data: Record<string, unknown>) => Promise<unknown> }, data: Record<string, unknown>) => ref.update(data)),
+        delete: vi.fn((ref: { delete: () => Promise<unknown> }) => ref.delete()),
+        set: vi.fn((ref: { set: (data: Record<string, unknown>) => Promise<unknown> }, data: Record<string, unknown>) => ref.set(data)),
+      };
+      return cb(fakeTx as unknown as Parameters<typeof cb>[0]);
+    });
   });
 
   // 1. OTP correct -> succès, suppression du secret, mise à jour session utilisateur

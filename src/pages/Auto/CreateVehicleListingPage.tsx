@@ -37,7 +37,7 @@ export const CreateVehicleListingPage: React.FC = () => {
   const [step3, setStep3] = useState<Step3Data>({
     images: [buildVehicleStudioSvgDataUri(customConfig.brand, customConfig.model, customConfig.year, "#2563EB")],
     options: customConfig.options, description: customConfig.description,
-    sellerPhoneNumber: "0550123456", sellerWhatsappNumber: "0550123456",
+    sellerPhoneNumber: "", sellerWhatsappNumber: "",
     sellerType: "particulier" as AutoSellerType, submitForReview: true,
   });
 

@@ -40,7 +40,7 @@ describe("Audit Review Remediations (C-3, H-7, C-1/H-2, H-11/M-3, M-9, M-12, M-1
       expect(breakdown.sellerEarned).toBe(9_500);
     });
 
-    it("retombe sur 10% par défaut si le taux est absent, nul ou non numérique", () => {
+    it("retombe sur 0% par défaut si le taux est absent, nul ou non numérique", () => {
       expect(normalizeCommissionRate(undefined)).toBe(DEFAULT_COMMISSION_RATE);
       expect(normalizeCommissionRate(null)).toBe(DEFAULT_COMMISSION_RATE);
       expect(normalizeCommissionRate(0)).toBe(DEFAULT_COMMISSION_RATE);
@@ -73,7 +73,7 @@ describe("Audit Review Remediations (C-3, H-7, C-1/H-2, H-11/M-3, M-9, M-12, M-1
       expect(statusSrc).not.toContain("Math.max(0, netMerchandise - commissionAmount)");
     });
 
-    it("applique strictement la hiérarchie vendeur > catégorie > global (10%) via resolveCommissionHierarchy", () => {
+    it("applique strictement la hiérarchie vendeur > catégorie > global (0%) via resolveCommissionHierarchy", () => {
       expect(resolveCommissionHierarchy({ sellerRate: 8, categoryRate: 5 })).toBe(0.08);
       expect(resolveCommissionHierarchy({ sellerRate: undefined, categoryRate: 5 })).toBe(0.05);
       expect(resolveCommissionHierarchy({ sellerRate: 0, categoryRate: 0.06 })).toBe(0.06);

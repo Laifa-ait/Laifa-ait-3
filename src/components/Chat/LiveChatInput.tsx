@@ -56,7 +56,7 @@ export const LiveChatInput: React.FC<LiveChatInputProps> = ({
         })}
       </div>
 
-      {/* Security alert if DLP triggers */}
+      {/* Error alert if message sending fails */}
       {error && (
         <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl flex items-start gap-2 text-xs font-medium">
           <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />

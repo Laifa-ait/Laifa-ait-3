@@ -48,18 +48,18 @@ export const AutoPartDetailPage: React.FC = () => {
   const handleRevealContact = useCallback(async () => {
     if (!id || contactRevealed) return;
     if (id.startsWith("ephemeral-")) {
-      setContactRevealed({
-        phone: "0550 12 34 56",
-        whatsapp: "https://wa.me/213550123456",
-      });
+      setContactRevealed({ phone: "", whatsapp: "" });
       return;
     }
     setRevealing(true);
     try {
       const res = await autoClient.revealPartContact(id);
-      setContactRevealed(res);
+      setContactRevealed({
+        phone: res?.phone || "",
+        whatsapp: res?.whatsapp || "",
+      });
     } catch {
-      setContactRevealed({ phone: "0550 12 34 56", whatsapp: "https://wa.me/213550123456" });
+      setContactRevealed({ phone: "", whatsapp: "" });
     } finally {
       setRevealing(false);
     }
@@ -197,24 +197,34 @@ export const AutoPartDetailPage: React.FC = () => {
                 </div>
 
                 {contactRevealed ? (
-                  <div className="space-y-2 pt-2">
-                    <a
-                      href={`tel:${contactRevealed.phone}`}
-                      className="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-colors tabular-nums"
-                    >
-                      <Phone className="w-4 h-4" />
-                      <span>Appeler : {contactRevealed.phone}</span>
-                    </a>
-                    <a
-                      href={contactRevealed.whatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>Contacter sur WhatsApp</span>
-                    </a>
-                  </div>
+                  contactRevealed.phone || contactRevealed.whatsapp ? (
+                    <div className="space-y-2 pt-2">
+                      {contactRevealed.phone && (
+                        <a
+                          href={`tel:${contactRevealed.phone}`}
+                          className="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-colors tabular-nums"
+                        >
+                          <Phone className="w-4 h-4" />
+                          <span>Appeler : {contactRevealed.phone}</span>
+                        </a>
+                      )}
+                      {contactRevealed.whatsapp && (
+                        <a
+                          href={contactRevealed.whatsapp}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          <span>Contacter sur WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs font-bold text-slate-500 text-center py-3 px-4 rounded-xl bg-slate-50 border border-slate-200">
+                      Numéro non renseigné par le vendeur
+                    </p>
+                  )
                 ) : (
                   <button
                     type="button"

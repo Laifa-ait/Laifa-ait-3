@@ -21,7 +21,7 @@ interface ContactFooterContentEditorProps {
 
 const CONTACT_FOOTER_STEPS: StepDefinition[] = [
   { id: 1, shortLabel: "1. Horaires", title: "1. Accueil & Horaires", subtitle: "Titre d'assistance et plages de préparation." },
-  { id: 2, shortLabel: "2. Localisation", title: "2. Wilaya & Expédition", subtitle: "Wilaya d'origine et zone d'expédition." },
+  { id: 2, shortLabel: "2. Coordonnées", title: "2. Wilaya & Contact Direct", subtitle: "Wilaya, adresse et coordonnées de contact direct." },
 ];
 
 export const ContactFooterContentEditor: React.FC<ContactFooterContentEditorProps> = ({
@@ -46,9 +46,9 @@ export const ContactFooterContentEditor: React.FC<ContactFooterContentEditorProp
       wilaya: wilaya || (settings.wilaya as string) || "",
       address: (settings.address as string) || defaultAddress,
       workingHours: (settings.workingHours as string) || "Samedi au Jeudi : 09h00 - 18h00",
-      shopPhone: "",
-      shopEmail: "",
-      socialInstagram: "",
+      shopPhone: storeConfig?.contacts?.phone || (settings.shopPhone as string) || "",
+      shopEmail: storeConfig?.contacts?.email || (settings.shopEmail as string) || "",
+      socialInstagram: storeConfig?.socialLinks?.instagram || (settings.socialInstagram as string) || "",
     });
   };
 
@@ -73,7 +73,7 @@ export const ContactFooterContentEditor: React.FC<ContactFooterContentEditorProp
       >
         <ShieldCheck className="w-4 h-4 text-[var(--studio-primary)] shrink-0 mt-0.5" />
         <p className="text-[11px] font-medium text-slate-700 leading-snug">
-          Conformité Olmart : Toutes les interactions clients passent par les notifications internes sécurisées. Aucun téléphone, WhatsApp ou e-mail externe n&apos;est requis ni publié.
+          Modèle de mise en relation directe Olmart : vous pouvez afficher votre téléphone, WhatsApp, e-mail et Instagram pour permettre aux acheteurs de vous contacter directement.
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export const ContactFooterContentEditor: React.FC<ContactFooterContentEditorProp
         className="w-full py-2 px-3 rounded-xl bg-[var(--studio-surface-subtle)] hover:bg-slate-200/70 text-[var(--studio-primary)] border border-[var(--studio-border)] text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
       >
         <RefreshCw className="w-3.5 h-3.5" />
-        <span>Synchroniser ma Wilaya &amp; mes horaires</span>
+        <span>Synchroniser ma Wilaya &amp; mes coordonnées</span>
       </button>
 
       <StepWizardBar
@@ -108,7 +108,10 @@ export const ContactFooterContentEditor: React.FC<ContactFooterContentEditorProp
       {activeStep === 2 && (
         <div className="space-y-3" data-testid="contact-footer-step-panel-2">
           {renderField("wilaya", "Wilaya d'expédition", "Ex: Alger (16)")}
-          {renderField("address", "Zone / Showroom (sans numéro externe)", "Ex: Hydra, Alger, Algérie")}
+          {renderField("address", "Zone / Showroom", "Ex: Hydra, Alger, Algérie")}
+          {renderField("shopPhone", "Téléphone / WhatsApp", "Ex: +213 551 23 45 67")}
+          {renderField("shopEmail", "E-mail professionnel", "Ex: contact@boutique.dz")}
+          {renderField("socialInstagram", "Instagram", "Ex: @maboutique")}
         </div>
       )}
 

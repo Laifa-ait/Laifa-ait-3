@@ -6,7 +6,7 @@
  * and enforces fail-closed payout calculation invariants.
  */
 
-export const DEFAULT_COMMISSION_RATE = 0.10;
+export const DEFAULT_COMMISSION_RATE = 0;
 export const MAX_COMMISSION_PERCENT = 100;
 
 export interface CommissionBreakdown {
@@ -19,7 +19,7 @@ export interface CommissionBreakdown {
  * Converts a raw commission rate into a canonical ratio in (0, 1].
  * - Values > 1 (e.g. 5, 10, 15) are interpreted as percentages and divided by 100.
  * - Values in (0, 1] (e.g. 0.05, 0.10) are preserved as ratios.
- * - Missing, non-finite, or <= 0 values fall back to DEFAULT_COMMISSION_RATE (0.10).
+ * - Missing, non-finite, or <= 0 values fall back to DEFAULT_COMMISSION_RATE (0).
  * - Values > 100 throw an error (fail-closed) to prevent financial corruption.
  */
 export function normalizeCommissionRate(
@@ -91,7 +91,7 @@ export interface CommissionHierarchyInput {
  * Resolves the effective commission ratio using strict precedence:
  *   1. Seller-specific commissionRate (if finite and > 0)
  *   2. Category-specific commissionRate (if finite and > 0)
- *   3. Global platform default (DEFAULT_COMMISSION_RATE = 0.10)
+ *   3. Global platform default (DEFAULT_COMMISSION_RATE = 0)
  */
 export function resolveCommissionHierarchy(input: CommissionHierarchyInput): number {
   const hasPositiveNumber = (v: unknown): v is number =>

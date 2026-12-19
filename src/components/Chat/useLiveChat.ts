@@ -8,7 +8,6 @@ import {
   subscribeOrderLogs,
   uploadChatAttachment,
 } from '../../services/chatRepository';
-import { maskSensitiveData, hasExternalChannel } from '../../utils/masking';
 import { ChatMessage, ChatOrderLog, TimelineItem } from './LiveChatTimeline';
 
 export function useLiveChat(isOpen: boolean, orderId: string, initialShopName: string) {
@@ -112,15 +111,15 @@ export function useLiveChat(isOpen: boolean, orderId: string, initialShopName: s
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanText = newMessage.trim();
-    if (!cleanText || !currentUser) return;
+    const rawText = newMessage.trim();
+    if (!rawText || !currentUser) return;
 
-    if (hasExternalChannel(cleanText)) {
-      setError(t("Sécurité OLMART : Le partage de coordonnées directes est interdit pour protéger votre garantie."));
+    const cleanText = rawText.replace(/<\/?[^>]+(>|$)/g, '').trim();
+    if (!cleanText) {
+      setError(t("Le message ne doit pas être vide ou contenir uniquement du HTML."));
       return;
     }
 
-    const compliantText = maskSensitiveData(cleanText);
     setNewMessage('');
     setError('');
 
@@ -129,7 +128,7 @@ export function useLiveChat(isOpen: boolean, orderId: string, initialShopName: s
       const res = await fetch('/api/v1/messages/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ orderId, text: compliantText }),
+        body: JSON.stringify({ orderId, text: cleanText }),
       });
       if (!res.ok) throw new Error("Erreur d'envoi");
     } catch (err: unknown) {

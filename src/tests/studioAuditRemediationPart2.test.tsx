@@ -117,9 +117,9 @@ describe("Audit Remédiation P0/P1 — Coordonnées Footer, Erreur Catalogue & P
     });
     expect(onSettingsChange).toHaveBeenCalledWith(
       expect.objectContaining({
-        shopPhone: "",
-        shopEmail: "",
-        socialInstagram: "",
+        shopPhone: "+213 551 23 45 67",
+        shopEmail: "contact@atelier-casbah.dz",
+        socialInstagram: "@atelier.casbah",
         wilaya: "Alger",
         address: "Hydra, Alger, Algérie",
       })

@@ -3,7 +3,6 @@ import { db, admin } from "../../config/firebase-admin";
 import { authenticateToken, AuthenticatedRequest } from "../../middlewares/auth";
 import { chatLimiter } from "../../middlewares/rateLimiters";
 import { SAFE_RESOURCE_ID_REGEX } from "../../middlewares/validation";
-import { hasExternalChannel, maskSensitiveData } from "../../utils/masking";
 import { safeLogger } from "../../utils/logger";
 
 const router = Router();
@@ -33,12 +32,11 @@ router.post("/api/v1/messages/send", authenticateToken, chatLimiter, async (req:
     }
 
     const recipientId = senderId === buyerId ? sellerId : buyerId;
-    let secureText = text || "";
-    let violationDetected = false;
-    if (text && hasExternalChannel(text)) {
-      violationDetected = true;
-      secureText = maskSensitiveData(text);
-    }
+    const secureText =
+      typeof text === "string"
+        ? text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<\/?[^>]+(>|$)/g, "").trim()
+        : "";
+    const violationDetected = false;
 
     const messageObj: Record<string, unknown> = {
       orderId: cleanOrderId,
@@ -71,53 +69,6 @@ router.post("/api/v1/messages/send", authenticateToken, chatLimiter, async (req:
       unreadBuyerMessages: !isSenderBuyer,
       unreadSellerMessages: isSenderBuyer,
     });
-
-    if (violationDetected) {
-      await db.collection("admin_alerts").add({
-        type: "DLP_VIOLATION",
-        userId: senderId,
-        orderId: cleanOrderId,
-        originalText: text,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        resolved: false,
-      });
-
-      const userRef = db.collection("users").doc(senderId);
-      const userDoc = await userRef.get();
-      if (userDoc.exists) {
-        const userData = userDoc.data();
-        const currentViolations = (userData?.dlpViolations || 0) + 1;
-        const updates: Record<string, unknown> = {
-          dlpViolations: admin.firestore.FieldValue.increment(1),
-          lastDlpViolationAt: admin.firestore.FieldValue.serverTimestamp(),
-        };
-        if (userData?.role === "seller") {
-          updates.trustScore = Math.max(0, (userData?.trustScore || 50) - 10);
-          if (currentViolations >= 3) {
-            updates.visibilityRestricted = true;
-            updates.moderationStatus = "review_required";
-          }
-        }
-        await userRef.update(updates);
-        await db.collection("user_notifications").add({
-          recipientId: senderId,
-          title: {
-            fr: "Avertissement de sécurité : Message modéré",
-            ar: "تحذير أمني: تم تعديل الرسالة",
-            en: "Security warning: Message moderated",
-          },
-          message: {
-            fr: "Votre message a été modéré pour partage de coordonnées externes. Vos violations répétées peuvent entraîner la restriction de visibilité de votre boutique.",
-            ar: "تم حجب جزء من رسالتك لمشاركة بيانات اتصال خارجية. قد يؤدي تكرار المخالفات إلى تقييد ظهور متجرك.",
-            en: "Your message was moderated for sharing external contact information. Repeated violations may restrict your store visibility.",
-          },
-          type: "ALERT",
-          orderId: cleanOrderId,
-          read: false,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-      }
-    }
 
     await db.collection("user_notifications").add({
       recipientId,

@@ -133,34 +133,36 @@ describe("OLM-04.1 Unified Messaging & Negotiation Security Test Suite", () => {
     });
   });
 
-  describe("2. DLP & Server-Side Message Moderation (MessageModerationService)", () => {
-    it("2.1 Masks Algerian mobile numbers (05, 06, 07)", () => {
+  describe("2. XSS & External Link Moderation (MessageModerationService)", () => {
+    it("2.1 Allows Algerian mobile numbers (05, 06, 07) without violation or masking", () => {
       const raw = "Contactez-moi au 0550123456 ou au 0661987654";
       const result = MessageModerationService.moderateText(raw);
 
-      expect(result.violationDetected).toBe(true);
-      expect(result.cleanText).toContain("[NUMÉRO MASQUÉ]");
-      expect(result.cleanText).not.toContain("0550123456");
-      expect(result.cleanText).not.toContain("0661987654");
+      expect(result.violationDetected).toBe(false);
+      expect(result.cleanText).toBe(raw);
     });
 
-    it("2.2 Masks Algerian international format numbers (+213 / 00213)", () => {
+    it("2.2 Allows Algerian international format numbers (+213 / 00213)", () => {
       const raw = "Appelez le +213770123456";
       const result = MessageModerationService.moderateText(raw);
 
-      expect(result.violationDetected).toBe(true);
-      expect(result.cleanText).toContain("[NUMÉRO MASQUÉ]");
+      expect(result.violationDetected).toBe(false);
+      expect(result.cleanText).toBe(raw);
     });
 
-    it("2.3 Masks social media keywords and external contact attempts", () => {
-      const raw = "On continue la discussion sur WhatsApp ou Telegram svp";
-      const result = MessageModerationService.moderateText(raw);
+    it("2.3 Allows WhatsApp and wa.me links while still masking Telegram", () => {
+      const waRaw = "On continue sur WhatsApp: https://wa.me/213555123456";
+      const waResult = MessageModerationService.moderateText(waRaw);
+      expect(waResult.violationDetected).toBe(false);
+      expect(waResult.cleanText).toBe(waRaw);
 
-      expect(result.violationDetected).toBe(true);
-      expect(result.cleanText).toContain("[MOT INTERDIT]");
+      const tgRaw = "On continue la discussion sur Telegram svp";
+      const tgResult = MessageModerationService.moderateText(tgRaw);
+      expect(tgResult.violationDetected).toBe(true);
+      expect(tgResult.cleanText).toContain("[MOT INTERDIT]");
     });
 
-    it("2.4 Masks external links and URLs", () => {
+    it("2.4 Masks non-WhatsApp external links and URLs", () => {
       const raw = "Regardez mon profil sur https://myexternalportfolio.dz/contact";
       const result = MessageModerationService.moderateText(raw);
 
@@ -168,12 +170,16 @@ describe("OLM-04.1 Unified Messaging & Negotiation Security Test Suite", () => {
       expect(result.cleanText).toContain("[LIEN INTERDIT]");
     });
 
-    it("2.5 Clean text passes without violation", () => {
+    it("2.5 Clean text passes without violation and HTML/script tags are stripped", () => {
       const raw = "Bonjour, quel est le délai estimé de livraison pour Alger ?";
       const result = MessageModerationService.moderateText(raw);
-
       expect(result.violationDetected).toBe(false);
       expect(result.cleanText).toBe(raw);
+
+      const xssRaw = "Bonjour <script>alert(1)</script><b>client</b>";
+      const xssResult = MessageModerationService.moderateText(xssRaw);
+      expect(xssResult.cleanText).toBe("Bonjour client");
+      expect(xssResult.cleanText).not.toContain("<script");
     });
 
     it("2.6 Does NOT falsely censor French words containing 'insta' or 'fb' (e.g. Installation)", () => {
@@ -187,7 +193,7 @@ describe("OLM-04.1 Unified Messaging & Negotiation Security Test Suite", () => {
       expect(result.cleanText).not.toContain("[MOT INTERDIT]");
     });
 
-    it("2.7 Still masks standalone social abbreviations and call-me phrases", () => {
+    it("2.7 Masks standalone insta/fb while allowing appelle-moi", () => {
       const raw = "Contactez-moi sur mon insta, mon fb ou appelle-moi ce soir !";
       const result = MessageModerationService.moderateText(raw);
 
@@ -195,7 +201,7 @@ describe("OLM-04.1 Unified Messaging & Negotiation Security Test Suite", () => {
       expect(result.violationReasons).toContain("SOCIAL_MEDIA_KEYWORD");
       expect(result.cleanText).not.toMatch(/\binsta\b/i);
       expect(result.cleanText).not.toMatch(/\bfb\b/i);
-      expect(result.cleanText).not.toMatch(/appelle-moi/i);
+      expect(result.cleanText).toContain("appelle-moi");
     });
   });
 

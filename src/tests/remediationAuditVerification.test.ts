@@ -11,14 +11,24 @@ describe("Remediation Audit Verification Suite", () => {
 
   describe("2FA Backup Codes & Rate Limiting", () => {
     it("handles backup code verification when backup document is not found", async () => {
+      const mockGet = vi.fn().mockResolvedValue({
+        exists: false,
+        data: () => null,
+      });
       vi.spyOn(db, "collection").mockReturnValue({
         doc: vi.fn().mockReturnValue({
-          get: vi.fn().mockResolvedValue({
-            exists: false,
-            data: () => null,
-          }),
+          get: mockGet,
         }),
       } as unknown as ReturnType<typeof db.collection>);
+      vi.spyOn(db, "runTransaction").mockImplementation(async (cb) => {
+        const fakeTx = {
+          get: mockGet,
+          set: vi.fn(),
+          update: vi.fn(),
+          delete: vi.fn(),
+        };
+        return cb(fakeTx as unknown as Parameters<typeof cb>[0]);
+      });
 
       const result = await TwoFactorService.verifyCode("user_no_backups", "OLM-123456");
       expect(result.success).toBe(false);
@@ -26,14 +36,24 @@ describe("Remediation Audit Verification Suite", () => {
     });
 
     it("handles invalid OTP codes securely when OTP document does not exist", async () => {
+      const mockGet = vi.fn().mockResolvedValue({
+        exists: false,
+        data: () => null,
+      });
       vi.spyOn(db, "collection").mockReturnValue({
         doc: vi.fn().mockReturnValue({
-          get: vi.fn().mockResolvedValue({
-            exists: false,
-            data: () => null,
-          }),
+          get: mockGet,
         }),
       } as unknown as ReturnType<typeof db.collection>);
+      vi.spyOn(db, "runTransaction").mockImplementation(async (cb) => {
+        const fakeTx = {
+          get: mockGet,
+          set: vi.fn(),
+          update: vi.fn(),
+          delete: vi.fn(),
+        };
+        return cb(fakeTx as unknown as Parameters<typeof cb>[0]);
+      });
 
       const result = await TwoFactorService.verifyCode("user_test_otp", "000000");
       expect(result.success).toBe(false);

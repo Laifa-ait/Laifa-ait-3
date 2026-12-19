@@ -21,7 +21,6 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { apiGet } from "../lib/api";
 import { useTranslation } from "react-i18next";
-import { maskSensitiveData, hasExternalChannel } from "../utils/masking";
 import { startVisibilityAwarePolling } from "../utils/visibilityPolling";
 import { toast } from "react-hot-toast";
 
@@ -246,18 +245,6 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
       return;
     }
 
-    // 2. Strict DLP: Prevent external communication channels
-    if (hasExternalChannel(sanitizedText)) {
-      setError(
-        t(
-          "Sécurité OLMART : Le partage de coordonnées (téléphone, e-mail, réseaux sociaux) est interdit pour votre protection."
-        )
-      );
-      return;
-    }
-
-    const compliantText = maskSensitiveData(sanitizedText);
-
     try {
       setNewMessage("");
 
@@ -270,7 +257,7 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
         },
         body: JSON.stringify({
           orderId: orderId,
-          text: compliantText,
+          text: sanitizedText,
         }),
       });
 

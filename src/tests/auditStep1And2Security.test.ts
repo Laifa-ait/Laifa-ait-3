@@ -121,9 +121,21 @@ describe("Audit Étapes 1 & 2 — Sécurité Critique (C-02, C-03, C-04, M-02, M
     expect(messagesBlock).toContain("exists(/databases/$(database)/documents/chats/$(chatId))");
   });
 
-  it("M-02: verrouille user_documents.userId, retire followersCount libre sur shops, restreint seller_custom_pages et corrige storage.rules homepage_media", () => {
-    expect(firestoreRules).toContain(
-      "allow update: if isSignedIn() && (isAdmin() || (resource.data.userId == request.auth.uid && incoming().userId == existing().userId));"
+  it("M-02: verrouille user_documents.userId et les champs KYC/revue (NEW-04), retire followersCount libre sur shops, restreint seller_custom_pages et corrige storage.rules homepage_media", () => {
+    const userDocsStart = firestoreRules.indexOf("match /user_documents/{docId}");
+    const userDocsBlock = firestoreRules.slice(userDocsStart, userDocsStart + 900);
+
+    expect(userDocsBlock).toContain(
+      "allow create: if isSignedIn() && incoming().userId == request.auth.uid"
+    );
+    expect(userDocsBlock).toContain(
+      "(!('status' in incoming()) || incoming().status == 'pending')"
+    );
+    expect(userDocsBlock).toContain(
+      "allow update: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid && incoming().userId == existing().userId"
+    );
+    expect(userDocsBlock).toContain(
+      "!incoming().diff(existing()).affectedKeys().hasAny(['userId', 'status', 'verified', 'isVerified', 'kycStatus', 'reviewedBy', 'reviewedAt', 'approvedBy', 'approvedAt', 'rejectionReason', 'adminNotes'])"
     );
     expect(firestoreRules).not.toContain("incoming().diff(existing()).affectedKeys().hasOnly(['followersCount'])");
     expect(firestoreRules).toContain("(!('status' in incoming()) || incoming().status in ['draft', 'pending'])");

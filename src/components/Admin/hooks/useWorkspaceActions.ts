@@ -265,7 +265,7 @@ export function useWorkspaceActions() {
         Object.entries(orderItemsBySeller).forEach(([sid, data]) => {
           const profile = sellerProfilesCache[sid];
           const shopName = profile?.shopName || profile?.name || `Boutique (${sid.slice(0, 6)})`;
-          const commissionRate = profile?.commissionRate || 10;
+          const commissionRate = profile?.commissionRate ?? 0;
 
           const lineBrut = data.totalBrut;
           const lineCommission = lineBrut * (commissionRate / 100);
@@ -436,7 +436,7 @@ export function useWorkspaceActions() {
       const sellerData = await apiGet<WorkspaceSellerProfile>(`/api/v1/admin/workspace/seller/${targetSellerId}`);
 
       const shopName = targetSellerObj?.shopName || sellerData?.shopName || sellerData?.name || `Boutique (${targetSellerId.slice(0, 6)})`;
-      const commissionRate = sellerData?.commissionRate || 10;
+      const commissionRate = sellerData?.commissionRate ?? 0;
       const sellerEmail = targetSellerObj?.email || sellerData?.email || "";
 
       const ordersData = await apiGet<WorkspaceOrdersResponse>(`/api/v1/admin/workspace/orders?sellerId=${targetSellerId}`);

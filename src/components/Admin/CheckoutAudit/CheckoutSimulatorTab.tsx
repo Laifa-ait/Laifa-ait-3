@@ -78,7 +78,7 @@ export const CheckoutSimulatorTab: React.FC<CheckoutSimulatorTabProps> = ({
                   </span>
                   <div>
                     <p className="text-xs font-black text-zinc-800">Identité & Coordonnées</p>
-                    <p className="text-[10px] text-zinc-500 mt-0.5 tabular-nums">Selma Laifa • 0550 12 34 56</p>
+                    <p className="text-[10px] text-zinc-500 mt-0.5 tabular-nums">Selma Laifa • 0500 00 00 00</p>
                   </div>
                 </div>
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />

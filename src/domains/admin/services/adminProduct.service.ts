@@ -6,11 +6,12 @@ import { PRODUCT_STATUSES } from "../../product/product.status";
 
 export function checkProductExternalContact(text: string): boolean {
   if (!text) return false;
-  const phoneRegex = /(?:\+?213|0)(?:5|6|7)[0-9]{8}/;
   const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-  const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/i;
-  const socialRegex = /(facebook|instagram|viber|whatsapp|telegram|tiktok|page\s*fb)/i;
-  return phoneRegex.test(text) || emailRegex.test(text) || urlRegex.test(text) || socialRegex.test(text);
+  const urlMatches = text.match(/(?:https?:\/\/[^\s]+|www\.[^\s]+)/gi) || [];
+  const whatsappUrlRegex = /^(?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|www\.whatsapp\.com)(?:\/|$|\?)/i;
+  const hasNonWhatsappUrl = urlMatches.some((u) => !whatsappUrlRegex.test(u));
+  const socialRegex = /(facebook|instagram|viber|telegram|tiktok|page\s*fb)/i;
+  return emailRegex.test(text) || hasNonWhatsappUrl || socialRegex.test(text);
 }
 
 export interface AdminProductDoc {
@@ -128,10 +129,6 @@ export class AdminProductService {
     const pData = productSnap.data() || {};
     const approvedName = ((pData.name || pData.title || "") as string).trim();
     const approvedDescription = ((pData.description || "") as string).trim();
-    const fullTextToScan = `${pData.title || ""} ${pData.name || ""} ${pData.description || ""} ${JSON.stringify(pData.specifications || {})}`;
-    if (checkProductExternalContact(fullTextToScan)) {
-      throw new Error("Validation impossible : le produit contient des coordonnées externes (numéro algérien, email ou réseaux sociaux). Le vendeur doit les retirer.");
-    }
 
     const existingTranslations = (pData.translations as Record<string, Record<string, string>>) || {};
     const updatedTranslations = {

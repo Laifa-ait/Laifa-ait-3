@@ -17,7 +17,7 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     price: 45000000,
     isPriceNegotiable: true,
     utilityCharges: { water: true, electricityGas: false, condoFees: true },
-    contactPhone: '0550123456',
+    contactPhone: '0500 00 00 00',
     areaSquareMeters: 280,
     rooms: 6,
     bathrooms: 3,

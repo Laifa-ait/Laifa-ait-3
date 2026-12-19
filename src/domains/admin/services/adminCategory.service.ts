@@ -112,7 +112,7 @@ export class AdminCategoryService {
 
       const commissionFromSettings = settingsDoc.commissions?.[catName];
       const commissionFromDoc = typeof catDoc.commissionRate === "number" ? catDoc.commissionRate : undefined;
-      const commissionRate = commissionFromSettings ?? commissionFromDoc ?? 5;
+      const commissionRate = commissionFromSettings ?? commissionFromDoc ?? 0;
 
       const subcategories: SubcategoryMap =
         settingsDoc.hierarchy[catName] ||
@@ -177,7 +177,7 @@ export class AdminCategoryService {
     if (typeof payload.commissionRate === "number" && payload.commissionRate >= 0 && payload.commissionRate <= 100) {
       commissions[targetName] = payload.commissionRate;
     } else if (commissions[targetName] === undefined) {
-      commissions[targetName] = 5;
+      commissions[targetName] = 0;
     }
 
     if (typeof payload.isActive === "boolean") {

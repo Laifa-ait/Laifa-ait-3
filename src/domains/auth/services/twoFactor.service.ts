@@ -238,8 +238,7 @@ export class TwoFactorService {
       return { success: true, backupCodes: rawBackupCodes };
     };
 
-    const isCollectionMocked = Boolean((db.collection as unknown as { mock?: unknown })?.mock);
-    if (typeof db.runTransaction === "function" && !isCollectionMocked) {
+    if (typeof db.runTransaction === "function") {
       return db.runTransaction(async (t) => {
         const snap = await t.get(secretRef);
         return processVerification(

@@ -80,7 +80,7 @@ export const PropertyEditor: React.FC = () => {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [contactPhone, setContactPhone] = useState('0550123456');
+  const [contactPhone, setContactPhone] = useState('');
   const [status, setStatus] = useState<PropertyStatus>('active');
 
   const { currentUser, loading: authLoading } = useAuth();

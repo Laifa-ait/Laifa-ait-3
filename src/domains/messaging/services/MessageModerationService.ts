@@ -8,48 +8,48 @@ export interface ModerationResult {
 }
 
 export class MessageModerationService {
-  private static readonly PHONE_TEST =
-    /(?<![\d])(0[5672349][0-9]{8}|(\+213|00213)[5672349][0-9]{8})(?![\d])/;
-  private static readonly PHONE_REPLACE =
-    /(?<![\d])(0[5672349][0-9]{8}|(\+213|00213)[5672349][0-9]{8})(?![\d])/g;
-
   private static readonly SOCIAL_TEST =
-    /(?<![\p{L}\p{N}_])(whatsapp|viber|telegram|instagram|insta|facebook|fb|appel(?:le|ez|e)?[\s'-]*moi)(?![\p{L}\p{N}_])/iu;
+    /(?<![\p{L}\p{N}_])(viber|telegram|instagram|insta|facebook|fb)(?![\p{L}\p{N}_])/iu;
   private static readonly SOCIAL_REPLACE =
-    /(?<![\p{L}\p{N}_])(whatsapp|viber|telegram|instagram|insta|facebook|fb|appel(?:le|ez|e)?[\s'-]*moi)(?![\p{L}\p{N}_])/giu;
+    /(?<![\p{L}\p{N}_])(viber|telegram|instagram|insta|facebook|fb)(?![\p{L}\p{N}_])/giu;
 
-  private static readonly URL_TEST = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/i;
   private static readonly URL_REPLACE = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/gi;
+  private static readonly WHATSAPP_URL_ALLOW =
+    /^(?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|www\.whatsapp\.com)(?:\/|$|\?)/i;
 
   private static readonly EMAIL_TEST = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i;
   private static readonly EMAIL_REPLACE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi;
 
   /**
-   * Scans and sanitizes message text against platform DLP rules.
+   * Scans and sanitizes message text against XSS and non-WhatsApp phishing rules.
+   * Direct seller phone numbers and WhatsApp links are permitted by Olmart's advertising model.
    */
   public static moderateText(rawText: string): ModerationResult {
-    let cleanText = rawText || "";
+    let cleanText = (rawText || "")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<\/?[^>]+(>|$)/g, "");
     const violationReasons: string[] = [];
 
-    // 1. Phone number filter
-    if (this.PHONE_TEST.test(cleanText)) {
-      violationReasons.push("PHONE_NUMBER_DETECTED");
-      cleanText = cleanText.replace(this.PHONE_REPLACE, "[NUMÉRO MASQUÉ]");
-    }
-
-    // 2. External social media filter
+    // 1. External social media filter (WhatsApp allowed)
     if (this.SOCIAL_TEST.test(cleanText)) {
       violationReasons.push("SOCIAL_MEDIA_KEYWORD");
       cleanText = cleanText.replace(this.SOCIAL_REPLACE, "[MOT INTERDIT]");
     }
 
-    // 3. External URLs filter
-    if (this.URL_TEST.test(cleanText)) {
+    // 2. External URLs filter (WhatsApp URLs allowed)
+    let hasBlockedUrl = false;
+    cleanText = cleanText.replace(this.URL_REPLACE, (match) => {
+      if (this.WHATSAPP_URL_ALLOW.test(match)) {
+        return match;
+      }
+      hasBlockedUrl = true;
+      return "[LIEN INTERDIT]";
+    });
+    if (hasBlockedUrl) {
       violationReasons.push("EXTERNAL_URL_DETECTED");
-      cleanText = cleanText.replace(this.URL_REPLACE, "[LIEN INTERDIT]");
     }
 
-    // 4. Email address filter
+    // 3. Email address filter
     if (this.EMAIL_TEST.test(cleanText)) {
       violationReasons.push("EMAIL_ADDRESS_DETECTED");
       cleanText = cleanText.replace(this.EMAIL_REPLACE, "[EMAIL MASQUÉ]");
