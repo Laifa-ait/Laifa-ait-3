@@ -128,11 +128,15 @@ function isTrustedOrigin(originString: string, requestHost?: string): boolean {
       hostname === "ai.studio" ||
       hostname === "aistudio.google.com" ||
       hostname.endsWith(".ai.studio") ||
-      hostname.endsWith(".aistudio.google.com") ||
-      hostname.endsWith(".googleusercontent.com");
+      hostname.endsWith(".aistudio.google.com");
 
     if (isAiStudioFrame) {
-      return true;
+      return (
+        url.protocol === "https:" &&
+        (process.env.NODE_ENV !== "production" ||
+          process.env.ALLOW_PREVIEW_ORIGINS === "true" ||
+          isAiStudioSharedPreview())
+      );
     }
 
     // Only trust a .run.app origin if it is the exact same Cloud Run host serving the request,

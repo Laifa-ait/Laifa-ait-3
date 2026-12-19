@@ -306,4 +306,76 @@ describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator S
       await assertSucceeds(ref.getDownloadURL());
     });
   });
+
+  describe('SCENARIO G: Anti-Stored XSS SVG blocking (P0-bis NEW-03)', () => {
+    const svgBytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+    it('denies image/svg+xml uploads on /products/{sellerId}/images and /users/{uid}/avatar', async () => {
+      const sellerStorage = testEnv.authenticatedContext('seller_S', { role: 'seller' }).storage();
+      const userStorage = testEnv.authenticatedContext('user_A').storage();
+
+      await assertFails(
+        upload(
+          sellerStorage
+            .ref('products/seller_S/images/xss.svg')
+            .put(svgBytes, { contentType: 'image/svg+xml' })
+        )
+      );
+      await assertFails(
+        upload(
+          sellerStorage
+            .ref('products/seller_S/images/disguised.png')
+            .put(svgBytes, { contentType: 'image/svg+xml' })
+        )
+      );
+      await assertFails(
+        upload(
+          userStorage
+            .ref('users/user_A/avatar/xss.svg')
+            .put(svgBytes, { contentType: 'image/svg+xml' })
+        )
+      );
+      await assertFails(
+        upload(
+          userStorage
+            .ref('users/user_A/avatar/disguised.webp')
+            .put(svgBytes, { contentType: 'image/svg+xml' })
+        )
+      );
+    });
+
+    it('allows image/webp and image/jpeg uploads on /products/{sellerId}/images and /users/{uid}/avatar', async () => {
+      const sellerStorage = testEnv.authenticatedContext('seller_S', { role: 'seller' }).storage();
+      const userStorage = testEnv.authenticatedContext('user_A').storage();
+
+      await assertSucceeds(
+        upload(
+          sellerStorage
+            .ref('products/seller_S/images/photo.webp')
+            .put(dummyImageBytes, { contentType: 'image/webp' })
+        )
+      );
+      await assertSucceeds(
+        upload(
+          sellerStorage
+            .ref('products/seller_S/images/photo.jpg')
+            .put(dummyImageBytes, { contentType: 'image/jpeg' })
+        )
+      );
+      await assertSucceeds(
+        upload(
+          userStorage
+            .ref('users/user_A/avatar/profile.webp')
+            .put(dummyImageBytes, { contentType: 'image/webp' })
+        )
+      );
+      await assertSucceeds(
+        upload(
+          userStorage
+            .ref('users/user_A/avatar/profile.jpg')
+            .put(dummyImageBytes, { contentType: 'image/jpeg' })
+        )
+      );
+    });
+  });
 });

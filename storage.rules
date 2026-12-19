@@ -41,6 +41,11 @@ service firebase.storage {
       return fileName.startsWith(userId) && fileName.matches('^' + userId + '_[a-zA-Z0-9_\\-.]{1,120}\\.(jpg|jpeg|png|webp|avif|gif|pdf|docx|mp4|webm)$');
     }
 
+    // Strict allowlist for raster images only (blocks image/svg+xml Stored XSS)
+    function isSafeRasterImage() {
+      return request.resource.contentType.matches('image/(jpeg|jpg|png|webp|avif|gif)');
+    }
+
     // Helper to check if user owns the support ticket or is admin (metadata first to avoid document read bottlenecks)
     function isTicketParticipant(ticketId) {
       return isLoggedIn() && (
@@ -96,7 +101,7 @@ service firebase.storage {
           isActiveSeller() &&
           isValidSafeFileName(fileName) &&
           (
-            (type == 'images' && request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*')) ||
+            (type == 'images' && request.resource.size < 10 * 1024 * 1024 && isSafeRasterImage()) ||
             (type == 'videos' && request.resource.size < 50 * 1024 * 1024 && request.resource.contentType.matches('video/.*'))
           )
         )
@@ -111,7 +116,7 @@ service firebase.storage {
           fileName.startsWith(request.auth.uid + '_') &&
           isValidUserPrefixedFileName(request.auth.uid, fileName) &&
           (
-            (type == 'images' && request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*')) ||
+            (type == 'images' && request.resource.size < 10 * 1024 * 1024 && isSafeRasterImage()) ||
             (type == 'videos' && request.resource.size < 50 * 1024 * 1024 && request.resource.contentType.matches('video/.*'))
           )
         )
@@ -126,7 +131,7 @@ service firebase.storage {
       allow write: if isLoggedIn() && request.auth.uid == uid 
         && isValidSafeFileName(fileName)
         && request.resource.size < 10 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        && (isSafeRasterImage() || request.resource.contentType == 'application/pdf');
     }
 
     // -------------------------------------------------------------------------
@@ -137,7 +142,7 @@ service firebase.storage {
       allow write: if isLoggedIn() && request.auth.uid == uid 
         && isValidSafeFileName(fileName)
         && request.resource.size < 30 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        && (isSafeRasterImage() || request.resource.contentType == 'application/pdf');
       allow delete: if isLoggedIn() && (request.auth.uid == uid || isAdmin());
     }
 
@@ -149,7 +154,7 @@ service firebase.storage {
       allow write: if isLoggedIn() && request.auth.uid == sellerId 
         && isValidSafeFileName(fileName)
         && request.resource.size < 10 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        && (isSafeRasterImage() || request.resource.contentType == 'application/pdf');
       allow delete: if isLoggedIn() && (request.auth.uid == sellerId || isAdmin());
     }
 
@@ -161,7 +166,7 @@ service firebase.storage {
       allow write: if isLoggedIn() && request.auth.uid == uid 
         && isValidSafeFileName(fileName)
         && request.resource.size < 2 * 1024 * 1024 
-        && request.resource.contentType.matches('image/.*');
+        && isSafeRasterImage();
     }
 
     // -------------------------------------------------------------------------
@@ -193,7 +198,7 @@ service firebase.storage {
       allow write: if isTicketParticipant(ticketId) 
         && isValidSafeFileName(fileName)
         && request.resource.size < 10 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        && (isSafeRasterImage() || request.resource.contentType == 'application/pdf');
     }
 
     match /disputes/{disputeId}/{fileName} {
@@ -201,7 +206,7 @@ service firebase.storage {
       allow write: if isDisputeParticipant(disputeId) 
         && isValidSafeFileName(fileName)
         && request.resource.size <= 1 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        && (isSafeRasterImage() || request.resource.contentType == 'application/pdf');
     }
 
     match /returns/{orderId}/{fileName} {
@@ -209,7 +214,7 @@ service firebase.storage {
       allow write: if isOrderParticipant(orderId) 
         && isValidSafeFileName(fileName)
         && request.resource.size <= 1 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        && (isSafeRasterImage() || request.resource.contentType == 'application/pdf');
     }
 
     // -------------------------------------------------------------------------
@@ -220,7 +225,7 @@ service firebase.storage {
       allow write: if isOrderParticipant(orderId) 
         && isValidSafeFileName(fileName)
         && request.resource.size < 10 * 1024 * 1024 
-        && request.resource.contentType.matches('image/.*');
+        && isSafeRasterImage();
     }
 
     // -------------------------------------------------------------------------
@@ -229,31 +234,31 @@ service firebase.storage {
     match /banners/{fileName} {
       allow read: if true;
       allow write: if isAdmin() && isValidSafeFileName(fileName) && request.resource.size < 10 * 1024 * 1024 
-        && request.resource.contentType.matches('image/.*');
+        && isSafeRasterImage();
     }
 
     match /categories_covers/{fileName} {
       allow read: if true;
       allow write: if isAdmin() && isValidSafeFileName(fileName) && request.resource.size < 5 * 1024 * 1024 
-        && request.resource.contentType.matches('image/.*');
+        && isSafeRasterImage();
     }
 
     match /megamenu_icons/{fileName} {
       allow read: if true;
       allow write: if isAdmin() && isValidSafeFileName(fileName) && request.resource.size < 2 * 1024 * 1024 
-        && request.resource.contentType.matches('image/.*');
+        && isSafeRasterImage();
     }
 
     match /homepage_media/{fileName} {
       allow read: if true;
       allow write: if isAdmin() && isValidSafeFileName(fileName) && request.resource.size < 15 * 1024 * 1024 
-        && (request.resource.contentType.matches('image/.*') || request.resource.contentType.matches('video/.*'));
+        && (isSafeRasterImage() || request.resource.contentType.matches('video/.*'));
     }
 
     match /newsletter-images/{fileName} {
       allow read: if true;
       allow write: if isAdmin() && isValidSafeFileName(fileName) && request.resource.size < 10 * 1024 * 1024 
-        && request.resource.contentType.matches('image/.*');
+        && isSafeRasterImage();
     }
 
     // -------------------------------------------------------------------------
@@ -274,7 +279,7 @@ service firebase.storage {
           request.auth.uid in firestore.get(/databases/ai-studio-217f6d79-c758-4e14-845d-737228cd3915/documents/conversations/$(conversationId)).data.participants &&
           isValidSafeFileName(fileName) &&
           request.resource.size <= 5 * 1024 * 1024 &&
-          (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf')
+          (isSafeRasterImage() || request.resource.contentType == 'application/pdf')
         )
       );
     }

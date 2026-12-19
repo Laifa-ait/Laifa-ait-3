@@ -15,6 +15,96 @@ const optionalSafeMediaUrl = z
   .optional()
   .transform((val) => (val === null ? undefined : val));
 
+const MAX_PUCK_DATA_BYTES = 750_000;
+const MAX_PUCK_DATA_DEPTH = 12;
+const PUCK_DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const PUCK_UNSAFE_STRING_REGEX =
+  /javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|data\s*:\s*image\/svg\+xml|<\s*script\b|\bon[a-z]+\s*=/i;
+const PUCK_URL_KEY_REGEX =
+  /(?:^(?:url|href|src|image|video|poster|banner|logo)$|(?:url|href|src|image|video|poster|banner|logo)$)/i;
+
+function isUnsafePuckNode(node: unknown, depth: number): string | null {
+  if (depth > MAX_PUCK_DATA_DEPTH) {
+    return `La profondeur d'imbrication de puckData dépasse la limite autorisée (${MAX_PUCK_DATA_DEPTH} niveaux).`;
+  }
+  if (node === null || node === undefined) {
+    return null;
+  }
+  if (typeof node === "string") {
+    if (PUCK_UNSAFE_STRING_REGEX.test(node)) {
+      return "Contenu non sécurisé détecté dans puckData.";
+    }
+    return null;
+  }
+  if (typeof node !== "object") {
+    return null;
+  }
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) {
+      const err = isUnsafePuckNode(node[i], depth + 1);
+      if (err) return err;
+    }
+    return null;
+  }
+
+  const record = node as Record<string, unknown>;
+  const keys = Object.getOwnPropertyNames(record);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    if (PUCK_DANGEROUS_KEYS.has(key)) {
+      return `Clé interdite détectée dans puckData : ${key}.`;
+    }
+    const val = record[key];
+    if (typeof val === "string") {
+      if (PUCK_UNSAFE_STRING_REGEX.test(val)) {
+        return `Contenu non sécurisé détecté dans puckData (${key}).`;
+      }
+      if (PUCK_URL_KEY_REGEX.test(key) && val.trim().length > 0 && !isSafeStudioUrl(val)) {
+        return `URL non sécurisée détectée dans puckData (${key}).`;
+      }
+    } else {
+      const nestedErr = isUnsafePuckNode(val, depth + 1);
+      if (nestedErr) return nestedErr;
+    }
+  }
+  return null;
+}
+
+export const safePuckDataSchema = z
+  .custom<Record<string, unknown>>(
+    (val) => typeof val === "object" && val !== null && !Array.isArray(val),
+    "puckData doit être un objet JSON valide."
+  )
+  .superRefine((data, ctx) => {
+    let serialized: string;
+    try {
+      serialized = JSON.stringify(data);
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Impossible de sérialiser puckData en JSON valide.",
+      });
+      return;
+    }
+    const byteLength = new TextEncoder().encode(serialized).byteLength;
+    if (byteLength > MAX_PUCK_DATA_BYTES) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Le volume de puckData dépasse la limite autorisée (${MAX_PUCK_DATA_BYTES} octets).`,
+      });
+      return;
+    }
+    const violation = isUnsafePuckNode(data, 0);
+    if (violation) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: violation,
+      });
+    }
+  })
+  .nullable()
+  .optional();
+
 const hexColor = z
   .union([
     z.string().trim().regex(HEX_OR_TRANSPARENT_REGEX, "Format hexadécimal invalide (#RRGGBB)"),
@@ -795,7 +885,7 @@ const customPageItemSchema = z
     isHome: z.boolean().optional(),
     isPublished: z.boolean().optional(),
     sectionIds: z.array(z.string()).optional(),
-    puckData: z.record(z.string(), z.unknown()).nullable().optional(),
+    puckData: safePuckDataSchema,
     puckSchemaVersion: z.number().int().min(1).max(99).optional(),
     updatedAt: z.string().max(100),
   })
@@ -966,7 +1056,7 @@ export const storeConfigSchema = z
 
 export const saveDraftLayoutSchema = z.object({
   sections: z.array(customPageSectionSchema).max(40, "Maximum 40 sections autorisées"),
-  puckData: z.record(z.string(), z.unknown()).nullable().optional(),
+  puckData: safePuckDataSchema,
   puckSchemaVersion: z.number().int().min(1).max(99).optional(),
   expectedRevision: z.number().int().nonnegative().optional(),
   expectedUpdatedAt: optStr(100),

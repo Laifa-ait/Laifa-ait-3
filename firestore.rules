@@ -158,8 +158,11 @@ service cloud.firestore {
     // Collection des documents justificatifs utilisateur (anti-IDOR)
     match /user_documents/{docId} {
       allow read, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
-      allow update: if isSignedIn() && (isAdmin() || (resource.data.userId == request.auth.uid && incoming().userId == existing().userId));
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid
+        && (!('status' in incoming()) || incoming().status == 'pending')
+        && !incoming().keys().hasAny(['verified', 'isVerified', 'kycStatus', 'reviewedBy', 'reviewedAt', 'approvedBy', 'approvedAt', 'rejectionReason', 'adminNotes']);
+      allow update: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid && incoming().userId == existing().userId
+        && !incoming().diff(existing()).affectedKeys().hasAny(['userId', 'status', 'verified', 'isVerified', 'kycStatus', 'reviewedBy', 'reviewedAt', 'approvedBy', 'approvedAt', 'rejectionReason', 'adminNotes']));
     }
 
     // Collections privées d'authentification et secrets OTP (strictement inaccessibles via SDK client)
@@ -459,8 +462,8 @@ service cloud.firestore {
 
     match /reviews/{id} {
       allow read: if true;
-      allow create: if isSignedIn() && ('userId' in incoming()) && incoming().userId == request.auth.uid;
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      // Création, modification et suppression exclusivement via les routes API serveur Admin SDK
+      allow write: if false;
     }
 
     match /site_content_monthly/{id} {
@@ -523,7 +526,8 @@ service cloud.firestore {
     match /supportTickets/{id} {
       allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isSignedIn() && ('userId' in incoming()) && incoming().userId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid && incoming().userId == existing().userId
+        && !incoming().diff(existing()).affectedKeys().hasAny(['userId', 'status', 'assignedTo', 'priority', 'internalNotes', 'resolvedAt', 'closedBy', 'slaBreached']));
       allow delete: if isAdmin();
     }
 
@@ -563,13 +567,20 @@ service cloud.firestore {
 
     match /site_errors/{id} {
       allow create: if incoming().keys().hasOnly(['message', 'stack', 'url', 'timestamp', 'userAgent', 'error', 'createdAt', 'path'])
-        && (!('message' in incoming()) || (incoming().message is string && incoming().message.size() <= 2000));
+        && (!('message' in incoming()) || (incoming().message is string && incoming().message.size() <= 2000))
+        && (!('stack' in incoming()) || (incoming().stack is string && incoming().stack.size() <= 4000))
+        && (!('error' in incoming()) || (incoming().error is string && incoming().error.size() <= 2000))
+        && (!('url' in incoming()) || (incoming().url is string && incoming().url.size() <= 512))
+        && (!('path' in incoming()) || (incoming().path is string && incoming().path.size() <= 512))
+        && (!('userAgent' in incoming()) || (incoming().userAgent is string && incoming().userAgent.size() <= 512));
       allow read, update, delete: if isAdmin();
     }
 
     match /sponsorship_requests/{id} {
       allow read: if isAdmin() || (isSeller() && resource.data.sellerId == request.auth.uid);
-      allow create: if isSeller() || isAdmin();
+      allow create: if isAdmin() || (isSeller() && incoming().sellerId == request.auth.uid
+        && (!('status' in incoming()) || incoming().status == 'pending')
+        && !incoming().keys().hasAny(['approvedBy', 'approvedAt', 'paid', 'paymentStatus', 'reviewedBy']));
       allow update, delete: if isAdmin();
     }
 
@@ -596,7 +607,7 @@ service cloud.firestore {
     }
 
     match /ad_events/{id} {
-      allow create: if true;
+      allow create: if false;
       allow read, write: if isAdmin();
     }
 
@@ -706,16 +717,34 @@ service cloud.firestore {
       // Lecture publique pour l'annuaire et les vitrines des boutiques
       allow read: if true;
       allow create: if isSignedIn() && (
-        isAdmin() ||
-        incoming().ownerId == request.auth.uid ||
-        incoming().sellerId == request.auth.uid ||
-        shopId == request.auth.uid
+        isAdmin() || (
+          (
+            ('ownerId' in incoming() && incoming().ownerId == request.auth.uid) ||
+            ('sellerId' in incoming() && incoming().sellerId == request.auth.uid) ||
+            shopId == request.auth.uid
+          ) &&
+          !incoming().keys().hasAny([
+            'isVerified', 'verified', 'status', 'trustScore', 'sellerTrustScore',
+            'commissionRate', 'followersCount', 'rating', 'reviewsCount', 'salesCount',
+            'badge', 'kycStatus', 'kyc', 'verification', 'balance', 'soldes',
+            'role', 'roles', 'isAdmin', 'customClaims', 'permissions'
+          ])
+        )
       );
       allow update: if isSignedIn() && (
-        isAdmin() ||
-        resource.data.ownerId == request.auth.uid ||
-        resource.data.sellerId == request.auth.uid ||
-        shopId == request.auth.uid
+        isAdmin() || (
+          (
+            ('ownerId' in existing() && existing().ownerId == request.auth.uid) ||
+            ('sellerId' in existing() && existing().sellerId == request.auth.uid) ||
+            shopId == request.auth.uid
+          ) &&
+          !incoming().diff(existing()).affectedKeys().hasAny([
+            'ownerId', 'sellerId', 'isVerified', 'verified', 'status', 'trustScore',
+            'sellerTrustScore', 'commissionRate', 'followersCount', 'rating',
+            'reviewsCount', 'salesCount', 'badge', 'kycStatus', 'kyc', 'verification',
+            'balance', 'soldes', 'role', 'roles', 'isAdmin', 'customClaims', 'permissions'
+          ])
+        )
       );
       allow delete: if isAdmin();
     }
@@ -874,7 +903,9 @@ service cloud.firestore {
     // =========================================================================
     match /real_estate_pro_applications/{id} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid
+        && (!('status' in incoming()) || incoming().status == 'pending')
+        && !incoming().keys().hasAny(['verified', 'isVerified', 'approvedBy', 'approvedAt', 'reviewedBy']);
       allow update, delete: if isAdmin();
     }
 
@@ -885,7 +916,8 @@ service cloud.firestore {
     }
 
     match /olma_univers_waitlist/{id} {
-      allow create: if true;
+      // Écritures gérées exclusivement côté serveur via Admin SDK (olmaUnivers.routes.ts)
+      allow create: if false;
       allow read, update, delete: if isAdmin();
     }
 
@@ -899,16 +931,8 @@ service cloud.firestore {
         resource.data.sellerId == request.auth.uid ||
         resource.data.userId == request.auth.uid
       );
-      allow create: if isSignedIn() && (
-        incoming().buyerId == request.auth.uid ||
-        incoming().userId == request.auth.uid
-      );
-      allow update: if isSignedIn() && (
-        isAdmin() ||
-        resource.data.buyerId == request.auth.uid ||
-        resource.data.sellerId == request.auth.uid
-      );
-      allow delete: if isAdmin();
+      // Toutes les mutations passent exclusivement par DisputeController côté serveur (Admin SDK)
+      allow write: if false;
     }
 
     match /disputeAttachments/{id} {
@@ -946,12 +970,10 @@ service cloud.firestore {
     // 24. NOTIFICATIONS PUSH & AFFINITÉS UTILISATEUR
     // =========================================================================
     match /pushTokens/{id} {
-      allow read, write: if isSignedIn() && (
-        isAdmin() ||
-        id == request.auth.uid ||
-        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
-        ('userId' in incoming() && incoming().userId == request.auth.uid)
-      );
+      allow read: if isAdmin() || (isSignedIn() && (id == request.auth.uid || ('userId' in resource.data && resource.data.userId == request.auth.uid)));
+      allow create: if isAdmin() || (isSignedIn() && (id == request.auth.uid || ('userId' in incoming() && incoming().userId == request.auth.uid)));
+      allow update: if isAdmin() || (isSignedIn() && (id == request.auth.uid || ('userId' in resource.data && resource.data.userId == request.auth.uid)) && (!('userId' in incoming()) || incoming().userId == request.auth.uid));
+      allow delete: if isAdmin() || (isSignedIn() && (id == request.auth.uid || ('userId' in resource.data && resource.data.userId == request.auth.uid)));
     }
 
     match /user_affinities/{userId} {
@@ -1028,7 +1050,9 @@ service cloud.firestore {
 
       match /versions/{versionId} {
         allow read: if isAdmin() || (isSignedIn() && resource.data.sellerId == request.auth.uid);
-        allow write: if isAdmin() || (isSignedIn() && incoming().sellerId == request.auth.uid);
+        allow create: if isAdmin() || (isSignedIn() && incoming().sellerId == request.auth.uid);
+        allow update: if isAdmin() || (isSignedIn() && resource.data.sellerId == request.auth.uid && incoming().sellerId == resource.data.sellerId);
+        allow delete: if isAdmin() || (isSignedIn() && resource.data.sellerId == request.auth.uid);
       }
     }
 

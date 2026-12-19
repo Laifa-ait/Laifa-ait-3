@@ -450,4 +450,90 @@ describe("CSRF Protection Suite (P1-01 Verification)", () => {
       );
     });
   });
+
+  describe("P0 SRV-02 — AI Studio & googleusercontent.com Origin Restrictions", () => {
+    const originalEnv = process.env.NODE_ENV;
+    const originalSecret = process.env.CSRF_SECRET;
+    const originalAllowPreview = process.env.ALLOW_PREVIEW_ORIGINS;
+    const originalKService = process.env.K_SERVICE;
+
+    const invokeCsrf = (origin: string, token: string): { nextCalled: boolean; statusCode: number } => {
+      let nextCalled = false;
+      let statusCode = 0;
+      const req = {
+        method: "POST",
+        headers: {
+          host: "api.olmart.dz",
+          origin,
+          "x-csrf-token": token,
+        },
+        path: "/api/v1/orders/create",
+        originalUrl: "/api/v1/orders/create",
+      } as unknown as Request;
+      const res = {
+        status(code: number) {
+          statusCode = code;
+          return this;
+        },
+        json() {
+          return this;
+        },
+      } as unknown as Response;
+
+      csrfProtection(req, res, () => {
+        nextCalled = true;
+      });
+      return { nextCalled, statusCode };
+    };
+
+    beforeEach(() => {
+      delete process.env.ALLOW_PREVIEW_ORIGINS;
+      delete process.env.K_SERVICE;
+    });
+
+    afterEach(() => {
+      process.env.NODE_ENV = originalEnv;
+      if (originalSecret !== undefined) process.env.CSRF_SECRET = originalSecret;
+      else delete process.env.CSRF_SECRET;
+      if (originalAllowPreview !== undefined) process.env.ALLOW_PREVIEW_ORIGINS = originalAllowPreview;
+      else delete process.env.ALLOW_PREVIEW_ORIGINS;
+      if (originalKService !== undefined) process.env.K_SERVICE = originalKService;
+      else delete process.env.K_SERVICE;
+    });
+
+    it("rejects evil.googleusercontent.com and aistudio.google.com in strict production mode (HTTP 403)", () => {
+      process.env.NODE_ENV = "production";
+      process.env.CSRF_SECRET = generateDynamicSecret();
+      const token = generateCsrfToken("guest");
+
+      const evilRes = invokeCsrf("https://evil.googleusercontent.com", token);
+      expect(evilRes.nextCalled).toBe(false);
+      expect(evilRes.statusCode).toBe(403);
+
+      const studioRes = invokeCsrf("https://aistudio.google.com", token);
+      expect(studioRes.nextCalled).toBe(false);
+      expect(studioRes.statusCode).toBe(403);
+    });
+
+    it("allows aistudio.google.com in preview/development mode while still rejecting evil.googleusercontent.com", () => {
+      process.env.NODE_ENV = "production";
+      process.env.ALLOW_PREVIEW_ORIGINS = "true";
+      process.env.CSRF_SECRET = generateDynamicSecret();
+      const previewToken = generateCsrfToken("guest");
+
+      expect(invokeCsrf("https://aistudio.google.com", previewToken).nextCalled).toBe(true);
+      const previewEvil = invokeCsrf("https://evil.googleusercontent.com", previewToken);
+      expect(previewEvil.nextCalled).toBe(false);
+      expect(previewEvil.statusCode).toBe(403);
+
+      delete process.env.ALLOW_PREVIEW_ORIGINS;
+      process.env.NODE_ENV = "development";
+      const devToken = generateCsrfToken("guest");
+
+      expect(invokeCsrf("https://aistudio.google.com", devToken).nextCalled).toBe(true);
+      const devEvil = invokeCsrf("https://evil.googleusercontent.com", devToken);
+      expect(devEvil.nextCalled).toBe(false);
+      expect(devEvil.statusCode).toBe(403);
+    });
+  });
 });

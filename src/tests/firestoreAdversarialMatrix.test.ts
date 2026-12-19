@@ -141,7 +141,8 @@ describe("PHASE 3 — Matrice de Sécurité Adversariale Firestore & Storage", (
     it("sécurise les images/vidéos produits en imposant le préfixe UID de l'auteur", () => {
       expect(storageRules).toContain("fileName.startsWith(request.auth.uid + '_')");
       expect(storageRules).toContain("request.resource.size < 10 * 1024 * 1024");
-      expect(storageRules).toContain("request.resource.contentType.matches('image/.*')");
+      expect(storageRules).toContain("isSafeRasterImage()");
+      expect(storageRules).not.toContain("image/.*");
     });
 
     it("verrouille les documents KYC au seul propriétaire ou à l'administrateur avec validation de type", () => {
