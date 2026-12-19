@@ -158,7 +158,7 @@
     "jpeg-js": "^0.4.4",
     "js-yaml": "^4.3.2",
     "jsdom": "^30.1.2",
-    "lint-staged": "^17.0.8",
+    "lint-staged": "^17.7.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.8.4",
     "supertest": "^7.2.2",
