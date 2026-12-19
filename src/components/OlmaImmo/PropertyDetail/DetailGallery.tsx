@@ -144,7 +144,7 @@ export const DetailGallery: React.FC<DetailGalleryProps> = ({
           <button
             type="button"
             onClick={() => openAt(activeIdx)}
-            className="absolute bottom-3.5 right-3.5 bg-white/95 hover:bg-white backdrop-blur-xs text-[#0B1A33] px-3.5 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="absolute bottom-3.5 end-3.5 bg-white/95 hover:bg-white backdrop-blur-xs text-[#0B1A33] px-3.5 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Grid className="w-3.5 h-3.5 text-[#1565F6]" />
             <span>{t('immo_gallery_view_all_count', 'Voir les {{count}} photos', { count: safeImages.length })}</span>
@@ -175,7 +175,7 @@ export const DetailGallery: React.FC<DetailGalleryProps> = ({
               type="button"
               aria-label={t('immo_gallery_prev', 'Photo précédente')}
               onClick={handlePrev}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#081E42]/60 hover:bg-[#081E42]/80 text-white backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+              className="absolute start-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#081E42]/60 hover:bg-[#081E42]/80 text-white backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -183,21 +183,21 @@ export const DetailGallery: React.FC<DetailGalleryProps> = ({
               type="button"
               aria-label={t('immo_gallery_next', 'Photo suivante')}
               onClick={handleNext}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#081E42]/60 hover:bg-[#081E42]/80 text-white backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#081E42]/60 hover:bg-[#081E42]/80 text-white backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </>
         )}
 
-        <div className="absolute top-3 right-3 bg-[#081E42]/75 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-full tabular-nums">
+        <div className="absolute top-3 end-3 bg-[#081E42]/75 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-full tabular-nums">
           {activeIdx + 1} / {safeImages.length}
         </div>
 
         <button
           type="button"
           onClick={() => openAt(activeIdx)}
-          className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-xs text-[#0B1A33] px-3 py-1.5 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
+          className="absolute bottom-3 end-3 bg-white/95 backdrop-blur-xs text-[#0B1A33] px-3 py-1.5 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
         >
           <Grid className="w-3.5 h-3.5 text-[#1565F6]" />
           <span>{t('immo_gallery_view_all_count', 'Voir les {{count}} photos', { count: safeImages.length })}</span>

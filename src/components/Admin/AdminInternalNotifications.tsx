@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import { AppTimestamp, normalizeTimestamp } from "../../utils/date";
 import { fetchWithClientCache, invalidateClientReadCache } from "../../utils/clientReadCache";
+import { safeLogger } from "../../utils/logger";
 
 interface InternalNotification {
   id: string;
@@ -49,7 +50,7 @@ export const AdminInternalNotifications: React.FC = () => {
           setNotifications(data.notifications);
         }
       } catch (err) {
-        console.error("AdminNotifs fetch Error:", err);
+        safeLogger.error("AdminNotifs fetch Error:", { err: err });
       }
     };
 
@@ -121,7 +122,7 @@ export const AdminInternalNotifications: React.FC = () => {
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-md bg-[#C83E4D] text-[10px] font-mono font-bold flex items-center justify-center text-white tabular-nums">
+          <span className="absolute -top-1.5 -end-1.5 min-w-[18px] h-[18px] px-1 rounded-md bg-[#C83E4D] text-[10px] font-mono font-bold flex items-center justify-center text-white tabular-nums">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -134,7 +135,7 @@ export const AdminInternalNotifications: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#D4DFD9] rounded-xl shadow-xl z-[100] overflow-hidden flex flex-col"
+            className="absolute end-0 mt-2 w-80 sm:w-96 bg-white border border-[#D4DFD9] rounded-xl shadow-xl z-[100] overflow-hidden flex flex-col"
           >
             <div className="px-4 py-3 border-b border-[#E3E9E5] bg-[#F7F8F6] flex items-center justify-between">
               <div>
@@ -173,7 +174,7 @@ export const AdminInternalNotifications: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => void handleNotifClick(item)}
-                    className={`w-full flex gap-3 p-3.5 text-left transition-colors border-none cursor-pointer ${
+                    className={`w-full flex gap-3 p-3.5 text-start transition-colors border-none cursor-pointer ${
                       item.read
                         ? "bg-white hover:bg-[#F7F8F6] opacity-70"
                         : "bg-[#E9F4F1]/45 hover:bg-[#E9F4F1]/80"

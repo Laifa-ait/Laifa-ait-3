@@ -58,10 +58,10 @@ export const ProductListCard = React.memo(
         onClick={() => defaultClick(product)}
       >
         {/* Badges - Top left */}
-        <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
+        <div className="absolute top-2 start-2 z-10 flex flex-col gap-1">
           {product.isSponsored && (
             <span className="bg-white/90 backdrop-blur-sm px-1.5 py-0.5 sm:px-2 rounded text-[9px] sm:text-[10px] text-gray-500 font-medium border border-gray-100 shadow-sm">
-              {t("product.sponsored", "Sponsorisé")} <span className="text-[8px] sm:text-[9px] opacity-50 ml-0.5">ⓘ</span>
+              {t("product.sponsored", "Sponsorisé")} <span className="text-[8px] sm:text-[9px] opacity-50 ms-0.5">ⓘ</span>
             </span>
           )}
           {product.brand === "Samsung" && !product.isSponsored && ( // Simulating 'Exclusivité Amazon'
@@ -84,7 +84,7 @@ export const ProductListCard = React.memo(
               e.stopPropagation();
               toggleWishlist(product.id);
             }}
-            className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 w-7 h-7 sm:w-9 sm:h-9 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center border border-slate-100 shadow-sm hover:bg-white hover:scale-110 transition-all z-20"
+            className="absolute bottom-2 start-2 sm:bottom-3 sm:start-3 w-7 h-7 sm:w-9 sm:h-9 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center border border-slate-100 shadow-sm hover:bg-white hover:scale-110 transition-all z-20"
           >
             <Heart
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
@@ -95,7 +95,7 @@ export const ProductListCard = React.memo(
         </div>
 
         {/* Details Container */}
-        <div className="p-3 sm:p-5 flex flex-col flex-1 border-l border-slate-100">
+        <div className="p-3 sm:p-5 flex flex-col flex-1 border-s border-slate-100">
           {/* Title */}
           <h3 className="text-sm sm:text-base font-medium text-gray-900 line-clamp-3 sm:line-clamp-2 mb-1 leading-snug">
             {title}
@@ -159,7 +159,7 @@ export const ProductListCard = React.memo(
                 {product.energyClass && (
                   <div className="flex items-center border border-gray-300 rounded overflow-hidden">
                      <div 
-                        className="text-white font-bold text-[10px] sm:text-[11px] px-2 py-0.5 border-r border-gray-300"
+                        className="text-white font-bold text-[10px] sm:text-[11px] px-2 py-0.5 border-e border-gray-300"
                         style={{ backgroundColor: getEnergyColor(product.energyClass) }}
                      >
                         {product.energyClass}
@@ -179,7 +179,7 @@ export const ProductListCard = React.memo(
              {/* Colors */}
              {product.colors && product.colors.length > 0 && (
                 <div className="flex items-center gap-1 sm:gap-1.5">
-                   <span className="text-[10px] sm:text-[11px] text-gray-600 mr-0.5 sm:mr-1">{t("product.color", "Couleur")}:</span>
+                   <span className="text-[10px] sm:text-[11px] text-gray-600 me-0.5 sm:me-1">{t("product.color", "Couleur")}:</span>
                    {product.colors.slice(0, 3).map((color, idx) => (
                       <div key={idx} className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border border-gray-300 shadow-sm" style={{ backgroundColor: color }}></div>
                    ))}

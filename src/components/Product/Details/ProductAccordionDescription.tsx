@@ -53,7 +53,7 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
               {bilingualMode ? (
                 <div className="space-y-3 text-start">
                   {(product.translations?.["ar"]?.description || product.description) && (
-                    <div className="space-y-1 text-right" dir="rtl">
+                    <div className="space-y-1 text-end" dir="rtl">
                       <span className="text-[10px] font-bold text-[#9F1239] bg-[#FFF1F2] px-2 py-0.5 rounded uppercase tracking-wider">
                         العربية
                       </span>
@@ -63,7 +63,7 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
                     </div>
                   )}
                   {(product.description || product.translations?.["fr"]?.description) && (
-                    <div className="space-y-1 text-left border-t border-[#F0EDE7] pt-3" dir="ltr">
+                    <div className="space-y-1 text-start border-t border-[#F0EDE7] pt-3" dir="ltr">
                       <span className="text-[10px] font-bold text-[#63605B] bg-[#FAF8F5] px-2 py-0.5 rounded uppercase tracking-wider">
                         Français
                       </span>

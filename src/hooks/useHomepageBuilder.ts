@@ -3,6 +3,7 @@ import { adminHomepageApi } from "../services/api/adminHomepage.api";
 import { storage } from "../lib/firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import toast from "react-hot-toast";
+import { safeLogger } from "../utils/logger";
 
 export const useHomepageBuilder = () => {
   const deleteItem = useCallback(async (_activeTab: string, id: string) => {
@@ -11,7 +12,7 @@ export const useHomepageBuilder = () => {
       toast.success("Section supprimée");
       return true;
     } catch (err) {
-      console.error("Error deleting section:", err);
+      safeLogger.error("Error deleting section:", { err: err });
       toast.error("Erreur de suppression");
       return false;
     }
@@ -26,7 +27,7 @@ export const useHomepageBuilder = () => {
       toast.success("Média importé avec succès !", { id: "upload-hp" });
       return url;
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error("Erreur lors de l'importation.", { id: "upload-hp" });
       throw err;
     }

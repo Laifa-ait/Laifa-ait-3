@@ -47,7 +47,7 @@ export const CurationPendingList: React.FC<CurationPendingListProps> = ({
         </div>
       </div>
 
-      <div className="space-y-4 max-h-[60vh] lg:max-h-[70vh] overflow-y-auto pr-1">
+      <div className="space-y-4 max-h-[60vh] lg:max-h-[70vh] overflow-y-auto pe-1">
         {loading ? (
           <div className="bg-white rounded-2xl p-10 border border-zinc-100 flex flex-col items-center justify-center gap-3 text-zinc-400 font-bold text-xs">
             <Loader2 className="w-6 h-6 animate-spin text-amber-500" />

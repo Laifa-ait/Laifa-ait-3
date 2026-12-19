@@ -74,11 +74,11 @@ export const ShopStepNavigator: React.FC<ShopStepNavigatorProps> = ({
             <Breadcrumbs items={breadcrumbItems} />
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2 ms-auto">
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
-              className="group h-10 pl-3.5 pr-4 rounded-xl bg-[#1A1836] hover:bg-[#252249] text-white text-xs font-semibold flex items-center gap-2.5 shadow-2xs transition-all cursor-pointer"
+              className="group h-10 ps-3.5 pe-4 rounded-xl bg-[#1A1836] hover:bg-[#252249] text-white text-xs font-semibold flex items-center gap-2.5 shadow-2xs transition-all cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5 text-[#E99856] shrink-0" />
               <span className="truncate max-w-[180px] sm:max-w-[260px]">{activeSummaryLabel}</span>
@@ -135,7 +135,7 @@ export const ShopStepNavigator: React.FC<ShopStepNavigatorProps> = ({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "tween", duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-y-0 right-0 z-[140] w-full max-w-[430px] bg-[#fbfaf8] border-l border-[#e5dfd6] shadow-2xl flex flex-col overflow-hidden"
+              className="fixed inset-y-0 end-0 z-[140] w-full max-w-[430px] bg-[#fbfaf8] border-s border-[#e5dfd6] shadow-2xl flex flex-col overflow-hidden"
             >
               <div className="px-5 py-4 bg-white border-b border-[#ece6de] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">

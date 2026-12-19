@@ -24,7 +24,7 @@ export const AutoModerationCard: React.FC<AutoModerationCardProps> = ({
         <img
           src={
             item.primaryImageUrl ||
-            "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=400&q=80"
+            "/images/placeholders/vehicle.svg"
           }
           alt={item.title}
           className="w-28 h-20 object-cover rounded-xl bg-slate-100 shrink-0"

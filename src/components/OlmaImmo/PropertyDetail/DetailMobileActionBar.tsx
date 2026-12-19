@@ -26,7 +26,7 @@ export const DetailMobileActionBar: React.FC<DetailMobileActionBarProps> = ({
   return (
     <aside
       aria-label={t('immo_action_bar_aria', 'Actions rapides pour cette annonce')}
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DCE5F2] px-4 py-3 shadow-[0_-6px_20px_rgba(13,43,91,0.08)] flex items-center justify-between gap-3 safe-bottom"
+      className="lg:hidden fixed bottom-0 start-0 end-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DCE5F2] px-4 py-3 shadow-[0_-6px_20px_rgba(13,43,91,0.08)] flex items-center justify-between gap-3 safe-bottom"
     >
       <div className="flex flex-col min-w-0">
         <span className="text-[10px] uppercase font-bold tracking-wider text-[#52637A]">

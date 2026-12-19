@@ -211,11 +211,11 @@ export const ArtisticFrameWrapper: React.FC<ArtisticFrameWrapperProps> = ({
         {visuals.showChamferedHudCorners && (
           <div className="pointer-events-none absolute inset-0 z-10">
             <span
-              className="absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2"
+              className="absolute top-1.5 end-1.5 w-3 h-3 border-t-2 border-e-2"
               style={{ borderColor: resolvedAccent }}
             />
             <span
-              className="absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2"
+              className="absolute bottom-1.5 start-1.5 w-3 h-3 border-b-2 border-s-2"
               style={{ borderColor: resolvedAccent }}
             />
           </div>

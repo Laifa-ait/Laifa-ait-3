@@ -96,7 +96,7 @@ export const AutoHeroShowroom: React.FC<AutoHeroShowroomProps> = ({
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111317] via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
+                <div className="absolute bottom-3 start-4 end-4 flex items-end justify-between">
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-neutral-300 block">
                       Sélection Certifiée

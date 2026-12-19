@@ -13,8 +13,8 @@ export const ShopsHeroBanner: React.FC<ShopsHeroBannerProps> = ({
   return (
     <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#F7F4FF] via-[#F2ECFF] to-[#E6DCFF] border border-[#E5DCFF] shadow-[0_10px_34px_rgba(108,59,245,0.08)] px-6 py-7 sm:px-10 sm:py-9">
       {/* Formes pastel douces en arrière-plan */}
-      <div className="pointer-events-none absolute -right-12 -top-12 w-64 h-64 rounded-full bg-[#D9C8FF]/45 blur-2xl" />
-      <div className="pointer-events-none absolute right-24 -bottom-16 w-52 h-52 rounded-full bg-[#B99BFF]/30 blur-2xl" />
+      <div className="pointer-events-none absolute -end-12 -top-12 w-64 h-64 rounded-full bg-[#D9C8FF]/45 blur-2xl" />
+      <div className="pointer-events-none absolute end-24 -bottom-16 w-52 h-52 rounded-full bg-[#B99BFF]/30 blur-2xl" />
 
       <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-10">
         {/* Colonne texte & CTA */}
@@ -35,7 +35,7 @@ export const ShopsHeroBanner: React.FC<ShopsHeroBannerProps> = ({
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 28 24"
-                    className="hidden sm:inline-block w-6 h-5 -mt-6 ml-1 text-[#7B4BFF]"
+                    className="hidden sm:inline-block w-6 h-5 -mt-6 ms-1 text-[#7B4BFF]"
                     fill="none"
                   >
                     <path

@@ -1,4 +1,5 @@
 import { StorageQuotaEstimate } from "../types/documents";
+import { safeLogger } from "./logger";
 
 export function formatBytes(bytes: number, decimals = 1): string {
   if (bytes === 0) return "0 Ko";
@@ -24,7 +25,7 @@ export function calculateLocalStorageSize(): number {
       }
     }
   } catch (err) {
-    console.warn("[UserStorageManager] Impossible d'estimer le localStorage:", err);
+    safeLogger.warn("[UserStorageManager] Impossible d'estimer le localStorage:", { detail: err });
   }
   return total;
 }
@@ -39,7 +40,7 @@ export async function getStorageQuotaEstimate(): Promise<StorageQuotaEstimate> {
       usage = estimate.usage || 0;
       quota = estimate.quota || 0;
     } catch (e) {
-      console.warn("[UserStorageManager] Quota API non disponible:", e);
+      safeLogger.warn("[UserStorageManager] Quota API non disponible:", { detail: e });
     }
   }
 

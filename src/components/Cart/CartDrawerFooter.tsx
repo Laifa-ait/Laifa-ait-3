@@ -33,7 +33,7 @@ export const CartDrawerFooter: React.FC<CartDrawerFooterProps> = ({
             <span>{t("Livraison 69 Wilayas", "Livraison 69 Wilayas")}</span>
           </span>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <span className="text-2xl sm:text-3xl font-sans font-extrabold text-[#141414] tracking-tight tabular-nums block">
             {formatPrice(totalPrice)}
           </span>

@@ -51,7 +51,7 @@ export const MapTileGrid: React.FC<MapTileGridProps> = ({
       ))}
 
       {/* Discreet Tile Attribution */}
-      <div className="absolute bottom-1 right-2 z-10 px-1.5 py-0.5 rounded bg-white/80 backdrop-blur-xs text-[9px] text-stone-500 pointer-events-none">
+      <div className="absolute bottom-1 end-2 z-10 px-1.5 py-0.5 rounded bg-white/80 backdrop-blur-xs text-[9px] text-stone-500 pointer-events-none">
         {layer.attribution}
       </div>
     </div>

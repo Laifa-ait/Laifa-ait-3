@@ -9,6 +9,7 @@ import {
   CalculateCarrierRateInput,
   CalculateCarrierRateOutput
 } from "../domains/shipping/services/shippingCalculatorService";
+import { safeLogger } from "../utils/logger";
 
 export interface ShippingLocation {
   id: number;
@@ -106,7 +107,7 @@ export const calculateCarrierRateApi = async (
     );
     if (res && res.data) return res;
   } catch (err) {
-    console.warn("API calculate rate fallback to client calculation:", err);
+    safeLogger.warn("API calculate rate fallback to client calculation:", { detail: err });
   }
   return {
     success: true,

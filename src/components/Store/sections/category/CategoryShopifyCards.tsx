@@ -106,7 +106,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
               <article key={cat.id || idx} onClick={(e) => onCardClick(cat, idx, e)} style={{ borderColor: d.cardBorderColor }} className={`group relative snap-start shrink-0 ${slideWidthClass} aspect-[3/4] ${outerRadiusClass} overflow-hidden bg-slate-900 border shadow-sm cursor-pointer select-none ${hoverCardClass}`}>
                 <img src={photoUrl} alt={cat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }} className={`w-full h-full ${posClass} ${fitClass} transition-transform duration-500 ${hoverImgClass}`} />
                 <div data-testid="category-card-scrim" className="absolute inset-0 pointer-events-none" style={{ background: scrimBg }} />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                <div className="absolute top-3 start-3 flex items-center gap-1.5">
                   <span className="px-2 py-0.5 rounded-sm bg-white/95 text-slate-900 text-[10px] font-mono font-bold tabular-nums">LOOK #{idxLabel}</span>
                   {showBadge && cat.badge && <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold" style={resolveCategoryBadgeStyle(d, cat.badgeColor)}>{cat.badge}</span>}
                 </div>
@@ -198,8 +198,8 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
             <article key={cat.id || idx} onClick={(e) => onCardClick(cat, idx, e)} style={{ borderRadius: "24px" }} className={`group relative ${glassDockSizeClass} overflow-hidden bg-slate-900 cursor-pointer select-none shadow-sm ${spanClass} ${hoverCardClass} ${isCardSelected ? "ring-2 ring-[#2563EB]" : ""}`}>
               <img src={photoUrl} alt={cat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }} className={`w-full h-full ${posClass} ${fitClass} transition-transform duration-500 ${hoverImgClass}`} />
               <div data-testid="category-card-scrim" className="absolute inset-0 pointer-events-none" style={{ background: glassScrim }} />
-              {showBadge && cat.badge && <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs" style={resolveCategoryBadgeStyle(d, cat.badgeColor)}>{cat.badge}</span>}
-              {isEditable && <button type="button" onClick={(e) => onEditItem(idx, e)} className="absolute top-3 right-3 z-20 bg-slate-900/90 hover:bg-slate-950 text-white text-[9px] font-bold px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer border border-white/20"><Camera className="w-2.5 h-2.5" /></button>}
+              {showBadge && cat.badge && <span className="absolute top-3 start-3 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs" style={resolveCategoryBadgeStyle(d, cat.badgeColor)}>{cat.badge}</span>}
+              {isEditable && <button type="button" onClick={(e) => onEditItem(idx, e)} className="absolute top-3 end-3 z-20 bg-slate-900/90 hover:bg-slate-950 text-white text-[9px] font-bold px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer border border-white/20"><Camera className="w-2.5 h-2.5" /></button>}
               {showTitle ? (
                 <div
                   style={{
@@ -220,7 +220,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
                   <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><ArrowUpRight className="w-4 h-4" /></span>
                 </div>
               ) : (
-                <span style={{ backgroundColor: glassDockBg, borderColor: d.cardBorderColor, color: resolvedText }} className="absolute bottom-3 right-3 z-10 w-8 h-8 rounded-full border backdrop-blur-md flex items-center justify-center shadow-xs">
+                <span style={{ backgroundColor: glassDockBg, borderColor: d.cardBorderColor, color: resolvedText }} className="absolute bottom-3 end-3 z-10 w-8 h-8 rounded-full border backdrop-blur-md flex items-center justify-center shadow-xs">
                   <ArrowUpRight className="w-4 h-4" />
                 </span>
               )}
@@ -233,7 +233,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
           <article key={cat.id || idx} onClick={(e) => onCardClick(cat, idx, e)} style={gridSurfaceStyle} className={`group relative flex flex-col ${outerRadiusClass} border ${gridPadClass} shadow-[0_4px_18px_-6px_rgba(15,23,42,0.07)] cursor-pointer select-none col-span-1 ${hoverCardClass} ${isCardSelected ? "ring-2 ring-[#2563EB]" : ""}`}>
             <div data-testid="category-grid-media" style={{ borderColor: gridSurfaceStyle.borderColor }} className={`relative w-full ${aspectRatioClass} ${mediaRadiusClass} overflow-hidden bg-stone-200 border`}>
               <img src={photoUrl} alt={cat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }} className={`w-full h-full ${posClass} ${fitClass} transition-transform duration-500 ${hoverImgClass}`} />
-              {showBadge && cat.badge && <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[9px] font-semibold" style={resolveCategoryBadgeStyle(d, cat.badgeColor || resolvedPrimary)}>{cat.badge}</span>}
+              {showBadge && cat.badge && <span className="absolute top-2.5 start-2.5 px-2 py-0.5 rounded-full text-[9px] font-semibold" style={resolveCategoryBadgeStyle(d, cat.badgeColor || resolvedPrimary)}>{cat.badge}</span>}
             </div>
             <div style={{ backgroundColor: pillBg, borderColor: gridSurfaceStyle.borderColor }} className="relative z-10 -mt-4 mx-auto px-3.5 py-1.5 rounded-full border shadow-xs flex items-center gap-2 max-w-[92%]">
               <span style={{ color: d.mutedTextColor }} className="text-[10px] font-mono font-bold tabular-nums shrink-0">N°{idxLabel}</span>

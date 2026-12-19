@@ -108,7 +108,7 @@ export const SectionStaticSubBlocks: React.FC<SectionStaticSubBlocksProps> = ({
 
   return (
     <div
-      className="mt-1.5 ml-3 pl-2.5 border-l border-slate-200 space-y-0.5"
+      className="mt-1.5 ms-3 ps-2.5 border-s border-slate-200 space-y-0.5"
       onClick={(e) => e.stopPropagation()}
       data-testid={`subblocks-tree-${sec.type}`}
     >
@@ -125,7 +125,7 @@ export const SectionStaticSubBlocks: React.FC<SectionStaticSubBlocksProps> = ({
             onMouseEnter={() => onHoverSubBlock(item.key)}
             onMouseLeave={() => onHoverSubBlock(null)}
             onClick={(e) => onFocusSubBlock(item.key, e)}
-            className={`w-full flex items-center gap-2 px-2 py-1 rounded-md text-left text-[11.5px] cursor-pointer transition-colors ${
+            className={`w-full flex items-center gap-2 px-2 py-1 rounded-md text-start text-[11.5px] cursor-pointer transition-colors ${
               isAct
                 ? "bg-slate-900 text-white font-medium"
                 : "text-slate-600 hover:bg-slate-100 font-normal"

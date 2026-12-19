@@ -21,7 +21,7 @@ const PUCK_DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const PUCK_UNSAFE_STRING_REGEX =
   /javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|data\s*:\s*image\/svg\+xml|<\s*script\b|\bon[a-z]+\s*=/i;
 const PUCK_URL_KEY_REGEX =
-  /(?:^(?:url|href|src|image|video|poster|banner|logo)$|(?:url|href|src|image|video|poster|banner|logo)$)/i;
+  /^(?=.*(?:url|href|src|image|video|poster|banner|logo))(?!.*(?:Alt|Text|Title|Label|Caption|Width|Height|Size|Fit|Position|Opacity|Radius|Mode|Style|Type|Count|Enabled|Visible)$).+$/i;
 
 function isUnsafePuckNode(node: unknown, depth: number): string | null {
   if (depth > MAX_PUCK_DATA_DEPTH) {

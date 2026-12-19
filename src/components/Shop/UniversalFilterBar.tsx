@@ -43,7 +43,7 @@ export const UniversalFilterBar: React.FC<UniversalFilterBarProps> = ({ activeFi
       <div className="max-w-[90rem] mx-auto flex items-center justify-between gap-4">
         {/* Horizontal scrollable capsule bar */}
         <div className="flex items-center gap-2.5 overflow-x-auto pb-1 desktop-scrollbar w-full -mx-4 px-4 sm:mx-0 sm:px-0">
-          <span className="text-[9px] rtl:text-[11px] font-sans font-bold uppercase text-slate-500 tracking-wider rtl:tracking-normal shrink-0 mr-1.5 hidden sm:inline-block">
+          <span className="text-[9px] rtl:text-[11px] font-sans font-bold uppercase text-slate-500 tracking-wider rtl:tracking-normal shrink-0 me-1.5 hidden sm:inline-block">
             {t("express_filter_colon", "Filtre express :")}
           </span>
 

@@ -141,7 +141,7 @@ export const ResidenceMapOverlay: React.FC<
       </div>
 
       {/* Floating Controls: Directional Nudge + Zoom */}
-      <div className="absolute bottom-3 right-3 z-30 flex items-end gap-2">
+      <div className="absolute bottom-3 end-3 z-30 flex items-end gap-2">
         {/* Fine-Tuning Directional Arrows */}
         {onNudge && (
           <div className="flex flex-col items-center p-1 bg-white/95 backdrop-blur-md rounded-xl border border-[#DDE6F4] shadow-md">
@@ -223,7 +223,7 @@ export const ResidenceMapOverlay: React.FC<
       </div>
 
       {/* Floating Guidance Badge */}
-      <div className="absolute bottom-3 left-3 z-30 bg-[#0B1A33]/85 backdrop-blur-md text-white px-3 py-1.5 rounded-full border border-white/20 text-xs font-medium shadow-md flex items-center gap-2 pointer-events-none">
+      <div className="absolute bottom-3 start-3 z-30 bg-[#0B1A33]/85 backdrop-blur-md text-white px-3 py-1.5 rounded-full border border-white/20 text-xs font-medium shadow-md flex items-center gap-2 pointer-events-none">
         <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse shrink-0" />
         <span>Glisser la carte pour ajuster</span>
         <span className="text-blue-200 text-[10px] font-mono">| Zoom {Math.round(zoom)}</span>

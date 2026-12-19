@@ -46,14 +46,14 @@ export const ArgusResultCard: React.FC<ArgusResultCardProps> = ({
         {/* Min / Median / Max Range Gauge */}
         <div className="space-y-2 pt-2">
           <div className="h-2 w-full rounded-full bg-[#1D2129] overflow-hidden relative">
-            <div className="absolute inset-y-0 left-[12%] right-[12%] bg-gradient-to-r from-neutral-500 via-[#C81E2B] to-neutral-300 rounded-full" />
+            <div className="absolute inset-y-0 start-[12%] end-[12%] bg-gradient-to-r from-neutral-500 via-[#C81E2B] to-neutral-300 rounded-full" />
           </div>
           <div className="flex items-center justify-between text-xs tabular-nums">
             <div>
               <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Fourchette basse</span>
               <span className="font-extrabold text-neutral-200">{formatPriceMillions(result.minPrice)}</span>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Fourchette haute</span>
               <span className="font-extrabold text-neutral-200">{formatPriceMillions(result.maxPrice)}</span>
             </div>

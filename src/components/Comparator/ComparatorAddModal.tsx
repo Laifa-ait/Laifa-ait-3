@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Product } from '../../domains/product/product.types';
 import { productsApi } from '../../services/api/products.api';
 import { formatPrice } from '../../utils/format';
+import { safeLogger } from "../../utils/logger";
 
 interface ComparatorAddModalProps {
   isOpen: boolean;
@@ -37,7 +38,7 @@ export const ComparatorAddModal: React.FC<ComparatorAddModalProps> = ({
         }
       })
       .catch((err) => {
-        console.error("Failed to load catalog for comparison modal", err);
+        safeLogger.error("Failed to load catalog for comparison modal", { err: err });
         if (isMounted) setIsLoading(false);
       });
 
@@ -83,13 +84,13 @@ export const ComparatorAddModal: React.FC<ComparatorAddModalProps> = ({
         {/* Search Bar */}
         <div className="p-4 bg-zinc-50/50 border-b border-zinc-100">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("Rechercher par nom, marque, catégorie...") || "Rechercher par nom, marque, catégorie..."}
-              className="w-full bg-white border border-zinc-200 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
+              className="w-full bg-white border border-zinc-200 rounded-2xl ps-10 pe-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
               autoFocus
             />
           </div>

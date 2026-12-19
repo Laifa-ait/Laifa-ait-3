@@ -3,6 +3,7 @@ import { HomepageSection } from "../../domains/home/homepage.types";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage } from "../../lib/firebase";
 import toast from "react-hot-toast";
+import { safeLogger } from "../../utils/logger";
 
 export function useHomepageModalState() {
   const [activeTab, setActiveTab] = useState<"sections" | "categories" | "versions" | "preview">("sections");
@@ -30,7 +31,7 @@ export function useHomepageModalState() {
         const url = await getDownloadURL(snapshot.ref);
         setter(url);
       } catch (storageErr) {
-        console.warn("Storage upload failed, falling back to base64:", storageErr);
+        safeLogger.warn("Storage upload failed, falling back to base64:", { detail: storageErr });
         const reader = new FileReader();
         reader.onloadend = () => {
           setter(reader.result as string);
@@ -39,7 +40,7 @@ export function useHomepageModalState() {
       }
       toast.success("Média importé avec succès !", { id: "upload-hp" });
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error("Erreur lors de l'importation.", { id: "upload-hp" });
     }
   }, []);

@@ -72,7 +72,7 @@ export const CanvasPageSwitcherBar: React.FC<CanvasPageSwitcherBarProps> = ({
               if (found) onSelectCustomPage(found);
               else onSelectHome();
             }}
-            className={`h-7 pl-2 pr-4 sm:pr-5 rounded-md text-[11px] sm:text-[11.5px] font-medium border transition-colors cursor-pointer outline-none max-w-[105px] sm:max-w-[135px] truncate ${
+            className={`h-7 ps-2 pe-4 sm:pe-5 rounded-md text-[11px] sm:text-[11.5px] font-medium border transition-colors cursor-pointer outline-none max-w-[105px] sm:max-w-[135px] truncate ${
               canvasViewMode === "custom-page" && activeCustomPage
                 ? "bg-slate-900 text-white border-slate-900"
                 : "bg-white text-slate-700 border-[#E3E5E8] hover:border-slate-300"
@@ -97,7 +97,7 @@ export const CanvasPageSwitcherBar: React.FC<CanvasPageSwitcherBarProps> = ({
             aria-label="Sélectionner un rayon à prévisualiser"
             value={canvasViewMode === "category" && activeCategorySlug ? activeCategorySlug : ""}
             onChange={(e) => onSelectCategorySlug(e.target.value || null)}
-            className={`h-7 pl-2 pr-4 sm:pr-5 rounded-md text-[11px] sm:text-[11.5px] font-medium border transition-colors cursor-pointer outline-none max-w-[105px] sm:max-w-[160px] truncate ${
+            className={`h-7 ps-2 pe-4 sm:pe-5 rounded-md text-[11px] sm:text-[11.5px] font-medium border transition-colors cursor-pointer outline-none max-w-[105px] sm:max-w-[160px] truncate ${
               canvasViewMode === "category" && activeCategorySlug
                 ? "bg-slate-900 text-white border-slate-900"
                 : "bg-white text-slate-700 border-[#E3E5E8] hover:border-slate-300"

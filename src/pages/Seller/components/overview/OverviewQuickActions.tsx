@@ -54,7 +54,7 @@ export const OverviewQuickActions: React.FC = () => {
           id={action.id}
           type="button"
           onClick={action.onClick}
-          className="flex items-center gap-3.5 p-4 bg-white border border-[#E0B4B2]/40 rounded-2xl shadow-2xs hover:shadow-md hover:border-[#A54055]/40 transition-all group cursor-pointer text-left"
+          className="flex items-center gap-3.5 p-4 bg-white border border-[#E0B4B2]/40 rounded-2xl shadow-2xs hover:shadow-md hover:border-[#A54055]/40 transition-all group cursor-pointer text-start"
         >
           <div
             className={`w-11 h-11 rounded-xl ${action.bg} ${action.color} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}

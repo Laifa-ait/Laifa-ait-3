@@ -212,7 +212,7 @@ export const ShippingCalculatorPage: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute left-0 right-0 mt-2 bg-white border border-zinc-200 shadow-2xl rounded-3xl p-4 max-h-[350px] z-50 flex flex-col"
+                      className="absolute start-0 end-0 mt-2 bg-white border border-zinc-200 shadow-2xl rounded-3xl p-4 max-h-[350px] z-50 flex flex-col"
                     >
                       <div className="flex items-center gap-2 px-4 py-2 bg-zinc-50 border border-zinc-100 rounded-2xl mb-3 shrink-0">
                         <Search className="w-4 h-4 text-zinc-400" />
@@ -240,7 +240,7 @@ export const ShippingCalculatorPage: React.FC = () => {
                                                           setIsDropdownOpen(false);
                                                           setSearchQuery("");
                                                         }}
-                                                        className={`w-full text-left px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider rtl:tracking-normal hover:bg-zinc-50 transition-colors flex items-center justify-between cursor-pointer border-none ${selectedWilaya === wilaya ? "bg-[var(--color-orange-600, #ea580c)]/5 text-[var(--color-orange-600, #ea580c)]" : "bg-transparent text-[var(--color-slate-900, #0f172a)]"}`}
+                                                        className={`w-full text-start px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider rtl:tracking-normal hover:bg-zinc-50 transition-colors flex items-center justify-between cursor-pointer border-none ${selectedWilaya === wilaya ? "bg-[var(--color-orange-600, #ea580c)]/5 text-[var(--color-orange-600, #ea580c)]" : "bg-transparent text-[var(--color-slate-900, #0f172a)]"}`}
                                                       >
                                                         <span>{wilaya}</span>
                                                         {selectedWilaya === wilaya && <span className="text-[10px] font-sans font-bold">{t("Sélectionné ✓")}</span>}
@@ -294,7 +294,7 @@ export const ShippingCalculatorPage: React.FC = () => {
                   onChange={(e) => setOrderValueInput(e.target.value)}
                   className="w-full px-6 py-4 bg-zinc-50 border border-zinc-200 rounded-2xl text-base font-sans font-bold text-[var(--color-slate-900, #0f172a)] focus:border-[var(--color-orange-600, #ea580c)] outline-none"
                 />
-                <span className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-sans font-bold text-zinc-400">{t("DA (DZD)")}</span>
+                <span className="absolute end-5 top-1/2 -translate-y-1/2 text-xs font-sans font-bold text-zinc-400">{t("DA (DZD)")}</span>
               </div>
               <p className="text-[10px] text-zinc-400 font-bold">
                 {t("Pour calculer de manière transparente le montant exact en espèces que vous remettrez au livreur à l'arrivée (Marchandise + Transport).")}</p>
@@ -368,7 +368,7 @@ export const ShippingCalculatorPage: React.FC = () => {
                 {t("Transit moyen :")}{tariffData.delay} ({tariffData.cleanName})
               </p>
             </div>
-            <div className="text-right sm:text-right">
+            <div className="text-end sm:text-end">
               <span className="block text-[9px] font-sans font-bold text-zinc-400 uppercase tracking-widest rtl:tracking-normal">{t("Date de dépose estimable")}</span>
               <strong className="text-sm font-sans font-bold text-[var(--color-orange-600, #ea580c)] uppercase tracking-tight rtl:tracking-normal">{tariffData.estimatedDate}</strong>
             </div>
@@ -379,7 +379,7 @@ export const ShippingCalculatorPage: React.FC = () => {
         <div className="lg:col-span-4 space-y-6">
           {/* Partnership reassurance badge */}
           <div className="bg-zinc-950 text-white rounded-3xl p-6 space-y-4 relative overflow-hidden shadow-xl border border-white/5">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-orange-600, #ea580c)]/20 rounded-full blur-3xl -mr-8 -mt-8" />
+            <div className="absolute top-0 end-0 w-32 h-32 bg-[var(--color-orange-600, #ea580c)]/20 rounded-full blur-3xl -me-8 -mt-8" />
             <div className="relative z-10 flex items-center gap-3">
               <ShieldCheck className="w-6 h-6 text-orange-400" />
               <h3 className="font-sans font-bold text-base uppercase tracking-tight rtl:tracking-normal">{t("Réseau Logistique Certifié")}</h3>

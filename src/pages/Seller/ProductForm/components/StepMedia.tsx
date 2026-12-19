@@ -103,7 +103,7 @@ export const StepMedia: React.FC<StepMediaProps> = ({
                       <>
                         <img loading="lazy" alt="" src={img} className="w-full h-full object-cover" />
                         {i === 0 && (
-                          <span className="absolute bottom-2 left-2 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded">
+                          <span className="absolute bottom-2 start-2 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded">
                             {t("Miniature Principale")}
                           </span>
                         )}
@@ -126,7 +126,7 @@ export const StepMedia: React.FC<StepMediaProps> = ({
                   </label>
 
                   {img && (
-                    <div className="absolute top-2 right-2 flex items-center gap-1 z-20">
+                    <div className="absolute top-2 end-2 flex items-center gap-1 z-20">
                       {i > 0 && (
                         <button
                           type="button"

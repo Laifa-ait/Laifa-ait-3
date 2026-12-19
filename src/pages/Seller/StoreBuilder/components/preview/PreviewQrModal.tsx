@@ -84,7 +84,7 @@ export const PreviewQrModal: React.FC<PreviewQrModalProps> = ({
           </p>
 
           {/* URL Box */}
-          <div className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-left">
+          <div className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-start">
             <span className="text-xs font-mono text-slate-700 truncate select-all">{previewUrl}</span>
             <button
               type="button"

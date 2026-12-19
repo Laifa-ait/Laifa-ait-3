@@ -52,7 +52,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose, title, 
             exit={{ x: isRtl ? "-100%" : "100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
             className={`fixed top-0 bottom-0 w-full max-w-md bg-[#F7F6F4] z-[250] shadow-2xl flex flex-col overscroll-contain overflow-hidden ${
-              isRtl ? "left-0 border-r border-[#E5E2DC]" : "right-0 border-l border-[#E5E2DC]"
+              isRtl ? "start-0 border-e border-[#E5E2DC]" : "end-0 border-s border-[#E5E2DC]"
             }`}
             style={{ maxHeight: "100dvh" }}
           >

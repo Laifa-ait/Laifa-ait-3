@@ -38,7 +38,7 @@ export const CategoryPhotoPreview: React.FC<CategoryPhotoPreviewProps> = ({
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src =
-              "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=800";
+              "/images/placeholders/category.svg";
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/30 to-transparent p-5 sm:p-6 flex flex-col justify-end">

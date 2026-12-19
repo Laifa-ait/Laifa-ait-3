@@ -8,7 +8,8 @@ import { PRODUCTION_FIRESTORE_DATABASE_ID } from '../config/firestoreDatabase';
 
 const hasEmulator = process.env.FIREBASE_EMULATOR_ACTIVE === "true";
 const TARGET_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'demo-olmart-test';
-const TARGET_FIRESTORE_DB = PRODUCTION_FIRESTORE_DATABASE_ID;
+const TARGET_FIRESTORE_DB = process.env.STORAGE_RULES_FIRESTORE_DATABASE_ID || PRODUCTION_FIRESTORE_DATABASE_ID;
+const STORAGE_RULES_PATH = process.env.STORAGE_RULES_EMULATOR_PATH || path.resolve(process.cwd(), 'storage.rules');
 const FIRESTORE_EMULATOR_HOST = '127.0.0.1';
 const FIRESTORE_EMULATOR_PORT = 8085;
 
@@ -25,7 +26,7 @@ describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator S
     testEnv = await initializeTestEnvironment({
       projectId: TARGET_PROJECT_ID,
       storage: {
-        rules: fs.readFileSync(path.resolve(process.cwd(), 'storage.rules'), 'utf8'),
+        rules: fs.readFileSync(STORAGE_RULES_PATH, 'utf8'),
         host: '127.0.0.1',
         port: 9199,
       },
@@ -40,7 +41,7 @@ describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator S
       { projectId: TARGET_PROJECT_ID },
       `storage-rules-seeder-${Date.now()}`
     );
-    namedDb = getFirestore(adminApp, TARGET_FIRESTORE_DB);
+    namedDb = TARGET_FIRESTORE_DB === '(default)' ? getFirestore(adminApp) : getFirestore(adminApp, TARGET_FIRESTORE_DB);
   });
 
   afterAll(async () => {

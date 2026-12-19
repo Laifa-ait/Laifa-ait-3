@@ -23,7 +23,7 @@ export const DeleteSectionModal: React.FC<DeleteSectionModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl border border-[var(--studio-border)] shadow-xl max-w-md w-full p-6 space-y-4 text-left"
+        className="bg-white rounded-xl border border-[var(--studio-border)] shadow-xl max-w-md w-full p-6 space-y-4 text-start"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">

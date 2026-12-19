@@ -12,6 +12,7 @@ import {
   Legend,
 } from "recharts";
 import { fetchSearchAnalyticsLogs } from "../../services/adminRepository";
+import { safeLogger } from "../../utils/logger";
 
 interface SearchLog {
   id: string;
@@ -47,7 +48,7 @@ export const SearchAnalytics: React.FC = () => {
           setLogs(fetched);
         }
       } catch (err) {
-        console.error("Error loading search analytics logs:", err);
+        safeLogger.error("Error loading search analytics logs:", { err: err });
       } finally {
         if (!isCancelled) {
           setIsLoading(false);
@@ -322,7 +323,7 @@ export const SearchAnalytics: React.FC = () => {
             <span className="text-[10px] uppercase font-bold text-zinc-400">{t("Dernières 6 requêtes")}</span>
           </div>
 
-          <div className="divide-y divide-zinc-100 max-h-[280px] overflow-y-auto pr-1">
+          <div className="divide-y divide-zinc-100 max-h-[280px] overflow-y-auto pe-1">
             {logs.slice(0, 6).map((log) => (
               <div key={log.id} className="py-3 flex items-center justify-between text-xs">
                 <div>

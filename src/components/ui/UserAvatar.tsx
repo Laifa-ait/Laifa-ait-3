@@ -130,7 +130,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 
       {showOnlineBadge && (
         <span
-          className={`absolute bottom-0 right-0 ${sizeConfig.badge} rounded-full ring-2 ring-white ${
+          className={`absolute bottom-0 end-0 ${sizeConfig.badge} rounded-full ring-2 ring-white ${
             role === "admin" || role === "superadmin"
               ? "bg-[#9F1239]"
               : role === "seller"

@@ -6,6 +6,7 @@ import { apiGet, apiPost, apiPatch } from "../../../lib/api";
 import { Order, OrderStatus } from "../../../domains/order/order.types";
 import { CalculatedOrder, exportOrdersToCSV } from "../components/orders/orderTypes";
 import { useSellerOrdersExport } from "./useSellerOrdersExport";
+import { safeLogger } from "../../../utils/logger";
 
 export const useSellerOrders = () => {
   const { t } = useTranslation();
@@ -55,7 +56,7 @@ export const useSellerOrders = () => {
           setCalculatedOrdersMap(map);
         }
       } catch (err) {
-        console.error(err);
+        safeLogger.error("[Olmart]", { err: err });
         if (!cancelled) toast.error("Erreur de chargement des montants");
       }
     }, 500);
@@ -71,7 +72,7 @@ export const useSellerOrders = () => {
           const res = await apiGet<{ orders?: Order[] }>("/api/v1/seller/orders");
           if (res?.orders) setOrders(res.orders);
         } catch (err) {
-          console.error("Error loading seller orders:", err);
+          safeLogger.error("Error loading seller orders:", { err: err });
         }
       } else {
         try {
@@ -111,7 +112,7 @@ export const useSellerOrders = () => {
       }
       toast.success("Commande mise à jour avec succès !");
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error("Erreur lors de la mise à jour.");
     }
   };
@@ -135,7 +136,7 @@ export const useSellerOrders = () => {
       setSelectedIds([]);
       toast.success(`Statut mis à jour (${eligibleIds.length}) !`, { id: "bulk" });
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error("Erreur lors de la mise à jour en lot.", { id: "bulk" });
     }
   };
@@ -165,7 +166,7 @@ export const useSellerOrders = () => {
         setSelectedIds([]);
       }
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error("Erreur génération étiquettes.", { id: "bulk_tracking" });
     }
   };
@@ -198,7 +199,7 @@ export const useSellerOrders = () => {
       toast.success(t("Mise à jour de la livraison enregistrée !"));
       setRefreshTrigger((prev) => prev + 1);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(err instanceof Error ? err.message : t("Erreur enregistrement."));
     } finally {
       setSavingTracking(false);

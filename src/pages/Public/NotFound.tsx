@@ -16,7 +16,7 @@ export const NotFound: React.FC = () => {
         transition={{ duration: 0.5 }}
         className="max-w-md w-full bg-white border border-[#EBE5DF] rounded-3xl p-8 shadow-sm relative overflow-hidden"
       >
-        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[var(--color-orange-600, #ea580c)] to-[#FF8A00]" />
+        <div className="absolute top-0 start-0 w-full h-2 bg-gradient-to-r from-[var(--color-orange-600, #ea580c)] to-[#FF8A00]" />
         
         <div className="w-20 h-20 bg-transparent border border-[#EBE5DF] rounded-2xl flex items-center justify-center mx-auto mb-6 text-[var(--color-orange-600, #ea580c)]">
           <HelpCircle className="w-10 h-10 animate-bounce" />

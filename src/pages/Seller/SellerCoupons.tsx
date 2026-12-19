@@ -159,13 +159,13 @@ export const SellerCoupons: React.FC = () => {
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3.5 top-3 text-zinc-400" />
+        <Search className="w-4 h-4 absolute start-3.5 top-3 text-zinc-400" />
         <input
           type="text"
           placeholder={t("seller.coupons.search_placeholder", "Rechercher par code promo (ex: PROMO10)...")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white rounded-2xl border border-zinc-200/80 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm text-zinc-900 placeholder:text-zinc-400"
+          className="w-full ps-10 pe-4 py-2.5 bg-white rounded-2xl border border-zinc-200/80 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm text-zinc-900 placeholder:text-zinc-400"
         />
       </div>
 

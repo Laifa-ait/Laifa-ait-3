@@ -22,7 +22,7 @@ export const PasswordResetSentView: React.FC<PasswordResetSentViewProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="p-6 overflow-y-auto space-y-5 text-left">
+    <div className="p-6 overflow-y-auto space-y-5 text-start">
       <div className="flex flex-col items-center text-center space-y-3 pt-1">
         <div className="w-14 h-14 rounded-2xl bg-[#e9f4f1] border border-[#0d5c4b]/15 text-[#0d5c4b] flex items-center justify-center">
           <MailCheck className="w-7 h-7" />

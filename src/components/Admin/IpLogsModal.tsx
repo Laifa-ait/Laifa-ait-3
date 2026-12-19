@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { X, MapPin, Monitor, Clock, Loader2 } from 'lucide-react';
 import { fetchUserLoginHistory } from '../../services/adminRepository';
 import { useTranslation } from 'react-i18next';
+import { safeLogger } from "../../utils/logger";
 
 interface LoginHistoryRecord {
   id: string;
@@ -33,7 +34,7 @@ export const IpLogsModal: React.FC<IpLogsModalProps> = ({ user, onClose }) => {
           const records = await fetchUserLoginHistory(userId, 50);
           setLogs(records as LoginHistoryRecord[]);
        } catch (err) {
-          console.error("Error fetching IP logs", err);
+          safeLogger.error("Error fetching IP logs", { err: err });
        } finally {
           setLoading(false);
        }
@@ -80,7 +81,7 @@ export const IpLogsModal: React.FC<IpLogsModalProps> = ({ user, onClose }) => {
                           </div>
                        </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                        <div className="flex items-center gap-1.5 justify-end mb-1">
                           <Clock className="w-3 h-3 text-zinc-400" />
                           <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">

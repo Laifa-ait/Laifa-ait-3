@@ -121,7 +121,7 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
               {isEditable && (
                 <button
                   type="button" onClick={(e) => onEditItem(idx, e)}
-                  className={`absolute top-0.5 right-0.5 z-20 w-6 h-6 rounded-full bg-white/95 text-slate-700 border border-slate-200/90 shadow-xs flex items-center justify-center cursor-pointer transition-opacity duration-150 ${
+                  className={`absolute top-0.5 end-0.5 z-20 w-6 h-6 rounded-full bg-white/95 text-slate-700 border border-slate-200/90 shadow-xs flex items-center justify-center cursor-pointer transition-opacity duration-150 ${
                     isCardSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                   }`}
                   title="Modifier ce rayon"

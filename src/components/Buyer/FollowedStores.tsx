@@ -8,6 +8,7 @@ import { Product } from "../../domains/product/product.types";
 import { StoreCard, StoreCardData } from "./stores/StoreCard";
 import { WilayaFilterBar } from "./stores/WilayaFilterBar";
 import { getRetroAvatar } from "../../utils/avatar";
+import { safeLogger } from "../../utils/logger";
 
 export interface FollowedStoreRaw {
   sellerId?: string;
@@ -99,7 +100,7 @@ export const FollowedStores: React.FC = () => {
           setProductsMap(pMap);
         }
       } catch (err) {
-        if (!cancelled) console.error("Error loading stores data:", err);
+        if (!cancelled) safeLogger.error("Error loading stores data:", { err: err });
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -127,7 +128,7 @@ export const FollowedStores: React.FC = () => {
         toast.success(t("Vous suivez désormais cette boutique !"));
       }
     } catch (err) {
-      console.error("Toggle follow failed:", err);
+      safeLogger.error("Toggle follow failed:", { err: err });
       toast.error(t("Une erreur est survenue."));
     } finally {
       setActionLoadingId(null);

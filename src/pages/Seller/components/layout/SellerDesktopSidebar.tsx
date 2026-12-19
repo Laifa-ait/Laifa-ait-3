@@ -35,7 +35,7 @@ export const SellerDesktopSidebar: React.FC<SellerDesktopSidebarProps> = ({
           type="button"
           onClick={() => navigate("/")}
           title={t("Retour à l'accueil Olmart")}
-          className="flex items-center gap-3.5 group cursor-pointer text-left border-none bg-transparent p-0"
+          className="flex items-center gap-3.5 group cursor-pointer text-start border-none bg-transparent p-0"
         >
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A54055] to-[#E99856] flex items-center justify-center text-white shadow-md shrink-0">
             <Store className="w-5 h-5" />

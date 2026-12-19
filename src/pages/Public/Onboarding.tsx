@@ -8,6 +8,7 @@ import { ALGERIA_WILAYAS } from '../../constants';
 import { useTranslation } from 'react-i18next';
 import { hasExternalChannel } from '../../utils/masking';
 import { apiPost } from '../../lib/api';
+import { safeLogger } from "../../utils/logger";
 
 const MARKETPLACE_CATEGORIES = [
   { id: 'mode', label: 'Mode & Habillement', icon: '👕' },
@@ -92,7 +93,7 @@ export const Onboarding: React.FC = () => {
       toast.success(t("profile_completed", "Profil complété avec succès !"));
       navigate(formData.role === 'seller' ? '/seller-onboarding' : '/');
     } catch (error) {
-      console.error("Error creating profile:", error);
+      safeLogger.error("Error creating profile:", { err: error });
       const errorMsg = error instanceof Error ? error.message : String(error);
       toast.error(errorMsg || t("profile_creation_error", "Erreur lors de la création du profil."));
     } finally {
@@ -102,8 +103,8 @@ export const Onboarding: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-transparent flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-10 right-10 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-10 end-10 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 start-10 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}

@@ -202,8 +202,8 @@ export const StoreIdentityEditor: React.FC<StoreIdentityEditorProps> = ({
           <div className="space-y-1">
             <label className="font-medium text-slate-700 block">Lien boutique (Slug)</label>
             <div className="flex items-center min-w-0">
-              <span className="bg-slate-50 h-9 px-2.5 flex items-center border border-r-0 border-slate-200 rounded-l-lg text-slate-500 font-mono text-[10.5px] shrink-0">/store/</span>
-              <input type="text" value={shopSlug} onChange={(e) => { setSaveError(null); setShopSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }} placeholder="ma-boutique" className="min-w-0 flex-1 h-9 px-2.5 bg-white border border-slate-200 rounded-r-lg text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900" />
+              <span className="bg-slate-50 h-9 px-2.5 flex items-center border border-e-0 border-slate-200 rounded-s-lg text-slate-500 font-mono text-[10.5px] shrink-0">/store/</span>
+              <input type="text" value={shopSlug} onChange={(e) => { setSaveError(null); setShopSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }} placeholder="ma-boutique" className="min-w-0 flex-1 h-9 px-2.5 bg-white border border-slate-200 rounded-e-lg text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900" />
             </div>
           </div>
           <div className="space-y-1">

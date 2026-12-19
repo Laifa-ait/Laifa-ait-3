@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Order } from "../../../../domains/order/order.types";
 import { useAuth } from "../../../../context/AuthContext";
+import { safeLogger } from "../../../../utils/logger";
 
 export interface CalculatedOrder {
   id: string;
@@ -44,7 +45,7 @@ export const useOrdersCommissions = (filteredOrders: Order[]) => {
         });
         setCalculatedOrdersMap(map);
       } catch (err: unknown) {
-        console.error("Failed to load order totals", err instanceof Error ? err.message : err);
+        safeLogger.error("Failed to load order totals", { err: err instanceof Error ? err.message : err });
       }
     };
 

@@ -123,7 +123,7 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
               <div className="absolute inset-2 rounded-xl border border-white/25 pointer-events-none z-10" />
               <div data-testid="category-card-scrim" className="absolute inset-0 pointer-events-none transition-opacity duration-200" style={{ background: scrimBg }} />
 
-              <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 pointer-events-none">
+              <div className="absolute top-3 start-3 z-10 flex items-center gap-1.5 pointer-events-none">
                 <span className="px-2 py-0.5 rounded-sm bg-slate-950/60 backdrop-blur-md border border-white/25 text-[10px] font-mono font-bold text-white tabular-nums">
                   BENTO #{idxLabel}
                 </span>
@@ -135,7 +135,7 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
               </div>
 
               {isEditable && (
-                <div className="absolute top-3 right-3 z-20 flex items-center gap-1 opacity-85 @[768px]:opacity-0 @[768px]:group-hover:opacity-100 transition-opacity duration-150">
+                <div className="absolute top-3 end-3 z-20 flex items-center gap-1 opacity-85 @[768px]:opacity-0 @[768px]:group-hover:opacity-100 transition-opacity duration-150">
                   <button type="button" onClick={(e) => onEditItem(idx, e)} className="bg-slate-900/90 hover:bg-slate-950 text-white text-[9px] font-bold px-2 py-1 rounded-md shadow-xs flex items-center gap-1 cursor-pointer border border-white/20">
                     <Camera className="w-2.5 h-2.5" /><span className="hidden @[768px]:inline">Photo</span>
                   </button>
@@ -153,7 +153,7 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
                     style={dockStyle}
                     className={glassmorphism ? "w-full border rounded-xl px-3 py-2 shadow-sm flex items-center justify-between gap-2" : "w-full bg-slate-950/65 text-white border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2"}
                   >
-                    <div className="min-w-0 text-left">
+                    <div className="min-w-0 text-start">
                       <h3 className={`font-bold tracking-tight leading-snug line-clamp-1 ${isWideTile ? "text-sm @[768px]:text-lg" : "text-xs @[768px]:text-[15px]"}`}>
                         {cat.name}
                       </h3>
@@ -172,7 +172,7 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="absolute bottom-3 right-3 z-10 pointer-events-none">
+                <div className="absolute bottom-3 end-3 z-10 pointer-events-none">
                   <span className="w-7 h-7 rounded-full bg-white/85 backdrop-blur-md text-slate-950 border border-white/60 shadow-sm flex items-center justify-center">
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </span>

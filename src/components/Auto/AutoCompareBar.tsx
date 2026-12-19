@@ -10,7 +10,7 @@ export const AutoCompareBar: React.FC = () => {
   if (count === 0) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 z-40 pointer-events-none">
+    <div className="fixed bottom-20 md:bottom-6 start-4 end-4 z-40 pointer-events-none">
       <div className="max-w-3xl mx-auto pointer-events-auto bg-[#111317] text-white rounded-2xl border border-white/15 shadow-2xl px-4 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[#C81E2B] text-white flex items-center justify-center shrink-0">
@@ -20,7 +20,7 @@ export const AutoCompareBar: React.FC = () => {
             {comparedVehicles.map((v) => (
               <div
                 key={v.id}
-                className="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-[#1D2129] border border-white/10 text-xs font-bold shrink-0"
+                className="flex items-center gap-1.5 ps-2.5 pe-1.5 py-1 rounded-lg bg-[#1D2129] border border-white/10 text-xs font-bold shrink-0"
               >
                 <span className="truncate max-w-[115px]">{v.brand} {v.model}</span>
                 <button

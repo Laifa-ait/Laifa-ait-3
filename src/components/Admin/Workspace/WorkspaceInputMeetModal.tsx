@@ -35,7 +35,7 @@ export const WorkspaceInputMeetModal: React.FC<WorkspaceInputMeetModalProps> = (
       <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full border border-zinc-100 shadow-2xl space-y-6 text-start relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 p-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
+          className="absolute top-4 end-4 text-zinc-400 hover:text-zinc-600 p-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -80,7 +80,7 @@ export const WorkspaceInputMeetModal: React.FC<WorkspaceInputMeetModalProps> = (
               className="w-full text-xs px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-lg outline-none focus:border-blue-500 font-medium"
             />
 
-            <div className="max-h-40 overflow-y-auto pr-1 divide-y divide-zinc-100 border border-zinc-100 rounded-2xl">
+            <div className="max-h-40 overflow-y-auto pe-1 divide-y divide-zinc-100 border border-zinc-100 rounded-2xl">
               {filteredMeetSellers.length === 0 ? (
                 <div className="p-3 text-[11px] text-zinc-400 text-center font-bold">
                   {t("Aucun e-mail vendeur trouvé.")}

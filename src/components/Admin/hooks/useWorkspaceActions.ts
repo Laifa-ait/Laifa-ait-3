@@ -4,6 +4,7 @@ import { exportPremiumToSheets, uploadToDrive, scheduleVerificationMeet } from "
 import { Order } from "../../../domains/order/order.types";
 import { normalizeTimestamp } from "../../../utils/date";
 import { apiGet } from "../../../lib/api";
+import { safeLogger } from "../../../utils/logger";
 
 export interface SellerMetadata {
   id: string;
@@ -69,7 +70,7 @@ export function useWorkspaceActions() {
           setSellers(data.sellers);
         }
       } catch (err: unknown) {
-        console.error("Error retrieving sellers for admin Workspace selection:", err instanceof Error ? err.message : err);
+        safeLogger.error("Error retrieving sellers for admin Workspace selection:", { err: err instanceof Error ? err.message : err });
       }
     };
     fetchSellers();
@@ -221,7 +222,7 @@ export function useWorkspaceActions() {
               commissionRate: targetData?.commissionRate,
             };
           } catch (err: unknown) {
-            console.error(`Error cross-linking seller profile ${sid}:`, err instanceof Error ? err.message : err);
+            safeLogger.error(`Error cross-linking seller profile ${sid}:`, { err: err instanceof Error ? err.message : err });
           }
         });
         await Promise.all(fetches);
@@ -404,7 +405,7 @@ export function useWorkspaceActions() {
         });
       }
     } catch (err: unknown) {
-      console.error("Export Error:", err);
+      safeLogger.error("Export Error:", { err: err });
       setStatusAlert({
         type: "error",
         title: t("Échec de la Génération Admin"),
@@ -586,7 +587,7 @@ export function useWorkspaceActions() {
         });
       }
     } catch (err: unknown) {
-      console.error("Seller Export Error:", err);
+      safeLogger.error("Seller Export Error:", { err: err });
       setStatusAlert({
         type: "error",
         title: t("Échec Relevé Vendeur"),
@@ -626,7 +627,7 @@ export function useWorkspaceActions() {
         linkText: link ? t("Voir le Fichier dans Google Drive") : undefined,
       });
     } catch (err: unknown) {
-      console.error("Drive Upload Error:", err);
+      safeLogger.error("Drive Upload Error:", { err: err });
       setStatusAlert({
         type: "error",
         title: t("Échec de la Sauvegarde Drive"),
@@ -694,7 +695,7 @@ export function useWorkspaceActions() {
         linkText: meetLink ? t("Rejoindre la Réunion Google Meet") : undefined,
       });
     } catch (err: unknown) {
-      console.error("Meet Schedule Error:", err);
+      safeLogger.error("Meet Schedule Error:", { err: err });
       setStatusAlert({
         type: "error",
         title: t("Échec de Planification Meet"),

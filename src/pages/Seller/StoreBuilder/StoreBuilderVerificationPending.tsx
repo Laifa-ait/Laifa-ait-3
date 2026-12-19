@@ -42,7 +42,7 @@ export const StoreBuilderVerificationPending: React.FC<Props> = ({ request, onRe
       </div>
 
       {/* Recap block */}
-      <div className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-2xl text-xs text-left space-y-2">
+      <div className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-2xl text-xs text-start space-y-2">
         <div className="flex justify-between text-zinc-600">
           <span>Forfait demandé :</span>
           <span className="font-bold text-zinc-900">{request.planSnapshot.name}</span>

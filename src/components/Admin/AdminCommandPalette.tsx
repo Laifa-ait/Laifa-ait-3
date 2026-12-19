@@ -174,7 +174,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={entry.action}
-                  className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors border-none cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors border-none cursor-pointer ${
                     isSelected ? "bg-[#E9F4F1] text-[#0D5C4B]" : "bg-transparent text-[#0F1B1D] hover:bg-[#F7F8F6]"
                   }`}
                 >

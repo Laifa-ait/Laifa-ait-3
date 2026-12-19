@@ -70,7 +70,7 @@ export const StoreBuilderLocked: React.FC<Props> = ({ plans, onRequestPlan, isLo
 
       {/* Plans Selection */}
       <div className="space-y-4">
-        <div className="text-center sm:text-left">
+        <div className="text-center sm:text-start">
           <h3 className="text-lg font-bold text-zinc-900">Choisissez votre forfait d'accès au Studio</h3>
           <p className="text-xs text-zinc-500">Paiement manuel par virement bancaire ou versement BNA / Baridimob</p>
         </div>

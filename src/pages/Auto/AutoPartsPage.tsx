@@ -91,22 +91,22 @@ export const AutoPartsPage: React.FC = () => {
           {/* Search & Wilaya Bar */}
           <div className="max-w-3xl bg-white p-2 rounded-2xl flex flex-col sm:flex-row gap-2 shadow-xl">
             <div className="relative flex-1 flex items-center">
-              <Search className="w-4.5 h-4.5 text-[#5B6270] absolute left-3.5" />
+              <Search className="w-4.5 h-4.5 text-[#5B6270] absolute start-3.5" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Ex: Optique Clio 5, kit distribution, disques Golf 8..."
-                className="w-full h-11 pl-10 pr-3 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
+                className="w-full h-11 ps-10 pe-3 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
               />
             </div>
 
             <div className="relative sm:w-48">
-              <MapPin className="w-4 h-4 text-[#5B6270] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <MapPin className="w-4 h-4 text-[#5B6270] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={selectedWilayaId || ""}
                 onChange={(e) => setSelectedWilayaId(e.target.value ? Number(e.target.value) : undefined)}
-                className="w-full h-11 pl-9 pr-7 rounded-xl bg-[#F6F7F9] text-xs font-bold text-[#111317] focus:outline-none cursor-pointer"
+                className="w-full h-11 ps-9 pe-7 rounded-xl bg-[#F6F7F9] text-xs font-bold text-[#111317] focus:outline-none cursor-pointer"
               >
                 <option value="">69 Wilayas</option>
                 {WILAYAS_69.map((w) => (

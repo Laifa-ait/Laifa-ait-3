@@ -119,9 +119,9 @@ export const ListingWizardStep2: React.FC<Step2Props> = ({
               placeholder="Ex: 2450000"
               value={data.price || ""}
               onChange={(e) => onChange({ price: parseInt(e.target.value) || 0 })}
-              className="w-full pl-3.5 pr-14 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 font-semibold"
+              className="w-full ps-3.5 pe-14 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 font-semibold"
             />
-            <span className="absolute right-3.5 top-2.5 text-xs font-bold text-slate-500">DA</span>
+            <span className="absolute end-3.5 top-2.5 text-xs font-bold text-slate-500">DA</span>
           </div>
           {data.price > 0 && (
             <p className="text-xs text-emerald-700 font-medium mt-1">

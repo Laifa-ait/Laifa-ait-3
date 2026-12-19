@@ -70,7 +70,7 @@ export const CurationQualityPanel: React.FC<CurationQualityPanelProps> = ({
             <Info className="w-4 h-4 text-[#E99856]" />
             {t("Suggestions d'optimisation")}
           </div>
-          <ul className="text-xs font-medium text-zinc-600 space-y-1 pl-4 list-disc">
+          <ul className="text-xs font-medium text-zinc-600 space-y-1 ps-4 list-disc">
             {(activeProduct.name || "").length < 15 && (
               <li>
                 {t(
@@ -140,7 +140,7 @@ export const CurationQualityPanel: React.FC<CurationQualityPanelProps> = ({
               </div>
             </div>
 
-            <div className="divide-y divide-zinc-100 max-h-48 overflow-y-auto pr-1">
+            <div className="divide-y divide-zinc-100 max-h-48 overflow-y-auto pe-1">
               {duplicates.map((dup) => (
                 <div key={dup.id} className="py-3 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -160,7 +160,7 @@ export const CurationQualityPanel: React.FC<CurationQualityPanelProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="text-right tabular-nums">
+                  <div className="text-end tabular-nums">
                     <span className="text-xs font-bold text-zinc-900">{dup.price} DA</span>
                     <p className="text-[9px] text-[#A54055] font-bold">
                       {dup.id === selectedProductId ? t("Même fiche") : t("Actif")}

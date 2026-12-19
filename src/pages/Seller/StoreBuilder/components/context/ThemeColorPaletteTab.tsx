@@ -176,11 +176,11 @@ export const ThemeColorPaletteTab: React.FC<ThemeColorPaletteTabProps> = ({
                     priceColor: pt.priceColor,
                   })
                 }
-                className="p-1.5 rounded-xl border border-slate-200 bg-white hover:border-zinc-900 text-left transition-all cursor-pointer space-y-1"
+                className="p-1.5 rounded-xl border border-slate-200 bg-white hover:border-zinc-900 text-start transition-all cursor-pointer space-y-1"
               >
                 <div className="flex items-center gap-0.5">
                   {[pt.canvasColor, pt.surfaceColor, pt.secondaryColor, pt.primaryColor, pt.accentColor].map((c, i) => (
-                    <span key={i} className="h-3 flex-1 first:rounded-l last:rounded-r border border-black/10" style={{ backgroundColor: c }} />
+                    <span key={i} className="h-3 flex-1 first:rounded-s last:rounded-e border border-black/10" style={{ backgroundColor: c }} />
                   ))}
                 </div>
                 <span className="block text-[9.5px] font-extrabold text-zinc-800 truncate">

@@ -108,7 +108,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-left">
+        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-start">
           <div className="grid grid-cols-2 gap-3 pb-1">
             {[
               { id: "home", label: t("Domicile"), icon: Home },

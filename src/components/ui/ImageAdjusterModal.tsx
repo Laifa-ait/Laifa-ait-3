@@ -198,7 +198,7 @@ export const ImageAdjusterModal: React.FC<ImageAdjusterModalProps> = ({ src, typ
       >
         {/* Header */}
         <div className="p-6 border-b border-zinc-100 flex items-center justify-between">
-          <div className={`${isRTL ? "text-right" : "text-left"}`}>
+          <div className={`${isRTL ? "text-end" : "text-start"}`}>
             <h3 className="text-lg font-sans font-bold text-zinc-950 tracking-tight">{t("title")}</h3>
             <p className="text-xs text-zinc-500 font-medium">
               {type === "logo" ? "Format Carré / Cercle" : "Format Large (Couverture)"}
@@ -284,7 +284,7 @@ export const ImageAdjusterModal: React.FC<ImageAdjusterModalProps> = ({ src, typ
             </div>
           </div>
 
-          <p className="text-[11px] text-zinc-400 font-semibold absolute bottom-4 text-center z-10 w-full left-0 drop-shadow-md">
+          <p className="text-[11px] text-zinc-400 font-semibold absolute bottom-4 text-center z-10 w-full start-0 drop-shadow-md">
             {t("desc")}
           </p>
         </div>

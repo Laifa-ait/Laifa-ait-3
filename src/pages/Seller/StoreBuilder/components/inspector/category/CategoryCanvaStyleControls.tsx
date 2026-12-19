@@ -123,7 +123,7 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
             </label>
             <div className="grid grid-cols-3 gap-1.5">
               {CARD_SIZES.map((sz) => (
-                <button key={sz.id} type="button" onClick={() => handleSelectCardSize(sz.id)} className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${currentCardSize === sz.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"}`}>
+                <button key={sz.id} type="button" onClick={() => handleSelectCardSize(sz.id)} className={`p-2 rounded-lg border text-start transition-colors cursor-pointer ${currentCardSize === sz.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"}`}>
                   <span className="block text-[10.5px] font-semibold">{sz.label}</span>
                   <span className={`block text-[9.5px] mt-0.5 ${currentCardSize === sz.id ? "text-white/75" : "text-slate-400"}`}>{sz.desc}</span>
                 </button>
@@ -146,7 +146,7 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
             ) : (
               <div className="grid grid-cols-2 gap-1.5">
                 {SHOPIFY_CARD_SKINS.map((skin) => (
-                  <button key={skin.id} type="button" onClick={() => onSettingsChange("cardSkin", skin.id)} className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${cardSkin === skin.id ? "border-slate-900 bg-slate-50 text-slate-900" : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"}`}>
+                  <button key={skin.id} type="button" onClick={() => onSettingsChange("cardSkin", skin.id)} className={`p-2 rounded-lg border text-start transition-colors cursor-pointer ${cardSkin === skin.id ? "border-slate-900 bg-slate-50 text-slate-900" : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"}`}>
                     <span className="block text-[10.5px] font-semibold">{skin.label}</span>
                     <span className="block text-[9.5px] text-slate-400">{skin.desc}</span>
                   </button>

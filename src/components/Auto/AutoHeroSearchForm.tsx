@@ -48,7 +48,7 @@ export const AutoHeroSearchForm: React.FC<AutoHeroSearchFormProps> = ({
       {/* 1. Barre de recherche textuelle intégrée dans le cadre */}
       <div className="relative mb-3">
         <div className="relative group">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#172B4D] transition-colors" />
+          <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#172B4D] transition-colors" />
           <input
             type="text"
             value={quickSearch}
@@ -56,11 +56,11 @@ export const AutoHeroSearchForm: React.FC<AutoHeroSearchFormProps> = ({
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
             placeholder="Rechercher marque ou modèle (ex: Golf, Dashing, Tucson, K01S, Corsa, Tipo)..."
-            className="w-full pl-10 pr-24 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#172B4D]/20 focus:border-[#172B4D] focus:bg-white transition-all font-medium"
+            className="w-full ps-10 pe-24 py-2.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#172B4D]/20 focus:border-[#172B4D] focus:bg-white transition-all font-medium"
           />
           <button
             type="submit"
-            className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 bg-gradient-to-r from-[#D9F66F] to-[#C5E94F] text-[#0B1730] font-black rounded-lg text-[11px] shadow-2xs hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1"
+            className="absolute end-1.5 top-1.5 bottom-1.5 px-3.5 bg-gradient-to-r from-[#D9F66F] to-[#C5E94F] text-[#0B1730] font-black rounded-lg text-[11px] shadow-2xs hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1"
           >
             <span>Explorer</span>
           </button>
@@ -68,7 +68,7 @@ export const AutoHeroSearchForm: React.FC<AutoHeroSearchFormProps> = ({
 
         {/* Suggestions instantanées sous la barre intégrée */}
         {isSearchFocused && searchSuggestions.length > 0 && (
-          <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-30">
+          <div className="absolute top-full start-0 end-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-30">
             <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 py-1">
               Modèles & Marques Détectés
             </div>
@@ -81,7 +81,7 @@ export const AutoHeroSearchForm: React.FC<AutoHeroSearchFormProps> = ({
                   onModelChange(s.model);
                   onQuickSearchChange(`${s.brand} ${s.model}`);
                 }}
-                className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors text-start cursor-pointer"
               >
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 bg-slate-100 rounded-sm p-0.5 flex items-center justify-center">

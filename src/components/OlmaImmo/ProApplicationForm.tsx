@@ -65,7 +65,7 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
         <button
           type="button"
           onClick={() => setAccountType('agency')}
-          className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer ${
+          className={`p-3.5 rounded-2xl border text-start transition-colors cursor-pointer ${
             accountType === 'agency'
               ? 'olma-soft-active-pill text-[#1565F6]'
               : 'bg-white border-[#DDE6F4] text-[#52637A] hover:bg-[#F7F9FC]'
@@ -79,7 +79,7 @@ export const ProApplicationForm: React.FC<ProApplicationFormProps> = ({ onSucces
         <button
           type="button"
           onClick={() => setAccountType('pro')}
-          className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer ${
+          className={`p-3.5 rounded-2xl border text-start transition-colors cursor-pointer ${
             accountType === 'pro'
               ? 'olma-soft-active-pill text-[#1565F6]'
               : 'bg-white border-[#DDE6F4] text-[#52637A] hover:bg-[#F7F9FC]'

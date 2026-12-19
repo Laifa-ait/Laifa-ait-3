@@ -12,6 +12,7 @@ import { useHomepageCategories, CategoryConfig } from "./homepageBuilder/useHome
 import { useHomepageVersions, VersionInfo } from "./homepageBuilder/useHomepageVersions";
 import { useHomepageModalState } from "./homepageBuilder/useHomepageModalState";
 import toast from "react-hot-toast";
+import { safeLogger } from "../utils/logger";
 
 export type { VersionInfo, CategoryConfig };
 
@@ -65,7 +66,7 @@ export function useHomepageBuilderState() {
       setSections(sortedSections);
       fetchVersions();
     } catch (err) {
-      console.error("Error fetching data:", err);
+      safeLogger.error("Error fetching data:", { err: err });
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +84,7 @@ export function useHomepageBuilderState() {
         const prods = snap.docs.map((d) => ({ id: d.id, ...d.data() } as unknown as Product));
         setAllProducts(prods);
       } catch (err) {
-        console.error("Error fetching all products:", err);
+        safeLogger.error("Error fetching all products:", { err: err });
       }
     };
     fetchAllProducts();
@@ -139,7 +140,7 @@ export function useHomepageBuilderState() {
       resetForm();
       fetchData();
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     }
   }, [
     sectionsState.secManualLinks,
@@ -179,7 +180,7 @@ export function useHomepageBuilderState() {
       await adminHomepageApi.updateSection(section.id, { isActive: nextState });
       toast.success(nextState ? "Section activée sur la page d'accueil" : "Section désactivée");
     } catch (err) {
-      console.error("Error toggling section:", err);
+      safeLogger.error("Error toggling section:", { err: err });
       toast.error("Erreur lors de la mise à jour");
       fetchData();
     }
@@ -193,7 +194,7 @@ export function useHomepageBuilderState() {
       await adminHomepageApi.reorderSections(orderedIds);
       toast.success("Ordre des sections sauvegardé !");
     } catch (err) {
-      console.error("Error reordering sections:", err);
+      safeLogger.error("Error reordering sections:", { err: err });
       toast.error("Erreur de réorganisation");
       fetchData();
     }
@@ -240,7 +241,7 @@ export function useHomepageBuilderState() {
       toast.success("Cache storefront actualisé en temps réel !");
       await fetchData();
     } catch (err) {
-      console.error("Error syncing cache:", err);
+      safeLogger.error("Error syncing cache:", { err: err });
       toast.error("Erreur de synchronisation du cache");
     } finally {
       setIsSyncingCache(false);

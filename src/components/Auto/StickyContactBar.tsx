@@ -14,7 +14,7 @@ export const StickyContactBar: React.FC<StickyContactBarProps> = ({
   onOpenContact,
 }) => {
   return (
-    <div className="md:hidden fixed bottom-16 left-0 right-0 z-30 bg-white/95 backdrop-blur-xl border-t border-[#E2E5EB] px-4 py-2.5 shadow-[0_-4px_20px_rgba(17,19,23,0.08)]">
+    <div className="md:hidden fixed bottom-16 start-0 end-0 z-30 bg-white/95 backdrop-blur-xl border-t border-[#E2E5EB] px-4 py-2.5 shadow-[0_-4px_20px_rgba(17,19,23,0.08)]">
       <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
         <div className="min-w-0 tabular-nums">
           <div className="text-base font-black text-[#111317] truncate">

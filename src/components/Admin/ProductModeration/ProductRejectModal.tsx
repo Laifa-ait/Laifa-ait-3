@@ -61,7 +61,7 @@ export const ProductRejectModal: React.FC<ProductRejectModalProps> = ({
               <label className="block text-xs font-bold text-zinc-700 uppercase mb-3">
                 {t("Sélectionnez le motif principal")} :
               </label>
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-56 overflow-y-auto pe-1">
                 {preconfiguredReasons.map((reason, idx) => (
                   <label
                     key={idx}

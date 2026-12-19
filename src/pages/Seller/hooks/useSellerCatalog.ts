@@ -8,6 +8,7 @@ import { PRODUCT_HIERARCHY } from "../../../constants";
 import { SellerProduct } from "../../../types/seller";
 import { deduplicateCategoryHierarchy, deduplicateCategoryOrder } from "../../../utils/categoryCanonical";
 import { fetchSellerCatalogSafely } from "../StoreBuilder/hooks/studioCatalogLoader";
+import { safeLogger } from "../../../utils/logger";
 
 export function useSellerCatalog() {
   const { t } = useTranslation();
@@ -58,7 +59,7 @@ export function useSellerCatalog() {
         }
       } catch (err) {
         if (!cancelled) {
-          console.error("Erreur fetch catalog:", err);
+          safeLogger.error("Erreur fetch catalog:", { err: err });
           toast.error(t("Impossible de charger le catalogue"));
           setProducts([]);
         }
@@ -84,7 +85,7 @@ export function useSellerCatalog() {
       }
       toast.success(t("Produit enregistré avec succès !"));
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Produit sauvegardé mais erreur d'actualisation"));
     } finally {
       setLoading(false);
@@ -102,7 +103,7 @@ export function useSellerCatalog() {
         setProducts(catalogOutcome.products as SellerProduct[]);
       }
     } catch (err) {
-      console.error("Duplicate error:", err);
+      safeLogger.error("Duplicate error:", { err: err });
       toast.error(t("Erreur lors de la duplication"), { id: "dup" });
     }
   };
@@ -159,7 +160,7 @@ export function useSellerCatalog() {
           toast.success(`${imported} ${t("produit(s) importé(s) en brouillon !")}`, { id: "csv" });
           handleSaveSuccess();
         } catch (err: unknown) {
-          console.error("CSV error:", err);
+          safeLogger.error("CSV error:", { err: err });
           const errorMsg = err instanceof Error ? err.message : t("Erreur CSV");
           toast.error(errorMsg, { id: "csv" });
         }

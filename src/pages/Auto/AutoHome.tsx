@@ -113,7 +113,7 @@ export const AutoHome: React.FC = () => {
                 }))
               }
               aria-label="Trier les véhicules"
-              className="h-9 pl-3 pr-7 rounded-xl bg-white border border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer"
+              className="h-9 ps-3 pe-7 rounded-xl bg-white border border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer"
             >
               <option value="date_desc">Plus récentes</option>
               <option value="price_asc">Prix croissant</option>

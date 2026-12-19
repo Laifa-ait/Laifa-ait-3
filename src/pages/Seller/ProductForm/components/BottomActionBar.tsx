@@ -36,7 +36,7 @@ export const BottomActionBar: React.FC<BottomActionBarProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 p-3 md:px-10 md:py-4 bg-white/95 backdrop-blur-md border-t border-[#E5DED4] flex items-center justify-between shadow-[0_-8px_30px_rgba(0,0,0,0.06)] z-30 gap-2 pb-safe">
+    <div className="absolute bottom-0 start-0 end-0 p-3 md:px-10 md:py-4 bg-white/95 backdrop-blur-md border-t border-[#E5DED4] flex items-center justify-between shadow-[0_-8px_30px_rgba(0,0,0,0.06)] z-30 gap-2 pb-safe">
       <div className="flex items-center gap-2 shrink-0">
         {activeStep > 0 && (
           <button
@@ -60,11 +60,11 @@ export const BottomActionBar: React.FC<BottomActionBarProps> = ({
             <span className="hidden md:inline">{t("Templates")}</span>
           </button>
           {showTemplateMenu && (
-            <div className="absolute bottom-full left-0 mb-2 w-64 bg-white border border-[#E5DED4] rounded-2xl shadow-xl overflow-hidden z-50 animate-in fade-in zoom-in-95">
+            <div className="absolute bottom-full start-0 mb-2 w-64 bg-white border border-[#E5DED4] rounded-2xl shadow-xl overflow-hidden z-50 animate-in fade-in zoom-in-95">
               <button
                 type="button"
                 onClick={handleSaveTemplate}
-                className="w-full text-left px-4 py-3 text-xs font-bold text-[#C75C1A] hover:bg-[#FFFBF5] border-b border-[#E5DED4] cursor-pointer"
+                className="w-full text-start px-4 py-3 text-xs font-bold text-[#C75C1A] hover:bg-[#FFFBF5] border-b border-[#E5DED4] cursor-pointer"
               >
                 + {t("Sauvegarder la config actuelle")}
               </button>
@@ -81,7 +81,7 @@ export const BottomActionBar: React.FC<BottomActionBarProps> = ({
                         setShowTemplateMenu(false);
                         toast.success(t("Template chargé !"));
                       }}
-                      className="w-full text-left px-4 py-3 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="w-full text-start px-4 py-3 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                     >
                       {tpl.name}
                     </button>

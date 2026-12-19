@@ -12,38 +12,17 @@ export interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageEl
 }
 
 /**
- * Helper transformation pour générer des URL au format WebP optimisé (Unsplash / CDN supportés)
+ * Helper de normalisation d'URL d'image locale ou CDN sécurisée
  */
-function getWebpUrl(url: string, targetWidth?: number): string {
-  if (!url) return "";
-
-  // Support d'optimisation dynamique pour Unsplash
-  if (url.includes("images.unsplash.com")) {
-    try {
-      const urlObj = new URL(url);
-      urlObj.searchParams.set("fm", "webp");
-      urlObj.searchParams.set("q", "80");
-      if (targetWidth) {
-        urlObj.searchParams.set("w", targetWidth.toString());
-      }
-      return urlObj.toString();
-    } catch {
-      return url;
-    }
-  }
-
-  return url;
+function getWebpUrl(url: string): string {
+  return url || "";
 }
 
 /**
- * Générateur de jeu de sources (srcset) pour le rendu réactif haute performance
+ * Générateur de jeu de sources (srcset) — réservé aux CDN compatibles
  */
-function generateSrcSet(url: string): string | undefined {
-  if (!url || !url.includes("images.unsplash.com")) {
-    return undefined;
-  }
-  const widths = [320, 640, 960, 1280];
-  return widths.map((w) => `${getWebpUrl(url, w)} ${w}w`).join(", ");
+function generateSrcSet(_url: string): string | undefined {
+  return undefined;
 }
 
 /**

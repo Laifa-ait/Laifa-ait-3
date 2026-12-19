@@ -45,20 +45,20 @@ function EditorialUnderlineSvg({ styleVariant, strokeColor }: { styleVariant: Ed
     return (
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1 left-0 w-full h-[1.5px] opacity-85"
+        className="pointer-events-none absolute -bottom-1 start-0 w-full h-[1.5px] opacity-85"
         style={{ backgroundColor: strokeColor }}
       />
     );
   }
   if (styleVariant === "golden-wave") {
     return (
-      <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute -bottom-1.5 left-0 w-full h-2.5 overflow-visible">
+      <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute -bottom-1.5 start-0 w-full h-2.5 overflow-visible">
         <path d="M2 7 C 22 2, 42 10, 62 6 C 82 2, 100 10, 118 5" fill="none" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute -bottom-1 left-0 w-full h-2 overflow-visible">
+    <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute -bottom-1 start-0 w-full h-2 overflow-visible">
       <path d="M2 7 Q 60 3 118 6.5" fill="none" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
@@ -223,7 +223,7 @@ export const EditorialDropCapParagraph: React.FC<EditorialDropCapParagraphProps>
   return (
     <p dir={isArabic ? "rtl" : undefined} onClick={onClick} style={bodyStyle} className={className}>
       <span
-        className={`${isArabic ? "float-right ml-3" : "float-left mr-3"} text-4xl @md:text-5xl font-serif font-extrabold leading-none px-2.5 py-1.5 rounded-md border select-none`}
+        className={`${isArabic ? "float-right ms-3" : "float-left me-3"} text-4xl @md:text-5xl font-serif font-extrabold leading-none px-2.5 py-1.5 rounded-md border select-none`}
         style={{
           fontFamily: isArabic ? "'Amiri', Georgia, serif" : theme?.headingFontFamily || "'Playfair Display', Georgia, serif",
           color: accentColor, borderColor: `${accentColor}30`, backgroundColor: `${accentColor}0D`,

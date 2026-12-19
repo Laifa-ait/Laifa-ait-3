@@ -55,9 +55,9 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
           <button
             type="button"
             onClick={() => onOpenField("photo")}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
-            <div className="space-y-0.5 pr-4">
+            <div className="space-y-0.5 pe-4">
               <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">
                 {t("Photo de profil")}
               </span>
@@ -74,7 +74,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
           <button
             type="button"
             onClick={() => onOpenField("name")}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="space-y-0.5">
               <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">
@@ -88,7 +88,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
           <button
             type="button"
             onClick={() => onOpenField("nickname")}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="space-y-0.5">
               <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">
@@ -102,7 +102,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
           <button
             type="button"
             onClick={() => onOpenField("birthday")}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="space-y-0.5">
               <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">
@@ -116,7 +116,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
           <button
             type="button"
             onClick={() => onOpenField("gender")}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="space-y-0.5">
               <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">
@@ -155,7 +155,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
           <button
             type="button"
             onClick={() => onOpenField("phone")}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="space-y-0.5">
               <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">
@@ -185,7 +185,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
         <button
           type="button"
           onClick={() => navigate("/dashboard/buyer?tab=addresses")}
-          className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+          className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
         >
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-full bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center">
@@ -216,7 +216,7 @@ export const ProfileCards: React.FC<ProfileCardsProps> = ({
         <button
           type="button"
           onClick={() => onOpenField("about")}
-          className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-left cursor-pointer border-none bg-transparent"
+          className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#f8fafd] transition-colors text-start cursor-pointer border-none bg-transparent"
         >
           <div className="space-y-0.5">
             <span className="text-xs font-medium text-[#5f6368] uppercase tracking-wider block">

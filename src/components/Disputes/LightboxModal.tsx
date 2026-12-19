@@ -14,7 +14,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ imageUrl, onClose 
     >
       <button 
         onClick={onClose}
-        className="absolute top-4 right-4 p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors cursor-pointer"
+        className="absolute top-4 end-4 p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors cursor-pointer"
       >
         <X className="w-6 h-6" />
       </button>

@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { TelemetryPanel } from "./components/TelemetryPanel";
 import { startVisibilityAwarePolling } from "../../utils/visibilityPolling";
+import { safeLogger } from "../../utils/logger";
 
 interface PerfDataPoint {
   time: string;
@@ -69,7 +70,7 @@ export const SystemHealth: React.FC = () => {
         });
       }
     } catch (err) {
-      console.error("[SystemHealth] Failed to load real-time system metrics", err);
+      safeLogger.error("[SystemHealth] Failed to load real-time system metrics", { err: err });
     } finally {
       setLoadingPing(false);
     }

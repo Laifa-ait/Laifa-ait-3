@@ -108,7 +108,7 @@ export const CategoryCanvasQuickBar: React.FC<CategoryCanvasQuickBarProps> = ({
     <div className="mb-3.5 p-2 @[560px]:p-2.5 bg-[var(--studio-background,#F8FAFC)] border border-slate-200/90 rounded-2xl shadow-2xs space-y-2 select-none" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] @[560px]:text-[11px] font-extrabold text-[var(--studio-primary,#0F172A)] flex items-center gap-1 mr-0.5">
+          <span className="text-[10px] @[560px]:text-[11px] font-extrabold text-[var(--studio-primary,#0F172A)] flex items-center gap-1 me-0.5">
             <Layers className="w-3.5 h-3.5 text-[var(--studio-primary,#0F172A)]" /><span>Cartes ({visibleCount}/{categories.length})</span>
           </span>
 
@@ -155,7 +155,7 @@ export const CategoryCanvasQuickBar: React.FC<CategoryCanvasQuickBarProps> = ({
 
       <div className="flex flex-col @[900px]:flex-row items-stretch @[900px]:items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mr-0.5 shrink-0">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider me-0.5 shrink-0">
             Modèle ({activeDevice === "desktop" ? "PC" : activeDevice === "tablet" ? "Tablette" : "Mobile"}) :
           </span>
           {QUICK_CARD_MODELS.map((m) => (

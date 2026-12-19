@@ -22,7 +22,7 @@ export const ProductPickerCard: React.FC<ProductPickerCardProps> = ({
     <button
       type="button"
       onClick={() => onToggle(product.id)}
-      className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+      className={`flex items-center gap-2 p-2 rounded-xl border text-start transition-all cursor-pointer ${
         isSelected
           ? "bg-amber-50/90 border-amber-500 ring-1 ring-amber-500/50"
           : "bg-white border-zinc-200 hover:border-zinc-300 shadow-2xs"

@@ -146,7 +146,7 @@ export const CreateVehicleListingPage: React.FC = () => {
                   key={s.id}
                   type="button"
                   onClick={() => setStep(s.id as 1 | 2 | 3)}
-                  className="flex-1 flex items-center text-left bg-transparent border-none cursor-pointer p-0"
+                  className="flex-1 flex items-center text-start bg-transparent border-none cursor-pointer p-0"
                 >
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-extrabold text-xs shrink-0 ${
@@ -159,7 +159,7 @@ export const CreateVehicleListingPage: React.FC = () => {
                   >
                     {step > s.id ? "✓" : s.id}
                   </div>
-                  <span className="ml-2.5 text-xs font-extrabold text-slate-900 hidden sm:block truncate">{s.label}</span>
+                  <span className="ms-2.5 text-xs font-extrabold text-slate-900 hidden sm:block truncate">{s.label}</span>
                   {s.id < 3 && <div className="flex-1 h-0.5 bg-slate-200 mx-3" />}
                 </button>
               ))}

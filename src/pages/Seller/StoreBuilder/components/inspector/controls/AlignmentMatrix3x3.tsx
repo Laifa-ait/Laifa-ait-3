@@ -57,9 +57,9 @@ export function resolveBannerPosition(
 
   const hClass =
     matched.h === "left"
-      ? "items-start text-left"
+      ? "items-start text-start"
       : matched.h === "right"
-      ? "items-end text-right"
+      ? "items-end text-end"
       : "items-center text-center";
 
   return {
@@ -131,7 +131,7 @@ export const AlignmentMatrix3x3: React.FC<AlignmentMatrix3x3Props> = ({
                     />
                     <span
                       className={`h-1 rounded-full bg-white/75 ${
-                        cell.h === "center" ? "w-1/2 mx-auto" : cell.h === "right" ? "w-1/2 ml-auto" : "w-1/2"
+                        cell.h === "center" ? "w-1/2 mx-auto" : cell.h === "right" ? "w-1/2 ms-auto" : "w-1/2"
                       }`}
                     />
                   </span>

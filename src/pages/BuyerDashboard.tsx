@@ -26,6 +26,7 @@ import {
   useBuyerMenuGroups,
 } from "../components/Buyer/BuyerNavigationMenu";
 import { BuyerOverviewPanel } from "../components/Buyer/BuyerOverviewPanel";
+import { safeLogger } from "../utils/logger";
 
 export type { SettingTab };
 
@@ -87,7 +88,7 @@ export const BuyerDashboard: React.FC = () => {
           setLastVisible(data.lastVisible);
         }
       } catch (err) {
-        if (!cancelled) console.error("Error fetching buyer orders:", err);
+        if (!cancelled) safeLogger.error("Error fetching buyer orders:", { err: err });
       } finally {
         if (!cancelled) setLoadingOrders(false);
       }
@@ -111,7 +112,7 @@ export const BuyerDashboard: React.FC = () => {
         setLastVisible(data.lastVisible);
       }
     } catch (err) {
-      console.error("Error loading more orders:", err);
+      safeLogger.error("Error loading more orders:", { err: err });
     } finally {
       setLoadingMore(false);
     }

@@ -16,6 +16,7 @@ import {
   AnalyticsInsights,
   OverviewStats,
 } from "../../../types/adminOverview";
+import { safeLogger } from "../../../utils/logger";
 
 interface OverviewApiResponse {
   stats: OverviewStats;
@@ -142,7 +143,7 @@ export function useAdminOverview() {
         setRealTimeTraffic([]);
       }
     } catch (err: unknown) {
-      console.error("[useAdminOverview] Failed to fetch overview metrics:", err);
+      safeLogger.error("[useAdminOverview] Failed to fetch overview metrics:", { err: err });
     } finally {
       setLoadingRefresh(false);
       setLoadingOrders(false);

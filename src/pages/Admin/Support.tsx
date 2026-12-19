@@ -7,6 +7,7 @@ import { AppTimestamp } from "../../utils/date";
 import { startVisibilityAwarePolling } from "../../utils/visibilityPolling";
 import { SupportTicketSidebar } from "../../components/Admin/Support/SupportTicketSidebar";
 import { SupportChatViewport } from "../../components/Admin/Support/SupportChatViewport";
+import { safeLogger } from "../../utils/logger";
 
 export interface SupportTicket {
   id: string;
@@ -61,7 +62,7 @@ export const SupportAdmin: React.FC = () => {
         const data = await apiGet<{ tickets: SupportTicket[] }>("/api/v1/admin/support/tickets");
         setTickets(data.tickets || []);
       } catch (err: unknown) {
-        console.error("Error fetching support tickets:", err);
+        safeLogger.error("Error fetching support tickets:", { err: err });
       } finally {
         setLoadingTickets(false);
       }
@@ -82,7 +83,7 @@ export const SupportAdmin: React.FC = () => {
         );
         setMessages(data.messages || []);
       } catch (err) {
-        console.error("Error fetching messages:", err);
+        safeLogger.error("Error fetching messages:", { err: err });
       }
     };
 
@@ -121,7 +122,7 @@ export const SupportAdmin: React.FC = () => {
       }
       setNewMessage("");
     } catch (error: unknown) {
-      console.error("Error sending message:", error);
+      safeLogger.error("Error sending message:", { err: error });
       toast.error("Erreur lors de l'envoi.");
     } finally {
       setSending(false);

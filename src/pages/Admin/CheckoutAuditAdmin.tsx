@@ -11,6 +11,7 @@ import {
   CheckoutDashboardTab,
 } from "../../components/Admin/CheckoutAudit/CheckoutDashboardTab";
 import { CheckoutSimulatorTab } from "../../components/Admin/CheckoutAudit/CheckoutSimulatorTab";
+import { safeLogger } from "../../utils/logger";
 
 const historyColumns = [
   {
@@ -104,7 +105,7 @@ export const CheckoutAuditAdmin: React.FC = () => {
         setReports(fetched);
       }
     } catch (err) {
-      console.warn("Error loading historical checkout audits:", err);
+      safeLogger.warn("Error loading historical checkout audits:", { detail: err });
     } finally {
       setLoadingReports(false);
     }

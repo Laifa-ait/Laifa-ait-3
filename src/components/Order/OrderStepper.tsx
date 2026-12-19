@@ -88,9 +88,9 @@ export const OrderStepper: React.FC<OrderStepperProps> = ({ order }) => {
 
       {!isCanceled && (
         <div className="pt-2 relative">
-          <div className="hidden sm:block absolute top-5 left-8 right-8 h-1 bg-stone-100 -translate-y-1/2 rounded-full z-0" />
+          <div className="hidden sm:block absolute top-5 start-8 end-8 h-1 bg-stone-100 -translate-y-1/2 rounded-full z-0" />
           <div
-            className="hidden sm:block absolute top-5 left-8 h-1 bg-orange-600 -translate-y-1/2 rounded-full z-0 transition-all duration-700"
+            className="hidden sm:block absolute top-5 start-8 h-1 bg-orange-600 -translate-y-1/2 rounded-full z-0 transition-all duration-700"
             style={{ width: currentStep === 0 ? '0%' : currentStep === 1 ? '33%' : currentStep === 2 ? '66%' : 'calc(100% - 4rem)' }}
           />
 

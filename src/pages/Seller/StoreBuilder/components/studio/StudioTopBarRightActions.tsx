@@ -172,7 +172,7 @@ export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> =
           </button>
           {moreMenuOpen && (
             <div
-              className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
+              className="absolute end-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
               onMouseLeave={() => setMoreMenuOpen(false)}
             >
               <button
@@ -181,7 +181,7 @@ export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> =
                   setMoreMenuOpen(false);
                   onOpenSponsorships();
                 }}
-                className="w-full px-3 py-2 text-left text-[12px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                className="w-full px-3 py-2 text-start text-[12px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
               >
                 <Megaphone className="w-3.5 h-3.5 text-slate-500" />
                 <span>Promouvoir la boutique</span>

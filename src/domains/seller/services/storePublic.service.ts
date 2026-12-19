@@ -174,7 +174,7 @@ export class StorePublicService {
     const baseConfig = LegacyStoreAdapter.buildStoreConfig(targetSellerId, userData, pubData);
     const savedConfig = configDoc.exists ? (configDoc.data() as StoreConfig) : null;
     const rawBanner = savedConfig?.bannerUrl !== undefined ? savedConfig.bannerUrl : baseConfig.bannerUrl;
-    const cleanBanner = rawBanner && !rawBanner.includes("images.unsplash.com") ? rawBanner : "";
+    const cleanBanner = rawBanner && !/unsplash\.com/i.test(rawBanner) ? rawBanner : "";
     const resolvedLogo = savedConfig?.logoUrl !== undefined ? savedConfig.logoUrl : baseConfig.logoUrl;
     const rawStoreConfig: StoreConfig = savedConfig
       ? { ...baseConfig, ...savedConfig, bannerUrl: cleanBanner, logoUrl: resolvedLogo, theme: savedConfig.theme ? { ...baseConfig.theme, ...savedConfig.theme } : baseConfig.theme }

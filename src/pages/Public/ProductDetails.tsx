@@ -16,6 +16,7 @@ import { useProductVariantsStock } from "../../hooks/useProductVariantsStock";
 import { useProductRecommendations } from "../../hooks/useProductRecommendations";
 import { useProductBreadcrumbs } from "../../hooks/useProductBreadcrumbs";
 import { Breadcrumbs } from "../../components/Layout/Breadcrumbs";
+import { safeLogger } from "../../utils/logger";
 
 export const ProductDetails: React.FC = () => {
   const navigate = useNavigate();
@@ -129,7 +130,7 @@ export const ProductDetails: React.FC = () => {
         );
       }
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     }
   };
 
@@ -140,7 +141,7 @@ export const ProductDetails: React.FC = () => {
         navigate("/checkout");
       }
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     }
   };
 

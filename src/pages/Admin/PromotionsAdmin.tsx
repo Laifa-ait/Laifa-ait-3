@@ -6,6 +6,7 @@ import { apiGet, apiPut, apiDelete } from "../../lib/api";
 import { Coupon, CouponCard } from "../../components/Admin/CouponCard";
 import { CouponModal } from "../../components/Admin/CouponModal";
 import { useConfirm } from "../../hooks/useConfirm";
+import { safeLogger } from "../../utils/logger";
 
 export const PromotionsAdmin: React.FC = () => {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ export const PromotionsAdmin: React.FC = () => {
       setCoupons(res?.coupons || []);
       setError("");
     } catch (err: unknown) {
-      console.error("Error fetching coupons:", err);
+      safeLogger.error("Error fetching coupons:", { err: err });
       setError(err instanceof Error ? err.message : t("Erreur de chargement des coupons"));
     } finally {
       setLoading(false);
@@ -35,7 +36,7 @@ export const PromotionsAdmin: React.FC = () => {
       const res = await apiGet<{ success: boolean; sellers: { id: string; name: string }[] }>("/api/v1/admin/sellers/list");
       setSellersList(res?.sellers || []);
     } catch (err: unknown) {
-      console.error("Error fetching sellers for admin promotions page:", err instanceof Error ? err.message : err);
+      safeLogger.error("Error fetching sellers for admin promotions page:", { err: err instanceof Error ? err.message : err });
     }
   }, []);
 
@@ -59,7 +60,7 @@ export const PromotionsAdmin: React.FC = () => {
           : t("Coupon désactivé avec succès !")
       );
     } catch (err: unknown) {
-      console.error("Error updating status:", err);
+      safeLogger.error("Error updating status:", { err: err });
       toast.error(err instanceof Error ? err.message : t("Erreur lors de la mise à jour du statut."));
     }
   };
@@ -72,7 +73,7 @@ export const PromotionsAdmin: React.FC = () => {
         setCoupons((prev) => prev.filter((c) => c.id !== id));
         toast.success(t("Coupon supprimé avec succès !"));
       } catch (err: unknown) {
-        console.error("Error deleting coupon:", err);
+        safeLogger.error("Error deleting coupon:", { err: err });
         toast.error(err instanceof Error ? err.message : t("Erreur lors de la suppression."));
       }
     }

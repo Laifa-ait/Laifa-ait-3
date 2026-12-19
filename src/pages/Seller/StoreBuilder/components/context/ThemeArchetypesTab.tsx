@@ -180,7 +180,7 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
               <div className="relative h-20 bg-slate-900 overflow-hidden">
                 <img src={arch.thumbnailUrl} alt={arch.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                <div className="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between gap-2">
+                <div className="absolute bottom-2 start-2.5 end-2.5 flex items-end justify-between gap-2">
                   <div className="min-w-0">
                     <span className="block text-[9px] font-medium text-white/75 truncate">{arch.badge}</span>
                     <span className="text-white font-semibold text-[12px] truncate block">{arch.name}</span>

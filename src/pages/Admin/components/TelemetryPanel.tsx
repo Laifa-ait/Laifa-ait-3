@@ -3,6 +3,7 @@ import { Activity, AlertTriangle, CheckCircle2, Clock, Zap, Cpu, RefreshCw, Shie
 import { apiGet } from "../../../lib/api";
 import { TelemetryTable, TransactionMetric } from "./TelemetryTable";
 import { startVisibilityAwarePolling } from "../../../utils/visibilityPolling";
+import { safeLogger } from "../../../utils/logger";
 
 export interface TelemetryData {
   activeBackgroundTasks: number;
@@ -30,7 +31,7 @@ export const TelemetryPanel: React.FC = () => {
       setError(null);
       setLastRefreshed(new Date());
     } catch (err: unknown) {
-      console.error("[TelemetryPanel] Failed to fetch telemetry metrics", err);
+      safeLogger.error("[TelemetryPanel] Failed to fetch telemetry metrics", { err: err });
       setError("Impossible de charger les métriques de télémétrie en temps réel.");
     } finally {
       setLoading(false);

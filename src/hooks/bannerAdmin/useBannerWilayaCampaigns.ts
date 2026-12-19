@@ -16,17 +16,17 @@ function campaignToFlatData(wilayaLabel: string, c?: WilayaCampaign): WilayaBann
     heroButtonText: c?.heroButtonText || "Découvrir les offres locales",
     heroImage:
       c?.heroImage ||
-      "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&q=80&w=1600",
+      "/images/placeholders/banner.svg",
     promoLeftTitle: c?.promoLeft?.title || "Jusqu'à -40% sur l'Électroménager",
     promoLeftSubtitle: c?.promoLeft?.subtitle || c?.promoLeft?.badge || "OFFRE LOCALE",
     promoLeftImage:
       c?.promoLeft?.image ||
-      "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&q=80&w=600",
+      "/images/placeholders/banner.svg",
     promoRightTitle: c?.promoRight?.title || "Artisans & Boutiques Certifiées",
     promoRightSubtitle: c?.promoRight?.subtitle || c?.promoRight?.badge || "LIVRAISON EXPRESS",
     promoRightImage:
       c?.promoRight?.image ||
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=600",
+      "/images/placeholders/banner.svg",
   };
 }
 

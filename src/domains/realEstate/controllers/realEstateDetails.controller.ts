@@ -25,7 +25,7 @@ realEstateDetailsRouter.get(
           property.id = snap.id;
           if (property.status === 'active' && (!req.user || req.user.uid !== property.ownerId)) {
             docRef.update({ viewsCount: admin.firestore.FieldValue.increment(1) }).catch((err) => {
-              console.warn('[OlmaImmo Views] Failed to increment view count:', err);
+              safeLogger.warn('[OlmaImmo Views] Failed to increment view count:', { detail: err });
             });
             property.viewsCount = (property.viewsCount || 0) + 1;
           }

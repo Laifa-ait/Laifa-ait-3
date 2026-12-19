@@ -19,28 +19,28 @@ export interface PropertyPriceProps {
 const sizeClasses: Record<PropertyPriceSize, { amount: string; currency: string; period: string }> = {
   sm: {
     amount: 'text-sm font-bold',
-    currency: 'text-xs font-semibold ml-1',
-    period: 'text-[11px] font-normal ml-0.5',
+    currency: 'text-xs font-semibold ms-1',
+    period: 'text-[11px] font-normal ms-0.5',
   },
   md: {
     amount: 'text-base font-extrabold',
-    currency: 'text-xs font-bold ml-1',
-    period: 'text-xs font-medium ml-1',
+    currency: 'text-xs font-bold ms-1',
+    period: 'text-xs font-medium ms-1',
   },
   lg: {
     amount: 'text-xl font-black sm:text-2xl',
-    currency: 'text-xs font-bold ml-1 sm:text-sm',
-    period: 'text-xs font-medium ml-1 text-stone-500',
+    currency: 'text-xs font-bold ms-1 sm:text-sm',
+    period: 'text-xs font-medium ms-1 text-stone-500',
   },
   xl: {
     amount: 'text-2xl font-black sm:text-3xl',
-    currency: 'text-sm font-bold ml-1.5',
-    period: 'text-xs font-medium ml-1.5',
+    currency: 'text-sm font-bold ms-1.5',
+    period: 'text-xs font-medium ms-1.5',
   },
   '2xl': {
     amount: 'text-3xl font-black sm:text-4xl',
-    currency: 'text-base font-bold ml-1.5',
-    period: 'text-xs sm:text-sm font-medium ml-1.5',
+    currency: 'text-base font-bold ms-1.5',
+    period: 'text-xs sm:text-sm font-medium ms-1.5',
   },
 };
 
@@ -119,7 +119,7 @@ export const PropertyPrice: React.FC<PropertyPriceProps> = ({
         </span>
       )}
       {showNegotiableBadge && isNegotiable && (
-        <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E7F0FD] text-[#1565F6] border border-[#CFE0FB]">
+        <span className="ms-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E7F0FD] text-[#1565F6] border border-[#CFE0FB]">
           Négociable
         </span>
       )}

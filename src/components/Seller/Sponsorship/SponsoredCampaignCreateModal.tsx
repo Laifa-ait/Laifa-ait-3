@@ -101,7 +101,7 @@ export const SponsoredCampaignCreateModal: React.FC<SponsoredCampaignCreateModal
                   key={p}
                   type="button"
                   onClick={() => setPlacement(p)}
-                  className={`p-3 rounded-xl border text-left transition-all ${
+                  className={`p-3 rounded-xl border text-start transition-all ${
                     placement === p
                       ? "border-orange-500 bg-orange-50/50 text-orange-900 ring-2 ring-orange-500/20"
                       : "border-zinc-200 hover:border-zinc-300 bg-white text-zinc-700"

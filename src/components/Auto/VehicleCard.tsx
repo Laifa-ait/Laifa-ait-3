@@ -88,14 +88,14 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
 
         {/* Single discreet status tag top-left only if inspected/pro */}
         {vehicle.isVehicleInspected && (
-          <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111317]/80 backdrop-blur-xs text-white text-[11px] font-bold">
+          <div className="absolute top-3 start-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111317]/80 backdrop-blur-xs text-white text-[11px] font-bold">
             <ShieldCheck className="w-3.5 h-3.5 text-[#F87171]" />
             <span>Contrôlé</span>
           </div>
         )}
 
         {/* Action controls top-right */}
-        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+        <div className="absolute top-3 end-3 flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleToggleCompare}
@@ -126,7 +126,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
         </div>
 
         {/* Location anchored cleanly at bottom-left of image */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-semibold">
+        <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between text-white text-xs font-semibold">
           <span className="inline-flex items-center gap-1 truncate">
             <MapPin className="w-3.5 h-3.5 text-neutral-300 shrink-0" />
             <span className="truncate">{vehicle.wilayaName}</span>
@@ -174,7 +174,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
             </div>
           </div>
 
-          <div className="text-right shrink-0 space-y-0.5">
+          <div className="text-end shrink-0 space-y-0.5">
             {vehicle.paperStatus === "safia" && (
               <div className="text-[11px] font-extrabold text-[#111317]">
                 Carte grise Safia

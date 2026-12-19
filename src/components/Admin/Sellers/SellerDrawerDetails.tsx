@@ -36,7 +36,7 @@ export const SellerDrawerDetails: React.FC<{
 }) => {
   const { t } = useTranslation();
   return (
-    <div className="flex-1 p-5 sm:p-8 md:p-10 md:overflow-y-auto scrollbar-hide md:border-r border-zinc-100">
+    <div className="flex-1 p-5 sm:p-8 md:p-10 md:overflow-y-auto scrollbar-hide md:border-e border-zinc-100">
       <div className="flex items-center gap-4 sm:gap-6 mb-6 sm:mb-10">
         <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-zinc-100 overflow-hidden shadow-lg border-2 border-white shrink-0">
           <OptimizedImage
@@ -174,7 +174,7 @@ export const SellerDrawerDetails: React.FC<{
                           }
                         }}
                         disabled={ocrLoading}
-                        className="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-2 text-indigo-600 font-bold text-[10px] uppercase tracking-widest hover:bg-indigo-100 transition-colors disabled:opacity-50 ml-auto"
+                        className="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-2 text-indigo-600 font-bold text-[10px] uppercase tracking-widest hover:bg-indigo-100 transition-colors disabled:opacity-50 ms-auto"
                       >
                         {ocrLoading ? "Analyse..." : "Analyse IA (OCR)"}
                       </button>

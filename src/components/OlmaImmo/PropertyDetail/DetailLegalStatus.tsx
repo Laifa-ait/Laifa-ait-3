@@ -98,7 +98,7 @@ export const DetailLegalStatus: React.FC<DetailLegalStatusProps> = ({
               return (
                 <div
                   key={index}
-                  className={`p-3.5 rounded-2xl border transition-all text-left ${
+                  className={`p-3.5 rounded-2xl border transition-all text-start ${
                     isVerified
                       ? 'bg-slate-50/80 border-slate-200 hover:border-blue-300'
                       : 'bg-amber-50/30 border-amber-200/70 hover:border-amber-300'
@@ -185,7 +185,7 @@ export const DetailLegalStatus: React.FC<DetailLegalStatusProps> = ({
           <button
             type="button"
             onClick={handleToggle}
-            className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ml-2"
+            className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ms-2"
           >
             {t('immo_finance_unfold', 'Déplier')}
           </button>

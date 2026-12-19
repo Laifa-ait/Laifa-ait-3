@@ -56,7 +56,7 @@ export const HeroCanvasSubToolbar: React.FC<HeroCanvasSubToolbarProps> = ({
     >
       <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[11px] font-bold text-slate-500 pr-1">Sous-bloc :</span>
+          <span className="text-[11px] font-bold text-slate-500 pe-1">Sous-bloc :</span>
           {SUB_TOOLBAR_ITEMS.map((item) => {
             const Icon = item.icon;
             const isAct = activeSubElement === item.id || (item.id === "ctaPrimary" && activeSubElement === "cta");

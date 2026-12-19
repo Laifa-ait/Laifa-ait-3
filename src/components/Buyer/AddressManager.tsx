@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { UserProfile, UserAddress, AuthUser as FirebaseUser } from "../../domains/user/user.types";
 import { AddressCardItem } from "./AddressCardItem";
 import { AddressFormModal } from "./AddressFormModal";
+import { safeLogger } from "../../utils/logger";
 
 interface AddressManagerProps {
   currentUser: FirebaseUser | null;
@@ -55,7 +56,7 @@ export const AddressManager: React.FC<AddressManagerProps> = ({ currentUser, use
       setIsModalOpen(false);
       setEditingAddress(null);
     } catch (err: unknown) {
-      console.error("Save address failed:", err);
+      safeLogger.error("Save address failed:", { err: err });
       toast.error(t("Impossible d'enregistrer l'adresse."));
       throw err;
     }
@@ -72,7 +73,7 @@ export const AddressManager: React.FC<AddressManagerProps> = ({ currentUser, use
       await updateUserProfile();
       toast.success(t("Adresse par défaut mise à jour."));
     } catch (err) {
-      console.error("Set default failed:", err);
+      safeLogger.error("Set default failed:", { err: err });
       toast.error(t("Erreur lors de la mise à jour."));
     }
   };
@@ -89,7 +90,7 @@ export const AddressManager: React.FC<AddressManagerProps> = ({ currentUser, use
       await updateUserProfile();
       toast.success(t("Adresse supprimée."));
     } catch (err) {
-      console.error("Delete address failed:", err);
+      safeLogger.error("Delete address failed:", { err: err });
       toast.error(t("Erreur lors de la suppression."));
     }
   };

@@ -114,7 +114,7 @@ export const OwnerTrustCard: React.FC<OwnerTrustCardProps> = ({ owner, isLoading
 
           {isVerified && (
             <div
-              className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-xs"
+              className="absolute -bottom-1 -end-1 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-xs"
               title="Identité vérifiée par Olmart"
               aria-hidden="true"
             >

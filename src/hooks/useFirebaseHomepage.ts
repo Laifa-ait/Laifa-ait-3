@@ -4,6 +4,7 @@ import { HomepageSection } from "../domains/home/homepage.types";
 import { storage } from "../lib/firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import toast from "react-hot-toast";
+import { safeLogger } from "../utils/logger";
 
 export const useFirebaseHomepage = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -14,7 +15,7 @@ export const useFirebaseHomepage = () => {
       const sections = await adminHomepageApi.getSections();
       return sections;
     } catch (err) {
-      console.error("Error fetching homepage sections via API:", err);
+      safeLogger.error("Error fetching homepage sections via API:", { err: err });
       toast.error("Erreur de chargement des sections");
       return [];
     } finally {
@@ -33,7 +34,7 @@ export const useFirebaseHomepage = () => {
         toast.success("Section créée avec succès !");
       }
     } catch (err) {
-      console.error("Error saving homepage section:", err);
+      safeLogger.error("Error saving homepage section:", { err: err });
       toast.error("Erreur de sauvegarde de la section");
       throw err;
     } finally {
@@ -50,7 +51,7 @@ export const useFirebaseHomepage = () => {
       toast.success("Média importé !", { id: "upload-hp-media" });
       return url;
     } catch (err) {
-      console.error("Upload error:", err);
+      safeLogger.error("Upload error:", { err: err });
       toast.error("Erreur d'import", { id: "upload-hp-media" });
       throw err;
     }

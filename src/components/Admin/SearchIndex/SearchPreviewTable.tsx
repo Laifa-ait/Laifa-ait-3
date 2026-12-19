@@ -85,7 +85,7 @@ export const SearchPreviewTable: React.FC<SearchPreviewTableProps> = ({
         <h3 className="text-lg font-sans font-bold uppercase text-zinc-900 mb-6">
           {t("Documents Prêts à l'indexation ({{count}})", { count: filteredRecords.length })}
         </h3>
-        <div className="space-y-4 max-h-[450px] overflow-y-auto pr-2">
+        <div className="space-y-4 max-h-[450px] overflow-y-auto pe-2">
           {filteredRecords.map((doc) => (
             <div key={doc.objectID} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-zinc-50 border border-zinc-150 hover:border-zinc-300 transition-all">
               <div className="flex items-center gap-4">

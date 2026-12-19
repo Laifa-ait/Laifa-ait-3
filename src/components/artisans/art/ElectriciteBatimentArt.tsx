@@ -11,8 +11,8 @@ export const ElectriciteBatimentArt: React.FC<ElectriciteBatimentArtProps> = ({ 
       id="art-electricite-batiment"
     >
       {/* Ambient background glow: Electrical gold & high voltage amber */}
-      <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-amber-500/20 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-48 h-48 rounded-full bg-yellow-500/25 blur-3xl pointer-events-none" />
+      <div className="absolute -top-10 -end-10 w-44 h-44 rounded-full bg-amber-500/20 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-10 -start-10 w-48 h-48 rounded-full bg-yellow-500/25 blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
 
       {/* Subtle circuit board matrix pattern */}
@@ -98,7 +98,7 @@ export const ElectriciteBatimentArt: React.FC<ElectriciteBatimentArtProps> = ({ 
       </svg>
 
       {/* Elegant Artistic Glassmorphism Label Badge */}
-      <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-amber-400/30 text-amber-300 text-[10px] font-extrabold tracking-wide shadow-lg">
+      <div className="absolute bottom-2.5 end-2.5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-amber-400/30 text-amber-300 text-[10px] font-extrabold tracking-wide shadow-lg">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
         Création Artistique 3D
       </div>

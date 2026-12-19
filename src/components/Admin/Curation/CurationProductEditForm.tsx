@@ -162,7 +162,7 @@ export const CurationProductEditForm: React.FC<CurationProductEditFormProps> = (
             value={editForm.image || ""}
             onChange={(e) => setEditForm({ ...editForm, image: e.target.value })}
             className="w-full text-xs px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl outline-none focus:border-[#ea580c] font-bold"
-            placeholder="https://images.unsplash.com/..."
+            placeholder="/images/placeholders/product.svg"
           />
         </div>
 

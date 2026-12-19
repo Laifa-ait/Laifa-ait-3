@@ -89,14 +89,14 @@ export const SponsorshipPackSelectorModal: React.FC<SponsorshipPackSelectorModal
                     key={tierKey}
                     type="button"
                     onClick={() => setSelectedTier(tierKey)}
-                    className={`relative p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between ${
+                    className={`relative p-3.5 rounded-2xl border text-start transition-all flex flex-col justify-between ${
                       isSelected
                         ? `${style.border} ${style.bg} ring-2 ring-orange-500 shadow-md`
                         : "border-zinc-200 hover:border-zinc-300 bg-white"
                     }`}
                   >
                     {pack?.popular && (
-                      <span className="absolute -top-2.5 right-3 bg-orange-600 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-sm">
+                      <span className="absolute -top-2.5 end-3 bg-orange-600 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-sm">
                         {t("POPULAIRE")}
                       </span>
                     )}

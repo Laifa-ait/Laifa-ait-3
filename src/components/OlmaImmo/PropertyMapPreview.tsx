@@ -86,7 +86,7 @@ export const PropertyMapPreview: React.FC<PropertyMapPreviewProps> = ({
         />
         {/* Listing Type Badge */}
         <span
-          className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm backdrop-blur-xs ${badge.bg}`}
+          className={`absolute top-2 start-2 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm backdrop-blur-xs ${badge.bg}`}
         >
           {badge.label}
         </span>
@@ -95,7 +95,7 @@ export const PropertyMapPreview: React.FC<PropertyMapPreviewProps> = ({
         <button
           onClick={handleToggleFavorite}
           aria-label="Ajouter aux favoris"
-          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/95 text-[#0B1A33] shadow-md hover:scale-110 transition-transform active:scale-95 cursor-pointer flex items-center justify-center"
+          className="absolute top-2 end-2 p-1.5 rounded-full bg-white/95 text-[#0B1A33] shadow-md hover:scale-110 transition-transform active:scale-95 cursor-pointer flex items-center justify-center"
         >
           <Heart
             className={`w-3.5 h-3.5 transition-colors ${

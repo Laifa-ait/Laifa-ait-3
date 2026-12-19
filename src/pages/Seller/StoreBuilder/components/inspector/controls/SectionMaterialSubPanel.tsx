@@ -132,7 +132,7 @@ export const SectionMaterialSubPanel: React.FC<SectionMaterialSubPanelProps> = (
               type="button"
               data-testid={`section-animation-${anim.id}`}
               onClick={() => onStylesChange("animation", anim.id)}
-              className={`px-2.5 py-2 rounded-lg border text-left cursor-pointer transition-colors ${
+              className={`px-2.5 py-2 rounded-lg border text-start cursor-pointer transition-colors ${
                 activeAnimation === anim.id
                   ? "border-slate-900 bg-slate-900 text-white"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"

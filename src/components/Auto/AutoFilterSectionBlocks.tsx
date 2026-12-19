@@ -21,7 +21,7 @@ export const PaperFilterBlock: React.FC<PaperFilterBlockProps> = ({ selected, on
             key={p}
             type="button"
             onClick={() => onSelect(isChecked ? undefined : p)}
-            className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between transition-colors min-h-[44px] cursor-pointer ${
+            className={`w-full text-start p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between transition-colors min-h-[44px] cursor-pointer ${
               isChecked
                 ? "bg-[#111317] border-[#111317] text-white font-bold"
                 : "bg-white border-[#E2E5EB] text-[#111317] hover:border-[#111317]"
@@ -35,7 +35,7 @@ export const PaperFilterBlock: React.FC<PaperFilterBlockProps> = ({ selected, on
                 {PAPER_STATUS_LABELS[p].description}
               </div>
             </div>
-            {isChecked && <Check className="w-4 h-4 text-[#F87171] shrink-0 ml-2" />}
+            {isChecked && <Check className="w-4 h-4 text-[#F87171] shrink-0 ms-2" />}
           </button>
         );
       })}
@@ -61,7 +61,7 @@ export const BodyFilterBlock: React.FC<BodyFilterBlockProps> = ({ selected, onSe
             key={b}
             type="button"
             onClick={() => onSelect(isChecked ? undefined : b)}
-            className={`p-3 rounded-xl border text-xs text-left transition-colors flex items-center justify-between min-h-[44px] cursor-pointer ${
+            className={`p-3 rounded-xl border text-xs text-start transition-colors flex items-center justify-between min-h-[44px] cursor-pointer ${
               isChecked
                 ? "bg-[#111317] border-[#111317] text-white font-extrabold"
                 : "bg-white border-[#E2E5EB] text-[#111317] hover:border-[#111317] font-semibold"

@@ -51,7 +51,7 @@ export const StoreAboutView: React.FC<StoreAboutViewProps> = ({
   t,
 }) => {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in text-left">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in text-start">
       {/* Left Column: Brand Story */}
       <div className="lg:col-span-5 space-y-6">
         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../../context/AuthContext";
 import toast from "react-hot-toast";
 import { Product } from "../../../../domains/product/product.types";
+import { safeLogger } from "../../../../utils/logger";
 
 export const useModerationActions = (
   showConfirmModal: (text: string) => Promise<boolean>,
@@ -37,7 +38,7 @@ export const useModerationActions = (
         { id: toastId }
       );
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur lors de l'approbation du produit."), { id: toastId });
     }
   }, [currentUser, userProfile?.role, isArabic, setProducts, t]);
@@ -73,7 +74,7 @@ export const useModerationActions = (
         { id: toastId }
       );
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur lors du rejet du produit."), { id: toastId });
     }
   }, [currentUser, userProfile?.role, isArabic, setProducts, t]);
@@ -103,7 +104,7 @@ export const useModerationActions = (
       setProducts((prev) => prev.filter((p) => p.id !== product.id));
       toast.success(t("Produit supprimé (soft delete)"));
     } catch (err) {
-      console.error("Error deleting product:", err);
+      safeLogger.error("Error deleting product:", { err: err });
       toast.error(t("Erreur lors de la suppression."));
     }
   }, [currentUser, userProfile?.role, isArabic, showConfirmModal, setProducts, t]);
@@ -133,7 +134,7 @@ export const useModerationActions = (
       setProducts((prev) => prev.filter((p) => p.id !== product.id));
       toast.success(t("La suppression a été refusée et le produit est réactivé."));
     } catch (err) {
-      console.error("Error setting product as active:", err);
+      safeLogger.error("Error setting product as active:", { err: err });
       toast.error(t("Erreur lors de la réactivation."));
     }
   }, [currentUser, userProfile?.role, isArabic, showConfirmModal, setProducts, t]);
@@ -152,7 +153,7 @@ export const useModerationActions = (
       await fetchProducts();
       toast.success(t("Scores recalculés avec succès !"), { id: toastId });
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur lors du recalcul des scores."), { id: toastId });
     }
   }, [currentUser, activeTab, fetchProducts, t]);

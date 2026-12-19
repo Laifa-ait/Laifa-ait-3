@@ -11,6 +11,7 @@ import { apiPost } from "../../lib/api";
 import { WifiOff } from "lucide-react";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
+import { safeLogger } from "../../utils/logger";
 
 const ArtisanMobileBottomNav = lazyWithRetry(() => import("../artisans/ArtisanMobileBottomNav"), "ArtisanMobileBottomNav", { fallbackToNull: true });
 const OlmaAutoNavbar = lazyWithRetry(() => import("../Auto/OlmaAutoNavbar"), "OlmaAutoNavbar", { fallbackToNull: true });
@@ -75,7 +76,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       setVerificationMethod(data?.method || "email");
       setIsVerificationModalOpen(true);
     } catch (e) {
-      console.error("Failed to start verification", e);
+      safeLogger.error("Failed to start verification", { err: e });
     }
   }, [currentUser]);
 

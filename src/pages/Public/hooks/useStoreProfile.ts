@@ -13,6 +13,7 @@ import { PublicShopResponse } from "../../../domains/seller/shop.types";
 import { StoreLayoutVersion } from "../../../domains/seller/customPage.types";
 import { buildFiveActsHomeLayout } from "../../Seller/StoreBuilder/constants/fiveActsLayoutPreset";
 import { getStoredVipToken, verifyAndStoreVipAccess } from "./storeProfileVipHelper";
+import { safeLogger } from "../../../utils/logger";
 
 export function useStoreProfile() {
   const { sellerId } = useParams();
@@ -257,7 +258,7 @@ export function useStoreProfile() {
       setStoreInfo(prev => prev ? ({ ...prev, ...updateData }) : null);
       toast.success(isRTL ? "تم تحديث الصورة بنجاح !" : "Photo mise à jour avec succès !", { id: toastId });
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(isRTL ? "حدث خطأ أثناء الرفع." : "Échec du chargement.", { id: toastId });
     } finally {
       if (isLogo) {
@@ -383,10 +384,10 @@ export function useStoreProfile() {
           const apiErr = error as ApiError;
           if (apiErr && apiErr.status === 404) {
             setErrorType("notFound");
-            console.info(`[StoreProfile] Boutique indisponible (404) pour le vendeur: ${sellerId}`);
+            safeLogger.info(`[StoreProfile] Boutique indisponible (404) pour le vendeur: ${sellerId}`);
           } else {
             setErrorType("serverError");
-            console.error("Error loading store profile:", error);
+            safeLogger.error("Error loading store profile:", { err: error });
             toast.error(isRTL ? "تعذر تحميل المتجر حالياً" : "Impossible de charger la boutique actuellement.");
           }
           return;
@@ -437,7 +438,7 @@ export function useStoreProfile() {
                 }
               } catch (prodErr) {
                 if (isSubscribed) {
-                  console.error("Error loading store products:", prodErr);
+                  safeLogger.error("Error loading store products:", { err: prodErr });
                   setProducts([]);
                   setTotalCount(0);
                   setProductsError(true);
@@ -467,7 +468,7 @@ export function useStoreProfile() {
         const following = await checkStoreFollowStatus(resolvedTargetSellerId, currentUser.uid);
         setIsFollowing(following);
       } catch (err) {
-        console.error("Follow status check error:", err);
+        safeLogger.error("Follow status check error:", { err: err });
       }
     }
     checkFollow();
@@ -524,7 +525,7 @@ export function useStoreProfile() {
         { id: toastId }
       );
     } catch (err) {
-      console.error("Toggle follow error:", err);
+      safeLogger.error("Toggle follow error:", { err: err });
       toast.error(isRTL ? "حدث خطأ أثناء تنفيذ العملية." : "Échec de l'action de suivi.", { id: toastId });
     } finally {
       setFollowLoading(false);
@@ -557,7 +558,7 @@ export function useStoreProfile() {
       setIsEditingAbout(false);
       toast.success(isRTL ? "تم تحديث معلومات المتجر بنجاح !" : "Informations de la boutique mises à jour !", { id: toastId });
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(isRTL ? "حدث خطأ أثناء الحفظ." : "Erreur d'enregistrement.", { id: toastId });
     } finally {
       setSavingAbout(false);

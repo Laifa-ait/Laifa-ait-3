@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { OrderItem } from '../../domains/order/order.types';
 import { useAuth } from '../../context/AuthContext';
 import { getOptimizedImageUrl } from '../../utils/imageUtils';
+import { safeLogger } from "../../utils/logger";
 
 interface OrderReviewModalProps {
   isOpen: boolean;
@@ -62,7 +63,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
       onSuccess(item.productId, rating, comment);
       onClose();
     } catch (err: unknown) {
-      console.error("Failed to post review:", err);
+      safeLogger.error("Failed to post review:", { err: err });
       toast.error(err instanceof Error ? err.message : "Impossible d'envoyer l'avis");
     } finally {
       setSubmitting(false);

@@ -42,7 +42,7 @@ export const NewsletterMediaTabContents: React.FC<NewsletterMediaTabContentsProp
       {(mediaTab === "product_catalog" || mediaTab === "stock_banners") && (
         <div className="p-6 pb-2 border-b border-zinc-100 bg-zinc-50/30">
           <div className="relative max-w-md">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
             <input
               type="text"
               placeholder={
@@ -52,7 +52,7 @@ export const NewsletterMediaTabContents: React.FC<NewsletterMediaTabContentsProp
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-white border border-zinc-200 rounded-2xl text-xs font-bold text-zinc-900 placeholder-zinc-400 outline-none focus:border-orange-500 shadow-sm"
+              className="w-full ps-11 pe-4 py-3 bg-white border border-zinc-200 rounded-2xl text-xs font-bold text-zinc-900 placeholder-zinc-400 outline-none focus:border-orange-500 shadow-sm"
             />
           </div>
         </div>

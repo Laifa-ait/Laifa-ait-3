@@ -82,7 +82,7 @@ export const StoreBuilderPaymentRequested: React.FC<Props> = ({ request, onSubmi
               <span className="text-[10px] uppercase font-bold text-zinc-400">Banque réceptrice</span>
               <p className="text-sm font-bold text-zinc-900">{instructions.bankName}</p>
             </div>
-            <div className="sm:text-right">
+            <div className="sm:text-end">
               <span className="text-[10px] uppercase font-bold text-zinc-400">Montant exact</span>
               <p className="text-lg font-black text-orange-600">{instructions.amount.toLocaleString("fr-FR")} DZD</p>
             </div>

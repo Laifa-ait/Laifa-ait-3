@@ -14,6 +14,7 @@ import { ProductAccordionsBento } from "./ProductAccordionsBento";
 import { ProductSizeGuideModal } from "./ProductSizeGuideModal";
 import { MATERIAL_TRANSLATIONS, SEASON_TRANSLATIONS } from "./productAttributeTranslations";
 import { useDetailedAttributes } from "./useDetailedAttributes";
+import { safeLogger } from "../../../utils/logger";
 
 interface InfoProps {
   product: Product;
@@ -70,7 +71,7 @@ export const ProductInfo: React.FC<InfoProps> = ({
           setIsFollowing(true);
         }
       } catch (err) {
-        console.error("Error checking follow status:", err);
+        safeLogger.error("Error checking follow status:", { err: err });
       }
     };
     void checkFollowStatus();
@@ -102,7 +103,7 @@ export const ProductInfo: React.FC<InfoProps> = ({
         );
       }
     } catch (err) {
-      console.error("Error toggling follow:", err);
+      safeLogger.error("Error toggling follow:", { err: err });
       toast.error(
         t("product.details.error_action", { defaultValue: "Erreur lors de l'action." })
       );

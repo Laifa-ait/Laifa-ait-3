@@ -26,7 +26,7 @@ export const MapControlsOverlay: React.FC<MapControlsOverlayProps> = ({
 }) => {
   return (
     <div
-      className="absolute top-3 right-3 z-30 flex flex-col items-end gap-2 pointer-events-none"
+      className="absolute top-3 end-3 z-30 flex flex-col items-end gap-2 pointer-events-none"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {/* Top action row */}

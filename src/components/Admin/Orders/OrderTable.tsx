@@ -115,7 +115,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
     {
       header: t("Produits"),
       accessor: (order: Order) => (
-        <div className="flex flex-col gap-1 max-h-16 overflow-y-auto pr-1">
+        <div className="flex flex-col gap-1 max-h-16 overflow-y-auto pe-1">
           {order.items?.map((item, idx) => (
             <div key={idx} className="flex justify-between items-start text-[10px]">
               <span
@@ -124,7 +124,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
               >
                 {item.productName || item.name || "Produit"}
               </span>
-              <span className="font-mono font-bold text-zinc-500 ml-2">x{item.quantity}</span>
+              <span className="font-mono font-bold text-zinc-500 ms-2">x{item.quantity}</span>
             </div>
           ))}
         </div>

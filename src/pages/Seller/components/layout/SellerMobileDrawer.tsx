@@ -55,7 +55,7 @@ export const SellerMobileDrawer: React.FC<SellerMobileDrawerProps> = ({
                   onClose();
                   navigate("/");
                 }}
-                className="flex items-center gap-3 text-left border-none bg-transparent p-0 cursor-pointer"
+                className="flex items-center gap-3 text-start border-none bg-transparent p-0 cursor-pointer"
                 title={t("Retour à l'accueil Olmart")}
               >
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A54055] to-[#E99856] flex items-center justify-center text-white shadow-md">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BadgeDollarSign } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { safeLogger } from "../../utils/logger";
 
 export const RefundPolicy: React.FC = () => {
     const { t } = useTranslation();
@@ -23,7 +24,7 @@ export const RefundPolicy: React.FC = () => {
                     setPolicyText("La politique de remboursement n'a pas encore été définie.");
                 }
             } catch (error) {
-                console.error("Error fetching policy:", error);
+                safeLogger.error("Error fetching policy:", { err: error });
                 setPolicyText("La politique de remboursement n'a pas encore été définie.");
             } finally {
                 setIsLoading(false);

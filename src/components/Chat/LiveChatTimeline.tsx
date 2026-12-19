@@ -156,7 +156,7 @@ export const LiveChatTimeline: React.FC<LiveChatTimelineProps> = ({
                       type="button"
                       onClick={() => onReportMessage(item.id)}
                       title={t("Signaler")}
-                      className="absolute -right-6 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      className="absolute -end-6 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     >
                       <Flag className="w-3.5 h-3.5" />
                     </button>

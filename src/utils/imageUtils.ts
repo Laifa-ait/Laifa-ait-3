@@ -1,3 +1,4 @@
+import { safeLogger } from "./logger";
 /**
  * Utilitaire d'optimisation (FinOps) pour réduire le trafic sortant (Egress)
  */
@@ -55,7 +56,7 @@ export const getOptimizedImageUrl = (
  * (image, imageUrl, photo, thumbnail, images[0], desktop_image) avec fallback contextuel Unsplash.
  */
 export const extractProductImageUrl = (product: Record<string, unknown> | null | undefined): string => {
-  if (!product) return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=600";
+  if (!product) return "/images/placeholders/product.svg";
 
   const imagesArr = Array.isArray(product.images) ? product.images : [];
   const firstImageInArr = typeof imagesArr[0] === "string" ? imagesArr[0] : null;
@@ -85,12 +86,12 @@ export const extractProductImageUrl = (product: Record<string, unknown> | null |
 };
 
 export const getFallbackSubImage = (name: string): string => {
-  if (!name) return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=600";
+  if (!name) return "/images/placeholders/product.svg";
   const normalized = name.toLowerCase().trim();
 
   // Électroménager / Froid
   if (normalized.includes("réfrigérateur") || normalized.includes("refrigerateur") || normalized.includes("froid") || normalized.includes("congélateur") || normalized.includes("congelateur")) {
-    return "https://images.unsplash.com/photo-1571843439991-dd2b8e051966?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Lave-linge & Sèche-linge
   if (
@@ -104,106 +105,106 @@ export const getFallbackSubImage = (name: string): string => {
     normalized.includes("séchant") ||
     normalized.includes("sechant")
   ) {
-    return "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // TV / Home Cinéma
   if (normalized.includes("téléviseur") || normalized.includes("televiseur") || normalized.includes("télévision") || normalized.includes("television") || normalized.includes("tv") || normalized.includes("cinéma") || normalized.includes("cinema") || normalized.includes("écran") || normalized.includes("ecran")) {
-    return "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Climatiseurs
   if (normalized.includes("climatiseur") || normalized.includes("climatisation") || normalized.includes("ventilateur") || normalized.includes("chauffage")) {
-    return "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Aspirateurs
   if (normalized.includes("aspirateur") || normalized.includes("balai") || normalized.includes("nettoyeur")) {
-    return "https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Friteuses
   if (normalized.includes("friteuse") || normalized.includes("fryer") || normalized.includes("airfryer")) {
-    return "https://images.unsplash.com/photo-1621972750749-0fbb1abb7736?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Cafetières
   if (normalized.includes("cafetière") || normalized.includes("cafetiere") || normalized.includes("café") || normalized.includes("cafe") || normalized.includes("bouilloire") || normalized.includes("grille-pain")) {
-    return "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Fours & Micro-ondes
   if (normalized.includes("four") || normalized.includes("cuisson") || normalized.includes("plaque") || normalized.includes("cuisinière") || normalized.includes("cuisiniere") || normalized.includes("micro-onde") || normalized.includes("micro-ondes") || normalized.includes("hotte")) {
-    return "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Lave-vaisselle
   if (normalized.includes("vaisselle") || normalized.includes("lave-vaisselle") || normalized.includes("lave-vaisselles") || normalized.includes("dishwasher")) {
-    return "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   // Mixeurs & Blenders / Préparation
   if (normalized.includes("mixeur") || normalized.includes("blender") || normalized.includes("robot") || normalized.includes("hachoir") || normalized.includes("batteur") || normalized.includes("préparation") || normalized.includes("preparation")) {
-    return "https://images.unsplash.com/photo-1578643463396-0997cb5328c1?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
 
   // Électronique
   if (normalized.includes("smartphone") || normalized.includes("téléphone") || normalized.includes("telephone") || normalized.includes("iphone") || normalized.includes("android")) {
-    return "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("ordinateur") || normalized.includes("pc") || normalized.includes("laptop") || normalized.includes("macbook")) {
-    return "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("tablette") || normalized.includes("liseuse") || normalized.includes("ipad")) {
-    return "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("audio") || normalized.includes("casque") || normalized.includes("écouteur") || normalized.includes("ecouteur") || normalized.includes("speaker") || normalized.includes("enceinte")) {
-    return "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("gaming") || normalized.includes("console") || normalized.includes("playstation") || normalized.includes("xbox") || normalized.includes("nintendo") || normalized.includes("manette")) {
-    return "https://images.unsplash.com/photo-1605901309584-818e25960a8f?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("photo") || normalized.includes("vidéo") || normalized.includes("video") || normalized.includes("caméra") || normalized.includes("camera") || normalized.includes("drone")) {
-    return "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
 
   // Mode
   if (normalized.includes("veste") || normalized.includes("cuir") || normalized.includes("manteau") || normalized.includes("blouson")) {
-    return "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("chaussure") || normalized.includes("basket") || normalized.includes("talons") || normalized.includes("sneaker")) {
-    return "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("femme") || normalized.includes("robe") || normalized.includes("jupe")) {
-    return "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("homme") || normalized.includes("chemise") || normalized.includes("costume") || normalized.includes("pantalon") || normalized.includes("pull") || normalized.includes("zara")) {
-    return "https://images.unsplash.com/photo-1490367532201-b9bc1dc483f6?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("enfant") || normalized.includes("bébé") || normalized.includes("bebe") || normalized.includes("fille") || normalized.includes("garçon") || normalized.includes("garcon")) {
-    return "https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("accessoire") || normalized.includes("bijou") || normalized.includes("sac") || normalized.includes("ceinture") || normalized.includes("chapeau")) {
-    return "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("mode") || normalized.includes("vêtement") || normalized.includes("vetement")) {
-    return "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
 
   // Maison & Déco
   if (normalized.includes("salon") || normalized.includes("canapé") || normalized.includes("canape") || normalized.includes("fauteuil") || normalized.includes("table basse")) {
-    return "https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("chambre") || normalized.includes("lit") || normalized.includes("matelas") || normalized.includes("armoire") || normalized.includes("dressing")) {
-    return "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("déco") || normalized.includes("deco") || normalized.includes("intérieur") || normalized.includes("interieur") || normalized.includes("vase") || normalized.includes("bougie") || normalized.includes("miroir")) {
-    return "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("luminaire") || normalized.includes("éclairage") || normalized.includes("eclairage") || normalized.includes("lampe") || normalized.includes("suspension") || normalized.includes("lustre") || normalized.includes("led")) {
-    return "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("table") || normalized.includes("ustensile") || normalized.includes("vaisselle") || normalized.includes("verre") || normalized.includes("assiette")) {
-    return "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
   if (normalized.includes("jardin") || normalized.includes("terrasse") || normalized.includes("balcon") || normalized.includes("extérieur") || normalized.includes("exterieur") || normalized.includes("barbecue")) {
-    return "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&q=80&w=600";
+    return "/images/placeholders/product.svg";
   }
 
   // Fallback clean editorial product showcase
-  return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=600";
+  return "/images/placeholders/product.svg";
 };
 
 /**
@@ -241,7 +242,7 @@ export async function compressClientImage(
     });
   } catch (error) {
     // En cas d'erreur de compression, fallback gracieux sur le fichier d'origine
-    console.warn("[ImageCompression] Fallback sur fichier d'origine:", error);
+    safeLogger.warn("[ImageCompression] Fallback sur fichier d'origine:", { detail: error });
     return file;
   }
 };
@@ -260,18 +261,18 @@ export const getBannerFallbackImage = (bannerOrTitle: unknown): string => {
   }
   const norm = text.toLowerCase().trim();
   if (norm.includes("cuisine") || norm.includes("tifal") || norm.includes("tefal") || norm.includes("poele") || norm.includes("casserole") || norm.includes("repas")) {
-    return "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=1400";
+    return "/images/placeholders/product.svg";
   }
   if (norm.includes("mode") || norm.includes("vetement") || norm.includes("habit") || norm.includes("veste") || norm.includes("chaussure")) {
-    return "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1400";
+    return "/images/placeholders/product.svg";
   }
   if (norm.includes("promo") || norm.includes("soldes") || norm.includes("braderie") || norm.includes("reduction")) {
-    return "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=1400";
+    return "/images/placeholders/product.svg";
   }
   if (norm.includes("high-tech") || norm.includes("ordinateur") || norm.includes("phone") || norm.includes("informatique") || norm.includes("tech")) {
-    return "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=1400";
+    return "/images/placeholders/product.svg";
   }
-  return "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=1400";
+  return "/images/placeholders/product.svg";
 };
 
 

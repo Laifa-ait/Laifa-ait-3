@@ -102,14 +102,14 @@ export const PropertyMedia: React.FC<PropertyMediaProps> = ({
 
       {/* Top badges slot */}
       {topBadges && (
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap z-10">
+        <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5 flex-wrap z-10">
           {topBadges}
         </div>
       )}
 
       {/* Top actions slot */}
       {topActions && (
-        <div className="absolute top-2.5 right-2.5 flex items-center gap-2 z-10">
+        <div className="absolute top-2.5 end-2.5 flex items-center gap-2 z-10">
           {topActions}
         </div>
       )}

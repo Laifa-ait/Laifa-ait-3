@@ -71,7 +71,7 @@ export const CategoryLevelColumns: React.FC<CategoryLevelColumnsProps> = ({
           </button>
         </div>
 
-        <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+        <div className="space-y-1.5 max-h-72 overflow-y-auto pe-1">
           {subCatKeys.map((subKey) => {
             const isSelected = subKey === selectedSubCat;
             const isRenaming = renamingSubCat === subKey;

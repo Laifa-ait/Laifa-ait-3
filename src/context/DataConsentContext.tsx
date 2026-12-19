@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { UserDataConsentPreferences, StorageQuotaEstimate } from "../types/documents";
 import { getStorageQuotaEstimate, clearNonEssentialBrowserStorage } from "../utils/userStorageManager";
 import { useAuth } from "./AuthContext";
+import { safeLogger } from "../utils/logger";
 
 const STORAGE_KEY = "olmart_data_consent_preferences_v1";
 
@@ -38,7 +39,7 @@ export const DataConsentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {
-        console.warn("[DataConsent] Erreur lecture localStorage:", e);
+        safeLogger.warn("[DataConsent] Erreur lecture localStorage:", { detail: e });
       }
     }
     return DEFAULT_PREFERENCES;
@@ -56,7 +57,7 @@ export const DataConsentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const estimate = await getStorageQuotaEstimate();
       setStorageUsage(estimate);
     } catch (err) {
-      console.warn("[DataConsent] Erreur rafraîchissement quota:", err);
+      safeLogger.warn("[DataConsent] Erreur rafraîchissement quota:", { detail: err });
     }
   }, []);
 
@@ -77,7 +78,7 @@ export const DataConsentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteConsent));
         }
       })
-      .catch((err) => console.warn("[DataConsent] Sync distant:", err));
+      .catch((err) => safeLogger.warn("[DataConsent] Sync distant:", { detail: err }));
 
     return () => {
       isMounted = false;
@@ -93,7 +94,7 @@ export const DataConsentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const { saveUserConsent } = await import("../services/documents.service");
         await saveUserConsent(newPrefs);
       } catch (e) {
-        console.warn("[DataConsent] Sauvegarde distante impossible:", e);
+        safeLogger.warn("[DataConsent] Sauvegarde distante impossible:", { detail: e });
       }
     }
     await refreshStorageUsage();

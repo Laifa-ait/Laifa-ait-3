@@ -51,7 +51,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({ isOpen, on
               type="button"
               onClick={onClose}
               aria-label="Fermer"
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FAF7F8] hover:bg-[#E0B4B2]/30 text-[#1A1836] flex items-center justify-center cursor-pointer border-none"
+              className="absolute top-4 end-4 w-8 h-8 rounded-full bg-[#FAF7F8] hover:bg-[#E0B4B2]/30 text-[#1A1836] flex items-center justify-center cursor-pointer border-none"
             >
               <X className="w-4 h-4" />
             </button>

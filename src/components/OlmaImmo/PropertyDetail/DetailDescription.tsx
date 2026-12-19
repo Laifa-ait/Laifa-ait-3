@@ -130,7 +130,7 @@ export const DetailDescription: React.FC<DetailDescriptionProps> = ({
             <button
               type="button"
               onClick={handleToggleDesc}
-              className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ml-2 rtl:mr-2 rtl:ml-0"
+              className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ms-2 rtl:me-2 rtl:ms-0"
             >
               {t('immo_finance_unfold', 'Déplier')}
             </button>
@@ -202,7 +202,7 @@ export const DetailDescription: React.FC<DetailDescriptionProps> = ({
               <button
                 type="button"
                 onClick={handleToggleFeatures}
-                className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ml-2 rtl:mr-2 rtl:ml-0"
+                className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ms-2 rtl:me-2 rtl:ms-0"
               >
                 {t('immo_finance_unfold', 'Déplier')}
               </button>

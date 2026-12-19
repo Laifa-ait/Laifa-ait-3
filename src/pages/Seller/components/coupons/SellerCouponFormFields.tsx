@@ -52,7 +52,7 @@ export const SellerCouponFormFields: React.FC<SellerCouponFormFieldsProps> = ({
             onChange={onCodeChange}
             className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 font-mono font-bold text-sm tracking-wider uppercase text-zinc-900 placeholder:text-zinc-400 placeholder:font-sans placeholder:normal-case"
           />
-          <span className="absolute right-3 top-2.5 text-[11px] font-bold text-zinc-400">
+          <span className="absolute end-3 top-2.5 text-[11px] font-bold text-zinc-400">
             {code.length}/20
           </span>
         </div>
@@ -108,7 +108,7 @@ export const SellerCouponFormFields: React.FC<SellerCouponFormFieldsProps> = ({
               onChange={(e) => onDiscountValueChange(e.target.value === "" ? "" : Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 font-bold text-sm text-zinc-900"
             />
-            <span className="absolute right-3 top-2.5 text-xs font-bold text-zinc-400">
+            <span className="absolute end-3 top-2.5 text-xs font-bold text-zinc-400">
               {discountType === "percentage" ? "%" : "DZD"}
             </span>
           </div>
@@ -173,7 +173,7 @@ export const SellerCouponFormFields: React.FC<SellerCouponFormFieldsProps> = ({
             <Sparkles className="w-4 h-4 text-orange-600 shrink-0" />
             <span className="text-xs text-zinc-700 font-medium">
               {t("seller.coupons.preview_label", "Aperçu client :")}
-              <strong className="text-zinc-950 font-bold ml-1">
+              <strong className="text-zinc-950 font-bold ms-1">
                 Code {code} : {discountType === "percentage" ? `-${discountValue}%` : `-${discountValue} DZD`}{" "}
                 {t("seller.coupons.at_this_seller", "chez ce vendeur")}
               </strong>

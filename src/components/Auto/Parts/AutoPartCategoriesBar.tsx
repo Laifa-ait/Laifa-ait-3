@@ -51,7 +51,7 @@ export const AutoPartCategoriesBar: React.FC<AutoPartCategoriesBarProps> = ({
         })}
       </div>
 
-      <div className="shrink-0 flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E5EB] sm:pl-3">
+      <div className="shrink-0 flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E5EB] sm:ps-3">
         <label className="flex items-center gap-2 cursor-pointer select-none">
           <input
             type="checkbox"

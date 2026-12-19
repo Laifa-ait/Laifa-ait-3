@@ -95,7 +95,7 @@ export const StepIdentityTagsInput: React.FC<StepIdentityTagsInputProps> = ({
         </div>
 
         {showAdminTagsList && adminTags && adminTags.length > 0 && (
-          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E5DED4] rounded-xl shadow-lg p-2 z-20 max-h-40 overflow-y-auto">
+          <div className="absolute top-full start-0 end-0 mt-1 bg-white border border-[#E5DED4] rounded-xl shadow-lg p-2 z-20 max-h-40 overflow-y-auto">
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-[#C75C1A]" />
               {t("Tags populaires suggérés")}

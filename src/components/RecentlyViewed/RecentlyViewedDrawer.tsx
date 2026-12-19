@@ -6,6 +6,7 @@ import { useShop } from "../../context/ShopContext";
 import { useNavigate } from "react-router-dom";
 import { Product } from "../../domains/product/product.types";
 import { useTranslation } from "react-i18next";
+import { safeLogger } from "../../utils/logger";
 
 export const RecentlyViewedDrawer: React.FC = () => {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export const RecentlyViewedDrawer: React.FC = () => {
         const fallback = await fetchFeaturedProducts(4);
         if (!cancelled) setRecentProducts(fallback);
       } catch (e) {
-        console.error(e);
+        safeLogger.error("[Olmart]", { err: e });
       }
     };
     loadRecent();

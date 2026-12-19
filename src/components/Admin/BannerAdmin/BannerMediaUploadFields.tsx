@@ -17,33 +17,33 @@ export interface BannerMediaUploadFieldsProps {
 const BANNER_STOCK_PRESETS = [
   {
     label: "Mode & Haute Couture",
-    desktop: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1600",
-    mobile: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=900",
+    desktop: "/images/placeholders/banner.svg",
+    mobile: "/images/placeholders/banner.svg",
   },
   {
     label: "Salon & Déco Prestige",
-    desktop: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=1600",
-    mobile: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=900",
+    desktop: "/images/placeholders/banner.svg",
+    mobile: "/images/placeholders/banner.svg",
   },
   {
     label: "Électroménager & Cuisine",
-    desktop: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&q=80&w=1600",
-    mobile: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&q=80&w=900",
+    desktop: "/images/placeholders/banner.svg",
+    mobile: "/images/placeholders/banner.svg",
   },
   {
     label: "High-Tech & Smartphones",
-    desktop: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=1600",
-    mobile: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=900",
+    desktop: "/images/placeholders/banner.svg",
+    mobile: "/images/placeholders/banner.svg",
   },
   {
     label: "Artisanat & Poterie DZ",
-    desktop: "https://images.unsplash.com/photo-1612196808214-b7e239e5f6b7?auto=format&fit=crop&q=80&w=1600",
-    mobile: "https://images.unsplash.com/photo-1612196808214-b7e239e5f6b7?auto=format&fit=crop&q=80&w=900",
+    desktop: "/images/placeholders/banner.svg",
+    mobile: "/images/placeholders/banner.svg",
   },
   {
     label: "Beauté & Parfumerie",
-    desktop: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&q=80&w=1600",
-    mobile: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&q=80&w=900",
+    desktop: "/images/placeholders/banner.svg",
+    mobile: "/images/placeholders/banner.svg",
   },
 ];
 
@@ -115,13 +115,13 @@ export const BannerMediaUploadFields: React.FC<BannerMediaUploadFieldsProps> = (
           </label>
 
           <div className="relative">
-            <Link2 className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Link2 className="w-3.5 h-3.5 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={bannerDesktopImage.startsWith("data:") ? "" : bannerDesktopImage}
               onChange={(e) => setBannerDesktopImage(e.target.value)}
               placeholder={t("Ou coller une URL https://...")}
-              className="w-full h-10 pl-8 pr-3 rounded-xl border border-zinc-200 bg-white text-xs focus:outline-none focus:border-orange-500"
+              className="w-full h-10 ps-8 pe-3 rounded-xl border border-zinc-200 bg-white text-xs focus:outline-none focus:border-orange-500"
             />
           </div>
         </div>
@@ -186,13 +186,13 @@ export const BannerMediaUploadFields: React.FC<BannerMediaUploadFieldsProps> = (
           </label>
 
           <div className="relative">
-            <Link2 className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Link2 className="w-3.5 h-3.5 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={bannerMobileImage?.startsWith("data:") ? "" : bannerMobileImage || ""}
               onChange={(e) => setBannerMobileImage(e.target.value)}
               placeholder={t("URL image mobile https://...")}
-              className="w-full h-10 pl-8 pr-3 rounded-xl border border-zinc-200 bg-white text-xs focus:outline-none focus:border-orange-500"
+              className="w-full h-10 ps-8 pe-3 rounded-xl border border-zinc-200 bg-white text-xs focus:outline-none focus:border-orange-500"
             />
           </div>
         </div>

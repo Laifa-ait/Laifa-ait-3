@@ -154,7 +154,7 @@ export const AlgeriaEcommercePresets: React.FC<AlgeriaEcommercePresetsProps> = (
               key={preset.id}
               type="button"
               onClick={() => onApplyPreset({ ...preset.patch })}
-              className="w-full p-2 rounded-lg bg-[var(--studio-white)] hover:bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] hover:border-[var(--studio-primary)] text-left transition-all cursor-pointer"
+              className="w-full p-2 rounded-lg bg-[var(--studio-white)] hover:bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] hover:border-[var(--studio-primary)] text-start transition-all cursor-pointer"
             >
               <span className="text-[11px] font-bold text-[var(--studio-black)] block">{preset.label}</span>
               <span className="text-[10px] text-[var(--studio-muted)] block">{preset.subtitle}</span>

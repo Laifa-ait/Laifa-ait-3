@@ -93,7 +93,7 @@ export const CategoryShopifyPills: React.FC<CategoryShopifyPillsProps> = ({
             key={cat.id || idx}
             onClick={(e) => onCardClick(cat, idx, e)}
             style={{ ...cardSurfaceStyle, color: resolvedText }}
-            className={`group relative col-span-1 flex items-center gap-2.5 @[768px]:gap-3 p-2 @[768px]:p-2.5 pr-3 rounded-2xl ${framedClass} transition-all duration-200 ease-out cursor-pointer select-none min-w-0 ${hoverCardClass} ${
+            className={`group relative col-span-1 flex items-center gap-2.5 @[768px]:gap-3 p-2 @[768px]:p-2.5 pe-3 rounded-2xl ${framedClass} transition-all duration-200 ease-out cursor-pointer select-none min-w-0 ${hoverCardClass} ${
               isCardSelected ? "ring-2 ring-[#2563EB] ring-offset-1" : ""
             }`}
           >
@@ -121,7 +121,7 @@ export const CategoryShopifyPills: React.FC<CategoryShopifyPillsProps> = ({
               {isEditable && (
                 <button
                   type="button" onClick={(e) => onEditItem(idx, e)}
-                  className={`absolute -top-1 -right-1 z-20 w-5 h-5 rounded-full bg-white/95 text-slate-700 border border-slate-200/90 shadow-xs flex items-center justify-center cursor-pointer transition-opacity duration-150 ${
+                  className={`absolute -top-1 -end-1 z-20 w-5 h-5 rounded-full bg-white/95 text-slate-700 border border-slate-200/90 shadow-xs flex items-center justify-center cursor-pointer transition-opacity duration-150 ${
                     isCardSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                   }`}
                   title="Modifier ce rayon"

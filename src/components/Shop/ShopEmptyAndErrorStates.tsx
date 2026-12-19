@@ -31,7 +31,7 @@ export const ShopQueryErrorState: React.FC<ShopQueryErrorStateProps> = ({
         )}
       </p>
       {import.meta.env?.DEV && queryError.indexLink && (
-        <div className="mt-3 p-4 bg-orange-50 border border-orange-200 rounded-xl text-left w-full max-w-lg">
+        <div className="mt-3 p-4 bg-orange-50 border border-orange-200 rounded-xl text-start w-full max-w-lg">
           <p className="text-xs font-bold text-orange-800 mb-1.5">Action Requise (Dev Only)</p>
           <a
             href={queryError.indexLink}

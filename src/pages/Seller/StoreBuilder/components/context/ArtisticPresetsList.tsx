@@ -64,7 +64,7 @@ export const ArtisticPresetsList: React.FC<ArtisticPresetsListProps> = ({
           return (
             <div
               key={preset.id}
-              className={`p-2.5 rounded-xl border text-left transition-colors space-y-2 ${
+              className={`p-2.5 rounded-xl border text-start transition-colors space-y-2 ${
                 isMatched
                   ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900/15"
                   : "border-slate-200 bg-white hover:border-slate-300"
@@ -74,7 +74,7 @@ export const ArtisticPresetsList: React.FC<ArtisticPresetsListProps> = ({
                 type="button"
                 data-testid={`artistic-preset-${preset.id}`}
                 onClick={() => onSelectPreset(preset)}
-                className="w-full rounded-lg p-2.5 border flex items-center justify-between gap-2 text-left cursor-pointer"
+                className="w-full rounded-lg p-2.5 border flex items-center justify-between gap-2 text-start cursor-pointer"
                 style={{
                   backgroundColor: pt.canvasColor,
                   borderColor: pt.borderColor || "var(--studio-border)",
@@ -142,7 +142,7 @@ export const ArtisticPresetsList: React.FC<ArtisticPresetsListProps> = ({
                     {[pt.canvasColor, pt.surfaceColor, pt.secondaryColor, pt.primaryColor, pt.accentColor].map((c, idx) => (
                       <span key={idx} className="w-2.5 h-2.5 rounded-full border border-black/15" style={{ backgroundColor: c }} />
                     ))}
-                    {isMatched && <Check className="w-3.5 h-3.5 text-slate-900 ml-0.5" />}
+                    {isMatched && <Check className="w-3.5 h-3.5 text-slate-900 ms-0.5" />}
                   </div>
                 </div>
               </div>

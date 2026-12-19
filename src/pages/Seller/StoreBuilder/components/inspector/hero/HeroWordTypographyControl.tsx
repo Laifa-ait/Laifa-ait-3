@@ -161,11 +161,11 @@ export const HeroWordTypographyControl: React.FC<HeroWordTypographyControlProps>
           </select>
 
           <div className="inline-flex items-center rounded-md border border-slate-200 bg-white overflow-hidden shrink-0">
-            <button type="button" data-testid="hero-word-size-dec" onClick={() => applyFontSize(currentFontSizePx - 2)} title="Réduire la taille de police" className="h-8 w-7 flex items-center justify-center text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer border-r border-slate-200">
-              A<span className="text-[9px] ml-0.5">−</span>
+            <button type="button" data-testid="hero-word-size-dec" onClick={() => applyFontSize(currentFontSizePx - 2)} title="Réduire la taille de police" className="h-8 w-7 flex items-center justify-center text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer border-e border-slate-200">
+              A<span className="text-[9px] ms-0.5">−</span>
             </button>
             <button type="button" data-testid="hero-word-size-inc" onClick={() => applyFontSize(currentFontSizePx + 2)} title="Augmenter la taille de police" className="h-8 w-7 flex items-center justify-center text-[12px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-              A<span className="text-[9px] ml-0.5">+</span>
+              A<span className="text-[9px] ms-0.5">+</span>
             </button>
           </div>
         </div>

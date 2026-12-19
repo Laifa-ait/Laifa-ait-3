@@ -8,6 +8,7 @@ import {
 } from '../../../../services/adminRepository';
 import { getCurrentAuthUser } from '../../../../services/auth.service';
 import toast from 'react-hot-toast';
+import { safeLogger } from "../../../../utils/logger";
 
 export interface AuditState {
   static: { ar: number; en: number; total: number };
@@ -115,7 +116,7 @@ export const useTranslationAdmin = () => {
         prodArMissing = products.filter((p) => !p.translations || !p.translations?.ar?.name).length;
         prodEnMissing = products.filter((p) => !p.translations || !p.translations?.en?.name).length;
       } catch (err) {
-        console.warn('Audit products failed, setting to 0', err);
+        safeLogger.warn('Audit products failed, setting to 0', { detail: err });
       }
 
       setAuditState({
@@ -130,7 +131,7 @@ export const useTranslationAdmin = () => {
       const monthlyItems = await fetchCollectionSample('site_content_monthly', 20);
       setMonthlyContent(monthlyItems as MonthlyItem[]);
     } catch (error) {
-      console.error('Audit fail:', error);
+      safeLogger.error('Audit fail:', { err: error });
     } finally {
       setIsLoading(false);
     }
@@ -168,7 +169,7 @@ export const useTranslationAdmin = () => {
         runAudit();
       }, 1500);
     } catch (err: unknown) {
-      console.error('Clean fictive error:', err);
+      safeLogger.error('Clean fictive error:', { err: err });
       const msg = err instanceof Error ? err.message : 'Erreur de nettoyage.';
       toast.error(msg, { id: tId });
     } finally {
@@ -210,7 +211,7 @@ export const useTranslationAdmin = () => {
         throw new Error('Réponse incomplète.');
       }
     } catch (err: unknown) {
-      console.error('Single translate error:', err);
+      safeLogger.error('Single translate error:', { err: err });
       const msg = err instanceof Error ? err.message : 'Erreur de traduction IA.';
       toast.error(msg, { id: tId });
     } finally {
@@ -258,7 +259,7 @@ export const useTranslationAdmin = () => {
         runAudit();
       }, 1000);
     } catch (err: unknown) {
-      console.error('Save translation error:', err);
+      safeLogger.error('Save translation error:', { err: err });
       const msg = err instanceof Error ? err.message : 'Erreur lors de la mise à jour.';
       toast.error(msg, { id: tId });
     } finally {
@@ -345,7 +346,7 @@ export const useTranslationAdmin = () => {
           });
         }
       } catch (err) {
-        console.warn('Client key harvest: PRODUCT_HIERARCHY fails', err);
+        safeLogger.warn('Client key harvest: PRODUCT_HIERARCHY fails', { detail: err });
       }
 
       try {
@@ -373,7 +374,7 @@ export const useTranslationAdmin = () => {
           }
         }
       } catch (err) {
-        console.warn('Client key harvest: settings/categories fails', err);
+        safeLogger.warn('Client key harvest: settings/categories fails', { detail: err });
       }
 
       try {
@@ -383,7 +384,7 @@ export const useTranslationAdmin = () => {
           if (data.subtitle && typeof data.subtitle === 'string') clientKeys.add(data.subtitle.trim());
         });
       } catch (err) {
-        console.warn('Client key harvest: homepage_categories_v2 fails', err);
+        safeLogger.warn('Client key harvest: homepage_categories_v2 fails', { detail: err });
       }
 
       try {
@@ -392,7 +393,7 @@ export const useTranslationAdmin = () => {
           if (data.title && typeof data.title === 'string') clientKeys.add(data.title.trim());
         });
       } catch (err) {
-        console.warn('Client key harvest: homepage_sections fails', err);
+        safeLogger.warn('Client key harvest: homepage_sections fails', { detail: err });
       }
 
       try {
@@ -403,7 +404,7 @@ export const useTranslationAdmin = () => {
           if (data.badgeText && typeof data.badgeText === 'string') clientKeys.add(data.badgeText.trim());
         });
       } catch (err) {
-        console.warn('Client key harvest: banners fails', err);
+        safeLogger.warn('Client key harvest: banners fails', { detail: err });
       }
 
       try {
@@ -412,7 +413,7 @@ export const useTranslationAdmin = () => {
           if (data.name && typeof data.name === 'string') clientKeys.add(data.name.trim());
         });
       } catch (err) {
-        console.warn('Client key harvest: tags fails', err);
+        safeLogger.warn('Client key harvest: tags fails', { detail: err });
       }
 
       const harvestedList = Array.from(clientKeys).filter((k) => k && k.length > 1 && !k.startsWith('http'));
@@ -452,7 +453,7 @@ export const useTranslationAdmin = () => {
         runAudit();
       }, 2000);
     } catch (error: unknown) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       const msg = error instanceof Error ? error.message : 'Erreur durant la traduction UI.';
       toast.error(msg, { id: toastId, duration: 5000 });
     } finally {
@@ -506,13 +507,13 @@ export const useTranslationAdmin = () => {
               if (resJson && !resJson.error && resJson.name?.ar) {
                 translations = resJson;
               } else {
-                console.warn('API translation returned error or empty response: ', resJson);
+                safeLogger.warn('API translation returned error or empty response: ', { detail: resJson });
               }
             } else {
-              console.warn('API translation HTTP failed with status: ', response.status);
+              safeLogger.warn('API translation HTTP failed with status: ', { detail: response.status });
             }
           } catch (apiError) {
-            console.warn('API Translation failed, reverting to smart local fallback:', apiError);
+            safeLogger.warn('API Translation failed, reverting to smart local fallback:', { detail: apiError });
           }
 
           if (!translations) {
@@ -570,7 +571,7 @@ export const useTranslationAdmin = () => {
       toast.success(`${count} produits traduits avec succès !`, { id: toastId });
       runAudit();
     } catch (error) {
-      console.error('Critical error in auto translate products:', error);
+      safeLogger.error('Critical error in auto translate products:', { err: error });
       toast.error('Erreur durant la traduction.', { id: toastId });
     } finally {
       setIsTranslating(false);

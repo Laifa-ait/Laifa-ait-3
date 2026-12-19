@@ -15,6 +15,7 @@ import { MarketingSponsorshipsTab } from "./components/marketing/MarketingSponso
 import { MarketingCouponsTab } from "./components/marketing/MarketingCouponsTab";
 import { MarketingPromoModal } from "./components/marketing/MarketingPromoModal";
 import { MarketingSponsoModal } from "./components/marketing/MarketingSponsoModal";
+import { safeLogger } from "../../utils/logger";
 
 export const MarketingCenter: React.FC = () => {
   const { t } = useTranslation();
@@ -60,7 +61,7 @@ export const MarketingCenter: React.FC = () => {
       if (sRes?.sponsorshipRequests) setSponsorshipRequests(sRes.sponsorshipRequests);
       if (prRes?.products) setProducts(prRes.products);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     }
   }, [currentUser]);
 

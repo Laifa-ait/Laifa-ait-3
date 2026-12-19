@@ -77,7 +77,7 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
     banner.text_align === "center"
       ? "items-center text-center mx-auto"
       : banner.text_align === "right"
-      ? "items-end text-right ms-auto"
+      ? "items-end text-end ms-auto"
       : "items-start text-start";
 
   const posClass =

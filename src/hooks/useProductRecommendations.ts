@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Product } from "../domains/product/product.types";
 import { useShop } from "../context/ShopContext";
 import { UserAffinityAccumulator } from "../services/UserAffinityAccumulator";
+import { safeLogger } from "../utils/logger";
 
 export function useProductRecommendations(product: Product | null) {
   const { fetchProductsByCategory, fetchCrossSellProducts, fetchFeaturedProducts } = useShop();
@@ -50,7 +51,7 @@ export function useProductRecommendations(product: Product | null) {
         }
         setRecommendedProducts(list.slice(0, 8));
       } catch (err) {
-        console.error("Error loading recommended products", err);
+        safeLogger.error("Error loading recommended products", { err: err });
       } finally {
         setLoadingRecom(false);
       }

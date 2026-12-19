@@ -9,6 +9,7 @@ import {
   sendPasswordReset,
 } from "../../../services/auth.service";
 import { PasswordResetSentView } from "./PasswordResetSentView";
+import { safeLogger } from "../../../utils/logger";
 
 interface PasswordChangeModalProps {
   isOpen: boolean;
@@ -78,7 +79,7 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
       toast.success(t("Votre mot de passe a été modifié avec succès !"));
       handleClose();
     } catch (err: unknown) {
-      console.error("[Security] ❌ Password update error:", err);
+      safeLogger.error("[Security] ❌ Password update error:", { err: err });
       const authErr = err as { code?: string; message?: string };
       if (authErr.code === "auth/wrong-password" || authErr.code === "auth/invalid-credential") {
         toast.error(t("Mot de passe actuel incorrect."));
@@ -103,7 +104,7 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
       setResetSent(true);
       setResendCooldown(60);
     } catch (err: unknown) {
-      console.error("[Security] ❌ Password reset error:", err);
+      safeLogger.error("[Security] ❌ Password reset error:", { err: err });
       const authErr = err as { code?: string };
       if (authErr.code === "auth/too-many-requests") {
         toast.error(t("Trop de tentatives récentes. Veuillez patienter quelques minutes."));
@@ -145,7 +146,7 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
             onClose={handleClose}
           />
         ) : (
-          <form onSubmit={handlePasswordSubmit} className="p-6 overflow-y-auto space-y-4 text-left">
+          <form onSubmit={handlePasswordSubmit} className="p-6 overflow-y-auto space-y-4 text-start">
             <p className="text-xs text-slate-500 leading-relaxed">
               {t("Choisissez un mot de passe robuste d'au moins 6 caractères contenant lettres, chiffres et symboles pour sécuriser votre compte.")}
             </p>

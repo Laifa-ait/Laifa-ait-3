@@ -164,7 +164,7 @@ export const SectionMediaAndButtonSubPanel: React.FC<SectionMediaAndButtonSubPan
                   const v = Number(e.target.value);
                   syncHeroAndStyles({ buttonBorderRadiusPx: v }, { ctaBorderRadiusPx: v });
                 }}
-                className="w-10 text-right font-mono text-[11px]"
+                className="w-10 text-end font-mono text-[11px]"
               />
             </label>
           </div>

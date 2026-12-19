@@ -2,6 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { User } from "firebase/auth";
 import { ProductFormData } from "../../../../types/seller";
+import { safeLogger } from "../../../../utils/logger";
 
 export function useProductAiAndTranslate(
   formData: ProductFormData,
@@ -54,7 +55,7 @@ export function useProductAiAndTranslate(
         toast.success("Description générée avec succès ! ✨");
       }
     } catch (err: unknown) {
-      console.error("Gemini AI error:", err);
+      safeLogger.error("Gemini AI error:", { err: err });
       const errMsg = err instanceof Error ? err.message : "Erreur lors de la génération IA.";
       toast.error(errMsg);
     } finally {
@@ -116,7 +117,7 @@ export function useProductAiAndTranslate(
         toast.success("Traduction 100% Gratuite effectuée avec succès ! (Arabe & Anglais) 🇩🇿 🇬🇧", { duration: 4000 });
       }
     } catch (err: unknown) {
-      console.error("Free translate error:", err);
+      safeLogger.error("Free translate error:", { err: err });
       const errMsg = err instanceof Error ? err.message : "Erreur lors de la traduction gratuite.";
       toast.error(errMsg);
     } finally {

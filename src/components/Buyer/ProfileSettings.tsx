@@ -9,6 +9,7 @@ import { getRetroAvatar } from "../../utils/avatar";
 import { UserProfile, AuthUser as FirebaseUser } from "../../domains/user/user.types";
 import { ProfileEditDialog, ProfileEditField } from "./ProfileEditDialog";
 import { ProfileCards } from "./ProfileCards";
+import { safeLogger } from "../../utils/logger";
 
 interface ProfileSettingsProps {
   currentUser: FirebaseUser | null;
@@ -56,7 +57,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({ currentUser, u
 
       toast.success(t("profile_updated", "Informations mises à jour avec succès."));
     } catch (err: unknown) {
-      console.error("Profile updates failed:", err);
+      safeLogger.error("Profile updates failed:", { err: err });
       const msg =
         err instanceof Error ? err.message : t("update_failed", "Impossible de mettre à jour votre profil.");
       toast.error(msg);
@@ -84,12 +85,12 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({ currentUser, u
               className="w-full h-full object-cover rounded-full"
             />
           </div>
-          <div className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#1a73e8] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+          <div className="absolute bottom-0 end-0 w-8 h-8 rounded-full bg-[#1a73e8] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
             <Camera className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="text-center sm:text-left flex-1 space-y-1">
+        <div className="text-center sm:text-start flex-1 space-y-1">
           <h3 className="text-lg font-medium text-[#202124]">{name || t("Utilisateur Olmart")}</h3>
           <p className="text-sm text-[#5f6368]">{currentUser?.email}</p>
           <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2">

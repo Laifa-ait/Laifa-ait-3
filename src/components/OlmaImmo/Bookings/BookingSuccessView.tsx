@@ -42,7 +42,7 @@ export const BookingSuccessView: React.FC<BookingSuccessViewProps> = ({
         </p>
       </div>
 
-      <div className="bg-white border border-[#E3EAF5] rounded-2xl p-4 text-left space-y-2 text-xs text-[#475870]">
+      <div className="bg-white border border-[#E3EAF5] rounded-2xl p-4 text-start space-y-2 text-xs text-[#475870]">
         <div className="flex justify-between font-medium">
           <span>Dates du séjour :</span>
           <span className="font-bold text-[#0B1A33]">{formatDateLabel(startDate)} → {formatDateLabel(endDate)}</span>

@@ -79,7 +79,7 @@ export const OverviewGlobalOrdersTable: React.FC<OverviewGlobalOrdersTableProps>
     },
     {
       header: t("Montant"),
-      className: "text-right",
+      className: "text-end",
       accessor: (order: GlobalOrder) => (
         <span className="text-sm font-semibold text-[#0F1B1D] tabular-nums whitespace-nowrap">
           {(order.totalAmount ?? 0).toLocaleString("fr-FR")} DZD
@@ -92,7 +92,7 @@ export const OverviewGlobalOrdersTable: React.FC<OverviewGlobalOrdersTableProps>
     },
     {
       header: t("Date"),
-      className: "text-right",
+      className: "text-end",
       accessor: (order: GlobalOrder) => (
         <span className="text-xs text-[#5F7073] font-mono tabular-nums whitespace-nowrap">
           {order.date || "—"}

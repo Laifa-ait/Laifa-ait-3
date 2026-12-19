@@ -12,6 +12,7 @@ import { CATEGORY_KEYS, CategoryKeyDefinition, CategoryPhotoConfig } from "./Cat
 import { CategoryPhotosList } from "./CategoryPhotos/CategoryPhotosList";
 import { CategoryPhotoPreview } from "./CategoryPhotos/CategoryPhotoPreview";
 import { CategoryPhotoForm } from "./CategoryPhotos/CategoryPhotoForm";
+import { safeLogger } from "../../utils/logger";
 
 interface RemoteCategoryVisual {
   id: string;
@@ -88,12 +89,12 @@ export const CategoryPhotosAdmin: React.FC = () => {
           }
         });
       } catch (err) {
-        console.warn("Could not fetch remote categories list, using defaults:", err);
+        safeLogger.warn("Could not fetch remote categories list, using defaults:", { detail: err });
       }
 
       setConfigs(newConfigs);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur de chargement des catégories photo"));
     } finally {
       setLoading(false);
@@ -176,7 +177,7 @@ export const CategoryPhotosAdmin: React.FC = () => {
       ]);
       toast.success(t(`Photo et titres pour "${selectedKey}" enregistrés ! ✨`), { id: "save-cat-photo" });
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur lors de la sauvegarde via le serveur"), { id: "save-cat-photo" });
     } finally {
       setIsSaving(false);

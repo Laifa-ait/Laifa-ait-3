@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, Trash2, Edit2, Check, X, RefreshCw, ArrowRight, HelpCircle } from "lucide-react";
 import { fetchAdminSettingsDoc, saveAdminSettingsDoc } from "../../services/adminRepository";
 import toast from "react-hot-toast";
+import { safeLogger } from "../../utils/logger";
 
 export interface SynonymRule {
   id: string;
@@ -53,7 +54,7 @@ export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentia
           setSynonyms(defaultRules);
         }
       } catch (err) {
-        console.error("Error loading synonyms:", err);
+        safeLogger.error("Error loading synonyms:", { err: err });
       } finally {
         setIsLoading(false);
       }
@@ -71,7 +72,7 @@ export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentia
       setSynonyms(newRules);
       toast.success(t("Synonymes enregistrés dans Firestore ! ✨"));
     } catch (err) {
-      console.error("Error saving synonyms:", err);
+      safeLogger.error("Error saving synonyms:", { err: err });
       toast.error(t("Erreur lors de la sauvegarde"));
     } finally {
       setIsSaving(false);
@@ -194,7 +195,7 @@ export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentia
 
       toast.success(t("Synonymes poussés sur Algolia avec succès ! 🚀"), { id: "sync-syns" });
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       const msg = err instanceof Error ? err.message : String(err);
       toast.error(`${t("Échec de la synchronisation :")} ${msg}`, { id: "sync-syns" });
     }
@@ -230,7 +231,7 @@ export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentia
           )}
         </div>
 
-        <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+        <div className="space-y-4 max-h-[500px] overflow-y-auto pe-2">
           {synonyms.length === 0 ? (
             <p className="text-sm text-zinc-400 italic text-center py-12">{t("Aucune règle de synonymes définie.")}</p>
           ) : (

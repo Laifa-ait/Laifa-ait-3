@@ -106,7 +106,7 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
               <button
                 key={item.id} type="button" data-testid={`layout-width-${item.id}-btn`}
                 onClick={() => handleContainerWidthChange(item.id)}
-                className={`p-2 rounded-lg border text-left cursor-pointer transition-colors ${
+                className={`p-2 rounded-lg border text-start cursor-pointer transition-colors ${
                   active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >

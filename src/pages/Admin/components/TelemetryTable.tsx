@@ -26,7 +26,7 @@ export const TelemetryTable: React.FC<TelemetryTableProps> = ({ transactions }) 
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs font-sans">
+        <table className="w-full text-start text-xs font-sans">
           <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-slate-100">
             <tr>
               <th className="px-6 py-3.5">Transaction</th>

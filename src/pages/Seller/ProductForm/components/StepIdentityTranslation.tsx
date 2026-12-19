@@ -103,7 +103,7 @@ export const StepIdentityTranslation: React.FC<StepIdentityTranslationProps> = (
       {activeLangTab === "ar" && (
         <div className="space-y-3 bg-white p-3.5 rounded-xl border border-orange-100" dir="rtl">
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 mb-1 text-right">
+            <label className="block text-[11px] font-bold text-slate-700 mb-1 text-end">
               اسم المنتج بالعربية (Titre en Arabe) :
             </label>
             <input
@@ -127,7 +127,7 @@ export const StepIdentityTranslation: React.FC<StepIdentityTranslationProps> = (
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 mb-1 text-right">
+            <label className="block text-[11px] font-bold text-slate-700 mb-1 text-end">
               وصف المنتج بالعربية (Description en Arabe) :
             </label>
             <textarea

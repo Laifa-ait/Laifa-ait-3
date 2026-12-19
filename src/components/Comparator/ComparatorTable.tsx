@@ -158,7 +158,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
                   >
                     <img loading="lazy" decoding="async" src={p.image} alt={p.name} className="h-full object-contain p-1.5 sm:p-2 group-hover:scale-105 transition-transform duration-300" />
                     {isWinner && (
-                      <span className="absolute top-1.5 right-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md flex items-center gap-1">
+                      <span className="absolute top-1.5 end-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md flex items-center gap-1">
                         <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Best Choice
                       </span>
                     )}
@@ -240,12 +240,12 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
   return (
     <div className="bg-white border border-zinc-200/80 rounded-2xl sm:rounded-2xl shadow-lg overflow-hidden">
       <div className="overflow-x-auto no-scrollbar">
-        <table className="w-full text-left border-collapse min-w-full sm:min-w-[700px]">
+        <table className="w-full text-start border-collapse min-w-full sm:min-w-[700px]">
           {/* Sticky Table Header */}
           <thead className="sticky top-0 z-30 bg-white shadow-sm border-b border-zinc-200">
             <tr>
               {/* Product Info Column Header */}
-              <th className="p-2 sm:p-4 bg-zinc-100 sm:bg-zinc-50 w-20 sm:w-48 md:w-56 min-w-[80px] sm:min-w-[140px] border-r border-zinc-200/60 align-bottom sticky left-0 z-40 shadow-[4px_0_8px_rgba(0,0,0,0.08)]">
+              <th className="p-2 sm:p-4 bg-zinc-100 sm:bg-zinc-50 w-20 sm:w-48 md:w-56 min-w-[80px] sm:min-w-[140px] border-e border-zinc-200/60 align-bottom sticky start-0 z-40 shadow-[4px_0_8px_rgba(0,0,0,0.08)]">
                 <div className="pb-1">
                   <span className="text-[9px] sm:text-xs font-extrabold text-zinc-400 uppercase tracking-wider block">
                     {t("Caractéristique") || "Caractéristique"}
@@ -265,7 +265,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
                 return (
                   <th
                     key={p.id}
-                    className={`p-2 sm:p-4 relative align-top min-w-[125px] sm:min-w-[180px] max-w-[160px] sm:max-w-none border-r border-zinc-100 last:border-r-0 ${
+                    className={`p-2 sm:p-4 relative align-top min-w-[125px] sm:min-w-[180px] max-w-[160px] sm:max-w-none border-e border-zinc-100 last:border-e-0 ${
                       isPinned ? "bg-amber-50/40" : ""
                     }`}
                   >
@@ -305,7 +305,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
                         />
                         {isWinner && (
                           <div
-                            className="absolute top-1 right-1 bg-amber-500 text-white p-0.5 sm:p-1 rounded-full shadow-md"
+                            className="absolute top-1 end-1 bg-amber-500 text-white p-0.5 sm:p-1 rounded-full shadow-md"
                             title="Meilleur score global"
                           >
                             <Sparkles className="w-3 h-3" />
@@ -353,7 +353,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
             {/* Section: Tarifs & Offres */}
             <tr className="bg-zinc-100 border-y border-zinc-200/80">
               <td colSpan={products.length + 1} className="p-0 bg-zinc-100">
-                <div className="sticky left-0 z-20 w-max px-2.5 sm:px-4 py-1.5 sm:py-2 font-extrabold text-zinc-800 text-[10px] sm:text-[11px] uppercase tracking-wider">
+                <div className="sticky start-0 z-20 w-max px-2.5 sm:px-4 py-1.5 sm:py-2 font-extrabold text-zinc-800 text-[10px] sm:text-[11px] uppercase tracking-wider">
                   📌 {t("Informations Clés & Tarifs") || "Informations Clés & Tarifs"}
                 </div>
               </td>
@@ -361,7 +361,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {/* Price Comparison */}
             <tr>
-              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
+              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
                 {t("Prix & Offre") || "Prix & Offre"}
               </td>
               {products.map((p) => {
@@ -372,7 +372,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
                     : null;
 
                 return (
-                  <td key={p.id} className="p-2 sm:p-4 text-center border-r border-zinc-100">
+                  <td key={p.id} className="p-2 sm:p-4 text-center border-e border-zinc-100">
                     <span className={`font-bold text-xs sm:text-sm ${isMinPrice ? "text-emerald-600" : "text-zinc-900"}`}>
                       {formatPrice(p.price)}
                     </span>
@@ -393,11 +393,11 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {/* Brand */}
             <tr>
-              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
+              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
                 {t("Marque") || "Marque"}
               </td>
               {products.map((p) => (
-                <td key={p.id} className="p-2 sm:p-4 text-center font-medium text-zinc-800 text-[10px] sm:text-xs border-r border-zinc-100">
+                <td key={p.id} className="p-2 sm:p-4 text-center font-medium text-zinc-800 text-[10px] sm:text-xs border-e border-zinc-100">
                   {p.brand || "Marque Officielle"}
                 </td>
               ))}
@@ -405,13 +405,13 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {/* Stock Availability */}
             <tr>
-              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
+              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
                 {t("Disponibilité") || "Disponibilité"}
               </td>
               {products.map((p) => {
                 const inStock = (p.stock || 0) > 0;
                 return (
-                  <td key={p.id} className="p-2 sm:p-4 text-center border-r border-zinc-100">
+                  <td key={p.id} className="p-2 sm:p-4 text-center border-e border-zinc-100">
                     {inStock ? (
                       <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-bold text-[9px] sm:text-xs">
                         <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600" />
@@ -429,14 +429,14 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {/* Rating */}
             <tr>
-              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
+              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
                 {t("Avis Client") || "Avis Client"}
               </td>
               {products.map((p) => {
                 const rating = p.stats?.averageRating || p.rating || null;
                 const isTopRating = rating && rating === maxRating && products.length > 1;
                 return (
-                  <td key={p.id} className="p-2 sm:p-4 text-center border-r border-zinc-100">
+                  <td key={p.id} className="p-2 sm:p-4 text-center border-e border-zinc-100">
                     {rating !== null ? (
                       <>
                         <div className="inline-flex items-center gap-1 font-bold text-zinc-900 bg-amber-50 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg border border-amber-200 text-[9px] sm:text-xs">
@@ -460,7 +460,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
             {/* Section: Logistique & Services */}
             <tr className="bg-zinc-100 border-y border-zinc-200/80">
               <td colSpan={products.length + 1} className="p-0 bg-zinc-100">
-                <div className="sticky left-0 z-20 w-max px-2.5 sm:px-4 py-1.5 sm:py-2 font-extrabold text-zinc-800 text-[10px] sm:text-[11px] uppercase tracking-wider">
+                <div className="sticky start-0 z-20 w-max px-2.5 sm:px-4 py-1.5 sm:py-2 font-extrabold text-zinc-800 text-[10px] sm:text-[11px] uppercase tracking-wider">
                   🚚 {t("Logistique & Service Olmart") || "Logistique & Service Olmart"}
                 </div>
               </td>
@@ -468,11 +468,11 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {/* Shipping */}
             <tr>
-              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
+              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
                 {t("Livraison") || "Livraison"}
               </td>
               {products.map((p) => (
-                <td key={p.id} className="p-2 sm:p-4 text-center border-r border-zinc-100 text-[10px] sm:text-xs font-medium">
+                <td key={p.id} className="p-2 sm:p-4 text-center border-e border-zinc-100 text-[10px] sm:text-xs font-medium">
                   {p.freeShipping ? (
                     <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-bold">
                       {t("Gratuite") || "Gratuite"}
@@ -486,11 +486,11 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {/* Warranty */}
             <tr>
-              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
+              <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)]">
                 {t("Garantie") || "Garantie"}
               </td>
               {products.map((p) => (
-                <td key={p.id} className="p-2 sm:p-4 text-center border-r border-zinc-100 text-[10px] sm:text-xs font-medium text-zinc-800">
+                <td key={p.id} className="p-2 sm:p-4 text-center border-e border-zinc-100 text-[10px] sm:text-xs font-medium text-zinc-800">
                   {p.warranty || t("12 Mois Garantie Officielle") || "12 Mois Garantie Officielle"}
                 </td>
               ))}
@@ -500,7 +500,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
             {specKeys.length > 0 && (
               <tr className="bg-zinc-100 border-y border-zinc-200/80">
                 <td colSpan={products.length + 1} className="p-0 bg-zinc-100">
-                  <div className="sticky left-0 z-20 w-max px-2.5 sm:px-4 py-1.5 sm:py-2 font-extrabold text-zinc-800 text-[10px] sm:text-[11px] uppercase tracking-wider">
+                  <div className="sticky start-0 z-20 w-max px-2.5 sm:px-4 py-1.5 sm:py-2 font-extrabold text-zinc-800 text-[10px] sm:text-[11px] uppercase tracking-wider">
                     ⚡ {t("Spécifications Techniques Completes") || "Spécifications Techniques Completes"}
                   </div>
                 </td>
@@ -509,7 +509,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
 
             {specKeys.map((key) => (
               <tr key={key} className="hover:bg-zinc-50/40 transition-colors">
-                <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-r border-zinc-200/60 sticky left-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)] capitalize">
+                <td className="p-2 sm:p-4 font-semibold text-zinc-700 text-[10px] sm:text-xs bg-zinc-100 sm:bg-zinc-50 border-e border-zinc-200/60 sticky start-0 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.04)] capitalize">
                   {key}
                 </td>
                 {products.map((p, idx) => {
@@ -520,7 +520,7 @@ export const ComparatorTable: React.FC<ComparatorTableProps> = ({
                   return (
                     <td
                       key={p.id}
-                      className={`p-2 sm:p-4 text-center border-r border-zinc-100 text-[10px] sm:text-xs font-medium ${
+                      className={`p-2 sm:p-4 text-center border-e border-zinc-100 text-[10px] sm:text-xs font-medium ${
                         isDiffFromPinned ? "bg-amber-50/50 text-amber-900 font-bold" : "text-zinc-800"
                       }`}
                     >

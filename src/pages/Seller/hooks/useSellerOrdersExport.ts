@@ -6,6 +6,7 @@ import { apiGet } from "../../../lib/api";
 import { Order } from "../../../domains/order/order.types";
 import { formatOrderDate } from "../components/orders/orderTypes";
 import { exportPremiumToSheets } from "../../../services/googleWorkspace";
+import { safeLogger } from "../../../utils/logger";
 
 export const useSellerOrdersExport = () => {
   const { t, i18n } = useTranslation();
@@ -161,7 +162,7 @@ export const useSellerOrdersExport = () => {
       toast.success(t("Bilan Sheets généré avec succès !"), { id: "sheets_export" });
       window.open(sheetsRes.spreadsheetUrl, "_blank");
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur de connexion Google ou d'exportation.") + ` ${err instanceof Error ? err.message : t("Erreur")}`, { id: "sheets_export" });
     } finally {
       setLoadingSheets(false);

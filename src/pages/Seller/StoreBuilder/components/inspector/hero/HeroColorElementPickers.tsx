@@ -172,7 +172,7 @@ export const HeroColorElementPickers: React.FC<HeroColorElementPickersProps> = (
             <button
               type="button" data-testid="hero-border-toggle"
               onClick={() => onSettingsChange({ bannerBorderWidthPx: hasBorderEnabled ? 0 : 1 })}
-              className="text-left truncate cursor-pointer hover:text-slate-900"
+              className="text-start truncate cursor-pointer hover:text-slate-900"
               title="Cliquer pour activer ou désactiver la bordure"
             >
               {hasBorderEnabled ? "Bordure" : "Sans bord"}

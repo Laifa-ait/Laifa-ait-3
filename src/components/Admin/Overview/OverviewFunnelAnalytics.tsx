@@ -167,7 +167,7 @@ export const OverviewFunnelAnalytics: React.FC<OverviewFunnelAnalyticsProps> = (
               {insights.categoryHits.map((item: CategoryHitInsight, idx: number) => (
                 <div key={idx} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium text-[#2E4144] tabular-nums">
-                    <span className="truncate pr-2">{item.name}</span>
+                    <span className="truncate pe-2">{item.name}</span>
                     <span className="font-mono text-[#0F1B1D] shrink-0">{item.value} pts</span>
                   </div>
                   <div className="h-1.5 w-full bg-[#EFF3F1] rounded-full overflow-hidden">

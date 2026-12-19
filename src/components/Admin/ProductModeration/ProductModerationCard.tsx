@@ -148,7 +148,7 @@ export const ProductModerationCard: React.FC<ProductModerationCardProps> = ({
               {score}
             </p>
           </div>
-          <div className="text-center border-l border-stone-300/40">
+          <div className="text-center border-s border-stone-300/40">
             <span className="text-[8px] font-sans font-bold text-stone-400 uppercase tracking-wide">
               {t("Prix de Vente")}
             </span>

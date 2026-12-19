@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { DisputeChat } from "../../components/Disputes/DisputeChat";
 import { Dispute } from "../../domains/dispute/dispute.types";
 import { apiGet } from "../../lib/api";
+import { safeLogger } from "../../utils/logger";
 
 export const SellerDisputes: React.FC = () => {
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ export const SellerDisputes: React.FC = () => {
           setCases(data.disputes);
         }
       } catch (e) {
-        console.error("Error fetching disputes:", e);
+        safeLogger.error("Error fetching disputes:", { err: e });
         toast.error(t("Erreur lors du chargement des litiges"));
       } finally {
         setLoading(false);

@@ -217,7 +217,7 @@ export const DetailFinancialTerms: React.FC<DetailFinancialTermsProps> = ({
           <button
             type="button"
             onClick={handleToggle}
-            className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ml-2"
+            className="text-xs font-bold text-[#1565F6] hover:text-[#0D2B5B] hover:underline cursor-pointer shrink-0 ms-2"
           >
             {t('immo_finance_unfold', 'Déplier')}
           </button>

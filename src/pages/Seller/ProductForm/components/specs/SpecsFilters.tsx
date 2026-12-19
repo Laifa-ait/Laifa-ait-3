@@ -96,7 +96,7 @@ export const SpecsFilters: React.FC<SpecsFiltersProps> = ({
                 )}
 
                 {attr.type === "multiselect" && (
-                  <div className="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1">
+                  <div className="flex flex-col gap-1.5 max-h-44 overflow-y-auto pe-1">
                     {attr.options?.map((opt) => {
                       const val = typeof opt === "string" ? opt : opt.value;
                       const lbl = typeof opt === "string" ? opt : opt.label;

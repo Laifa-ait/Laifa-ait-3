@@ -69,8 +69,8 @@ export const BannerMediaPreview: React.FC<BannerMediaPreviewProps> = (props) => 
     props.textAlign === "center"
       ? "items-center text-center"
       : props.textAlign === "right"
-      ? "items-end text-right"
-      : "items-start text-left";
+      ? "items-end text-end"
+      : "items-start text-start";
 
   const posClasses =
     props.contentPosition === "top" ? "justify-start" : props.contentPosition === "center" ? "justify-center" : "justify-end";

@@ -14,6 +14,7 @@ import { formatPrice } from "../../utils/format";
 import { useTranslation } from "react-i18next";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { AnalyticsFunnelSection } from "./components/analytics/AnalyticsFunnelSection";
+import { safeLogger } from "../../utils/logger";
 
 interface AnalyticsTopProduct {
   id: string;
@@ -84,7 +85,7 @@ export const SellerAnalytics: React.FC = () => {
           setData(stats);
         }
       } catch (e) {
-        if (!cancelled) console.error(e);
+        if (!cancelled) safeLogger.error("[Olmart]", { err: e });
       } finally {
         if (!cancelled) setLoading(false);
       }

@@ -3,6 +3,7 @@ import { X, AlertTriangle, UploadCloud, Loader2, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
+import { safeLogger } from "../../utils/logger";
 
 interface OrderDisputeModalProps {
   isOpen: boolean;
@@ -103,7 +104,7 @@ export const OrderDisputeModal: React.FC<OrderDisputeModalProps> = ({
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      console.error("Dispute error:", err);
+      safeLogger.error("Dispute error:", { err: err });
       toast.error(err instanceof Error ? err.message : "Erreur d'ouverture du litige");
     } finally {
       setSubmitting(false);
@@ -169,7 +170,7 @@ export const OrderDisputeModal: React.FC<OrderDisputeModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemovePhoto(idx)}
-                        className="absolute top-1 right-1 p-0.5 bg-black/60 text-white rounded hover:bg-rose-600 transition-colors"
+                        className="absolute top-1 end-1 p-0.5 bg-black/60 text-white rounded hover:bg-rose-600 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>

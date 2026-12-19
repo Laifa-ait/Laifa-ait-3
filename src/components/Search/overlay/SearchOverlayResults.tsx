@@ -87,7 +87,7 @@ export const SearchOverlayResults: React.FC<SearchOverlayResultsProps> = ({
                   key={store.id || store.uid}
                   type="button"
                   onClick={() => onSelectStore(store.id || store.uid || "")}
-                  className="w-full text-left p-3.5 hover:bg-emerald-50/50 bg-white border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3 transition-all cursor-pointer shadow-2xs"
+                  className="w-full text-start p-3.5 hover:bg-emerald-50/50 bg-white border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3 transition-all cursor-pointer shadow-2xs"
                 >
                   <div className="w-11 h-11 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
                     {store.logoUrl ? (
@@ -128,7 +128,7 @@ export const SearchOverlayResults: React.FC<SearchOverlayResultsProps> = ({
                   key={product.id}
                   type="button"
                   onClick={() => onSelectProduct(product.id, product.name)}
-                  className="w-full text-left p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3.5 transition-all cursor-pointer shadow-2xs group"
+                  className="w-full text-start p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3.5 transition-all cursor-pointer shadow-2xs group"
                 >
                   <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
                     <img
@@ -214,7 +214,7 @@ export const SearchOverlayResults: React.FC<SearchOverlayResultsProps> = ({
                 key={p.id}
                 type="button"
                 onClick={() => onSelectProduct(p.id, p.name)}
-                className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition-all cursor-pointer flex flex-col text-left group shadow-2xs"
+                className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition-all cursor-pointer flex flex-col text-start group shadow-2xs"
               >
                 <div className="w-full aspect-square rounded-lg overflow-hidden bg-slate-100 border border-slate-100">
                   <img

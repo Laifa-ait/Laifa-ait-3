@@ -2,6 +2,7 @@ import React from "react";
 import { captureSentryException } from "../config/sentry";
 import { logReactErrorBoundary } from "../utils/errorAgent";
 import { isDynamicChunkLoadError, triggerStaleChunkReload } from "../utils/lazyWithRetry";
+import { safeLogger } from "../utils/logger";
 
 export class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -28,7 +29,7 @@ export class ErrorBoundary extends React.Component<
         return;
       }
     }
-    console.error("ErrorBoundary caught an error:", error, info);
+    safeLogger.error("ErrorBoundary caught an error:", { details: [error, info] });
     logReactErrorBoundary(error, { componentStack: info.componentStack });
     captureSentryException(error, { extra: { componentStack: info.componentStack } });
   }
@@ -101,7 +102,7 @@ export class SectionErrorBoundary extends React.Component<
   }
 
   override componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error("SectionErrorBoundary caught an error:", error, info);
+    safeLogger.error("SectionErrorBoundary caught an error:", { details: [error, info] });
     logReactErrorBoundary(error, { componentStack: info.componentStack });
     captureSentryException(error, { extra: { componentStack: info.componentStack } });
   }

@@ -24,9 +24,9 @@ export const CategoryPhotoForm: React.FC<CategoryPhotoFormProps> = ({
   onFileUpload,
 }) => {
   const presetImages = PRESET_LIBRARY[selectedKey] || [
-    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800",
+    "/images/placeholders/category.svg",
+    "/images/placeholders/category.svg",
+    "/images/placeholders/category.svg",
   ];
 
   return (

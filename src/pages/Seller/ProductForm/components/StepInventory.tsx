@@ -166,7 +166,7 @@ export const StepInventory: React.FC<StepInventoryProps> = ({
                           />
                         </div>
                       </td>
-                      <td className="px-3 py-3 pr-5">
+                      <td className="px-3 py-3 pe-5">
                         <input
                           type="number"
                           className="w-full px-3 py-2 bg-white border border-[#E5DED4] rounded-lg outline-none font-medium text-xs focus:border-[#C75C1A] disabled:bg-[#FFFBF5] placeholder:text-slate-300"

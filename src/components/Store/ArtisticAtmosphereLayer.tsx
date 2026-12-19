@@ -90,11 +90,11 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = R
       {ambientLighting === "neon-aura" && (
         <>
           <div
-            className="absolute top-12 left-1/4 w-80 h-80 rounded-full blur-3xl opacity-15"
+            className="absolute top-12 start-1/4 w-80 h-80 rounded-full blur-3xl opacity-15"
             style={{ backgroundColor: accentColor }}
           />
           <div
-            className="absolute bottom-16 right-1/4 w-96 h-96 rounded-full blur-3xl opacity-10"
+            className="absolute bottom-16 end-1/4 w-96 h-96 rounded-full blur-3xl opacity-10"
             style={{ backgroundColor: primaryColor }}
           />
         </>

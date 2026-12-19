@@ -51,8 +51,8 @@ export const PromoSplitMagazineSlide: React.FC<PromoSpecialLayoutProps> = ({
     globalPosition.horizontal === "center"
       ? "text-center"
       : globalPosition.horizontal === "right"
-      ? "text-right"
-      : "text-left";
+      ? "text-end"
+      : "text-start";
 
   return (
     <div
@@ -144,8 +144,8 @@ export const PromoLookbookPeekSlide: React.FC<PromoSpecialLayoutProps> = ({
     globalPosition.horizontal === "center"
       ? "text-center"
       : globalPosition.horizontal === "right"
-      ? "text-right"
-      : "text-left";
+      ? "text-end"
+      : "text-start";
 
   return (
     <div

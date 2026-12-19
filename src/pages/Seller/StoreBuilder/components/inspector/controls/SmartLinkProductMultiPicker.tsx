@@ -75,19 +75,19 @@ export const SmartLinkProductMultiPicker: React.FC<SmartLinkProductMultiPickerPr
       {/* Search + Select All Toolbar */}
       <div className="flex items-center gap-1.5">
         <div className="relative flex-1 min-w-0">
-          <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3 h-3 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filtrer vos produits..."
-            className="h-7 w-full rounded-lg border border-slate-200 bg-white pl-7 pr-6 text-[11px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
+            className="h-7 w-full rounded-lg border border-slate-200 bg-white ps-7 pe-6 text-[11px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+              className="absolute end-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
             >
               <X className="w-3 h-3" />
             </button>
@@ -123,7 +123,7 @@ export const SmartLinkProductMultiPicker: React.FC<SmartLinkProductMultiPickerPr
       </div>
 
       {/* Multi-select product list */}
-      <div className="max-h-44 overflow-y-auto space-y-1 pr-0.5">
+      <div className="max-h-44 overflow-y-auto space-y-1 pe-0.5">
         {filteredProducts.length === 0 ? (
           <p className="text-[11px] text-slate-500 p-2 text-center bg-white rounded-lg border border-slate-200">
             Aucun produit trouvé pour « {searchQuery} ».
@@ -142,7 +142,7 @@ export const SmartLinkProductMultiPicker: React.FC<SmartLinkProductMultiPickerPr
                   e.preventDefault();
                   handleToggleProduct(prod.id);
                 }}
-                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-left text-[11px] cursor-pointer transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-start text-[11px] cursor-pointer transition-colors ${
                   isSel
                     ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] font-bold"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"

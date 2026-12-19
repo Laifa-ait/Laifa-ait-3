@@ -77,8 +77,8 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
     globalPosition.horizontal === "center"
       ? "text-center"
       : globalPosition.horizontal === "right"
-      ? "text-right"
-      : "text-left";
+      ? "text-end"
+      : "text-start";
 
   const renderActionCta = () => {
     const commonClass =

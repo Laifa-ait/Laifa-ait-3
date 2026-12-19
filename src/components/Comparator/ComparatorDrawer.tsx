@@ -75,7 +75,7 @@ export const ComparatorDrawer: React.FC = () => {
                           e.stopPropagation();
                           removeProduct(p.id);
                         }}
-                        className="absolute -top-2 -right-1.5 w-5 h-5 bg-[#9F1239] text-white rounded-full flex items-center justify-center hover:bg-[#881337] shadow-md transition-transform hover:scale-110 z-10 cursor-pointer border-none"
+                        className="absolute -top-2 -end-1.5 w-5 h-5 bg-[#9F1239] text-white rounded-full flex items-center justify-center hover:bg-[#881337] shadow-md transition-transform hover:scale-110 z-10 cursor-pointer border-none"
                         title="Supprimer"
                       >
                         <X className="w-3 h-3" />

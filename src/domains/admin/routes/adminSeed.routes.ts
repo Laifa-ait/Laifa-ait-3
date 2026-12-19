@@ -87,8 +87,8 @@ export const SEED_PRODUCTS = [
 // GET /api/v1/admin/seed/status - Compter les produits de démonstration
 router.get("/admin/seed/status", authenticateToken, authorizeAdmin, async (_req: AuthenticatedRequest, res: Response) => {
   try {
-    const seedSnapshot = await db.collection("products").where("sellerId", "==", "admin_seed").get();
-    const demoFlagSnapshot = await db.collection("products").where("isSeed", "==", true).get();
+    const seedSnapshot = await db.collection("products").where("sellerId", "==", "admin_seed").limit(1000).get();
+    const demoFlagSnapshot = await db.collection("products").where("isSeed", "==", true).limit(1000).get();
 
     const uniqueDocIds = new Set<string>();
     seedSnapshot.docs.forEach((doc) => uniqueDocIds.add(doc.id));
@@ -165,21 +165,21 @@ router.post("/admin/seed/clear", authenticateToken, authorizeAdmin, require2FA, 
     const docIdsToDelete = new Set<string>();
 
     // 1. Tous les produits avec sellerId == "admin_seed"
-    const snapSeller = await db.collection("products").where("sellerId", "==", "admin_seed").get();
+    const snapSeller = await db.collection("products").where("sellerId", "==", "admin_seed").limit(1000).get();
     snapSeller.docs.forEach((doc) => docIdsToDelete.add(doc.id));
 
     // 2. Tous les produits marqués isSeed == true
-    const snapSeed = await db.collection("products").where("isSeed", "==", true).get();
+    const snapSeed = await db.collection("products").where("isSeed", "==", true).limit(1000).get();
     snapSeed.docs.forEach((doc) => docIdsToDelete.add(doc.id));
 
     // 3. Tous les produits marqués isDemo == true
-    const snapDemo = await db.collection("products").where("isDemo", "==", true).get();
+    const snapDemo = await db.collection("products").where("isDemo", "==", true).limit(1000).get();
     snapDemo.docs.forEach((doc) => docIdsToDelete.add(doc.id));
 
     // 4. Par sécurité, vérifier aussi les produits nommés d'après les graines officielles s'ils appartiennent au faux vendeur
     const officialNames = SEED_PRODUCTS.map((p) => p.name);
     for (const name of officialNames) {
-      const snapName = await db.collection("products").where("name", "==", name).where("sellerName", "in", ["Boutique Officielle", "Boutique Officielle Olmart"]).get();
+      const snapName = await db.collection("products").where("name", "==", name).where("sellerName", "in", ["Boutique Officielle", "Boutique Officielle Olmart"]).limit(1000).get();
       snapName.docs.forEach((doc) => docIdsToDelete.add(doc.id));
     }
 

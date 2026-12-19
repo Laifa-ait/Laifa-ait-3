@@ -36,7 +36,7 @@ export const DetailAmenities: React.FC = () => {
               key={amenity.key}
               type="button"
               onClick={() => setSelectedAmenityKey(isSelected ? null : amenity.key)}
-              className={`p-3 rounded-2xl border text-left rtl:text-right flex flex-col justify-between transition-colors cursor-pointer ${
+              className={`p-3 rounded-2xl border text-start rtl:text-end flex flex-col justify-between transition-colors cursor-pointer ${
                 isSelected
                   ? 'bg-[#0D2B5B] text-white border-[#0D2B5B] shadow-xs'
                   : 'bg-[#F7F9FC] hover:bg-[#EDF2FA] text-[#33465E] border-[#DDE6F4]'

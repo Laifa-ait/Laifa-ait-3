@@ -33,7 +33,7 @@ export const CheckoutDashboardTab: React.FC<CheckoutDashboardTabProps> = ({ curr
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-4 bg-[#1A1836] text-white p-8 rounded-3xl flex flex-col justify-between shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-12 opacity-10">
+          <div className="absolute top-0 end-0 p-12 opacity-10">
             <Flame className="w-44 h-44 text-[#E99856]" />
           </div>
           <div>

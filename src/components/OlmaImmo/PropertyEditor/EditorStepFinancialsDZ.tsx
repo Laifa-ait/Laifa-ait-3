@@ -73,7 +73,7 @@ export const EditorStepFinancialsDZ: React.FC<EditorStepFinancialsDZProps> = ({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setIsPriceNegotiable(opt.value)}
-                className={`p-3.5 rounded-[18px] border text-left transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+                className={`p-3.5 rounded-[18px] border text-start transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                   isSelected
                     ? 'olma-soft-active-pill border-[#1565F6]'
                     : 'border-[#DDE6F4] bg-[#F7F9FC] hover:bg-white hover:border-[#B8CBE6]'
@@ -203,7 +203,7 @@ export const EditorStepFinancialsDZ: React.FC<EditorStepFinancialsDZProps> = ({
                   role="checkbox"
                   aria-checked={isInc}
                   onClick={() => toggleUtility(key)}
-                  className={`p-3 rounded-[16px] border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                  className={`p-3 rounded-[16px] border text-start transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                     isInc
                       ? 'olma-soft-active-pill border-[#1565F6]'
                       : 'border-[#DDE6F4] bg-[#F7F9FC] hover:bg-white hover:border-[#B8CBE6]'

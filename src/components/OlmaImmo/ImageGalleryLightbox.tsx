@@ -1,6 +1,7 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, Share2, Loader2 } from 'lucide-react';
+import { safeLogger } from "../../utils/logger";
 
 const LOCAL_FALLBACK_IMAGE = '/images/immo-property-placeholder.svg';
 
@@ -91,7 +92,7 @@ export const ImageGalleryLightbox: React.FC<ImageGalleryLightboxProps> = ({
     if (navigator.share) {
       navigator.share({ title, url: window.location.href }).catch((err: unknown) => {
         if (err instanceof Error && err.name !== 'AbortError') {
-          console.warn('[OlmaImmo Share] Share error:', err.message);
+          safeLogger.warn('[OlmaImmo Share] Share error:', { detail: err.message });
         }
       });
     }
@@ -154,7 +155,7 @@ export const ImageGalleryLightbox: React.FC<ImageGalleryLightboxProps> = ({
               e.stopPropagation();
               handlePrev();
             }}
-            className="absolute left-1 sm:left-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/55 hover:bg-black/80 text-white transition-[background-color,transform] duration-150 cursor-pointer border border-white/20 active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6]"
+            className="absolute start-1 sm:start-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/55 hover:bg-black/80 text-white transition-[background-color,transform] duration-150 cursor-pointer border border-white/20 active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6]"
             title="Photo précédente"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -198,7 +199,7 @@ export const ImageGalleryLightbox: React.FC<ImageGalleryLightboxProps> = ({
               e.stopPropagation();
               handleNext();
             }}
-            className="absolute right-1 sm:right-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/55 hover:bg-black/80 text-white transition-[background-color,transform] duration-150 cursor-pointer border border-white/20 active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6]"
+            className="absolute end-1 sm:end-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/55 hover:bg-black/80 text-white transition-[background-color,transform] duration-150 cursor-pointer border border-white/20 active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565F6]"
             title="Photo suivante"
           >
             <ChevronRight className="w-6 h-6" />

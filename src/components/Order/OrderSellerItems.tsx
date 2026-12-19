@@ -126,7 +126,7 @@ export const OrderSellerItems: React.FC<OrderSellerItemsProps> = ({
                       </div>
 
                       {/* Line Price & Review Button */}
-                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center shrink-0 pl-19 sm:pl-0 pt-1 sm:pt-0">
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center shrink-0 ps-19 sm:ps-0 pt-1 sm:pt-0">
                         <div className="text-sm font-bold text-stone-900 tabular-nums">
                           {formatPrice(item.price * item.quantity)}
                         </div>

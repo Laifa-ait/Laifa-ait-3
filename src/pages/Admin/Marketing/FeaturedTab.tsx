@@ -119,7 +119,7 @@ export const FeaturedTab: React.FC<FeaturedTabProps> = ({
                                 type="text"
                                 value={translation.ar}
                                 onChange={(e) => handleEditTranslation(term, "ar", e.target.value)}
-                                className="w-full bg-zinc-50 hover:bg-zinc-100/50 focus:bg-white border border-zinc-200 focus:border-indigo-500 px-3 py-2 rounded-xl text-xs font-semibold text-right text-zinc-800 outline-none"
+                                className="w-full bg-zinc-50 hover:bg-zinc-100/50 focus:bg-white border border-zinc-200 focus:border-indigo-500 px-3 py-2 rounded-xl text-xs font-semibold text-end text-zinc-800 outline-none"
                                 dir="rtl"
                               />
                             </div>

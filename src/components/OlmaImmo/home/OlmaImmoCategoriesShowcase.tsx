@@ -85,7 +85,7 @@ export const OlmaImmoCategoriesShowcase: React.FC<OlmaImmoCategoriesShowcaseProp
               type="button"
               onClick={() => onSelectCategory(cat.id)}
               aria-pressed={isSelected}
-              className={`group relative overflow-hidden rounded-2xl text-left w-[124px] h-[160px] shrink-0 snap-start sm:w-auto sm:h-[176px] lg:h-[192px] bg-[#F1EEE8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173F4F] focus-visible:ring-offset-2 border transition-[border-color,transform] duration-200 hover:-translate-y-0.5 ${
+              className={`group relative overflow-hidden rounded-2xl text-start w-[124px] h-[160px] shrink-0 snap-start sm:w-auto sm:h-[176px] lg:h-[192px] bg-[#F1EEE8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173F4F] focus-visible:ring-offset-2 border transition-[border-color,transform] duration-200 hover:-translate-y-0.5 ${
                 isSelected ? 'border-[#173F4F] ring-2 ring-[#173F4F]/25' : 'border-[#E6E2DB]'
               }`}
             >
@@ -104,7 +104,7 @@ export const OlmaImmoCategoriesShowcase: React.FC<OlmaImmoCategoriesShowcaseProp
               {/* Symbole discret de catégorie en haut à gauche */}
               <span
                 aria-hidden="true"
-                className={`absolute top-2.5 left-2.5 w-7 h-7 rounded-lg backdrop-blur-xs flex items-center justify-center transition-colors duration-150 ${
+                className={`absolute top-2.5 start-2.5 w-7 h-7 rounded-lg backdrop-blur-xs flex items-center justify-center transition-colors duration-150 ${
                   isSelected
                     ? 'bg-[#C9795D] text-[#141B1F]'
                     : 'bg-[#0F2D39]/45 text-white'

@@ -6,6 +6,7 @@ import { apiGet } from "../../lib/api";
 import { ReviewDocument } from "../../domains/review/review.types";
 import { BuyerOrder } from "./OrdersSection";
 import { getRetroAvatar } from "../../utils/avatar";
+import { safeLogger } from "../../utils/logger";
 
 interface PendingReviewItem {
   id: string;
@@ -62,7 +63,7 @@ export const MyReviews: React.FC = () => {
 
         if (!cancelled) setPendingReviews(pending);
       } catch (err) {
-        if (!cancelled) console.error("Error fetching reviews:", err);
+        if (!cancelled) safeLogger.error("Error fetching reviews:", { err: err });
       } finally {
         if (!cancelled) setLoading(false);
       }

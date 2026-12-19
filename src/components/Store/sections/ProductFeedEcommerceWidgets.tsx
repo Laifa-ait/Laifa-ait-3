@@ -64,7 +64,7 @@ export const WishlistHeartButton: React.FC<WishlistHeartButtonProps> = ({ isFav,
         setActive((prev) => !prev);
         onToggle?.();
       }}
-      className="absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-md shadow-xs border border-slate-200/70 transition-all hover:scale-105 hover:bg-white cursor-pointer"
+      className="absolute top-2.5 end-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-md shadow-xs border border-slate-200/70 transition-all hover:scale-105 hover:bg-white cursor-pointer"
       title="Ajouter aux favoris"
     >
       <Heart

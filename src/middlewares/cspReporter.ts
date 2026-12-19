@@ -57,7 +57,6 @@ const KNOWN_SAFE_DOMAINS = [
   "fonts.gstatic.com",
   "firebasestorage.googleapis.com",
   "lh3.googleusercontent.com",
-  "images.unsplash.com",
   "api.qrserver.com",
   "transparenttextures.com",
   "aistudio.google.com",

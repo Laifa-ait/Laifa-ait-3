@@ -22,7 +22,7 @@ export const OlmaImmoTopUtilityBar: React.FC<OlmaImmoTopUtilityBarProps> = React
               type="button"
               id="olma-immo-utility-univers-btn"
               onClick={onOpenSwitcher}
-              className="px-2.5 py-1 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500 hover:text-stone-950 cursor-pointer group shadow-2xs mr-1"
+              className="px-2.5 py-1 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500 hover:text-stone-950 cursor-pointer group shadow-2xs me-1"
               title="Ouvrir le commutateur d'univers Olmart"
               aria-label="Commutateur Univers Olmart"
             >

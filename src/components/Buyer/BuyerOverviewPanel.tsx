@@ -91,7 +91,7 @@ export const BuyerOverviewPanel: React.FC<BuyerOverviewPanelProps> = ({
             { tab: "addresses" as SettingTab, val: addressesCount, label: t("Adresses"), accent: "text-white" },
             { tab: "preferences" as SettingTab, val: interestsCount, label: t("Rayons suivis"), accent: "text-white" },
           ].map((stat) => (
-            <button key={stat.tab} type="button" onClick={() => onSelectTab(stat.tab)} className="bg-white/10 hover:bg-white/15 rounded-2xl p-2.5 text-left transition-colors border border-white/10 cursor-pointer">
+            <button key={stat.tab} type="button" onClick={() => onSelectTab(stat.tab)} className="bg-white/10 hover:bg-white/15 rounded-2xl p-2.5 text-start transition-colors border border-white/10 cursor-pointer">
               <p className={`text-lg font-extrabold tabular-nums ${stat.accent}`}>{stat.val}</p>
               <p className="text-[11px] text-[#E0B4B2] truncate">{stat.label}</p>
             </button>
@@ -156,7 +156,7 @@ export const BuyerOverviewPanel: React.FC<BuyerOverviewPanelProps> = ({
           ].map((kpi, idx) => {
             const KpiIcon = kpi.icon;
             return (
-              <button key={idx} type="button" onClick={() => onSelectTab(kpi.tab)} className="bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 text-left transition-all border border-white/10 cursor-pointer">
+              <button key={idx} type="button" onClick={() => onSelectTab(kpi.tab)} className="bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 text-start transition-all border border-white/10 cursor-pointer">
                 <div className="flex items-center justify-between text-[#E0B4B2] mb-1">
                   <span className="text-[11px] font-semibold">{kpi.label}</span>
                   <KpiIcon className={`w-4 h-4 ${kpi.iconColor}`} />
@@ -218,7 +218,7 @@ export const BuyerOverviewPanel: React.FC<BuyerOverviewPanelProps> = ({
         ].map((card) => {
           const CardIcon = card.icon;
           return (
-            <button key={card.tab} type="button" onClick={() => onSelectTab(card.tab)} className="bg-white hover:bg-[#FAF7F8] rounded-2xl border border-[#E0B4B2]/40 p-4 text-left transition-all shadow-2xs flex items-start gap-3 cursor-pointer">
+            <button key={card.tab} type="button" onClick={() => onSelectTab(card.tab)} className="bg-white hover:bg-[#FAF7F8] rounded-2xl border border-[#E0B4B2]/40 p-4 text-start transition-all shadow-2xs flex items-start gap-3 cursor-pointer">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.bg}`}>
                 <CardIcon className="w-5 h-5" />
               </div>

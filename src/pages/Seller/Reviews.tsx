@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { AppTimestamp } from '../../utils/date';
+import { safeLogger } from "../../utils/logger";
 
 export const SellerReviews: React.FC = () => {
    const { t } = useTranslation();
@@ -34,7 +35,7 @@ export const SellerReviews: React.FC = () => {
                 setAverageRating(data.averageRating || 0);
             }
          } catch (err: unknown) {
-            console.error(err);
+            safeLogger.error("[Olmart]", { err: err });
          } finally {
             setLoading(false);
          }

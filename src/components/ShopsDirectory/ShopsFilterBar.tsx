@@ -61,7 +61,7 @@ export const ShopsFilterBar: React.FC<ShopsFilterBarProps> = ({
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, selectedWilaya: e.target.value }))
             }
-            className="bg-transparent text-[13px] font-medium text-[#2A2640] outline-none cursor-pointer pr-1"
+            className="bg-transparent text-[13px] font-medium text-[#2A2640] outline-none cursor-pointer pe-1"
           >
             <option value="">
               {isArabic ? "كل الولايات" : "Toutes les wilayas"}
@@ -93,7 +93,7 @@ export const ShopsFilterBar: React.FC<ShopsFilterBarProps> = ({
           <span>{isArabic ? "متاجر موثّقة" : "Boutiques vérifiées"}</span>
         </button>
 
-        <div className="ml-auto flex items-center bg-white border border-[#EAE8F5] rounded-full p-1 shadow-[0_2px_10px_rgba(24,21,44,0.03)]">
+        <div className="ms-auto flex items-center bg-white border border-[#EAE8F5] rounded-full p-1 shadow-[0_2px_10px_rgba(24,21,44,0.03)]">
           <button
             type="button"
             onClick={() => setViewMode("grid")}

@@ -8,6 +8,7 @@ import { normalizeTimestamp } from "../../utils/date";
 import { startVisibilityAwarePolling } from "../../utils/visibilityPolling";
 import { BuyerSupportChat, SupportTicket, SupportMessage } from "../../components/Buyer/Support/BuyerSupportChat";
 import { SellerNewTicketModal } from "./components/support/SellerNewTicketModal";
+import { safeLogger } from "../../utils/logger";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "application/zip", "text/plain", "text/csv"];
 const MAX_FILE_SIZE = 1048576;
@@ -42,7 +43,7 @@ export const Support: React.FC = () => {
         setSelectedTicket((prev) => (!prev && fetchedTickets.length > 0 ? fetchedTickets[0].id : prev));
       } catch (err) {
         if (!isCancelled) {
-          console.error(err);
+          safeLogger.error("[Olmart]", { err: err });
           setLoadingTickets(false);
         }
       }
@@ -70,7 +71,7 @@ export const Support: React.FC = () => {
         setLoadingMessages(false);
       } catch (err) {
         if (!isCancelled) {
-          console.error(err);
+          safeLogger.error("[Olmart]", { err: err });
           setLoadingMessages(false);
         }
       }
@@ -101,7 +102,7 @@ export const Support: React.FC = () => {
       }
       toast.success(t("Ticket créé avec succès"));
     } catch (error) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       toast.error(t("Erreur lors de la création du ticket"));
     } finally {
       setCreatingTicket(false);
@@ -120,7 +121,7 @@ export const Support: React.FC = () => {
         setMessages(data.messages.map((m) => ({ ...m, sender: m.sender === "seller" ? "client" : m.sender })));
       }
     } catch (error) {
-      console.error("Error sending message:", error);
+      safeLogger.error("Error sending message:", { err: error });
       toast.error(t("Erreur lors de l'envoi."));
     } finally {
       setSending(false);
@@ -133,7 +134,7 @@ export const Support: React.FC = () => {
       await apiPost(`/api/v1/support/tickets/${encodeURIComponent(selectedTicket)}/reopen`, {});
       toast.success(t("Le ticket a été ré-ouvert avec succès !"));
     } catch (err) {
-      console.error("Error reopening ticket:", err);
+      safeLogger.error("Error reopening ticket:", { err: err });
       toast.error(t("Erreur lors de la ré-ouverture."));
     }
   };
@@ -165,7 +166,7 @@ export const Support: React.FC = () => {
           toast.success(t("Fichier envoyé."));
         }
       } catch (error) {
-        console.error("Upload error:", error);
+        safeLogger.error("Upload error:", { err: error });
         toast.error(t("Erreur lors de l'envoi du fichier."));
       } finally {
         setUploading(false);

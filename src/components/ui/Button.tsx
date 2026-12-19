@@ -56,7 +56,7 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button className={finalClassName} disabled={disabled || isLoading} {...props}>
       {isLoading ? (
-        <span className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full mr-2" />
+        <span className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full me-2" />
       ) : iconPosition === 'left' ? (
         renderIcon()
       ) : null}

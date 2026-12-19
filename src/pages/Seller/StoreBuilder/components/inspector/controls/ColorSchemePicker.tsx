@@ -142,7 +142,7 @@ export const ColorSchemePicker: React.FC<ColorSchemePickerProps> = ({
                   buttonTextColor: scheme.buttonTextColor,
                 })
               }
-              className={`rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+              className={`rounded-xl border p-2.5 text-start transition-all cursor-pointer ${
                 isSelected
                   ? "border-[var(--studio-primary)] ring-2 ring-[var(--studio-focus)]/25 shadow-xs bg-[var(--studio-highlight-soft)]"
                   : "border-[var(--studio-border)] bg-[var(--studio-white)] hover:border-[var(--studio-border-strong)]"

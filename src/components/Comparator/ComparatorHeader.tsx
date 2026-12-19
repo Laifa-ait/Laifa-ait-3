@@ -167,13 +167,13 @@ export const ComparatorHeader: React.FC<ComparatorHeaderProps> = ({
         {/* Search input & Diffs Toggle */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-3.5 h-3.5 absolute start-3 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={specFilter}
               onChange={(e) => onSpecFilterChange(e.target.value)}
               placeholder={t("Filtrer une caractéristique...") || "Filtrer une caractéristique..."}
-              className="w-full bg-zinc-50 border border-zinc-200/80 rounded-2xl pl-9 pr-3 py-1.5 text-xs text-zinc-800 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:border-amber-500 transition-all"
+              className="w-full bg-zinc-50 border border-zinc-200/80 rounded-2xl ps-9 pe-3 py-1.5 text-xs text-zinc-800 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:border-amber-500 transition-all"
             />
           </div>
 

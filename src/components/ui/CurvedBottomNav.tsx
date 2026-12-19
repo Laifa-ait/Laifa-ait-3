@@ -79,7 +79,7 @@ export function CurvedBottomNav<T = string>({
       <svg
         width={containerWidth}
         height={barHeight + 10}
-        className="absolute top-0 left-0 w-full h-[74px] pointer-events-none"
+        className="absolute top-0 start-0 w-full h-[74px] pointer-events-none"
         style={{ overflow: "visible" }}
       >
         <defs>
@@ -184,7 +184,7 @@ export function CurvedBottomNav<T = string>({
                 <Icon className="w-5 h-5 stroke-[2]" />
 
                 {item.badge !== undefined && item.badge !== false && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] bg-[#9F1239] text-white rounded-full text-[9px] font-bold flex items-center justify-center px-1 border-2 border-white shadow-xs tabular-nums">
+                  <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-[16px] bg-[#9F1239] text-white rounded-full text-[9px] font-bold flex items-center justify-center px-1 border-2 border-white shadow-xs tabular-nums">
                     {item.badge}
                   </span>
                 )}

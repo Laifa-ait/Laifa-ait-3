@@ -137,13 +137,13 @@ export const DisputeManagement: React.FC = () => {
           ))}
         </div>
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Rechercher N° commande, motif..."
-            className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#A54055]"
+            className="w-full ps-10 pe-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#A54055]"
           />
         </div>
       </div>
@@ -189,7 +189,7 @@ export const DisputeManagement: React.FC = () => {
                         <span className="text-xs font-sans font-bold text-emerald-700 tabular-nums">{formatPrice(c.frozenAmount || 0)} ({t("Séquestre")})</span>
                         <button
                           onClick={() => setChatOpenFor(id)}
-                          className="ml-auto flex items-center gap-2 px-4 py-2 bg-[#1A1836]/10 hover:bg-[#1A1836] text-[#1A1836] hover:text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                          className="ms-auto flex items-center gap-2 px-4 py-2 bg-[#1A1836]/10 hover:bg-[#1A1836] text-[#1A1836] hover:text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           {t("Chat & Preuves")}

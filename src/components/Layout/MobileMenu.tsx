@@ -52,8 +52,8 @@ export const MobileMenu: React.FC = () => {
               transition={{ type: "spring", damping: 28, stiffness: 280 }}
               className={`fixed top-0 bottom-0 ${
                 isRtl
-                  ? "left-0 rounded-r-2xl border-r"
-                  : "right-0 rounded-l-2xl border-l"
+                  ? "start-0 rounded-e-2xl border-e"
+                  : "end-0 rounded-s-2xl border-s"
               } w-[86vw] max-w-[368px] bg-[#F7F6F4] z-[290] shadow-2xl flex flex-col overflow-hidden border-[#E5E2DC]`}
             >
               {/* Drawer Header */}

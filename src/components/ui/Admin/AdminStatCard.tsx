@@ -38,7 +38,7 @@ export const AdminStatCard: React.FC<AdminStatCardProps> = ({
           <div className={`flex items-center gap-1 text-[10px] font-sans font-bold px-2 py-1 rounded-full ${trend >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
             {trend >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
             {Math.abs(trend)}%
-            {trendLabel && <span className="ml-1 opacity-70">{trendLabel}</span>}
+            {trendLabel && <span className="ms-1 opacity-70">{trendLabel}</span>}
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Spinner } from "./ui/Spinner";
 import { ROLES, UserRole } from "../constants/roles";
+import { safeLogger } from "../utils/logger";
 
 interface AppGuardProps {
   requireAuth?: boolean;
@@ -44,7 +45,7 @@ export const AppGuard: React.FC<AppGuardProps> = ({ requireAuth = false, allowed
     );
 
     if (!isAllowed) {
-      console.warn(`[Security Alert AppGuard] Unauthorized or missing role "${activeRole}" for user ${currentUser?.email}`);
+      safeLogger.warn(`[Security Alert AppGuard] Unauthorized or missing role "${activeRole}" for user ${currentUser?.email}`);
       return <Navigate to="/" replace />;
     }
   }

@@ -89,11 +89,11 @@ describe("Harmonisation des Catégories Marketplace Olmart", () => {
     expect(cleanOrder).toEqual(["Supermarché", "Maison & Déco"]);
   });
 
-  it("fournit un thème éditorial architectural complet avec photographie HD et sous-catégories pour chaque rayon", () => {
+  it("fournit un thème éditorial architectural complet avec illustration locale et sous-catégories pour chaque rayon", () => {
     for (const category of canonicalCategories) {
       const theme = getCategoryTheme(category);
       expect(theme.editionTag.length).toBeGreaterThan(3);
-      expect(theme.defaultImage).toMatch(/^https:\/\/images\.unsplash\.com\//);
+      expect(theme.defaultImage).toMatch(/^\/images\/placeholders\//);
       expect(theme.defaultSubcategories.length).toBeGreaterThanOrEqual(2);
     }
     expect(getCategoryTheme("Supermarché & Terroir").defaultImage).toBe(

@@ -33,7 +33,7 @@ export const OlmaAutoNavbar: React.FC = () => {
   const navLinkClass = (active: boolean) =>
     `relative px-3 py-2 text-[13px] font-bold tracking-tight transition-colors whitespace-nowrap ${
       active
-        ? "text-[#111317] after:content-[''] after:absolute after:left-3 after:right-3 after:bottom-0 after:h-[2px] after:bg-[#C81E2B]"
+        ? "text-[#111317] after:content-[''] after:absolute after:start-3 after:end-3 after:bottom-0 after:h-[2px] after:bg-[#C81E2B]"
         : "text-[#5B6270] hover:text-[#111317]"
     }`;
 
@@ -46,7 +46,7 @@ export const OlmaAutoNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden w-10 h-10 -ml-1.5 rounded-xl flex items-center justify-center text-[#111317] hover:bg-[#F6F7F9] transition-colors cursor-pointer bg-transparent border-none"
+              className="lg:hidden w-10 h-10 -ms-1.5 rounded-xl flex items-center justify-center text-[#111317] hover:bg-[#F6F7F9] transition-colors cursor-pointer bg-transparent border-none"
               aria-label="Ouvrir le menu Olma Auto"
             >
               <Menu className="w-5 h-5" />
@@ -102,7 +102,7 @@ export const OlmaAutoNavbar: React.FC = () => {
             >
               <Heart className="w-5 h-5" />
               {favorites.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E2B] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+                <span className="absolute top-1.5 end-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C81E2B] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
                   {favorites.length}
                 </span>
               )}

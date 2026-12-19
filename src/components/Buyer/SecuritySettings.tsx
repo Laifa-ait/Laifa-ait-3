@@ -8,6 +8,7 @@ import { PasswordChangeModal } from "./security/PasswordChangeModal";
 import { SecurityCards } from "./security/SecurityCards";
 import { ProfileEditDialog, ProfileEditField } from "./ProfileEditDialog";
 import { TwoFactorSecurityModal } from "../Security/TwoFactorSecurityModal";
+import { safeLogger } from "../../utils/logger";
 
 interface SecuritySettingsProps {
   currentUser: User | null;
@@ -27,7 +28,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ currentUser,
       await updateUserProfile();
       toast.success(t("Informations de sécurité mises à jour avec succès."));
     } catch (err: unknown) {
-      console.error("Failed to update contact:", err);
+      safeLogger.error("Failed to update contact:", { err: err });
       toast.error(t("Erreur lors de la mise à jour des coordonnées."));
       throw err;
     }

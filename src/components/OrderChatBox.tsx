@@ -23,6 +23,7 @@ import { apiGet } from "../lib/api";
 import { useTranslation } from "react-i18next";
 import { startVisibilityAwarePolling } from "../utils/visibilityPolling";
 import { toast } from "react-hot-toast";
+import { safeLogger } from "../utils/logger";
 
 interface Message {
   id: string;
@@ -100,7 +101,7 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
         });
         setLogs(data.logs || []);
       } catch (err) {
-        if (!isCancelled) console.error("Error fetching chat:", err);
+        if (!isCancelled) safeLogger.error("Error fetching chat:", { err: err });
       }
     };
     
@@ -183,7 +184,7 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
 
       toast.success(t("Image envoyée !"), { id: "chat-upload" });
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       const errMsg = err instanceof Error ? err.message : "";
       setError(errMsg || t("Erreur lors de l'envoi de l'image."));
       toast.error(t("Échec de l'envoi de l'image."), { id: "chat-upload" });
@@ -219,7 +220,7 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
       setReportingMessageId(null);
       setReportReason("");
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       const errMsg = err instanceof Error ? err.message : "";
       toast.error(errMsg || t("Erreur lors du signalement du message."));
     }
@@ -266,7 +267,7 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
         throw new Error(data.error || "Failed to send message");
       }
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       const errMsg = err instanceof Error ? err.message : "";
       setError(errMsg || t("Erreur lors de l'envoi du message."));
     }
@@ -439,7 +440,7 @@ export const OrderChatBox: React.FC<{ orderId: string; buyerId: string }> = ({ o
                             type="button"
                             onClick={() => setReportingMessageId(item.id)}
                             title={t("Signaler ce message")}
-                            className="absolute -right-8 top-1/2 -translate-y-1/2 p-1 hover:text-red-500 text-stone-400 rounded transition-all cursor-pointer opacity-0 group-hover/msg:opacity-100 bg-transparent border-none hidden sm:block"
+                            className="absolute -end-8 top-1/2 -translate-y-1/2 p-1 hover:text-red-500 text-stone-400 rounded transition-all cursor-pointer opacity-0 group-hover/msg:opacity-100 bg-transparent border-none hidden sm:block"
                           >
                             <Flag className="w-3.5 h-3.5" />
                           </button>

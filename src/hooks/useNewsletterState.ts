@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { Product } from "../domains/product/product.types";
 import { NewsletterBlock } from "../types/newsletter.types";
 import { generateClientUUID } from "../utils/secureCrypto";
+import { safeLogger } from "../utils/logger";
 
 export const useNewsletterState = () => {
   const { currentUser } = useAuth();
@@ -97,7 +98,7 @@ export const useNewsletterState = () => {
           const snap = await getDocs(query(collection(db, "products"), limit(45)));
           setProductsList(snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as unknown as Product)));
         } catch (err) {
-          console.error("Erreur de chargement des produits pour la médiathèque:", err);
+          safeLogger.error("Erreur de chargement des produits pour la médiathèque:", { err: err });
         } finally {
           setProductsLoading(false);
         }
@@ -138,7 +139,7 @@ export const useNewsletterState = () => {
       handleSelectImage(url);
       toast.success("Image ajoutée avec succès.", { id: toastId });
     } catch (error) {
-      console.error("Erreur lors du téléchargement de l'image :", error);
+      safeLogger.error("Erreur lors du téléchargement de l'image :", { err: error });
       toast.error("Échec du téléchargement.", { id: toastId });
     } finally {
       setIsUploadingImage(false);
@@ -184,7 +185,7 @@ export const useNewsletterState = () => {
         toast.success("Structure de la newsletter générée avec succès !");
       }
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(err instanceof Error ? err.message : "Erreur lors de la génération IA.");
     } finally {
       setGenerating(false);

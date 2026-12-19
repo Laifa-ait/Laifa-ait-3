@@ -56,7 +56,7 @@ export const SellerCampaignRow: React.FC<SellerCampaignRowProps> = ({
 
   return (
     <tr className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50/50 transition-colors">
-      <td className="py-3.5 pl-4 pr-3">
+      <td className="py-3.5 ps-4 pe-3">
         <div className="flex items-center gap-3">
           {c.productImage ? (
             <img
@@ -76,12 +76,12 @@ export const SellerCampaignRow: React.FC<SellerCampaignRowProps> = ({
           </div>
         </div>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <span className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-100 text-zinc-800 uppercase tracking-wider">
           {c.placement}
         </span>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <div className="text-[11px]">
           <span>{new Date(c.startAt).toLocaleDateString()}</span>
           <span className="text-zinc-400 mx-1">→</span>
@@ -89,7 +89,7 @@ export const SellerCampaignRow: React.FC<SellerCampaignRowProps> = ({
           <span className="block text-[10px] text-zinc-400">({c.durationDays}j)</span>
         </div>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <div className="font-mono font-bold text-zinc-900">
           {c.priceAmount.toLocaleString()} DZD
         </div>
@@ -104,8 +104,8 @@ export const SellerCampaignRow: React.FC<SellerCampaignRowProps> = ({
           )}
         </div>
       </td>
-      <td className="py-3.5 pr-3">{getStatusBadge()}</td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">{getStatusBadge()}</td>
+      <td className="py-3.5 pe-3">
         <div className="flex items-center gap-3 text-zinc-600">
           <span className="inline-flex items-center gap-1" title="Impressions">
             <Eye className="w-3.5 h-3.5 text-zinc-400" />
@@ -120,7 +120,7 @@ export const SellerCampaignRow: React.FC<SellerCampaignRowProps> = ({
           </span>
         </div>
       </td>
-      <td className="py-3.5 text-right pr-4">
+      <td className="py-3.5 text-end pe-4">
         <div className="flex items-center justify-end gap-1.5">
           {c.paymentStatus !== "paid" && c.status !== "cancelled" && onAddProof && (
             <button

@@ -23,8 +23,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 3,
     features: ['Piscine', 'Garage', 'Jardin', 'Climatisation', 'Chauffage central', 'Acte et Livret Foncier'],
     images: [
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 35.7081,
@@ -56,8 +56,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 2,
     features: ['Vue sur mer', 'Ascenseur', 'Parking sous-sol', 'Balcon', 'Cuisine équipée'],
     images: [
-      'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 35.7198,
@@ -90,8 +90,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 1,
     features: ['Wi-Fi Haut Débit', 'Climatisation', 'Télévision Smart', 'Meublé', 'Ascenseur'],
     images: [
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 35.7052,
@@ -123,8 +123,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 4,
     features: ['Grand Jardin', 'Garage 3 voitures', 'Dépendance', 'Suite Parentale', 'Système Alarme'],
     images: [
-      'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 36.7455,
@@ -161,8 +161,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 1,
     features: ['Résidence Fermée', 'Proche Tramway', 'Chauffage', "Réservoir d'eau avec bâche"],
     images: [
-      'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 36.7211,
@@ -195,8 +195,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 2,
     features: ['Vue Mer Panoramique', 'Terrasse Privative', 'Barbecue', 'Accès Plage', 'Climatisation'],
     images: [
-      'https://images.unsplash.com/photo-1512915922686-57c11dde9b6b?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 36.6711,
@@ -228,8 +228,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 2,
     features: ['Acte et Livret Foncier', 'Ascenseur', 'Garage', 'Chauffage Central'],
     images: [
-      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 36.2411,
@@ -261,8 +261,8 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 3,
     features: ["Pieds dans l'eau", 'Terrasse', 'Vue Mer', 'Jardin', 'Garage'],
     images: [
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',
+      '/images/immo-property-placeholder.svg',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 36.5911,
@@ -295,7 +295,7 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 1,
     features: ['Grand Axe Passerel', 'Vitrine Verre Securit', 'Rideau Électrique', 'Sanitaires'],
     images: [
-      'https://images.unsplash.com/photo-1582037928769-181f2644ecb7?auto=format&fit=crop&w=1200&q=80',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 35.6911,
@@ -327,7 +327,7 @@ export const SEED_REAL_ESTATE_PROPERTIES: StoredProperty[] = [
     bathrooms: 1,
     features: ['Puits d\'eau', 'Bâtisse stockage', 'Accès piste', 'Clôture'],
     images: [
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
+      '/images/immo-property-placeholder.svg',
     ],
     location: {
       lat: 36.1911,

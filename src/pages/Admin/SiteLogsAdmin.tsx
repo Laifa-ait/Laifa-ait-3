@@ -3,6 +3,7 @@ import { Bug, CheckCircle2, Clock, RefreshCw, Search, Trash2 } from "lucide-reac
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { apiGet, apiPatch, apiPost } from "../../lib/api";
+import { safeLogger } from "../../utils/logger";
 
 interface SiteError {
   id: string;
@@ -30,7 +31,7 @@ export const SiteLogsAdmin: React.FC = () => {
       const res = await apiGet<{ success: boolean; data: SiteError[] }>("/api/v1/admin/site-errors");
       setErrors(res?.data || []);
     } catch (error) {
-      console.error("Error fetching site errors:", error);
+      safeLogger.error("Error fetching site errors:", { err: error });
       toast.error("Impossible de charger les journaux d'erreurs.");
     } finally {
       setLoading(false);
@@ -48,7 +49,7 @@ export const SiteLogsAdmin: React.FC = () => {
       setErrors((prev) => prev.map((e) => (e.id === errorId ? { ...e, resolved: nextResolved } : e)));
       toast.success(nextResolved ? "Erreur marquée comme résolue" : "Erreur réouverte");
     } catch (error) {
-      console.error("Error updating site error:", error);
+      safeLogger.error("Error updating site error:", { err: error });
       toast.error("Erreur lors de la mise à jour");
     }
   };
@@ -63,7 +64,7 @@ export const SiteLogsAdmin: React.FC = () => {
       toast.success(`${deleted} erreur(s) résolue(s) purgée(s)`);
       await fetchSiteErrors();
     } catch (error) {
-      console.error("Error clearing resolved errors:", error);
+      safeLogger.error("Error clearing resolved errors:", { err: error });
       toast.error("Échec de la purge des erreurs résolues");
     }
   };
@@ -147,13 +148,13 @@ export const SiteLogsAdmin: React.FC = () => {
         </div>
 
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher message, route..."
-            className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#A54055]"
+            className="w-full ps-10 pe-4 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#A54055]"
           />
         </div>
       </div>

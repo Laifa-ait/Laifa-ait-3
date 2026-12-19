@@ -55,7 +55,7 @@ export const VehicleSpecsTable: React.FC<VehicleSpecsTableProps> = ({ vehicle })
                   <Icon className="w-4 h-4 text-[#111317] shrink-0" />
                   <span>{item.label}</span>
                 </span>
-                <span className="text-xs sm:text-sm font-extrabold text-[#111317] text-right tabular-nums">
+                <span className="text-xs sm:text-sm font-extrabold text-[#111317] text-end tabular-nums">
                   {item.value}
                 </span>
               </div>

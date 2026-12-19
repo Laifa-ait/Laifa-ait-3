@@ -20,7 +20,7 @@ export const WorkspaceConfirmAdminModal: React.FC<WorkspaceConfirmAdminModalProp
       <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full border border-zinc-100 shadow-2xl space-y-6 text-start relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 p-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
+          className="absolute top-4 end-4 text-zinc-400 hover:text-zinc-600 p-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>

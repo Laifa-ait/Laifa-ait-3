@@ -73,7 +73,7 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
       <div className="flex items-center justify-between">
         <label className="block text-sm font-semibold text-[#111317]">
           Photos du véhicule ({images.length}/{maxImages})
-          <span className="text-[#C81E2B] ml-1">*</span>
+          <span className="text-[#C81E2B] ms-1">*</span>
         </label>
         <button
           type="button"
@@ -145,7 +145,7 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
                 className="w-full h-full object-cover"
               />
               {idx === 0 && (
-                <div className="absolute top-1.5 left-1.5 bg-[#111317] text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                <div className="absolute top-1.5 start-1.5 bg-[#111317] text-white text-[10px] font-bold px-2 py-0.5 rounded">
                   Photo Principale
                 </div>
               )}
@@ -155,7 +155,7 @@ export const ImageUploaderWithMagicBytes: React.FC<ImageUploaderProps> = ({
                   e.stopPropagation();
                   removeImage(idx);
                 }}
-                className="absolute top-1.5 right-1.5 p-1 bg-red-600/90 text-white rounded-full opacity-90 hover:opacity-100 hover:scale-110 transition-all shadow"
+                className="absolute top-1.5 end-1.5 p-1 bg-red-600/90 text-white rounded-full opacity-90 hover:opacity-100 hover:scale-110 transition-all shadow"
                 title="Supprimer"
               >
                 <X className="w-3.5 h-3.5" />

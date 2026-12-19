@@ -35,7 +35,7 @@ export const FunnelEventStreamTable: React.FC<FunnelEventStreamTableProps> = ({
         </span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-start border-collapse">
           <thead>
             <tr className="border-b border-[#E3E9E5] bg-white">
               <th className="admin-table-th px-4 py-2.5 text-xs font-semibold text-[#5F7073]">{t("Heure")}</th>

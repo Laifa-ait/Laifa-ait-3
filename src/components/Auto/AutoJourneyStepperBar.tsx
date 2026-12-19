@@ -135,7 +135,7 @@ export const AutoJourneyStepperBar: React.FC<AutoJourneyStepperBarProps> = ({ ac
                 key={step.num}
                 type="button"
                 onClick={() => navigate(step.path)}
-                className={`p-3 rounded-2xl text-left transition-all flex items-center justify-between gap-2 cursor-pointer border ${
+                className={`p-3 rounded-2xl text-start transition-all flex items-center justify-between gap-2 cursor-pointer border ${
                   step.active
                     ? "bg-white text-[#1A1836] border-[#E99856] shadow-sm"
                     : "bg-white/10 hover:bg-white/15 text-white border-white/15"

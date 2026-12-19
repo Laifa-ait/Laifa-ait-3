@@ -151,7 +151,7 @@ export const CategoryItemListManager: React.FC<CategoryItemListManagerProps> = (
                 key={ready.slug}
                 type="button"
                 onClick={() => handleToggleQuickReadyCard(ready)}
-                className={`p-1.5 rounded-lg border text-left flex items-center gap-2 transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg border text-start flex items-center gap-2 transition-all cursor-pointer ${
                   isSelected
                     ? "bg-[var(--studio-primary)] border-[var(--studio-primary)] text-white shadow-2xs"
                     : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"

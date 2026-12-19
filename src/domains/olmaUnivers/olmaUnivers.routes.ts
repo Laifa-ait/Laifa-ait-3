@@ -1,9 +1,16 @@
 import { Router, Request, Response } from "express";
+import { z } from "zod";
 import { db } from "../../config/firebase-admin";
 import { DEFAULT_OLMA_APPS } from "../../data/olmaUniversData";
 import { OlmaAppModule } from "../../types/olmaUnivers";
 import { safeLogger } from "../../utils/logger";
 import { authenticateToken, authorizeAdmin } from "../../middlewares/auth";
+
+const waitlistNotifySchema = z.object({
+  email: z.string().trim().email("Format email invalide").max(254).optional().or(z.literal("")),
+  phone: z.string().trim().max(32).optional().or(z.literal("")),
+  wilaya: z.string().trim().max(80).optional().or(z.literal("")),
+});
 
 export const olmaUniversRouter = Router();
 
@@ -50,7 +57,15 @@ olmaUniversRouter.get("/univers/apps", async (_req: Request, res: Response) => {
 // 2. Register User Interest / Waitlist (ACID Transaction)
 olmaUniversRouter.post("/univers/apps/:id/notify", async (req: Request, res: Response) => {
   const { id } = req.params;
-  const { email, phone, wilaya } = req.body;
+  const parsed = waitlistNotifySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      error: "Données d'inscription invalides.",
+      details: parsed.error.issues,
+    });
+  }
+  const { email, phone, wilaya } = parsed.data;
 
   try {
     if (db) {

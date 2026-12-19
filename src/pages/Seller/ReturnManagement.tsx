@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { auth } from "../../lib/firebase";
 import { Order, OrderStatus } from "../../domains/order/order.types";
+import { safeLogger } from "../../utils/logger";
 
 export const ReturnManagement: React.FC = () => {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ export const ReturnManagement: React.FC = () => {
           setReturns(data.orders.filter((o: Order) => o.returnRequest !== undefined && o.returnRequest !== null));
         }
       } catch (err: unknown) {
-        console.error("Error fetching returns: ", err);
+        safeLogger.error("Error fetching returns: ", { err: err });
       } finally {
         setLoading(false);
       }
@@ -71,7 +72,7 @@ export const ReturnManagement: React.FC = () => {
       );
       toast.success(t("Statut de retour mis à jour avec succès !"), { id: progressToast });
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(`${t("Erreur de mise à jour :")} ${err instanceof Error ? err.message : String(err)}`, {
         id: progressToast,
       });

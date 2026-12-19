@@ -6,6 +6,7 @@ import { fr, arDZ } from "date-fns/locale";
 import { apiPost } from "../../lib/api";
 import toast from "react-hot-toast";
 import { Coupon, CouponDateType } from "../../domains/marketing/coupon.types";
+import { safeLogger } from "../../utils/logger";
 
 export type { Coupon };
 
@@ -32,7 +33,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({
       // Increment click count via Express v1 API
       await apiPost(`/api/v1/admin/promotions/coupons/${coupon.id}/click`, {});
     } catch (err) {
-      console.error("Error copying coupon code:", err);
+      safeLogger.error("Error copying coupon code:", { err: err });
     }
   };
 

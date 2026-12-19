@@ -11,6 +11,7 @@ import {
 } from "../../../services/adminRepository";
 import { handleFirestoreError, OperationType } from "../../../lib/firebase";
 import { serverTimestamp } from "firebase/firestore";
+import { safeLogger } from "../../../utils/logger";
 
 export function useCuration() {
   const { t, i18n } = useTranslation();
@@ -75,7 +76,7 @@ export function useCuration() {
         const list = allProducts.filter((p) => p.category === selectedProduct.category && p.status === "active") as Product[];
         setRelatedProducts(list);
       } catch (error) {
-        console.error("Fetch related error", error);
+        safeLogger.error("Fetch related error", { err: error });
       }
     };
     fetchRelated();

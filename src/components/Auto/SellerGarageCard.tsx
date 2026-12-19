@@ -74,7 +74,7 @@ export const SellerGarageCard: React.FC<SellerGarageCardProps> = ({
               Aucune image
             </div>
           )}
-          <div className="absolute top-2 left-2">{getStatusBadge()}</div>
+          <div className="absolute top-2 start-2">{getStatusBadge()}</div>
         </div>
 
         <div className="flex-1 flex flex-col justify-between">
@@ -83,7 +83,7 @@ export const SellerGarageCard: React.FC<SellerGarageCardProps> = ({
               <h3 className="font-bold text-slate-900 text-base leading-snug">
                 {publicData.title}
               </h3>
-              <div className="text-right shrink-0">
+              <div className="text-end shrink-0">
                 <span className="text-base font-black text-slate-900">
                   {formatPriceDZD(publicData.price)}
                 </span>

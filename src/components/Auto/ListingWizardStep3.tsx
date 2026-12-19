@@ -84,7 +84,7 @@ export const ListingWizardStep3: React.FC<Step3Props> = ({
                 type="button"
                 key={opt}
                 onClick={() => toggleOption(opt)}
-                className={`text-left px-3 py-2 rounded-lg text-xs font-medium border transition-all ${
+                className={`text-start px-3 py-2 rounded-lg text-xs font-medium border transition-all ${
                   selected
                     ? "bg-emerald-50 border-emerald-500 text-emerald-800"
                     : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"

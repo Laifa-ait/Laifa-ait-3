@@ -102,7 +102,7 @@ const PuckBlocksDrawerInner: React.FC = () => {
               type="button"
               data-testid={`puck-preset-insert-${preset.id}`}
               onClick={() => handleInsertPreset(preset)}
-              className="w-full text-left px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:border-[#005BD3] hover:bg-blue-50/40 transition-colors cursor-pointer"
+              className="w-full text-start px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:border-[#005BD3] hover:bg-blue-50/40 transition-colors cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-semibold text-slate-900 truncate">

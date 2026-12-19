@@ -132,7 +132,7 @@ export const PromoSlidesListEditor: React.FC<PromoSlidesListEditorProps> = ({
                       key={String(s.id || idx)}
                       type="button"
                       onClick={() => focusSlide(idx)}
-                      className={`flex items-center gap-1.5 p-1 pr-2.5 rounded-lg border text-left shrink-0 cursor-pointer transition-all ${
+                      className={`flex items-center gap-1.5 p-1 pe-2.5 rounded-lg border text-start shrink-0 cursor-pointer transition-all ${
                         isAct
                           ? "bg-[var(--studio-primary)] border-[var(--studio-primary)] text-white shadow-2xs font-bold"
                           : "bg-white border-[var(--studio-border)] text-[var(--studio-text)] hover:border-[var(--studio-border-strong)]"

@@ -132,7 +132,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 type="button"
                 data-testid={`studio-journey-step-${st.step}`}
                 onClick={() => selectStep(st.step)}
-                className="w-full px-2.5 py-2 flex items-center gap-2.5 text-left transition-colors cursor-pointer hover:bg-slate-50"
+                className="w-full px-2.5 py-2 flex items-center gap-2.5 text-start transition-colors cursor-pointer hover:bg-slate-50"
               >
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10.5px] font-semibold tabular-nums ${

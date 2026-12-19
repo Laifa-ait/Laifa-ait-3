@@ -67,7 +67,7 @@ export const WilayaSelectorField: React.FC<WilayaSelectorFieldProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3.5 py-2.5 bg-white border border-slate-300 hover:border-[#172B4D] rounded-xl text-left flex items-center justify-between shadow-2xs focus:ring-2 focus:ring-[#172B4D]/20 transition-all cursor-pointer"
+        className="w-full px-3.5 py-2.5 bg-white border border-slate-300 hover:border-[#172B4D] rounded-xl text-start flex items-center justify-between shadow-2xs focus:ring-2 focus:ring-[#172B4D]/20 transition-all cursor-pointer"
       >
         <div className="flex items-center gap-2.5 truncate">
           <div className="w-7 h-7 rounded-lg bg-[#0B1730] text-[#D9F66F] font-black text-xs flex items-center justify-center shrink-0">
@@ -78,7 +78,7 @@ export const WilayaSelectorField: React.FC<WilayaSelectorFieldProps> = ({
               {selectedWilaya ? selectedWilaya.name : "Sélectionner une wilaya"}
             </span>
             {selectedWilaya && (
-              <span className="text-xs text-slate-500 ml-1.5 font-normal">
+              <span className="text-xs text-slate-500 ms-1.5 font-normal">
                 ({selectedWilaya.name_ar})
               </span>
             )}
@@ -89,23 +89,23 @@ export const WilayaSelectorField: React.FC<WilayaSelectorFieldProps> = ({
 
       {/* Menu Déroulant avec Recherche des 69 Wilayas */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-40 max-h-80 flex flex-col animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-full start-0 end-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-40 max-h-80 flex flex-col animate-in fade-in zoom-in-95 duration-150">
           {/* Barre de recherche interne tolérante (code, nom FR ou AR) */}
           <div className="relative mb-2 shrink-0">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher par code (ex: 16, 31) ou nom (Alger, وهران)..."
-              className="w-full pl-9 pr-7 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#172B4D] focus:bg-white text-slate-900 placeholder-slate-400 font-medium"
+              className="w-full ps-9 pe-7 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#172B4D] focus:bg-white text-slate-900 placeholder-slate-400 font-medium"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -144,7 +144,7 @@ export const WilayaSelectorField: React.FC<WilayaSelectorFieldProps> = ({
           )}
 
           {/* Liste complète des 69 Wilayas */}
-          <div className="overflow-y-auto space-y-1 pr-1 flex-1">
+          <div className="overflow-y-auto space-y-1 pe-1 flex-1">
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 px-1">
               Toutes les 69 Wilayas ({filteredWilayas.length})
             </div>
@@ -160,7 +160,7 @@ export const WilayaSelectorField: React.FC<WilayaSelectorFieldProps> = ({
                     key={`wilaya-opt-${w.id}`}
                     type="button"
                     onClick={() => handleSelect(w.id, w.name)}
-                    className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between p-2 rounded-xl text-start transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-[#0B1730] text-white"
                         : "hover:bg-slate-50 text-slate-800"

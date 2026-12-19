@@ -159,7 +159,7 @@ export const CurationMobilePreview: React.FC<CurationMobilePreviewProps> = ({
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 h-12 bg-white border-t border-zinc-100 flex items-center justify-between px-3 z-40">
+            <div className="absolute bottom-0 start-0 end-0 h-12 bg-white border-t border-zinc-100 flex items-center justify-between px-3 z-40">
               <button className="w-8 h-8 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-500 bg-transparent cursor-pointer">
                 <MessageCircle className="w-4 h-4" />
               </button>

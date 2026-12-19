@@ -75,7 +75,7 @@ export const BannerStyleControls: React.FC<BannerStyleControlsProps> = (p) => {
                 key={theme.id}
                 type="button"
                 onClick={() => p.applyColorTheme(theme)}
-                className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                   isSelected
                     ? "bg-orange-50/90 border-orange-500 ring-2 ring-orange-500/20"
                     : "bg-white border-zinc-200 hover:border-zinc-300"

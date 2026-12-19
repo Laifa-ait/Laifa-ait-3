@@ -57,7 +57,7 @@ export const CollectionHero: React.FC<CollectionHeroProps> = ({
         >
           <ShoppingBag className="w-4 h-4" />
           {totalCartCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-[10px] flex items-center justify-center shadow-md animate-pulse">
+            <span className="absolute -top-1.5 -end-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-[10px] flex items-center justify-center shadow-md animate-pulse">
               {totalCartCount}
             </span>
           )}
@@ -68,8 +68,8 @@ export const CollectionHero: React.FC<CollectionHeroProps> = ({
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:pb-8">
         <div className="relative rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-amber-500/10 via-rose-500/5 to-emerald-500/10 border border-amber-200/60 shadow-xs overflow-hidden">
           {/* Subtle Ambient Decorative Circles */}
-          <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-12 -left-12 w-48 h-48 rounded-full bg-rose-400/15 blur-2xl pointer-events-none" />
+          <div className="absolute -top-12 -end-12 w-48 h-48 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-12 -start-12 w-48 h-48 rounded-full bg-rose-400/15 blur-2xl pointer-events-none" />
 
           {/* Breadcrumbs with subtle color */}
           <nav aria-label="Fil d'Ariane" className="relative z-10 flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">

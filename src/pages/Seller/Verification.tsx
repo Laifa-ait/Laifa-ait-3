@@ -11,6 +11,7 @@ import {
   VerificationDocumentsForm,
   VerificationFormData,
 } from "./components/verification/VerificationDocumentsForm";
+import { safeLogger } from "../../utils/logger";
 
 interface SellerProfile {
   brandName?: string;
@@ -117,7 +118,7 @@ export const Verification: React.FC = () => {
           await uploadBytes(storageRef, file);
           return await getDownloadURL(storageRef);
         } catch (err) {
-          console.error(err);
+          safeLogger.error("[Olmart]", { err: err });
           toast.error(t("Erreur lors de l'upload du document"));
           return null;
         }
@@ -147,7 +148,7 @@ export const Verification: React.FC = () => {
       await updateUserProfile();
       toast.success(t("Documents envoyés pour validation !"));
     } catch (err: unknown) {
-      console.error("Critical submission error:", err);
+      safeLogger.error("Critical submission error:", { err: err });
       toast.error(err instanceof Error ? err.message : t("Impossible d'envoyer les documents"));
       setUploadProgress("");
     } finally {
@@ -206,7 +207,7 @@ export const Verification: React.FC = () => {
         reader.readAsDataURL(file);
       } catch (err) {
         toast.dismiss("ocr-toast");
-        console.error("OCR Auto-fill error:", err);
+        safeLogger.error("OCR Auto-fill error:", { err: err });
       }
     }
   };

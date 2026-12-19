@@ -52,7 +52,7 @@ export const AutoPartCard: React.FC<AutoPartCardProps> = ({ part }) => {
         />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#111317]/75 to-transparent pointer-events-none" />
 
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+        <div className="absolute top-3 start-3 flex items-center gap-1.5">
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#111317]/85 backdrop-blur-xs text-white">
             {conditionLabel}
           </span>
@@ -63,7 +63,7 @@ export const AutoPartCard: React.FC<AutoPartCardProps> = ({ part }) => {
           )}
         </div>
 
-        <div className="absolute bottom-3 left-3 text-[11px] font-bold text-neutral-200">
+        <div className="absolute bottom-3 start-3 text-[11px] font-bold text-neutral-200">
           {CATEGORY_LABELS[part.category] || part.category}
         </div>
       </div>
@@ -101,7 +101,7 @@ export const AutoPartCard: React.FC<AutoPartCardProps> = ({ part }) => {
             </span>
           </div>
 
-          <div className="text-right shrink-0 tabular-nums">
+          <div className="text-end shrink-0 tabular-nums">
             <p className="text-base font-black text-[#111317] tracking-tight">
               {formatPriceDZD(part.priceDZD)}
             </p>

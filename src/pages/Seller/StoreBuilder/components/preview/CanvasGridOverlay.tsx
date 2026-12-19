@@ -24,7 +24,7 @@ export const CanvasGridOverlay: React.FC<CanvasGridOverlayProps> = ({ showGrid }
       </div>
 
       {/* Center axis guide */}
-      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-sky-500/40 border-r border-dashed border-sky-600/60" />
+      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-sky-500/40 border-e border-dashed border-sky-600/60" />
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { apiPost, apiPut } from "../../../../lib/api";
 import { ProductFormData, SellerProduct, SellerUserProfile } from "../../../../types/seller";
 import { validateProductForm } from "../utils/productFormValidation";
 import { buildProductPayload } from "../utils/productPayloadBuilder";
+import { safeLogger } from "../../../../utils/logger";
 
 export function useProductSubmit(
   formData: ProductFormData,
@@ -94,7 +95,7 @@ export function useProductSubmit(
             }
           }
         } catch (e: unknown) {
-          console.warn("Auto-translation notice:", e);
+          safeLogger.warn("Auto-translation notice:", { detail: e });
           const shouldContinue = await showConfirmModal("La traduction automatique a échoué. Voulez-vous continuer sans traductions ?");
           if (!shouldContinue) {
             setLoading(false);
@@ -137,7 +138,7 @@ export function useProductSubmit(
             }
           }
         } catch (e: unknown) {
-          console.warn("OCR image analysis skipped:", e);
+          safeLogger.warn("OCR image analysis skipped:", { detail: e });
         }
       }
 
@@ -204,7 +205,7 @@ export function useProductSubmit(
 
       onClose();
     } catch (err: unknown) {
-      console.error("Product submit error:", err);
+      safeLogger.error("Product submit error:", { err: err });
       const errMsg = err instanceof Error ? err.message : "Erreur lors de l'enregistrement.";
       toast.error(errMsg);
     } finally {

@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { discoverTestSuites } from './discover-test-suites.mjs';
+import { renderStorageRules } from './render-storage-rules.mjs';
 
 const { emulatorSuites } = discoverTestSuites();
 
@@ -18,9 +19,16 @@ console.log(
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'olmart-vitest-emulator-'));
 const reportPath = path.join(tmpDir, 'emulator-report.json');
+const tempStorageRulesPath = path.join(tmpDir, 'storage.rules.test');
 const cwdNorm = process.cwd().split(path.sep).join('/');
 
 try {
+  const { rendered: testStorageRules, databaseId: testDatabaseId } = renderStorageRules('test');
+  fs.writeFileSync(tempStorageRulesPath, testStorageRules, 'utf8');
+  console.log(
+    `[Emulator Suites] Rendered temporary Storage rules for env "test" (databaseId="${testDatabaseId}").`
+  );
+
   const vitestArgs = [
     'vitest',
     'run',
@@ -35,6 +43,8 @@ try {
     env: {
       ...process.env,
       FIREBASE_EMULATOR_ACTIVE: 'true',
+      STORAGE_RULES_EMULATOR_PATH: tempStorageRulesPath,
+      STORAGE_RULES_FIRESTORE_DATABASE_ID: testDatabaseId,
     },
   });
 

@@ -70,7 +70,7 @@ export const CollectionToolbar: React.FC<CollectionToolbarProps> = ({
           {showSortDropdown && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowSortDropdown(false)} />
-              <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute end-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                 {sortOptions.map((opt) => (
                   <button
                     key={opt.id}
@@ -79,7 +79,7 @@ export const CollectionToolbar: React.FC<CollectionToolbarProps> = ({
                       onSelectSort(opt.id);
                       setShowSortDropdown(false);
                     }}
-                    className={`w-full px-4 py-2.5 text-xs font-medium text-left flex items-center justify-between transition-colors cursor-pointer ${
+                    className={`w-full px-4 py-2.5 text-xs font-medium text-start flex items-center justify-between transition-colors cursor-pointer ${
                       sortBy === opt.id ? "bg-rose-50 text-rose-700 font-bold" : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
                     }`}
                   >

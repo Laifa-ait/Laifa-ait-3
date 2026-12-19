@@ -80,7 +80,7 @@ export const SellerDrawer: React.FC<SellerDrawerProps> = ({
           setOcrResult={setOcrResult}
         />
 
-        <div className="w-full md:w-96 bg-zinc-50 p-5 sm:p-8 md:p-10 flex flex-col justify-between border-t md:border-t-0 md:border-l border-zinc-100 md:overflow-y-auto shrink-0">
+        <div className="w-full md:w-96 bg-zinc-50 p-5 sm:p-8 md:p-10 flex flex-col justify-between border-t md:border-t-0 md:border-s border-zinc-100 md:overflow-y-auto shrink-0">
           <div className="space-y-6 sm:space-y-8">
             <div>
               <p className="text-[10px] font-sans font-bold text-zinc-400 uppercase tracking-widest rtl:tracking-normal mb-2">

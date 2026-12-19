@@ -47,7 +47,7 @@ export const IconPreviewPanel: React.FC<IconPreviewPanelProps> = ({
               </div>
               {badgeText.trim() && (
                 <span
-                  className={`absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-md uppercase tracking-wider ${selectedBadgeColor}`}
+                  className={`absolute -top-2 -end-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-md uppercase tracking-wider ${selectedBadgeColor}`}
                 >
                   {badgeText}
                 </span>

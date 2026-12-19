@@ -85,7 +85,7 @@ export const FrameShapeSelectorGrid: React.FC<FrameShapeSelectorGridProps> = ({
               key={opt.id}
               type="button"
               onClick={() => onSelectShape(opt.id)}
-              className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-2 ${
+              className={`p-2 rounded-xl border text-start transition-all cursor-pointer flex items-start gap-2 ${
                 isSel
                   ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] ring-1 ring-[var(--studio-focus)]/30 shadow-2xs"
                   : "border-[var(--studio-border)] bg-[var(--studio-white)] hover:border-[var(--studio-border-strong)]"

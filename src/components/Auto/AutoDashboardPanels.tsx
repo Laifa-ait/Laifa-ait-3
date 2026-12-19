@@ -151,7 +151,7 @@ export const AutoDashboardPanels: React.FC<AutoDashboardPanelsProps> = ({
             key={b.id}
             type="button"
             onClick={() => navigate(`/auto?brand=${encodeURIComponent(b.name)}`)}
-            className="p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 bg-slate-50/50 flex items-center gap-3 text-left transition cursor-pointer"
+            className="p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 bg-slate-50/50 flex items-center gap-3 text-start transition cursor-pointer"
           >
             <div className="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0">
               <BrandImageLogo brandName={b.name} className="w-5 h-5 object-contain" />

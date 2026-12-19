@@ -35,84 +35,84 @@ export const useHomeCategoryConfig = (
         title: t("cat_maison_deco"),
         subtitle: t("cat_home_desc"),
         image:
-          "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Électronique",
         title: t("cat_electronic_title"),
         subtitle: t("cat_electronic_desc"),
         image:
-          "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Électroménager",
         title: t("cat_appliance_title"),
         subtitle: t("cat_appliance_desc"),
         image:
-          "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Mode",
         title: t("cat_fashion_title"),
         subtitle: t("cat_fashion_desc"),
         image:
-          "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Artisanat & Tradition",
         title: t("cat_craft_title"),
         subtitle: t("cat_craft_desc"),
         image:
-          "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Beauté & Santé",
         title: t("cat_beauty_title"),
         subtitle: t("cat_beauty_desc"),
         image:
-          "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Auto & Moto",
         title: t("cat_auto"),
         subtitle: t("cat_auto_desc"),
         image:
-          "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Sport & Loisirs",
         title: t("cat_sport"),
         subtitle: t("cat_sport_desc"),
         image:
-          "https://images.unsplash.com/photo-1517649763962-0c6232662000?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Bébé & Puériculture",
         title: t("cat_bebe"),
         subtitle: t("cat_bebe_desc"),
         image:
-          "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Bricolage & Outillage",
         title: t("cat_bricolage"),
         subtitle: t("cat_bricolage_desc"),
         image:
-          "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Jeux & Jouets",
         title: t("cat_jeux"),
         subtitle: t("cat_jouets_desc"),
         image:
-          "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
       {
         key: "Supermarché",
         title: t("cat_supermarche"),
         subtitle: t("cat_supermarche_desc"),
         image:
-          "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
         withExploreButton: true,
       },
       {
@@ -120,7 +120,7 @@ export const useHomeCategoryConfig = (
         title: t("cat_scolaire_title"),
         subtitle: t("cat_scolaire_desc"),
         image:
-          "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&q=80&w=800",
+          "/images/placeholders/category.svg",
       },
     ],
     [t]
@@ -150,7 +150,7 @@ export const useHomeCategoryConfig = (
                 ? subcategoriesPreview.join(" · ")
                 : t("home.discover_category_articles", { category: canonicalKey }),
             image:
-              "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800",
+              "/images/placeholders/category.svg",
             subcategoriesPreview,
           };
 

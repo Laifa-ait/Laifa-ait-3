@@ -107,7 +107,7 @@ export const AutoPopularBrandsSection: React.FC = () => {
           >
             {/* Badge contextuel marché algérien */}
             {brand.badge && (
-              <span className="absolute top-1.5 right-1.5 text-[9px] font-black uppercase tracking-wider text-[#0B1730] bg-[#D9F66F] px-1.5 py-0.5 rounded shadow-2xs opacity-90 group-hover:opacity-100 hidden sm:inline-block">
+              <span className="absolute top-1.5 end-1.5 text-[9px] font-black uppercase tracking-wider text-[#0B1730] bg-[#D9F66F] px-1.5 py-0.5 rounded shadow-2xs opacity-90 group-hover:opacity-100 hidden sm:inline-block">
                 {brand.badge}
               </span>
             )}

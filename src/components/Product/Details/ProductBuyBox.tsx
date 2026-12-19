@@ -182,7 +182,7 @@ export const ProductBuyBox: React.FC<BuyBoxProps> = ({
       {/* Dedicated Fixed Mobile & Scrolled Conversion Bar */}
       {isSticky && (
         <div
-          className="fixed bottom-0 left-0 right-0 z-[180] bg-white/95 backdrop-blur-md border-t border-[#E7E3DC] shadow-[0_-8px_30px_rgba(20,20,20,0.08)] px-3.5 py-2.5 sm:px-6 animate-in slide-in-from-bottom-6 duration-200"
+          className="fixed bottom-0 start-0 end-0 z-[180] bg-white/95 backdrop-blur-md border-t border-[#E7E3DC] shadow-[0_-8px_30px_rgba(20,20,20,0.08)] px-3.5 py-2.5 sm:px-6 animate-in slide-in-from-bottom-6 duration-200"
           style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
         >
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">

@@ -77,7 +77,7 @@ export const ShopsTopBar: React.FC<ShopsTopBarProps> = ({
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, selectedWilaya: e.target.value }))
               }
-              className="bg-transparent text-[13px] font-medium text-[#2A2640] outline-none cursor-pointer pr-1"
+              className="bg-transparent text-[13px] font-medium text-[#2A2640] outline-none cursor-pointer pe-1"
             >
               <option value="">
                 {isArabic ? "كل الولايات" : "Toutes les wilayas"}
@@ -93,7 +93,7 @@ export const ShopsTopBar: React.FC<ShopsTopBarProps> = ({
           <button
             type="button"
             onClick={() => navigate(currentUser ? "/dashboard/buyer" : "/auth")}
-            className="h-10 pl-1.5 pr-3 rounded-full bg-[#F4F3FA] hover:bg-[#EAE7F8] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="h-10 ps-1.5 pe-3 rounded-full bg-[#F4F3FA] hover:bg-[#EAE7F8] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#7B4BFF] to-[#5B2CF5] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
               {currentUser ? userInitial : <User className="w-3.5 h-3.5" />}

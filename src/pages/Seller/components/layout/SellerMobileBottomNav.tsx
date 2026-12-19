@@ -19,7 +19,7 @@ export const SellerMobileBottomNav: React.FC<SellerMobileBottomNavProps> = ({ on
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-40 bg-[#1A1836]/95 backdrop-blur-xl border-t border-[#A54055]/30 px-2 py-1.5 flex items-center justify-around lg:hidden shadow-[0_-6px_22px_rgba(26,24,54,0.25)]"
+      className="fixed bottom-0 start-0 end-0 z-40 bg-[#1A1836]/95 backdrop-blur-xl border-t border-[#A54055]/30 px-2 py-1.5 flex items-center justify-around lg:hidden shadow-[0_-6px_22px_rgba(26,24,54,0.25)]"
       id="seller-mobile-bottom-nav"
     >
       {bottomItems.map((item) => (

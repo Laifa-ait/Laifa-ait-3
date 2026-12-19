@@ -35,7 +35,7 @@ export const StoreProductsFilter: React.FC<StoreProductsFilterProps> = ({
       <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
         <div className="relative flex-1">
           <Search
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4"
+            className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4"
             style={{ color: "var(--store-primary, #0F172A)" }}
           />
           <input
@@ -51,13 +51,13 @@ export const StoreProductsFilter: React.FC<StoreProductsFilterProps> = ({
               backgroundColor: "var(--store-canvas, #F8FAFC)",
               color: "var(--store-secondary, #0F172A)",
             }}
-            className="w-full pl-10 pr-9 py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--store-primary,#0F172A)] transition-all"
+            className="w-full ps-10 pe-9 py-2.5 border border-slate-200 rounded-lg text-xs sm:text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--store-primary,#0F172A)] transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-black/5 cursor-pointer"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-black/5 cursor-pointer"
               aria-label="Effacer la recherche"
             >
               <X className="w-3.5 h-3.5" />

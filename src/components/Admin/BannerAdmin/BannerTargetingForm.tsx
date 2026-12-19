@@ -150,7 +150,7 @@ export const BannerTargetingForm: React.FC<BannerTargetingFormProps> = (p) => {
                 key={label}
                 type="button"
                 onClick={() => toggleWilaya(label)}
-                className={`flex items-center gap-1.5 p-1.5 rounded-lg text-left text-[11px] font-bold cursor-pointer border ${
+                className={`flex items-center gap-1.5 p-1.5 rounded-lg text-start text-[11px] font-bold cursor-pointer border ${
                   isChecked ? "bg-orange-50 border-orange-500 text-orange-950" : "bg-white border-zinc-100 text-zinc-700 hover:bg-zinc-50"
                 }`}
               >

@@ -61,7 +61,7 @@ export const PaletteControls: React.FC<PaletteControlsProps> = ({
               setPrimaryColor(preset.primary);
               setSecondaryColor(preset.secondary);
             }}
-            className="p-2 bg-white border border-slate-200 hover:border-slate-400 rounded-lg text-left transition-colors cursor-pointer flex flex-col gap-1.5"
+            className="p-2 bg-white border border-slate-200 hover:border-slate-400 rounded-lg text-start transition-colors cursor-pointer flex flex-col gap-1.5"
           >
             <div className="flex h-2.5 w-full rounded overflow-hidden border border-slate-200">
               <div style={{ backgroundColor: preset.canvas }} className="w-1/2" />

@@ -55,7 +55,7 @@ export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, o
                 key={duo.id}
                 type="button"
                 onClick={() => onUpdateTheme({ headingFontFamily: duo.heading, bodyFontFamily: duo.body, fontFamily: duo.body })}
-                className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`p-2 rounded-xl border text-start transition-all cursor-pointer ${
                   isSelected ? "bg-[var(--studio-white)] border-[var(--studio-primary)] ring-1 ring-[var(--studio-focus)]/25 shadow-2xs" : "bg-[var(--studio-white)]/80 border-[var(--studio-border)] hover:border-[var(--studio-border-strong)]"
                 }`}
               >

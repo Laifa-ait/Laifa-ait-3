@@ -41,8 +41,10 @@ vi.mock("../config/firebase-admin", () => ({
     collection: vi.fn(() => ({
       where: vi.fn(() => ({
         get: mockGet,
+        limit: vi.fn(() => ({ get: mockGet })),
         where: vi.fn(() => ({
           get: mockGet,
+          limit: vi.fn(() => ({ get: mockGet })),
         })),
       })),
       doc: vi.fn((id?: string) => ({ id: id || "generated-id" })),

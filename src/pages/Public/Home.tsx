@@ -207,11 +207,11 @@ export const Home: React.FC = () => {
       <section className="relative w-full overflow-hidden pb-8 pt-4 sm:pb-12 sm:pt-6 lg:pt-7">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-36 h-[24rem] w-[24rem] rounded-full bg-[#9F1239]/[0.05] blur-3xl"
+          className="pointer-events-none absolute -end-24 -top-36 h-[24rem] w-[24rem] rounded-full bg-[#9F1239]/[0.05] blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-32 top-44 h-[20rem] w-[20rem] rounded-full bg-[#141414]/[0.04] blur-3xl"
+          className="pointer-events-none absolute -start-32 top-44 h-[20rem] w-[20rem] rounded-full bg-[#141414]/[0.04] blur-3xl"
         />
         <div className="relative mx-auto w-full max-w-[90rem] px-4 sm:px-6 md:px-8">
           <BentoHero banners={targetedHeroBanners} />

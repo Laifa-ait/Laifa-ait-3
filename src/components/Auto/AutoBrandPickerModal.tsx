@@ -54,13 +54,13 @@ export const AutoBrandPickerModal: React.FC<AutoBrandPickerModalProps> = ({
 
         <div className="p-4 border-b border-[#E2E5EB] bg-[#F6F7F9]">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#5B6270] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5B6270] absolute start-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filtrer une marque ou un modèle (ex: Audi, Kia, Clio)..."
-              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-[#E2E5EB] text-sm font-semibold text-[#111317] focus:outline-none focus:border-[#111317]"
+              className="w-full h-11 ps-10 pe-4 rounded-xl bg-white border border-[#E2E5EB] text-sm font-semibold text-[#111317] focus:outline-none focus:border-[#111317]"
             />
           </div>
         </div>
@@ -69,7 +69,7 @@ export const AutoBrandPickerModal: React.FC<AutoBrandPickerModalProps> = ({
           <button
             type="button"
             onClick={() => onSelectBrand(undefined)}
-            className={`p-3 rounded-xl border text-left flex items-center justify-between transition-colors cursor-pointer ${
+            className={`p-3 rounded-xl border text-start flex items-center justify-between transition-colors cursor-pointer ${
               !selectedBrand
                 ? "bg-[#111317] text-white border-[#111317]"
                 : "bg-white text-[#111317] border-[#E2E5EB] hover:border-[#111317]"
@@ -86,7 +86,7 @@ export const AutoBrandPickerModal: React.FC<AutoBrandPickerModalProps> = ({
                 key={brand.brandId}
                 type="button"
                 onClick={() => onSelectBrand(brand.brandName)}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                className={`p-3 rounded-xl border text-start flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                   active
                     ? "bg-[#111317] text-white border-[#111317]"
                     : "bg-white text-[#111317] border-[#E2E5EB] hover:border-[#111317]"

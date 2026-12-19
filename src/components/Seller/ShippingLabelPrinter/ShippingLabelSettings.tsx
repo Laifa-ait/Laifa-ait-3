@@ -62,7 +62,7 @@ export const ShippingLabelSettings: React.FC<ShippingLabelSettingsProps> = ({
             className={`w-11 h-6 rounded-full transition-all relative ${includeBarcodes ? "bg-[#ea580c]" : "bg-zinc-200"}`}
           >
             <div
-              className={`w-4.5 h-4.5 rounded-full bg-white absolute top-0.75 transition-all ${includeBarcodes ? "right-1" : "left-1"}`}
+              className={`w-4.5 h-4.5 rounded-full bg-white absolute top-0.75 transition-all ${includeBarcodes ? "end-1" : "start-1"}`}
             />
           </button>
         </div>

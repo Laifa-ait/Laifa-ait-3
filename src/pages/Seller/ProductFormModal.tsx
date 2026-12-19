@@ -264,7 +264,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           <div className="bg-[#FFFBF5] rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto relative">
             <button
               onClick={() => setShowPreview(false)}
-              className="absolute top-4 right-4 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center text-slate-700 z-10 cursor-pointer"
+              className="absolute top-4 end-4 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center text-slate-700 z-10 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

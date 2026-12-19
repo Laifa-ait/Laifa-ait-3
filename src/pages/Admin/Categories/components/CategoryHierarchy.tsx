@@ -195,7 +195,7 @@ export const CategoryHierarchy: React.FC = () => {
             </button>
           </div>
 
-          <div className="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
+          <div className="space-y-1.5 max-h-[540px] overflow-y-auto pe-1">
             {localCategories.map((c, idx) => {
               const isSelected = c.id === selectedCategoryId;
               const subCount = Object.keys(c.subcategories || {}).length;

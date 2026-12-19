@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { ChevronLeft, Filter, Sparkles, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
+import { safeLogger } from "../../utils/logger";
 
 export const FeaturedProducts: React.FC = () => {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ export const FeaturedProducts: React.FC = () => {
       setOffset(prev => prev + fetchLimit);
       setHasMore(newProducts.length === fetchLimit);
     } catch (err) {
-      console.error('Error fetching more featured products:', err);
+      safeLogger.error('Error fetching more featured products:', { err: err });
     } finally {
       setLoadingMore(false);
     }

@@ -8,6 +8,7 @@ import { normalizeTimestamp } from "../utils/date";
 import { startVisibilityAwarePolling } from "../utils/visibilityPolling";
 import { BuyerSupportChat, SupportTicket, SupportMessage } from "../components/Buyer/Support/BuyerSupportChat";
 import { BuyerNewTicketModal } from "../components/Buyer/Support/BuyerNewTicketModal";
+import { safeLogger } from "../utils/logger";
 
 export type { SupportTicket, SupportMessage };
 
@@ -47,7 +48,7 @@ export const BuyerSupport: React.FC = () => {
           });
         }
       } catch (error) {
-        console.error("Fetch support tickets error:", error);
+        safeLogger.error("Fetch support tickets error:", { err: error });
       } finally {
         setLoadingTickets(false);
       }
@@ -67,7 +68,7 @@ export const BuyerSupport: React.FC = () => {
         const data = await apiGet<{ messages: SupportMessage[] }>(`/api/v1/support/tickets/${encodeURIComponent(selectedTicket)}/messages`);
         if (data?.messages) setMessages(data.messages);
       } catch (error) {
-        console.error("Fetch support messages error:", error);
+        safeLogger.error("Fetch support messages error:", { err: error });
       } finally {
         setLoadingMessages(false);
       }
@@ -107,7 +108,7 @@ export const BuyerSupport: React.FC = () => {
         toast.success(t("Ticket créé avec succès"));
       }
     } catch (error) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       toast.error(t("Erreur lors de la création du ticket"));
     } finally {
       setCreatingTicket(false);
@@ -126,7 +127,7 @@ export const BuyerSupport: React.FC = () => {
       setNewMessage("");
       await refreshAll(selectedTicket);
     } catch (error) {
-      console.error("Error sending message:", error);
+      safeLogger.error("Error sending message:", { err: error });
       toast.error(t("Erreur lors de l'envoi."));
     } finally {
       setSending(false);
@@ -140,7 +141,7 @@ export const BuyerSupport: React.FC = () => {
       toast.success(t("Le ticket a été ré-ouvert !"));
       await refreshAll(selectedTicket);
     } catch (err) {
-      console.error("Error reopening ticket:", err);
+      safeLogger.error("Error reopening ticket:", { err: err });
       toast.error(t("Erreur lors de la ré-ouverture."));
     }
   };
@@ -173,7 +174,7 @@ export const BuyerSupport: React.FC = () => {
           await refreshAll(selectedTicket);
         }
       } catch (error) {
-        console.error("Upload error:", error);
+        safeLogger.error("Upload error:", { err: error });
         toast.error(t("Erreur lors de l'envoi du fichier."));
       } finally {
         setUploading(false);
@@ -224,9 +225,9 @@ export const BuyerSupport: React.FC = () => {
                       setSelectedTicket(ticket.id);
                       setMobileShowChat(true);
                     }}
-                    className={`w-full text-left p-4 transition-colors flex items-center justify-between cursor-pointer border-none ${isSelected ? "bg-[#A54055]/10" : "bg-white hover:bg-[#FAF7F8]"}`}
+                    className={`w-full text-start p-4 transition-colors flex items-center justify-between cursor-pointer border-none ${isSelected ? "bg-[#A54055]/10" : "bg-white hover:bg-[#FAF7F8]"}`}
                   >
-                    <div className="flex-1 min-w-0 pr-3">
+                    <div className="flex-1 min-w-0 pe-3">
                       <div className="flex items-center gap-2 mb-1">
                         <h4 className={`text-xs sm:text-sm truncate font-bold ${isSelected ? "text-[#A54055]" : "text-[#1A1836]"}`}>{ticket.subject}</h4>
                         <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${ticket.status === "resolved" ? "bg-emerald-100 text-emerald-700" : "bg-[#E99856]/20 text-[#A54055]"}`}>

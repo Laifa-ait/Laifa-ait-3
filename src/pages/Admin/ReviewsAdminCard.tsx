@@ -140,7 +140,7 @@ export const ReviewsAdminCard: React.FC<ReviewsAdminCardProps> = ({
               />
             ))}
           </div>
-          <span className="text-xs font-bold text-zinc-800 ml-1">
+          <span className="text-xs font-bold text-zinc-800 ms-1">
             {review.rating} / 5
           </span>
         </div>
@@ -198,7 +198,7 @@ export const ReviewsAdminCard: React.FC<ReviewsAdminCardProps> = ({
                 <MessageSquare className="w-3.5 h-3.5 text-amber-600" />
                 <span>{t("Réponse du Vendeur")}</span>
               </div>
-              <p className="text-zinc-600 pl-4">{reply.text}</p>
+              <p className="text-zinc-600 ps-4">{reply.text}</p>
             </div>
           ))}
         </div>

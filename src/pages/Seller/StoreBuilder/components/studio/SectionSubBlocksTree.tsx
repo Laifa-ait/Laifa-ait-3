@@ -59,7 +59,7 @@ export const SectionSubBlocksTree: React.FC<SectionSubBlocksTreeProps> = ({
     onUpdateSection?.(sec.id, { settings: { ...settings, ...patch } });
   };
 
-  const treeContainerClass = "mt-1.5 ml-3 pl-2.5 border-l border-slate-200 space-y-0.5";
+  const treeContainerClass = "mt-1.5 ms-3 ps-2.5 border-s border-slate-200 space-y-0.5";
 
   if (sec.type === "promo_carousel") {
     const slides = Array.isArray(settings.slides) ? (settings.slides as PromoSlide[]) : [];

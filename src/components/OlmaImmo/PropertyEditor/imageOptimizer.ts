@@ -1,3 +1,4 @@
+import { safeLogger } from "../../../utils/logger";
 /**
  * Utilitaires d'optimisation et compression d'images côté client pour Olmart Immo.
  * Réduit automatiquement la taille des photos (fichiers 4K/15MB issus de smartphones)
@@ -93,7 +94,7 @@ export const batchOptimizePropertyImages = async (
       const optimized = await optimizePropertyImage(fileArray[i]);
       results.push(optimized);
     } catch (err) {
-      console.warn('Erreur optimisation image:', err);
+      safeLogger.warn('Erreur optimisation image:', { detail: err });
     }
     if (onProgress) {
       onProgress(i + 1, fileArray.length);

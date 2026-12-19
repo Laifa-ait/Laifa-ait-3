@@ -21,6 +21,7 @@ import { AdminAuditLogsList } from '../../components/Admin/artisans/AdminAuditLo
 import { AdminStatusModal } from '../../components/Admin/artisans/AdminStatusModal';
 import { AdminArtisanAdsTab } from '../../components/Admin/artisans/AdminArtisanAdsTab';
 import { AdminArtisanOffersTab } from '../../components/Admin/artisans/AdminArtisanOffersTab';
+import { safeLogger } from "../../utils/logger";
 
 type AdminArtisanTab = 'artisans' | 'offers' | 'ads' | 'trades' | 'audit';
 
@@ -58,7 +59,7 @@ export const ArtisansAdmin: React.FC = () => {
       setTrades(tradesData);
       setAuditLogs(logsData);
     } catch (err) {
-      console.error('Error loading admin artisan view', err);
+      safeLogger.error('Error loading admin artisan view', { err: err });
     } finally {
       setLoading(false);
     }

@@ -96,7 +96,7 @@ export const Navbar: React.FC = () => {
       <nav
         className={`${
           isProductPage
-            ? "sticky top-0 left-0 right-0 z-40 bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] shadow-xs"
+            ? "sticky top-0 start-0 end-0 z-40 bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] shadow-xs"
             : `sticky top-0 z-[100] bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] transition-shadow duration-200 ${
                 isScrolled
                   ? "shadow-[0_8px_28px_rgba(20,20,20,0.08)]"

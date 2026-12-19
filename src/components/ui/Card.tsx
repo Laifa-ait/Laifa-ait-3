@@ -15,7 +15,7 @@ export const Card: React.FC<CardProps> = ({ children, className = '', onClick, n
     <Component
       onClick={onClick}
       whileHover={onClick ? { scale: 0.99 } : {}}
-      className={`bg-white rounded-[2.5rem] border border-zinc-100 shadow-sm overflow-hidden ${noPadding ? '' : 'p-6 sm:p-8 md:p-10'} ${onClick ? 'cursor-pointer text-left w-full hover:border-zinc-200 transition-colors' : ''} ${className}`}
+      className={`bg-white rounded-[2.5rem] border border-zinc-100 shadow-sm overflow-hidden ${noPadding ? '' : 'p-6 sm:p-8 md:p-10'} ${onClick ? 'cursor-pointer text-start w-full hover:border-zinc-200 transition-colors' : ''} ${className}`}
     >
       {children}
     </Component>

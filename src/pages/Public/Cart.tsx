@@ -13,6 +13,7 @@ import { ALGERIA_WILAYAS } from '../../constants';
 import { CartItemTimer } from '../../components/Cart/CartItemTimer';
 import { ProductImage } from '../../components/Product/ProductImage';
 import { useConfirm } from '../../hooks/useConfirm';
+import { safeLogger } from "../../utils/logger";
 
 const SizeGuideModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
@@ -20,7 +21,7 @@ const SizeGuideModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ is
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-sm">
       <div className="bg-white rounded-[2.5rem] max-w-2xl w-full p-8 md:p-10 border border-zinc-100 shadow-2xl relative animate-in zoom-in-95 duration-200">
-         <button onClick={onClose} className="absolute top-6 right-6 text-zinc-400 hover:text-zinc-600 font-bold p-2 text-sm">
+         <button onClick={onClose} className="absolute top-6 end-6 text-zinc-400 hover:text-zinc-600 font-bold p-2 text-sm">
             {t("common.close") || "✕ Fermer"}
          </button>
          <h3 className="text-2xl font-sans font-bold text-[var(--color-slate-900, #0f172a)] tracking-tight rtl:tracking-normal mb-4">{t("product.details.size_guide_title")}</h3>
@@ -28,7 +29,7 @@ const SizeGuideModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ is
             {t("product.details.size_guide_desc")}
          </p>
          <div className="overflow-x-auto rounded-2xl border border-zinc-100 mb-6">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-start border-collapse text-xs">
                <thead>
                   <tr className="bg-zinc-50 border-b border-zinc-150 font-sans font-bold text-[var(--color-slate-900, #0f172a)]">
                      <th className="p-3">{t("size_eur_tk") || "Taille EUR/Turquie"}</th>
@@ -103,7 +104,7 @@ export const Cart: React.FC = () => {
             const data = await apiGet(`/api/v1/stores/${id}`);
             return { id, data };
           } catch (e) {
-            console.error(`Error fetching store ${id}:`, e);
+            safeLogger.error(`Error fetching store ${id}:`, { err: e });
             return null;
           }
         });
@@ -116,7 +117,7 @@ export const Cart: React.FC = () => {
         });
         setShops(shopData);
       } catch (err) {
-        console.error("Erreur fetch shop:", err);
+        safeLogger.error("Erreur fetch shop:", { err: err });
       }
     };
 
@@ -225,7 +226,7 @@ export const Cart: React.FC = () => {
 
           {/* Urgent Virtual Stock Reservation Warn Alert */}
           <div className="bg-orange-50 border border-orange-200/60 rounded-[2rem] p-6 mb-12 flex items-start gap-4 shadow-sm relative overflow-hidden">
-             <div className="absolute top-0 right-0 w-20 h-20 bg-orange-100/30 rounded-full blur-2xl" />
+             <div className="absolute top-0 end-0 w-20 h-20 bg-orange-100/30 rounded-full blur-2xl" />
              <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
                 <Flame className="w-5 h-5 text-orange-600 animate-bounce" />
              </div>
@@ -303,7 +304,7 @@ export const Cart: React.FC = () => {
                                            <ProductImage src={item.image || item.images?.[0]} alt={item.name} className="w-full h-full group-hover:scale-105 transition-transform duration-500" />
                                         </div>
 
-                                        <div className="flex-1 space-y-3 text-center sm:text-left">
+                                        <div className="flex-1 space-y-3 text-center sm:text-start">
                                            <div className="space-y-1">
                                               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                                                  <span className="text-[9px] font-sans font-bold text-orange-500 uppercase tracking-widest rtl:tracking-normal">{item.category}</span>
@@ -357,7 +358,7 @@ export const Cart: React.FC = () => {
                                               </button>
                                            </div>
                                            
-                                           <div className="text-right">
+                                           <div className="text-end">
                                               <p className="text-lg font-sans font-bold text-[var(--color-slate-900, #0f172a)] tracking-tight rtl:tracking-normal">
                                                  {formatPrice(getCartItemPrice(item) * (item.quantity || 1))}
                                               </p>
@@ -397,7 +398,7 @@ export const Cart: React.FC = () => {
              {/* Dynamic Order Checkout and Estimation summary */}
              <div className="space-y-8">
                 <div className="bg-zinc-950 rounded-[4rem] p-10 text-white shadow-2xl relative overflow-hidden">
-                   <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl" />
+                   <div className="absolute top-0 end-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl" />
                    
                    <h3 className="text-2xl font-sans font-bold mb-10 tracking-tighter rtl:tracking-normal">
                       {t("summary_title", "Résumé Global")}

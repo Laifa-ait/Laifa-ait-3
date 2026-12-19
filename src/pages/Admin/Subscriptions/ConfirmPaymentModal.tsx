@@ -77,7 +77,7 @@ export const ConfirmPaymentModal: React.FC<Props> = ({ request, onClose, onSubmi
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Examiner le reçu bancaire</span>
-                  <ExternalLink className="w-3 h-3 ml-0.5" />
+                  <ExternalLink className="w-3 h-3 ms-0.5" />
                 </a>
               </div>
             ) : (

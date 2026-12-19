@@ -4,6 +4,7 @@ import { Camera, X, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { uploadFile } from "../../services/storage.service";
 import { useTranslation } from "react-i18next";
+import { safeLogger } from "../../utils/logger";
 
 interface ReturnRequestProps {
   orderId: string;
@@ -68,7 +69,7 @@ export const ReturnRequestForm: React.FC<ReturnRequestProps> = ({ orderId, onClo
           return newPhotos;
         });
       } catch (error) {
-        console.error("Error uploading return photo:", error);
+        safeLogger.error("Error uploading return photo:", { err: error });
         toast.error(`Erreur lors du téléchargement de ${file.name}`);
         setPhotos((prev) => prev.filter((p) => p.uploading === false)); // remove failed
       }
@@ -106,7 +107,7 @@ export const ReturnRequestForm: React.FC<ReturnRequestProps> = ({ orderId, onClo
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn("Return request submission error:", msg);
+      safeLogger.warn("Return request submission error:", { detail: msg });
       toast.error("Erreur lors de l'envoi.");
     } finally {
       setLoading(false);
@@ -188,7 +189,7 @@ export const ReturnRequestForm: React.FC<ReturnRequestProps> = ({ orderId, onClo
                         <button
                           type="button"
                           onClick={() => handleRemovePhoto(idx)}
-                          className="absolute top-1 right-1 p-0.5 bg-black/50 text-white rounded-full hover:bg-red-500 transition-colors"
+                          className="absolute top-1 end-1 p-0.5 bg-black/50 text-white rounded-full hover:bg-red-500 transition-colors"
                         >
                           <X className="w-3 h-3" />
                         </button>

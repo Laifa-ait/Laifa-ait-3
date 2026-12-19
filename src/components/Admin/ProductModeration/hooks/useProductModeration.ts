@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../../context/AuthContext";
 import { Product } from "../../../../domains/product/product.types";
 import { useModerationActions } from "./useModerationActions";
+import { safeLogger } from "../../../../utils/logger";
 
 export const useProductModeration = (showConfirmModal: (text: string) => Promise<boolean>) => {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export const useProductModeration = (showConfirmModal: (text: string) => Promise
       setProducts(data.products || []);
       setLastVisible(data.lastVisibleId || null);
     } catch (err) {
-      console.error("Error fetching products for moderation:", err);
+      safeLogger.error("Error fetching products for moderation:", { err: err });
     } finally {
       setLoading(false);
     }
@@ -82,7 +83,7 @@ export const useProductModeration = (showConfirmModal: (text: string) => Promise
       setProducts((prev) => [...prev, ...(data.products || [])]);
       setLastVisible(data.lastVisibleId || null);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     }
   }, [currentUser, activeTab, selectedCategory, lastVisible]);
 

@@ -130,7 +130,7 @@ router.post("/prepare-shipment", authenticateToken, authorizeSeller, async (req:
 router.post("/cron/sync-tracking", async (req: Request, res: Response) => {
   try {
     const configuredSecret = process.env.CRON_SECRET;
-    const rawSecret = req.headers["x-cron-secret"] || req.query.secret;
+    const rawSecret = req.headers["x-cron-secret"];
 
     // Fail-Closed: CRON_SECRET must be configured in environment and provided in request
     if (!configuredSecret || typeof rawSecret !== "string" || !rawSecret) {

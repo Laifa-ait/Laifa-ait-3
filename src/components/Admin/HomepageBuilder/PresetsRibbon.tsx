@@ -94,7 +94,7 @@ export const PresetsRibbon: React.FC<PresetsRibbonProps> = ({ onApplyPreset }) =
               key={preset.name}
               type="button"
               onClick={() => onApplyPreset(preset.data)}
-              className="flex items-center justify-between p-3 rounded-2xl border border-zinc-200 hover:border-amber-400 bg-zinc-50/50 hover:bg-amber-50/30 transition-all text-left group cursor-pointer"
+              className="flex items-center justify-between p-3 rounded-2xl border border-zinc-200 hover:border-amber-400 bg-zinc-50/50 hover:bg-amber-50/30 transition-all text-start group cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-lg bg-white shadow-xs border border-zinc-100 group-hover:scale-110 transition-transform">

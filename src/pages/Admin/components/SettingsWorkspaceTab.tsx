@@ -53,7 +53,7 @@ export const SettingsWorkspaceTab: React.FC = () => {
                 key={opt.value}
                 type="button"
                 onClick={() => updatePreferences({ density: opt.value })}
-                className={`p-4 rounded-lg border text-left transition-colors cursor-pointer ${
+                className={`p-4 rounded-lg border text-start transition-colors cursor-pointer ${
                   active
                     ? "bg-[#E9F4F1] border-[#0D5C4B] text-[#0F1B1D]"
                     : "bg-[#F7F8F6] border-[#E3E9E5] text-[#2E4144] hover:border-[#C3D3CB]"

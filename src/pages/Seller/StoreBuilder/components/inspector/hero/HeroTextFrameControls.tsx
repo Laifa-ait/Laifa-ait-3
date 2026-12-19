@@ -84,7 +84,7 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
           type="button"
           data-testid="hero-text-frame-expand"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-1.5 text-left text-[12px] font-semibold text-slate-900 cursor-pointer"
+          className="flex items-center gap-1.5 text-start text-[12px] font-semibold text-slate-900 cursor-pointer"
         >
           <Frame className="w-3.5 h-3.5 text-slate-600 shrink-0" />
           <span>Cadre du texte</span>

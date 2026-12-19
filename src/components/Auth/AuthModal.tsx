@@ -127,7 +127,7 @@ export const AuthModal: React.FC<{ initialOpen?: boolean }> = ({ initialOpen = f
           <button
             type="button"
             onClick={handleCloseModal}
-            className="absolute top-5 right-5 p-2 text-zinc-400 hover:text-zinc-600 rounded-full hover:bg-zinc-100 transition cursor-pointer"
+            className="absolute top-5 end-5 p-2 text-zinc-400 hover:text-zinc-600 rounded-full hover:bg-zinc-100 transition cursor-pointer"
             aria-label="Fermer"
           >
             <X className="w-5 h-5" />
@@ -174,14 +174,14 @@ export const AuthModal: React.FC<{ initialOpen?: boolean }> = ({ initialOpen = f
               <div>
                 <label className="block text-xs font-bold text-zinc-700 mb-1">Nom complet</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Votre nom"
-                    className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs text-zinc-900 focus:outline-hidden focus:border-[#1e3835]"
+                    className="w-full ps-10 pe-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs text-zinc-900 focus:outline-hidden focus:border-[#1e3835]"
                   />
                 </div>
               </div>
@@ -190,14 +190,14 @@ export const AuthModal: React.FC<{ initialOpen?: boolean }> = ({ initialOpen = f
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1">Adresse e-mail</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nom@exemple.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs text-zinc-900 focus:outline-hidden focus:border-[#1e3835]"
+                  className="w-full ps-10 pe-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs text-zinc-900 focus:outline-hidden focus:border-[#1e3835]"
                 />
               </div>
             </div>
@@ -205,19 +205,19 @@ export const AuthModal: React.FC<{ initialOpen?: boolean }> = ({ initialOpen = f
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1">Mot de passe</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs text-zinc-900 focus:outline-hidden focus:border-[#1e3835]"
+                  className="w-full ps-10 pe-10 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs text-zinc-900 focus:outline-hidden focus:border-[#1e3835]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-1"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-1"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>

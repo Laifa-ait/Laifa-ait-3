@@ -5,6 +5,7 @@ import { ShortTermBookingGuestsSelector } from './ShortTermBookingGuestsSelector
 import { ShortTermBookingPriceBreakdown } from './ShortTermBookingPriceBreakdown';
 import { ShortTermBookingGrid } from './ShortTermBookingGrid';
 import { checkDateDisabled, resolveDateSelection } from './calendarDateHelpers';
+import { safeLogger } from "../../utils/logger";
 
 export interface UnavailableRange {
   id: string;
@@ -74,7 +75,7 @@ export const ShortTermBookingCalendar: React.FC<ShortTermBookingCalendarProps> =
           setUnavailableRanges(res.unavailableRanges);
         }
       } catch (err) {
-        console.error('Failed to fetch property availability:', err);
+        safeLogger.error('Failed to fetch property availability:', { err: err });
       }
     };
 
@@ -141,7 +142,7 @@ export const ShortTermBookingCalendar: React.FC<ShortTermBookingCalendarProps> =
           </p>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#E7F0FD] text-[#1565F6] text-[11px] font-bold rounded-full border border-[#CFE0FB]">
             <ShieldCheck className="w-3.5 h-3.5 text-[#1565F6]" />
             Garantie Olma

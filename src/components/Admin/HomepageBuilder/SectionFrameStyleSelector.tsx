@@ -126,7 +126,7 @@ export const SectionFrameStyleSelector: React.FC<SectionFrameStyleSelectorProps>
               key={preset.id}
               type="button"
               onClick={() => onStyleChange(preset.id)}
-              className={`p-2.5 rounded-xl text-left transition-all cursor-pointer border relative flex flex-col justify-between ${
+              className={`p-2.5 rounded-xl text-start transition-all cursor-pointer border relative flex flex-col justify-between ${
                 isSelected
                   ? "bg-amber-50/70 border-amber-500 ring-2 ring-amber-500/25 shadow-xs"
                   : "bg-white border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50/50"

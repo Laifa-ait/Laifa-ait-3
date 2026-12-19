@@ -14,6 +14,7 @@ import {
   SentinelReport,
 } from "../../components/Admin/AgentConfigModal";
 import { AgentCardGrid } from "../../components/Admin/Agents/AgentCardGrid";
+import { safeLogger } from "../../utils/logger";
 
 interface AgentConfig {
   isActive: boolean;
@@ -61,7 +62,7 @@ export const AgentsAdmin: React.FC = () => {
         setConfigs(data.configs);
       }
     } catch (error: unknown) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       toast.error(t("Erreur lors de la récupération de la configuration des agents IA"));
     } finally {
       setLoading(false);
@@ -88,7 +89,7 @@ export const AgentsAdmin: React.FC = () => {
 
       toast.success(nextActiveState ? t("Agent IA activé avec succès") : t("Agent IA désactivé avec succès"));
     } catch (error: unknown) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       toast.error(t("Impossible de modifier l'état de l'agent IA"));
     } finally {
       setLoadingAgent(null);

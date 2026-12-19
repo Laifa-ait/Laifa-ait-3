@@ -55,7 +55,7 @@ export const BannerListTable: React.FC<BannerListTableProps> = ({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-zinc-200 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <Layers className="w-4 h-4 text-orange-600 mr-1" />
+          <Layers className="w-4 h-4 text-orange-600 me-1" />
           {[
             { id: "all", label: `${t("Toutes les zones")} (${banners.length})` },
             { id: "carousel_main", label: t("Carrousel Principal") },

@@ -7,6 +7,7 @@ import { apiGet, apiPost } from "../../../../lib/api";
 import { AppTimestamp, normalizeTimestamp } from "../../../../utils/date";
 import { useOrdersFilters } from "./useOrdersFilters";
 import { useOrdersCommissions, CalculatedOrder } from "./useOrdersCommissions";
+import { safeLogger } from "../../../../utils/logger";
 
 export type { CalculatedOrder };
 
@@ -79,7 +80,7 @@ export const useOrdersAdmin = (showConfirmModal: (msg: string) => Promise<boolea
       extractWilayas(fetched);
       setHasMore(false);
     } catch (error) {
-      console.error("Error fetching admin orders:", error);
+      safeLogger.error("Error fetching admin orders:", { err: error });
       toast.error(t("Erreur de chargement des commandes."));
     } finally {
       setLoading(false);
@@ -114,7 +115,7 @@ export const useOrdersAdmin = (showConfirmModal: (msg: string) => Promise<boolea
       setSelectedOrder((prev) => (prev?.id === orderId ? { ...prev, status: newStatus } : prev));
       toast.success(t("Statut mis à jour et validé côté serveur avec commission et historique."), { id: progressToast });
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(`${t("Erreur de mise à jour :")} ${err instanceof Error ? err.message : t("Erreur interne")}`, { id: progressToast });
     } finally {
       setIsUpdatingStatus(false);
@@ -137,7 +138,7 @@ export const useOrdersAdmin = (showConfirmModal: (msg: string) => Promise<boolea
       setSelectedOrderIds([]);
       setRefreshTrigger((prev) => prev + 1);
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(`${t("Erreur de mise à jour groupée :")} ${err instanceof Error ? err.message : t("Erreur interne")}`, { id: progressToast });
     }
   }, [selectedOrderIds, currentUser, isAuthorizedAdmin, showConfirmModal, statusLabels, t]);

@@ -30,25 +30,25 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(({
   return (
     <div className={`${fullWidth ? 'w-full' : ''} ${className}`}>
       {label && (
-        <label htmlFor={inputId} className="block text-[10px] font-sans font-bold text-zinc-400 uppercase tracking-widest rtl:tracking-normal mb-2 ml-1">
+        <label htmlFor={inputId} className="block text-[10px] font-sans font-bold text-zinc-400 uppercase tracking-widest rtl:tracking-normal mb-2 ms-1">
           {label}
         </label>
       )}
       <div className="relative">
         {icon && (
-          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none">
+          <div className="absolute start-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none">
             {renderIcon()}
           </div>
         )}
         <input
           ref={ref}
           id={inputId}
-          className={`w-full bg-zinc-50 border border-zinc-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 block ${icon ? 'pl-11' : 'px-4'} py-3 transition-colors ${error ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' : ''}`}
+          className={`w-full bg-zinc-50 border border-zinc-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 block ${icon ? 'ps-11' : 'px-4'} py-3 transition-colors ${error ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' : ''}`}
           {...props}
         />
       </div>
       {error && (
-        <p className="mt-1.5 text-[10px] text-red-500 font-bold ml-1">{error}</p>
+        <p className="mt-1.5 text-[10px] text-red-500 font-bold ms-1">{error}</p>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { normalizeTimestamp } from "../../../utils/date";
 import { useInfiniteScroll } from "../../../hooks/useInfiniteScroll";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { resolveCanonicalCategoryKey } from "../../../utils/categoryCanonical";
+import { safeLogger } from "../../../utils/logger";
 
 interface UseShopCatalogArgs {
   activeCategory: string;
@@ -148,7 +149,7 @@ export function useShopCatalog({
         { replace: true }
       );
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     } finally {
       setLoadingMore(false);
     }

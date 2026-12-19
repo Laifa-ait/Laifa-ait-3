@@ -133,7 +133,7 @@ export const SmartLinkPicker: React.FC<SmartLinkPickerProps> = ({
       <button
         type="button"
         onClick={() => collapsible && setIsExpanded((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 text-left ${collapsible ? "cursor-pointer" : "cursor-default"}`}
+        className={`w-full flex items-center justify-between gap-2 text-start ${collapsible ? "cursor-pointer" : "cursor-default"}`}
       >
         <span className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5 min-w-0">
           <Link2 className="w-3.5 h-3.5 text-[var(--studio-primary)] shrink-0" />
@@ -175,7 +175,7 @@ export const SmartLinkPicker: React.FC<SmartLinkPickerProps> = ({
           </div>
 
           {activeTab === "category" && (
-            <div className="max-h-32 overflow-y-auto space-y-1 pr-0.5">
+            <div className="max-h-32 overflow-y-auto space-y-1 pe-0.5">
               {resolvedCategories.length === 0 ? (
                 <p className="text-[11px] text-slate-500 p-2 bg-white rounded-lg border border-slate-200">
                   Aucun rayon détecté. Créez des rayons ou choisissez l&apos;onglet Produits.
@@ -189,7 +189,7 @@ export const SmartLinkPicker: React.FC<SmartLinkPickerProps> = ({
                       key={cat.slug}
                       type="button"
                       onClick={() => onChange(targetHref)}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-semibold cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-start text-[11px] font-semibold cursor-pointer ${
                         isSel ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] font-bold" : "border-slate-200 bg-white text-slate-700"
                       }`}
                     >
@@ -205,7 +205,7 @@ export const SmartLinkPicker: React.FC<SmartLinkPickerProps> = ({
           {activeTab === "product" && <SmartLinkProductMultiPicker products={products} value={value} onChange={onChange} />}
 
           {activeTab === "section" && (
-            <div className="max-h-32 overflow-y-auto space-y-1 pr-0.5">
+            <div className="max-h-32 overflow-y-auto space-y-1 pe-0.5">
               {resolvedSections.map((sec) => {
                 const isSel = value === sec.id;
                 return (
@@ -213,7 +213,7 @@ export const SmartLinkPicker: React.FC<SmartLinkPickerProps> = ({
                     key={sec.id}
                     type="button"
                     onClick={() => onChange(sec.id)}
-                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-semibold cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-start text-[11px] font-semibold cursor-pointer ${
                       isSel ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] font-bold" : "border-slate-200 bg-white text-slate-700"
                     }`}
                   >
@@ -233,9 +233,9 @@ export const SmartLinkPicker: React.FC<SmartLinkPickerProps> = ({
                   value={value}
                   onChange={(e) => onChange(safeNavigationHref(e.target.value) ?? e.target.value)}
                   placeholder="Ex: #catalog, /shop/promo ou https://..."
-                  className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-2.5 pr-7 text-[11px] font-mono text-slate-900 focus:border-[var(--studio-primary)] focus:outline-none"
+                  className="h-8 w-full rounded-lg border border-slate-200 bg-white ps-2.5 pe-7 text-[11px] font-mono text-slate-900 focus:border-[var(--studio-primary)] focus:outline-none"
                 />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2">
+                <span className="absolute end-2 top-1/2 -translate-y-1/2">
                   {isCustomValid ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}
                 </span>
               </div>

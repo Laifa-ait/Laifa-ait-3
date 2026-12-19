@@ -151,7 +151,7 @@ export const ThemeAtelierMaterialsTab: React.FC<ThemeAtelierMaterialsTabProps> =
           {SURFACE_TEXTURE_OPTIONS.map((opt) => (
             <button
               key={opt.id} type="button" onClick={() => onUpdateTheme({ surfaceTexture: opt.id })}
-              className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+              className={`p-2 rounded-lg border text-start transition-colors cursor-pointer ${
                 activeTexture === opt.id ? "border-slate-900 bg-slate-50" : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
@@ -170,7 +170,7 @@ export const ThemeAtelierMaterialsTab: React.FC<ThemeAtelierMaterialsTabProps> =
           {AMBIENT_LIGHTING_OPTIONS.map((opt) => (
             <button
               key={opt.id} type="button" onClick={() => onUpdateTheme({ ambientLighting: opt.id })}
-              className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+              className={`p-2 rounded-lg border text-start transition-colors cursor-pointer ${
                 activeLighting === opt.id ? "border-slate-900 bg-slate-50" : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >

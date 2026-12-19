@@ -23,7 +23,7 @@ export const StoreBuilderPending: React.FC<Props> = ({ request, onRefresh }) => 
         </p>
       </div>
 
-      <div className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-2xl text-xs text-left text-zinc-700 space-y-2">
+      <div className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-2xl text-xs text-start text-zinc-700 space-y-2">
         <div className="flex items-center gap-2 font-semibold text-zinc-900">
           <Mail className="w-4 h-4 text-orange-600" />
           <span>Prochaine étape :</span>

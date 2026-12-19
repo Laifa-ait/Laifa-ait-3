@@ -148,8 +148,8 @@ export const AddSectionModal: React.FC<AddSectionModalProps> = ({
 
           <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher (bannière, rayons, livraison, avis)..." className="w-full h-8.5 pl-8 pr-3 rounded-lg bg-white border border-slate-200 text-[12px] text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+              <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher (bannière, rayons, livraison, avis)..." className="w-full h-8.5 ps-8 pe-3 rounded-lg bg-white border border-slate-200 text-[12px] text-slate-900 focus:border-slate-900 focus:outline-none" />
             </div>
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
               <button type="button" onClick={() => setActiveCategory("all")} className={`h-8 px-2.5 rounded-md text-[11.5px] font-medium shrink-0 cursor-pointer whitespace-nowrap ${activeCategory === "all" ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>Toutes ({SECTION_CATALOG.length})</button>
@@ -166,7 +166,7 @@ export const AddSectionModal: React.FC<AddSectionModalProps> = ({
               <span className="text-[11.5px] font-medium text-slate-500 block">Packs pré-assemblés · {sectorPreset.name}</span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {dynamicBlueprints.map((bp) => (
-                  <button key={bp.id} type="button" data-testid={`apply-blueprint-${bp.id}`} onClick={() => handleApplyBlueprint(bp.sections)} className="p-3.5 rounded-lg border border-slate-200 hover:border-slate-900 bg-white transition-colors cursor-pointer flex flex-col justify-between gap-2 text-left">
+                  <button key={bp.id} type="button" data-testid={`apply-blueprint-${bp.id}`} onClick={() => handleApplyBlueprint(bp.sections)} className="p-3.5 rounded-lg border border-slate-200 hover:border-slate-900 bg-white transition-colors cursor-pointer flex flex-col justify-between gap-2 text-start">
                     <div>
                       <div className="flex items-baseline justify-between gap-2 mb-1">
                         <span className="font-semibold text-[12.5px] text-slate-900">{bp.title}</span>
@@ -187,7 +187,7 @@ export const AddSectionModal: React.FC<AddSectionModalProps> = ({
               {filteredSections.map((sec) => {
                 const Icon = sec.icon;
                 return (
-                  <button key={sec.type} type="button" data-testid={`add-section-option-${sec.type}`} onClick={() => { handleCreateCoherentSection(sec.type, sec.defaultSettings, sec.title); onClose(); }} className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-lg text-left transition-colors group cursor-pointer flex items-start gap-3">
+                  <button key={sec.type} type="button" data-testid={`add-section-option-${sec.type}`} onClick={() => { handleCreateCoherentSection(sec.type, sec.defaultSettings, sec.title); onClose(); }} className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-lg text-start transition-colors group cursor-pointer flex items-start gap-3">
                     <div className="w-8 h-8 rounded-md bg-slate-50 group-hover:bg-slate-900 text-slate-700 group-hover:text-white shrink-0 border border-slate-200 flex items-center justify-center transition-colors"><Icon className="w-4 h-4" /></div>
                     <div className="space-y-0.5 flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2">

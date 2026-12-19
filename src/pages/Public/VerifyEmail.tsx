@@ -7,6 +7,7 @@ import { sendEmailVerification, reload } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { consumePostAuthRedirect, sanitizeRedirectPath } from '../../utils/authRedirect';
+import { safeLogger } from "../../utils/logger";
 
 interface FirebaseError {
   code: string;
@@ -54,7 +55,7 @@ export const VerifyEmail: React.FC = () => {
       await sendEmailVerification(currentUser);
       toast.success(t("email_resent", "L'e-mail a été renvoyé !"));
     } catch (error: unknown) {
-      console.error("[VerifyEmail] ❌ Error executing resend email verification");
+      safeLogger.error("[VerifyEmail] ❌ Error executing resend email verification");
       if (isFirebaseError(error)) {
         if (error.code === 'auth/too-many-requests') {
           toast.error(t("too_many_requests", "Veuillez patienter avant de renvoyer un autre e-mail."));
@@ -94,8 +95,8 @@ export const VerifyEmail: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-transparent flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-10 left-10 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-10 start-10 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 end-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}

@@ -43,7 +43,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
         {/* Badges */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
+        <div className="absolute top-2 start-2 flex flex-col gap-1 z-10">
           {isMain ? (
             <span className="flex items-center gap-1 bg-[#0D2B5B] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/20 shadow-md">
               <Star className="w-3 h-3 fill-[#60A5FA] text-[#60A5FA]" />
@@ -57,7 +57,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
         </div>
 
         {/* Action button bar (Visible on hover and on mobile) */}
-        <div className="absolute top-2 right-2 flex items-center gap-1 z-10 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 end-2 flex items-center gap-1 z-10 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <button
             type="button"
             onClick={() => onPreview(img)}
@@ -77,7 +77,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
         </div>
 
         {/* Bottom toolbar for reordering and setting main */}
-        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1 z-10 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+        <div className="absolute bottom-2 start-2 end-2 flex items-center justify-between gap-1 z-10 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           {!isMain ? (
             <button
               type="button"
@@ -91,7 +91,7 @@ export const PhotoCardItem: React.FC<PhotoCardItemProps> = ({
             <span className="text-[10px] text-blue-200 font-semibold px-1">Couverture</span>
           )}
 
-          <div className="flex items-center gap-1 ml-auto">
+          <div className="flex items-center gap-1 ms-auto">
             {index > 0 && (
               <button
                 type="button"

@@ -73,7 +73,7 @@ export const ProductCardStyleController: React.FC<ProductCardStyleControllerProp
                 key={st.id}
                 type="button"
                 onClick={() => onSettingsChange("cardStyle", st.id)}
-                className={`relative p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`relative p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                   isSelected
                     ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] ring-1 ring-[var(--studio-primary)]/25 shadow-2xs"
                     : "border-[var(--studio-border)] bg-slate-50/70 text-slate-600 hover:bg-white hover:border-[var(--studio-focus)]"

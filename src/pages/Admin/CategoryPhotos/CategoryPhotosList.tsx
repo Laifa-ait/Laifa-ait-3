@@ -40,7 +40,7 @@ export const CategoryPhotosList: React.FC<CategoryPhotosListProps> = ({
         </button>
       </div>
 
-      <div className="space-y-1.5 max-h-[520px] overflow-y-auto pr-1">
+      <div className="space-y-1.5 max-h-[520px] overflow-y-auto pe-1">
         {listToRender.map((cat) => {
           const isSelected = cat.key === selectedKey;
           const cfg = configs[cat.key];
@@ -51,7 +51,7 @@ export const CategoryPhotosList: React.FC<CategoryPhotosListProps> = ({
               key={cat.key}
               type="button"
               onClick={() => onSelectKey(cat.key)}
-              className={`w-full text-left p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
+              className={`w-full text-start p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
                 isSelected
                   ? "bg-emerald-50/90 border-emerald-400 text-emerald-950 font-bold shadow-2xs"
                   : "bg-white hover:bg-slate-50 border-slate-200/80 text-slate-700"

@@ -103,7 +103,7 @@ export const SubscriptionRequestsTable: React.FC<Props> = ({
                   <div className="font-bold text-zinc-900">{req.planSnapshot.name}</div>
                   <div className="text-[10px] text-zinc-400">{req.planSnapshot.durationDays} jours</div>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <div className="text-sm font-extrabold text-[#A54055]">{req.planSnapshot.price.toLocaleString("fr-FR")} DZD</div>
                   <div className="text-[10px] text-zinc-400">{new Date(req.createdAt).toLocaleDateString("fr-FR")}</div>
                 </div>
@@ -127,14 +127,14 @@ export const SubscriptionRequestsTable: React.FC<Props> = ({
       </div>
 
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-start border-collapse">
           <thead>
             <tr className="border-b border-zinc-200 bg-zinc-50/75 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
               <th className="py-3 px-4">Boutique & Vendeur</th>
               <th className="py-3 px-4">Forfait & Montant</th>
               <th className="py-3 px-4">Statut Administratif</th>
               <th className="py-3 px-4">Preuve & Rapprochement</th>
-              <th className="py-3 px-4 text-right">Actions Manuelles</th>
+              <th className="py-3 px-4 text-end">Actions Manuelles</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 text-xs text-zinc-700 tabular-nums">
@@ -180,7 +180,7 @@ export const SubscriptionRequestsTable: React.FC<Props> = ({
                       <span className="text-zinc-400 text-[11px]">En attente de paiement</span>
                     )}
                   </td>
-                  <td className="py-3.5 px-4 text-right">{renderActions(req, false)}</td>
+                  <td className="py-3.5 px-4 text-end">{renderActions(req, false)}</td>
                 </tr>
               );
             })}

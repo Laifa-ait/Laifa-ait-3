@@ -79,7 +79,7 @@ export const SectionTargetingTab: React.FC<SectionTargetingTabProps> = ({
                 key={aud.value}
                 type="button"
                 onClick={() => setSecTargetAudience(aud.value as HomepageSection["targetAudience"])}
-                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                   isSelected
                     ? "bg-amber-50/80 border-amber-500 ring-2 ring-amber-500/20"
                     : "bg-white border-zinc-200 hover:border-zinc-300"
@@ -100,7 +100,7 @@ export const SectionTargetingTab: React.FC<SectionTargetingTabProps> = ({
             <MapPin className="w-4 h-4 text-emerald-600" />
             <h4 className="text-xs font-bold text-zinc-900">
               {t("Ciblage Wilayas")}
-              <span className="ml-1.5 text-[11px] font-normal text-zinc-500">
+              <span className="ms-1.5 text-[11px] font-normal text-zinc-500">
                 ({secTargetRegions.length === 0 ? "69 Wilayas (Toute l'Algérie)" : `${secTargetRegions.length} ciblée(s)`})
               </span>
             </h4>
@@ -127,7 +127,7 @@ export const SectionTargetingTab: React.FC<SectionTargetingTabProps> = ({
             <button
               type="button"
               onClick={() => setSecTargetRegions([])}
-              className="px-1.5 py-0.5 text-rose-600 hover:text-rose-800 font-medium cursor-pointer ml-1"
+              className="px-1.5 py-0.5 text-rose-600 hover:text-rose-800 font-medium cursor-pointer ms-1"
             >
               {t("Réinitialiser")}
             </button>
@@ -152,7 +152,7 @@ export const SectionTargetingTab: React.FC<SectionTargetingTabProps> = ({
                 key={wilaya}
                 type="button"
                 onClick={() => handleToggleWilaya(wilaya)}
-                className={`flex items-center gap-1.5 p-1.5 rounded-lg text-left text-xs transition-all cursor-pointer border ${
+                className={`flex items-center gap-1.5 p-1.5 rounded-lg text-start text-xs transition-all cursor-pointer border ${
                   isChecked
                     ? "bg-emerald-50 text-emerald-950 font-bold border-emerald-300 ring-1 ring-emerald-400/20"
                     : "bg-white text-zinc-700 hover:bg-zinc-50 border-zinc-200/70"

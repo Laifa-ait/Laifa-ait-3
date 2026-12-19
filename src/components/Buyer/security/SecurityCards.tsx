@@ -74,7 +74,7 @@ export const SecurityCards: React.FC<SecurityCardsProps> = ({
           <button
             type="button"
             onClick={onOpenPasswordModal}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-[#1A1836]/10 text-[#1A1836] flex items-center justify-center shrink-0">
@@ -94,7 +94,7 @@ export const SecurityCards: React.FC<SecurityCardsProps> = ({
           <button
             type="button"
             onClick={onOpen2FAModal}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-[#E99856]/15 text-[#E99856] flex items-center justify-center shrink-0">
@@ -118,7 +118,7 @@ export const SecurityCards: React.FC<SecurityCardsProps> = ({
           <button
             type="button"
             onClick={onOpenEmailModal}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-[#A54055]/10 text-[#A54055] flex items-center justify-center shrink-0">
@@ -141,7 +141,7 @@ export const SecurityCards: React.FC<SecurityCardsProps> = ({
           <button
             type="button"
             onClick={onOpenPhoneModal}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-left cursor-pointer border-none bg-transparent"
+            className="w-full px-6 py-4 flex items-center justify-between hover:bg-[#FAF7F8] transition-colors text-start cursor-pointer border-none bg-transparent"
           >
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-[#622347]/10 text-[#622347] flex items-center justify-center shrink-0">

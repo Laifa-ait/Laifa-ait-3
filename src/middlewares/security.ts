@@ -167,7 +167,7 @@ const devScriptSrc = [...prodExternalScriptDomains, "'unsafe-inline'", "'unsafe-
 
 const sharedImgSrc = [
   "'self'", "data:", "blob:", "https://firebasestorage.googleapis.com", "https://storage.googleapis.com",
-  "https://*.googleusercontent.com", "https://images.unsplash.com", "https://*.gstatic.com",
+  "https://*.googleusercontent.com", "https://*.gstatic.com",
   "https://www.google-analytics.com", "https://olmart.dz", "https://www.olmart.dz",
 ];
 

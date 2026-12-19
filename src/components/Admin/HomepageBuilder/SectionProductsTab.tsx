@@ -157,7 +157,7 @@ export const SectionProductsTab: React.FC<SectionProductsTabProps> = ({
                 <button
                   type="button"
                   onClick={() => handleToggleProduct(p.id)}
-                  className="text-zinc-400 hover:text-rose-500 cursor-pointer ml-0.5"
+                  className="text-zinc-400 hover:text-rose-500 cursor-pointer ms-0.5"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -181,22 +181,22 @@ export const SectionProductsTab: React.FC<SectionProductsTabProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
           <div className="sm:col-span-6 relative">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={productSearch}
               onChange={(e) => setProductSearch(e.target.value)}
               placeholder={t("Nom, marque, mots-clés, référence...")}
-              className="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+              className="w-full ps-8 pe-7 py-1.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
             />
           </div>
 
           <div className="sm:col-span-3 relative">
-            <ArrowUpDown className="w-3 h-3 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ArrowUpDown className="w-3 h-3 text-zinc-400 absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as ProductSearchFilters["sortBy"])}
-              className="w-full pl-7 pr-2 py-1.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none cursor-pointer"
+              className="w-full ps-7 pe-2 py-1.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none cursor-pointer"
             >
               <option value="relevance">{t("Pertinence")}</option>
               <option value="price_asc">{t("Prix croissant")}</option>

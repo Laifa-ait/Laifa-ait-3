@@ -122,7 +122,7 @@ export const BookingRequestModal: React.FC<BookingRequestModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-[#52637A] hover:text-[#0B1A33] p-2 rounded-full hover:bg-[#EDF2FA] min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer transition-colors"
+          className="absolute top-4 end-4 text-[#52637A] hover:text-[#0B1A33] p-2 rounded-full hover:bg-[#EDF2FA] min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer transition-colors"
         >
           <X className="w-5 h-5" />
         </button>

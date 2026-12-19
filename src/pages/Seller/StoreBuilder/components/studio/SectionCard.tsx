@@ -124,8 +124,8 @@ export const SectionCard: React.FC<SectionCardProps> = ({
       ].join(" ")}
       onClick={handleSelectMainSection}
     >
-      {dropPosition === "before" && <div data-testid="drop-indicator-before" className="pointer-events-none absolute -top-1 left-2 right-2 h-0.5 rounded-full bg-[#005BD3] z-20" />}
-      {dropPosition === "after" && <div data-testid="drop-indicator-after" className="pointer-events-none absolute -bottom-1 left-2 right-2 h-0.5 rounded-full bg-[#005BD3] z-20" />}
+      {dropPosition === "before" && <div data-testid="drop-indicator-before" className="pointer-events-none absolute -top-1 start-2 end-2 h-0.5 rounded-full bg-[#005BD3] z-20" />}
+      {dropPosition === "after" && <div data-testid="drop-indicator-after" className="pointer-events-none absolute -bottom-1 start-2 end-2 h-0.5 rounded-full bg-[#005BD3] z-20" />}
 
       <div className="flex items-center gap-1.5 min-w-0">
         {canExpand ? (
@@ -152,7 +152,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
             {idx + 1}. {typeConfig.label}
             {isLocked ? " · Verrouillé" : !sec.isVisible ? " · Masquée" : ""}
             {completeness.isEmpty && (
-              <span data-testid={`section-empty-badge-${sec.id}`} className="ml-1 text-amber-700 font-semibold">· {completeness.reason}</span>
+              <span data-testid={`section-empty-badge-${sec.id}`} className="ms-1 text-amber-700 font-semibold">· {completeness.reason}</span>
             )}
           </span>
         </div>

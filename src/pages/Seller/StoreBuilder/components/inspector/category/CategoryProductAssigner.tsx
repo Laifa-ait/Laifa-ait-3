@@ -135,8 +135,8 @@ export const CategoryProductAssigner: React.FC<CategoryProductAssignerProps> = (
             <>
               <div className="flex items-center gap-1.5">
                 <div className="relative flex-1">
-                  <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setVisibleLimit(40); }} placeholder="Chercher..." className="w-full h-7.5 pl-7 pr-2 bg-slate-50/70 border border-slate-200 rounded-md text-[11px]" />
+                  <Search className="w-3 h-3 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
+                  <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setVisibleLimit(40); }} placeholder="Chercher..." className="w-full h-7.5 ps-7 pe-2 bg-slate-50/70 border border-slate-200 rounded-md text-[11px]" />
                 </div>
                 <button type="button" onClick={handleSelectAll} className="px-2 h-7.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-medium cursor-pointer shrink-0">Actifs</button>
                 {selectedIds.size > 0 && (

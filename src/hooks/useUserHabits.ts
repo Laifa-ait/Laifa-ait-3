@@ -3,6 +3,7 @@ import { auth } from "../lib/firebaseAuth";
 import { onAuthStateChanged } from "firebase/auth";
 import { apiPost } from "../lib/api";
 import { UserAffinityAccumulator } from "../services/UserAffinityAccumulator";
+import { safeLogger } from "../utils/logger";
 
 // Interface définissant la structure de nos données d'habitudes
 export interface UserHabits {
@@ -36,7 +37,7 @@ export function useUserHabits() {
           return JSON.parse(stored);
         }
       } catch (error) {
-        console.error("Erreur lors de la lecture du localStorage", error);
+        safeLogger.error("Erreur lors de la lecture du localStorage", { err: error });
       }
     }
     return { historique_recherches: [], categories_visitees: {} };

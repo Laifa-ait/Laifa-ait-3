@@ -8,6 +8,7 @@ import { Dispute, DisputeMessage } from '../../domains/dispute/dispute.types';
 import { DisputeDetailsPanel } from './DisputeDetailsPanel';
 import { LightboxModal } from './LightboxModal';
 import { startVisibilityAwarePolling } from '../../utils/visibilityPolling';
+import { safeLogger } from "../../utils/logger";
 
 export const DisputeChat: React.FC<{ disputeId: string, onClose?: () => void }> = ({ disputeId, onClose }) => {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export const DisputeChat: React.FC<{ disputeId: string, onClose?: () => void }> 
         setMessages(res.messages || []);
       }
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     } finally {
       setLoading(false);
     }
@@ -96,7 +97,7 @@ export const DisputeChat: React.FC<{ disputeId: string, onClose?: () => void }> 
       };
       reader.readAsDataURL(file);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t('Erreur lors du traitement du fichier.'), { id: toastId });
       setUploading(false);
     }
@@ -154,7 +155,7 @@ export const DisputeChat: React.FC<{ disputeId: string, onClose?: () => void }> 
             return (
               <div key={msg.id || idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'} mb-4`}>
                 {!isMe && (
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-2 shrink-0 ${isAdmin ? 'bg-zinc-800 text-white' : 'bg-orange-100 text-orange-600'}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center me-2 shrink-0 ${isAdmin ? 'bg-zinc-800 text-white' : 'bg-orange-100 text-orange-600'}`}>
                     {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
                   </div>
                 )}
@@ -191,7 +192,7 @@ export const DisputeChat: React.FC<{ disputeId: string, onClose?: () => void }> 
         <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileUpload} accept="image/*,application/pdf,application/zip,text/plain,text/csv" />
         <input type="text" value={newMessage} onChange={e => setNewMessage(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSend()} placeholder={t('write_message', 'Écrire un message...')} className="flex-1 bg-zinc-100 border-none rounded-full px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none" disabled={dispute?.status === 'resolved' || sending} />
         <button onClick={handleSend} disabled={!newMessage.trim() || dispute?.status === 'resolved' || sending} className="w-12 h-12 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer">
-          {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5 -ml-1" />}
+          {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5 -ms-1" />}
         </button>
       </div>
 

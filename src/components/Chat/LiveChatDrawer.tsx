@@ -63,7 +63,7 @@ export const LiveChatDrawer: React.FC<LiveChatDrawerProps> = ({
             exit={{ x: isRtl ? '-100%' : '100%', opacity: 0 }}
             transition={{ type: 'spring', damping: 28, stiffness: 240 }}
             className={`fixed top-0 bottom-0 ${
-              isRtl ? 'left-0' : 'right-0'
+              isRtl ? 'start-0' : 'end-0'
             } w-full sm:w-[420px] bg-stone-50 z-[210] shadow-2xl flex flex-col border-s border-stone-200`}
             dir={isRtl ? 'rtl' : 'ltr'}
           >

@@ -4,6 +4,7 @@ import { db } from "../../lib/firebase";
 import { DEFAULT_CATEGORIES } from "../../data/categories";
 import { Product } from "../../domains/product/product.types";
 import toast from "react-hot-toast";
+import { safeLogger } from "../../utils/logger";
 
 export interface CategoryConfig {
   id: string;
@@ -75,7 +76,7 @@ export function useHomepageCategories() {
 
       setCategoryProducts(productsLoaded);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error("Erreur d'importation de la catégorie");
     } finally {
       setIsLoading(false);

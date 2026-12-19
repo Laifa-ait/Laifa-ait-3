@@ -113,7 +113,7 @@ export const SectionGeneralTab: React.FC<SectionGeneralTabProps> = ({
                 key={st.value}
                 type="button"
                 onClick={() => setSecType(st.value)}
-                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                   isSelected
                     ? "bg-amber-50/80 border-amber-500 ring-2 ring-amber-500/20"
                     : "bg-white border-zinc-200 hover:border-zinc-300"

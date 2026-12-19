@@ -140,7 +140,7 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
           {systemPages.map((page) => {
             const Icon = page.icon;
             return (
-              <button key={page.id} type="button" onClick={() => navigateCanvasTo({ viewMode: page.view })} className="p-2 rounded-lg border border-slate-200 hover:border-slate-400 bg-white flex items-center gap-2 text-left transition-colors cursor-pointer">
+              <button key={page.id} type="button" onClick={() => navigateCanvasTo({ viewMode: page.view })} className="p-2 rounded-lg border border-slate-200 hover:border-slate-400 bg-white flex items-center gap-2 text-start transition-colors cursor-pointer">
                 <Icon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
@@ -178,7 +178,7 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
               return (
                 <div key={cp.id} className={`p-2.5 space-y-2 ${isActiveOnCanvas ? "bg-blue-50/40" : "bg-white"}`}>
                   <div className="flex items-center justify-between gap-2">
-                    <button type="button" onClick={() => navigateCanvasTo({ viewMode: "custom-page", customPage: cp })} className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer">
+                    <button type="button" onClick={() => navigateCanvasTo({ viewMode: "custom-page", customPage: cp })} className="flex items-center gap-2 min-w-0 flex-1 text-start cursor-pointer">
                       <FileText className={`w-3.5 h-3.5 shrink-0 ${isActiveOnCanvas ? "text-[#005BD3]" : "text-slate-500"}`} />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">

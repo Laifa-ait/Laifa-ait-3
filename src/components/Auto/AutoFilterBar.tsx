@@ -23,13 +23,13 @@ export const AutoFilterBar: React.FC<AutoFilterBarProps> = ({
       <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         {/* Champ de recherche */}
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
             value={filters.brand || ""}
             onChange={(e) => onChange({ brand: e.target.value || undefined, page: 1 })}
             placeholder="Rechercher marque ou modèle..."
-            className="w-full pl-10 pr-3 py-2 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#172B4D] focus:border-[#172B4D] transition-colors min-h-[44px]"
+            className="w-full ps-10 pe-3 py-2 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#172B4D] focus:border-[#172B4D] transition-colors min-h-[44px]"
           />
         </div>
 

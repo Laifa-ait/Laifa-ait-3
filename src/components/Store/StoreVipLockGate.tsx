@@ -58,7 +58,7 @@ export const StoreVipLockGate: React.FC<StoreVipLockGateProps> = ({
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3 text-left">
+        <form onSubmit={handleSubmit} className="space-y-3 text-start">
           <div>
             <label htmlFor="vip-access-input" className="block text-xs font-semibold text-slate-700 mb-1.5">
               Code d&apos;accès VIP

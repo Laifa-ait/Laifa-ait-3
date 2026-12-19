@@ -6,6 +6,7 @@ import { AdminPageHeader } from "../../components/ui/Admin/AdminPageHeader";
 import { AdminDataTable } from "../../components/ui/Admin/AdminDataTable";
 import { AuditLog, AuditLogTimestamp } from "../../domains/admin/types/auditLog.types";
 import { exportToCSVNative } from "../../utils/csvExport";
+import { safeLogger } from "../../utils/logger";
 
 const formatAuditTimestamp = (ts?: AuditLogTimestamp): string => {
   if (!ts) return "N/A";
@@ -46,7 +47,7 @@ export const AuditLogsAdmin: React.FC = () => {
       const list = res?.logs || res?.data?.logs || [];
       setLogs(list);
     } catch (err: unknown) {
-      console.error("Error fetching audit logs:", err);
+      safeLogger.error("Error fetching audit logs:", { err: err });
     } finally {
       setLoading(false);
     }
@@ -127,7 +128,7 @@ export const AuditLogsAdmin: React.FC = () => {
           </span>
         </div>
       ),
-      className: "border-l border-zinc-50",
+      className: "border-s border-zinc-50",
     },
     {
       header: t("Horodatage"),
@@ -137,7 +138,7 @@ export const AuditLogsAdmin: React.FC = () => {
           {formatAuditTimestamp(log.timestamp || log.createdAt)}
         </div>
       ),
-      className: "border-l border-zinc-50 text-end",
+      className: "border-s border-zinc-50 text-end",
     },
   ];
 
@@ -171,13 +172,13 @@ export const AuditLogsAdmin: React.FC = () => {
       {/* Search & Filter Bar */}
       <div className="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filtrer par admin, ID cible, action..."
-            className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#A54055]"
+            className="w-full ps-10 pe-4 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#A54055]"
           />
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">

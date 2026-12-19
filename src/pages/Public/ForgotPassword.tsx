@@ -6,6 +6,7 @@ import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { safeLogger } from "../../utils/logger";
 
 interface FirebaseError {
   code: string;
@@ -37,7 +38,7 @@ export const ForgotPassword: React.FC = () => {
       await sendPasswordResetEmail(auth, email);
       setSent(true);
     } catch (error: unknown) {
-      console.error("[ForgotPassword] ❌ Error executing password reset operation");
+      safeLogger.error("[ForgotPassword] ❌ Error executing password reset operation");
       if (isFirebaseError(error)) {
         if (error.code === 'auth/user-not-found') {
           // Unify success path to prevent email/account enumeration
@@ -57,11 +58,11 @@ export const ForgotPassword: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-transparent flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-1/2 h-full bg-orange-500/5 blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 end-0 w-1/2 h-full bg-orange-500/5 blur-[120px] pointer-events-none" />
 
       <button 
         onClick={() => navigate('/auth')}
-        className="absolute top-10 left-10 p-4 bg-white border border-zinc-100 rounded-full text-zinc-400 hover:text-zinc-900 shadow-sm hover:shadow transition-all"
+        className="absolute top-10 start-10 p-4 bg-white border border-zinc-100 rounded-full text-zinc-400 hover:text-zinc-900 shadow-sm hover:shadow transition-all"
       >
         <ArrowLeft className="w-5 h-5 rtl:-scale-x-100" />
       </button>
@@ -87,7 +88,7 @@ export const ForgotPassword: React.FC = () => {
               className="text-center space-y-6"
             >
               <div className="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-emerald-100">
-                <Send className="w-8 h-8 ml-1" />
+                <Send className="w-8 h-8 ms-1" />
               </div>
               <h3 className="text-xl font-bold text-zinc-900">{t("email_sent", "E-mail envoyé")}</h3>
               <p className="text-zinc-500 text-sm">{t("check_inbox", "Vérifiez votre boîte de réception et vos courriers indésirables.")}</p>
@@ -108,13 +109,13 @@ export const ForgotPassword: React.FC = () => {
               className="space-y-6"
             >
               <div className="relative">
-                <Mail className={`absolute ${i18n.language === 'ar' ? 'right-5' : 'left-5'} top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 pointer-events-none`} />
+                <Mail className={`absolute ${i18n.language === 'ar' ? 'end-5' : 'start-5'} top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 pointer-events-none`} />
                 <input 
                   type="email" 
                   placeholder={t("email_address", "Adresse e-mail") as string} 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full ${i18n.language === 'ar' ? 'pr-14 pl-6' : 'pl-14 pr-6'} py-5 bg-zinc-50 border border-zinc-100 rounded-2xl font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all`}
+                  className={`w-full ${i18n.language === 'ar' ? 'pe-14 ps-6' : 'ps-14 pe-6'} py-5 bg-zinc-50 border border-zinc-100 rounded-2xl font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all`}
                   required
                 />
               </div>

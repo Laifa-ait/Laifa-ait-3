@@ -130,7 +130,7 @@ export const CarouselDesignAndPresetTab: React.FC<CarouselDesignAndPresetTabProp
                 key={opt.id}
                 type="button"
                 onClick={() => onSettingsChange("carouselStyle", opt.id)}
-                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                className={`p-2.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                   isSel
                     ? "border-[var(--studio-primary)] bg-[var(--studio-primary-soft)] text-[var(--studio-black)] ring-1 ring-[var(--studio-primary)]/25 shadow-2xs"
                     : "border-[var(--studio-border)] bg-white hover:border-[var(--studio-border-strong)] text-[var(--studio-text)]"

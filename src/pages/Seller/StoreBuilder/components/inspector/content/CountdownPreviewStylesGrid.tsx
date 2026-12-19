@@ -36,7 +36,7 @@ export const CountdownPreviewStylesGrid: React.FC<CountdownPreviewStylesGridProp
             key={st.id}
             type="button"
             onClick={() => onSelectStyle(st.id)}
-            className={`w-full p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+            className={`w-full p-2.5 rounded-xl border text-start transition-colors cursor-pointer ${
               isSelected
                 ? "border-slate-900 ring-1 ring-slate-900/15 bg-slate-50/70"
                 : "border-slate-200 bg-white hover:border-slate-300"

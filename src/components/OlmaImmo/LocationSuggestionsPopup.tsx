@@ -17,7 +17,7 @@ export const LocationSuggestionsPopup: React.FC<LocationSuggestionsPopupProps> =
     <div
       role="listbox"
       aria-label="Suggestions de localisation"
-      className="absolute left-0 right-0 top-full mt-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-[0_16px_36px_-8px_rgba(100,116,139,0.22),0_4px_12px_-2px_rgba(100,116,139,0.08)] overflow-hidden z-50 transition-all duration-200"
+      className="absolute start-0 end-0 top-full mt-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-[0_16px_36px_-8px_rgba(100,116,139,0.22),0_4px_12px_-2px_rgba(100,116,139,0.08)] overflow-hidden z-50 transition-all duration-200"
     >
       <div className="py-1.5 max-h-64 overflow-y-auto divide-y divide-slate-100">
         {suggestions.map((item) => (
@@ -27,7 +27,7 @@ export const LocationSuggestionsPopup: React.FC<LocationSuggestionsPopupProps> =
             role="option"
             aria-selected={false}
             onClick={() => onSelect(item)}
-            className="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-3 transition-colors group cursor-pointer"
+            className="w-full text-start px-4 py-2.5 hover:bg-slate-50 flex items-center gap-3 transition-colors group cursor-pointer"
           >
             <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center shrink-0 group-hover:bg-slate-200 text-[#64748B] group-hover:text-[#1E293B] transition-colors">
               {item.type === 'wilaya' ? (

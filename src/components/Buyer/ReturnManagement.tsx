@@ -17,6 +17,7 @@ import { UserProfile } from "../../domains/user/user.types";
 import { Order } from "../../domains/order/order.types";
 import { normalizeTimestamp } from "../../utils/date";
 import { formatPrice } from "../../utils/format";
+import { safeLogger } from "../../utils/logger";
 
 export const ReturnManagement: React.FC<{ currentUser: UserProfile | { uid: string } | null }> = ({
   currentUser,
@@ -50,7 +51,7 @@ export const ReturnManagement: React.FC<{ currentUser: UserProfile | { uid: stri
           setReturns(list);
         }
       } catch (err: unknown) {
-        console.error("Error fetching returns for buyer:", err);
+        safeLogger.error("Error fetching returns for buyer:", { err: err });
       } finally {
         setLoading(false);
       }

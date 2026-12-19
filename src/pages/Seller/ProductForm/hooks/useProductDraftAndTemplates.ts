@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { ProductFormData, ProductFormTemplate, SellerProduct } from "../../../../types/seller";
+import { safeLogger } from "../../../../utils/logger";
 
 export function useProductDraftAndTemplates(
   editingProduct: SellerProduct | null,
@@ -27,7 +28,7 @@ export function useProductDraftAndTemplates(
       try {
         setSavedTemplates(JSON.parse(tpls));
       } catch (e: unknown) {
-        console.warn("Failed to parse saved templates", e);
+        safeLogger.warn("Failed to parse saved templates", { detail: e });
       }
     } else {
       const defaultTemplates: ProductFormTemplate[] = [
@@ -77,7 +78,7 @@ export function useProductDraftAndTemplates(
           });
         }
       } catch (e) {
-        console.error("Erreur de parsing brouillon", e);
+        safeLogger.error("Erreur de parsing brouillon", { err: e });
       }
     }
   }, [editingProduct, setActiveStep, setFormData, showConfirmModal]);

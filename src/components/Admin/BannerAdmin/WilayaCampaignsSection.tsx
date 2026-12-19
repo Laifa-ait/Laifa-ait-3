@@ -68,7 +68,7 @@ export const WilayaCampaignsSection: React.FC<WilayaCampaignsSectionProps> = ({
           className="w-full h-10 px-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold outline-none focus:border-orange-500"
         />
 
-        <div className="max-h-[460px] overflow-y-auto space-y-1 pr-1">
+        <div className="max-h-[460px] overflow-y-auto space-y-1 pe-1">
           {filteredWilayas.map((w) => {
             const isSelected = selectedWilaya === w;
             const isConfigured = Boolean(safeBanners[w]);

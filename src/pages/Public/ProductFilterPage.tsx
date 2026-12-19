@@ -5,6 +5,7 @@ import { ProductCard } from '../../components/Product/ProductCard';
 import { Product } from "../../domains/product/product.types";
 import { useTranslation } from 'react-i18next';
 import { UniversalFilterBar } from '../../components/Shop/UniversalFilterBar';
+import { safeLogger } from "../../utils/logger";
 
 export const ProductFilterPage: React.FC = () => {
   const { tagSlug } = useParams<{ tagSlug: string }>();
@@ -53,10 +54,10 @@ export const ProductFilterPage: React.FC = () => {
             // Intentionally removed mock fallback here as requested by user.
           }
         } else {
-          console.error(data.error);
+          safeLogger.error("[Olmart]", { err: data.error });
         }
       } catch (err) {
-        console.error("Erreur d'import des produits du tag", err);
+        safeLogger.error("Erreur d'import des produits du tag", { err: err });
       } finally {
         setIsLoading(false);
       }
@@ -70,7 +71,7 @@ export const ProductFilterPage: React.FC = () => {
       
       {/* Decorative Header Banner Section: White-Lit Architecture (Premium Minimalist) */}
       <div className="relative border-b border-[var(--color-orange-600, #ea580c)]/40 bg-transparent text-[var(--color-slate-900, #0f172a)] py-16 px-6 overflow-hidden">
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[var(--color-orange-600, #ea580c)]/5 rounded-full blur-[100px] -mr-48 -mt-48 opacity-30" />
+        <div className="absolute top-0 end-0 w-[400px] h-[400px] bg-[var(--color-orange-600, #ea580c)]/5 rounded-full blur-[100px] -me-48 -mt-48 opacity-30" />
         
         <div className="max-w-[1850px] mx-auto relative z-10">
           <button

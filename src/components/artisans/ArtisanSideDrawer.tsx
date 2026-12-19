@@ -114,7 +114,7 @@ export const ArtisanSideDrawer: React.FC<ArtisanSideDrawerProps> = ({
             exit={{ x: isRtl ? "100%" : "-100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
             className={`fixed top-0 bottom-0 w-[300px] sm:w-[320px] bg-[var(--oa-surface)] z-50 shadow-xl flex flex-col overflow-hidden ${
-              isRtl ? "right-0 border-l border-[var(--oa-border)]" : "left-0 border-r border-[var(--oa-border)]"
+              isRtl ? "end-0 border-s border-[var(--oa-border)]" : "start-0 border-e border-[var(--oa-border)]"
             }`}
           >
             <DrawerHeader onClose={onClose} artisanProfile={artisanProfile} />

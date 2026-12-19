@@ -22,7 +22,7 @@ export const MapCategoryFilterBar: React.FC<MapCategoryFilterBarProps> = ({
 
   return (
     <div
-      className="absolute top-3 left-3 max-w-[calc(100%-120px)] sm:max-w-[calc(100%-160px)] z-30 flex items-center pointer-events-none"
+      className="absolute top-3 start-3 max-w-[calc(100%-120px)] sm:max-w-[calc(100%-160px)] z-30 flex items-center pointer-events-none"
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="pointer-events-auto bg-white/95 backdrop-blur-md px-1.5 py-1.5 rounded-full border border-white/90 shadow-[0_8px_22px_-6px_rgba(13,43,91,0.16)] flex items-center gap-1 max-w-full overflow-x-auto scrollbar-none">

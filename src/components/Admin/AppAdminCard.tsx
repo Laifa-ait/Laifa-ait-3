@@ -47,7 +47,7 @@ export const AppAdminCard: React.FC<AppAdminCardProps> = ({
               </div>
               {app.badge?.fr && (
                 <span
-                  className={`absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-xs font-extrabold shadow-sm uppercase ${
+                  className={`absolute -top-1.5 -end-1.5 px-1.5 py-0.5 rounded-full text-xs font-extrabold shadow-sm uppercase ${
                     app.badgeColor || 'bg-red-500 text-white'
                   }`}
                 >

@@ -1,6 +1,7 @@
 import { Order } from "../../../../domains/order/order.types";
 import { exportToCSVNative } from "../../../../utils/csvExport";
 import { AppTimestamp, normalizeTimestamp } from "../../../../utils/date";
+import { safeLogger } from "../../../../utils/logger";
 
 export interface CalculatedOrder {
   id: string;
@@ -79,7 +80,7 @@ export const formatOrderDate = (
   try {
     return normalizeTimestamp(createdAt).toDate().toLocaleDateString(locale);
   } catch (e) {
-    console.error("Error formatting order date:", e);
+    safeLogger.error("Error formatting order date:", { err: e });
   }
   return "";
 };

@@ -32,7 +32,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Urgence 24/7',
     badgeColor: 'bg-rose-500 text-white',
     icon: Wrench,
-    image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     artComponent: PlomberieChauffageArt,
     summary: 'Dépannage fuite, chauffe-bain, débouchage, robinetterie & sanitaire',
     presets: [
@@ -49,7 +49,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Sécurité & Normes',
     badgeColor: 'bg-amber-500 text-slate-950 font-black',
     icon: Zap,
-    image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     artComponent: ElectriciteBatimentArt,
     summary: 'Court-circuit, tableau électrique, prises, spots LED & conformité',
     presets: [
@@ -66,7 +66,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Confort Été / Hiver',
     badgeColor: 'bg-sky-500 text-white',
     icon: Wind,
-    image: 'https://images.unsplash.com/photo-1632759145351-1d592919f522?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     summary: 'Pose split, recharge gaz R410/R32, entretien & chambres froides',
     presets: [
       'Installation climatiseur split',
@@ -82,7 +82,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Finitions Soignées',
     badgeColor: 'bg-purple-600 text-white',
     icon: Paintbrush,
-    image: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     summary: 'Enduit lissé, peinture satinée, effets Stucco, Khayal & façades',
     presets: [
       'Peinture intérieure appartement complet',
@@ -98,7 +98,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Sur-mesure',
     badgeColor: 'bg-emerald-600 text-white',
     icon: Hammer,
-    image: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     summary: 'Fenêtres alu/PVC, placards, dressing sur-mesure & portes blindées',
     presets: [
       'Pose fenêtres & baies vitrées aluminium / PVC',
@@ -114,7 +114,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'BTP Solide',
     badgeColor: 'bg-stone-700 text-white',
     icon: Building2,
-    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     summary: 'Murs, dalle béton, plâtre BA13, ouverture mur porteur & démolition',
     presets: [
       'Montage cloisons & murs en briques',
@@ -130,7 +130,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Design & Marbre',
     badgeColor: 'bg-teal-600 text-white',
     icon: Grid,
-    image: 'https://images.unsplash.com/photo-1599809275671-b5942cabc7a2?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     summary: 'Pose dalle de sol grand format, faïence salle de bain & marbre',
     presets: [
       'Pose carrelage grand format 60x60 / 60x120',
@@ -146,7 +146,7 @@ export const BOOKING_CATEGORIES: BookingCategoryCard[] = [
     badge: 'Intervention Rapide',
     badgeColor: 'bg-orange-600 text-white',
     icon: KeyRound,
-    image: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=600&q=80',
+    image: '/images/placeholders/artisan.svg',
     summary: 'Porte claquée, serrure bloquée, blindage & rideaux métalliques',
     presets: [
       'Ouverture porte claquée / fermée à clé',

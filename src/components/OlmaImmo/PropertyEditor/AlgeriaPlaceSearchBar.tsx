@@ -137,7 +137,7 @@ export const AlgeriaPlaceSearchBar: React.FC<AlgeriaPlaceSearchBarProps> = ({
     <div ref={containerRef} className={`relative w-full ${className}`}>
       {/* Search Input Bar */}
       <div className="relative flex items-center">
-        <div className="absolute left-3.5 flex items-center pointer-events-none text-emerald-700">
+        <div className="absolute start-3.5 flex items-center pointer-events-none text-emerald-700">
           {isSearchingOnline ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
           ) : (
@@ -153,14 +153,14 @@ export const AlgeriaPlaceSearchBar: React.FC<AlgeriaPlaceSearchBarProps> = ({
             if (results.length > 0) setIsOpen(true);
           }}
           placeholder={placeholder}
-          className="w-full bg-white text-stone-900 text-xs font-semibold placeholder:text-stone-400 pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 shadow-xs transition-all min-h-[42px]"
+          className="w-full bg-white text-stone-900 text-xs font-semibold placeholder:text-stone-400 ps-10 pe-10 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 shadow-xs transition-all min-h-[42px]"
         />
 
         {query && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-2.5 p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition"
+            className="absolute end-2.5 p-1 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition"
             title="Effacer la recherche"
           >
             <X className="w-4 h-4" />
@@ -185,7 +185,7 @@ export const AlgeriaPlaceSearchBar: React.FC<AlgeriaPlaceSearchBarProps> = ({
 
       {/* Autocomplete Dropdown */}
       {isOpen && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white rounded-xl shadow-xl border border-stone-200 overflow-hidden max-h-72 overflow-y-auto divide-y divide-stone-100">
+        <div className="absolute top-full start-0 end-0 mt-1 z-50 bg-white rounded-xl shadow-xl border border-stone-200 overflow-hidden max-h-72 overflow-y-auto divide-y divide-stone-100">
           <div className="px-3 py-1.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between text-[11px] text-stone-600 font-bold">
             <span>Lieux trouvés ({results.length})</span>
             <span className="text-[10px] text-stone-400 font-normal">Algérie</span>
@@ -196,7 +196,7 @@ export const AlgeriaPlaceSearchBar: React.FC<AlgeriaPlaceSearchBarProps> = ({
               key={place.id}
               type="button"
               onClick={() => handleSelect(place)}
-              className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/80 transition-colors flex items-start gap-2.5 cursor-pointer group"
+              className="w-full text-start px-3.5 py-2.5 hover:bg-emerald-50/80 transition-colors flex items-start gap-2.5 cursor-pointer group"
             >
               <div className="mt-0.5 p-1.5 rounded-lg bg-stone-100 group-hover:bg-emerald-100/60 transition-colors">
                 {renderIcon(place.category)}

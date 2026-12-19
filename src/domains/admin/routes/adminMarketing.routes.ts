@@ -14,7 +14,7 @@ router.use(adminBannerRouter);
 // Coupons / Promotions
 router.get("/admin/promotions/coupons", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const snap = await db.collection("coupons").orderBy("createdAt", "desc").get();
+    const snap = await db.collection("coupons").orderBy("createdAt", "desc").limit(500).get();
     const coupons = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     res.json({ success: true, coupons });
   } catch (err: unknown) {

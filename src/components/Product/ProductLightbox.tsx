@@ -64,10 +64,10 @@ export const ProductLightbox: React.FC<ProductLightboxProps> = ({
           onClick={onClose}
         >
           <div
-            className="absolute top-0 left-0 w-full p-5 sm:p-6 flex items-center justify-between text-white z-[10000]"
+            className="absolute top-0 start-0 w-full p-5 sm:p-6 flex items-center justify-between text-white z-[10000]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="space-y-0.5 min-w-0 pr-4">
+            <div className="space-y-0.5 min-w-0 pe-4">
               <h3 className="text-sm font-sans font-bold tracking-tight text-white truncate">
                 {title}
               </h3>

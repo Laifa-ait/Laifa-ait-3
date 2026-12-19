@@ -277,11 +277,18 @@ router.post(
   "/admin/translate-preview",
   authenticateToken,
   authorizeAdmin,
+  aiLimiter,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { terms } = req.body;
       if (!Array.isArray(terms) || terms.length === 0) {
         return res.status(400).json({ error: "Liste de termes requise" });
+      }
+      if (terms.length > 200) {
+        return res.status(400).json({ error: "Maximum 200 termes par prévisualisation." });
+      }
+      if (!terms.every((t) => typeof t === "string" && t.length <= 500)) {
+        return res.status(400).json({ error: "Chaque terme doit être une chaîne de 500 caractères maximum." });
       }
 
       const arContent = await LocaleStorageService.getMergedLocale("ar");
@@ -409,8 +416,14 @@ router.post(
   authorizeAdmin,
   aiLimiter,
   async (req: AuthenticatedRequest, res: Response) => {
-    const { prompt } = req.body;
-    if (!prompt) return res.status(400).json({ error: "prompt requis" });
+    const rawPrompt = req.body?.prompt;
+    if (typeof rawPrompt !== "string" || rawPrompt.trim().length === 0) {
+      return res.status(400).json({ error: "prompt requis" });
+    }
+    const prompt = rawPrompt.trim();
+    if (prompt.length > 2000) {
+      return res.status(400).json({ error: "Le prompt ne peut pas dépasser 2000 caractères." });
+    }
 
     if (newsCache.has(prompt)) {
       return res.json(newsCache.get(prompt));

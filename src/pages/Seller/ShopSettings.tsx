@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { maskSensitiveData, hasExternalChannel } from "../../utils/masking";
 import { getOptimizedImageUrl } from "../../utils/imageUtils";
 import { TwoFactorSecurityModal } from "../../components/Security/TwoFactorSecurityModal";
+import { safeLogger } from "../../utils/logger";
 
 interface ShopSettingsForm {
   shopName: string;
@@ -65,7 +66,7 @@ export const ShopSettings: React.FC = () => {
       });
       toast.success(t("Paramètres boutique sauvegardés !"));
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur de sauvegarde."));
     } finally {
       setLoading(false);
@@ -92,7 +93,7 @@ export const ShopSettings: React.FC = () => {
       setShopData((prev) => ({ ...prev, [field]: publicUrl }));
       toast.success(t("Fichier mis à jour avec succès !"), { id: loaderId });
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Échec de l'upload"), { id: loaderId });
     } finally {
       if (field === "logoUrl") setUploadingLogo(false);

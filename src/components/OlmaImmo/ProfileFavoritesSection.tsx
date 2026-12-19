@@ -6,6 +6,7 @@ import { PublicPropertyDTO, PropertyListResponse } from '../../types/realEstate'
 import { PropertyCard, PropertyCardSkeleton } from './PropertyCard';
 import { getFavoritePropertyIds } from '../../utils/realEstateFavorites';
 import { apiGet } from '../../lib/api';
+import { safeLogger } from "../../utils/logger";
 
 type FavTypeFilter = 'all' | 'sale' | 'rent_long' | 'rent_short';
 type FavSort = 'recent' | 'price_asc' | 'price_desc';
@@ -33,7 +34,7 @@ export const ProfileFavoritesSection: React.FC = () => {
         setProperties(res.data.filter((p) => ids.includes(p.id)));
       }
     } catch (err) {
-      console.error('Failed to load favorite properties:', err);
+      safeLogger.error('Failed to load favorite properties:', { err: err });
     } finally {
       setIsLoading(false);
     }

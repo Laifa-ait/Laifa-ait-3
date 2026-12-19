@@ -29,7 +29,7 @@ export const CheckoutSummaryItems: React.FC<CheckoutSummaryItemsProps> = ({
   const isMultiParcel = parcelCount > 1;
 
   return (
-    <div className="space-y-4 max-h-[420px] overflow-y-auto mb-6 pr-1 custom-scrollbar">
+    <div className="space-y-4 max-h-[420px] overflow-y-auto mb-6 pe-1 custom-scrollbar">
       {entries.map(([sellerId, group], idx) => {
         const unitsCount =
           group.itemsCount ??

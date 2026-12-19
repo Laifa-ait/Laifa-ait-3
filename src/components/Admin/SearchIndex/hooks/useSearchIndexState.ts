@@ -5,6 +5,7 @@ import { apiGet } from '../../../../lib/api';
 import { Product } from "../../../../domains/product/product.types";
 import { useSearchCredentials } from './useSearchCredentials';
 import { useSearchTuning } from './useSearchTuning';
+import { safeLogger } from "../../../../utils/logger";
 
 export const useSearchIndexState = () => {
   const { t } = useTranslation();
@@ -30,7 +31,7 @@ export const useSearchIndexState = () => {
           setUsingDemoData(false);
         }
       } catch (err: unknown) {
-        console.error("Error loading products preview:", err);
+        safeLogger.error("Error loading products preview:", { err: err });
         if (!isCancelled) {
           setProducts([]);
           setUsingDemoData(false);
@@ -73,7 +74,7 @@ export const useSearchIndexState = () => {
       setExportedStatus(t("Exportation réussie de {{count}} produits !", { count: tuning.filteredRecords.length }));
       setTimeout(() => setExportedStatus(''), 5000);
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error(t("Erreur de téléchargement"));
     }
   }, [creds.selectedFormat, creds.configSchemaSnippet, tuning.filteredRecords, t]);
@@ -108,7 +109,7 @@ export const useSearchIndexState = () => {
 
         toast.success(t("Indexation réussie ! {{count}} produits poussés sur Algolia. 🚀✨", { count: tuning.filteredRecords.length }), { id: "indexing-push" });
       } catch (err: unknown) {
-        console.error(err);
+        safeLogger.error("[Olmart]", { err: err });
         toast.error(`${t("Échec de l'indexation :")} ${(err as Error)?.message || err}`, { id: "indexing-push" });
       } finally {
         setIsIndexing(false);

@@ -28,7 +28,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
   const rawCover =
     storeInfo.bannerUrl || storeInfo.coverUrl || storeInfo.coverImage ||
     storeInfo.banner || storeInfo.sellerBanner || storeInfo.storeBanner || storeInfo.bannerImage;
-  const coverUrl = rawCover && !rawCover.includes("images.unsplash.com") ? rawCover : undefined;
+  const coverUrl = rawCover && !/unsplash\.com/i.test(rawCover) ? rawCover : undefined;
   const logoUrl =
     storeInfo.logoUrl || storeInfo.avatarUrl || storeInfo.photoURL || storeInfo.photoUrl || storeInfo.avatar;
   const shopName = storeInfo.shopName || storeInfo.displayName || storeInfo.brand || "Boutique Officielle";
@@ -69,7 +69,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
         )}
 
         {isOwner && (
-          <label className="absolute top-3 right-3 sm:top-4 sm:right-4 cursor-pointer z-20">
+          <label className="absolute top-3 end-3 sm:top-4 sm:end-4 cursor-pointer z-20">
             <input type="file" accept="image/*" className="hidden" onChange={onBannerSelect} disabled={uploadingBanner} />
             <div className="px-3 py-1.5 bg-black/70 hover:bg-black/85 backdrop-blur-md text-white rounded-lg text-xs font-semibold border border-white/15 transition-all flex items-center gap-1.5 shadow-sm">
               {uploadingBanner ? <Spinner size="sm" className="text-white" /> : <Camera className="w-3.5 h-3.5" style={{ color: "var(--store-accent, #2563EB)" }} />}

@@ -8,6 +8,7 @@ import {
   localizeTradeName,
   localizeTradeSpecialty,
 } from '../../../utils/artisanI18n';
+import { safeLogger } from "../../../utils/logger";
 
 interface AdminTradesManagerProps {
   trades: ArtisanTrade[];
@@ -46,7 +47,7 @@ export const AdminTradesManager: React.FC<AdminTradesManagerProps> = ({
         onTradesUpdated();
       }
     } catch (err) {
-      console.error('Failed to save trade category', err);
+      safeLogger.error('Failed to save trade category', { err: err });
     } finally {
       setSubmitting(false);
     }
@@ -64,7 +65,7 @@ export const AdminTradesManager: React.FC<AdminTradesManagerProps> = ({
         onTradesUpdated();
       }
     } catch (err) {
-      console.error('Failed to delete trade category', err);
+      safeLogger.error('Failed to delete trade category', { err: err });
     }
   };
 

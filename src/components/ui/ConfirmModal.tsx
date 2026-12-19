@@ -39,7 +39,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               exit={{ scale: 0.95, opacity: 0 }}
               className="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full shadow-xl pointer-events-auto relative overflow-hidden"
             >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-stone-100 rounded-full blur-3xl -me-10 -mt-10 opacity-50 pointer-events-none" />
+              <div className="absolute top-0 end-0 w-32 h-32 bg-stone-100 rounded-full blur-3xl -me-10 -mt-10 opacity-50 pointer-events-none" />
 
               <div className="flex justify-between items-start mb-4 relative z-10">
                 <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center text-stone-600 shrink-0">

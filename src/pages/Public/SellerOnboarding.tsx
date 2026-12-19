@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { apiPost } from "../../lib/api";
+import { safeLogger } from "../../utils/logger";
 
 export const SellerOnboarding: React.FC = () => {
   const { currentUser, userProfile } = useAuth();
@@ -47,7 +48,7 @@ export const SellerOnboarding: React.FC = () => {
         userProfile?.role === "seller" || userProfile?.role === "admin" || userProfile?.role === "superadmin";
       navigate(isAlreadySeller ? "/dashboard/seller" : "/dashboard/buyer");
     } catch (error) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       const errorMsg = error instanceof Error ? error.message : String(error);
       toast.error(errorMsg || t("Erreur lors de la soumission du dossier."));
     } finally {
@@ -79,9 +80,9 @@ export const SellerOnboarding: React.FC = () => {
 
         <div className="px-2">
           <div className="flex items-center justify-between relative">
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-[#E0B4B2]/40 -z-10" />
+            <div className="absolute start-0 top-1/2 -translate-y-1/2 w-full h-1 bg-[#E0B4B2]/40 -z-10" />
             <div
-              className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-[#A54055] to-[#E99856] transition-all duration-500 -z-10"
+              className="absolute start-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-[#A54055] to-[#E99856] transition-all duration-500 -z-10"
               style={{ width: `${((step - 1) / 4) * 100}%` }}
             />
             {steps.map((s) => (
@@ -190,7 +191,7 @@ export const SellerOnboarding: React.FC = () => {
                 <p className="text-xs sm:text-sm font-semibold text-[#1A1836]">
                   {t("Dès validation de votre compte vendeur, vous accéderez au gestionnaire de stock ACID et aux bordereaux 69 Wilayas.")}
                 </p>
-                <ul className="text-xs text-zinc-600 text-left list-disc list-inside space-y-1.5 max-w-md mx-auto">
+                <ul className="text-xs text-zinc-600 text-start list-disc list-inside space-y-1.5 max-w-md mx-auto">
                   <li>{t("Photos réelles haute résolution et prix affichés en Dinars (DZD)")}</li>
                   <li>{t("Tarifs de livraison Stop Desk et Domicile personnalisables par Wilaya")}</li>
                   <li>{t("Encaissement direct à la livraison (Cash on Delivery)")}</li>

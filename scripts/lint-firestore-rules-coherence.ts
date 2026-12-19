@@ -150,6 +150,42 @@ function runCli(): void {
     process.exit(1);
   }
 
+  const storageTemplatePath = path.join(rootDir, "storage.rules.template");
+  const storageRulesPath = path.join(rootDir, "storage.rules");
+  const dbConfigPath = path.join(rootDir, "config", "firestore-databases.json");
+
+  if (!fs.existsSync(storageTemplatePath)) {
+    console.error("\n❌ ERREUR : storage.rules.template est introuvable.");
+    process.exit(1);
+  }
+  if (!fs.existsSync(dbConfigPath)) {
+    console.error("\n❌ ERREUR : config/firestore-databases.json est introuvable.");
+    process.exit(1);
+  }
+  const dbConfig = JSON.parse(fs.readFileSync(dbConfigPath, "utf8")) as {
+    production?: { databaseId?: string };
+  };
+  const prodDbId = dbConfig.production?.databaseId?.trim();
+  if (!prodDbId) {
+    console.error("\n❌ ERREUR : databaseId manquant pour production dans config/firestore-databases.json.");
+    process.exit(1);
+  }
+  const templateContent = fs.readFileSync(storageTemplatePath, "utf8");
+  if (!templateContent.includes("__FIRESTORE_DATABASE_ID__")) {
+    console.error("\n❌ ERREUR : storage.rules.template ne contient pas __FIRESTORE_DATABASE_ID__.");
+    process.exit(1);
+  }
+  const expectedStorageRules = templateContent.split("__FIRESTORE_DATABASE_ID__").join(prodDbId);
+  const actualStorageRules = fs.readFileSync(storageRulesPath, "utf8");
+  if (actualStorageRules !== expectedStorageRules) {
+    console.error(
+      "\n❌ ERREUR : storage.rules n'est pas synchronisé avec le rendu production de storage.rules.template."
+    );
+    console.error("Action requise : Exécutez `npm run render:storage-rules`.");
+    process.exit(1);
+  }
+  console.log(`✅ storage.rules est aligné sur le rendu production de storage.rules.template (${prodDbId}).`);
+
   console.log("\n✅ SUCCÈS : 100% des collections clientes sont couvertes et sécurisées dans firestore.rules !");
   for (const col of Array.from(result.clientCollections.keys()).sort()) {
     console.log(`  ✓ /${col} (${(result.clientCollections.get(col) || []).length} référence(s))`);

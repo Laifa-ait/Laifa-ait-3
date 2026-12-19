@@ -72,7 +72,7 @@ export const ShopStepPanels: React.FC<ShopStepPanelsProps> = ({
                     onSelectCategory(cat);
                     onStepChange(null);
                   }}
-                  className={`group flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`group flex items-center gap-3 p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                     isSelected
                       ? "border-[#1A1836] bg-[#1A1836] text-white shadow-2xs"
                       : "border-zinc-200/90 bg-white hover:border-[#1A1836]/40 text-[#1A1836]"
@@ -147,7 +147,7 @@ export const ShopStepPanels: React.FC<ShopStepPanelsProps> = ({
                     onSelectSubcategory(subcat);
                     onStepChange(null);
                   }}
-                  className={`group flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`group flex items-center justify-between gap-3 p-3 rounded-xl border text-start transition-all cursor-pointer ${
                     isSubSelected
                       ? "border-[#1A1836] bg-[#1A1836] text-white shadow-2xs"
                       : "border-zinc-200 bg-white hover:border-[#1A1836]/45 text-[#1A1836]"
@@ -205,7 +205,7 @@ export const ShopStepPanels: React.FC<ShopStepPanelsProps> = ({
                 onSelectSubSubcategory(null);
                 onCollapse();
               }}
-              className={`flex items-center justify-between gap-2 p-3 rounded-xl border text-left text-xs sm:text-sm font-sans font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-between gap-2 p-3 rounded-xl border text-start text-xs sm:text-sm font-sans font-semibold transition-all cursor-pointer ${
                 !urlSubsubcategory
                   ? "border-[#1A1836] bg-[#1A1836] text-white"
                   : "border-zinc-200 bg-white hover:border-zinc-400 text-[#1A1836]"
@@ -225,7 +225,7 @@ export const ShopStepPanels: React.FC<ShopStepPanelsProps> = ({
                     onSelectSubSubcategory(subsubcat);
                     onCollapse();
                   }}
-                  className={`flex items-center justify-between gap-2 p-3 rounded-xl border text-left text-xs sm:text-sm font-sans font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center justify-between gap-2 p-3 rounded-xl border text-start text-xs sm:text-sm font-sans font-semibold transition-all cursor-pointer ${
                     isSelected
                       ? "border-[#1A1836] bg-[#1A1836] text-white"
                       : "border-zinc-200 bg-white hover:border-[#1A1836]/45 text-[#1A1836]"

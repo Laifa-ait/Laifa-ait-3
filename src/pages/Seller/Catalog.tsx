@@ -12,6 +12,7 @@ import { SellerCatalogToolbar } from "./components/SellerCatalogToolbar";
 import { SellerProductCard } from "./components/SellerProductCard";
 import { SellerCatalogEmptyState } from "./components/SellerCatalogEmptyState";
 import { useSellerCatalog } from "./hooks/useSellerCatalog";
+import { safeLogger } from "../../utils/logger";
 
 export const Catalog: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -145,7 +146,7 @@ export const Catalog: React.FC = () => {
             setProducts(products.map(item => item.id === pendingDelete.id ? { ...item, status: "pending_deletion" } : item));
             toast.success(isArabic ? "تم إرسال طلب الحذف إلى مسؤول النظام." : "Demande de suppression transmise à l'administrateur.");
           } catch (err) {
-            console.error(err);
+            safeLogger.error("[Olmart]", { err: err });
             toast.error(isArabic ? "فشل طلب الحذف." : "Erreur lors de la demande de suppression.");
           } finally {
             setPendingDelete(null);

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import toast from "react-hot-toast";
 import { getGuideSections } from "./adminManualData";
+import { safeLogger } from "../../utils/logger";
 
 const exportManualToPDF = async (t: TFunction) => {
   const element = document.getElementById("olmart-printable-manual");
@@ -67,7 +68,7 @@ const exportManualToPDF = async (t: TFunction) => {
     pdf.save("Manuel_Gestion_OLMART.pdf");
     toast.success(t("Manuel exporté en PDF avec succès !"), { id: toastId });
   } catch (err) {
-    console.error("Failed to generate PDF via html2canvas:", err);
+    safeLogger.error("Failed to generate PDF via html2canvas:", { err: err });
     toast.error(t("Échec du PDF. Lancement de l'impression classique..."), { id: toastId });
     window.print();
   }

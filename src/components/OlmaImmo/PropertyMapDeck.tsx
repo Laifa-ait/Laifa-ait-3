@@ -36,7 +36,7 @@ export const PropertyMapDeck: React.FC<PropertyMapDeckProps> = ({
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 30 }}
-          className="absolute bottom-4 left-2 right-2 sm:left-4 sm:right-4 z-30 pointer-events-none"
+          className="absolute bottom-4 start-2 end-2 sm:start-4 sm:end-4 z-30 pointer-events-none"
         >
           <div
             ref={carouselRef}
@@ -71,7 +71,7 @@ export const PropertyMapDeck: React.FC<PropertyMapDeckProps> = ({
                       }}
                       className="w-16 h-16 rounded-2xl object-cover object-center shrink-0 bg-[#E8EFF8]"
                     />
-                    <div className="flex-1 min-w-0 pr-0.5">
+                    <div className="flex-1 min-w-0 pe-0.5">
                       <div className="flex items-center justify-between mb-0.5">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#1565F6] bg-[#E7F0FD] px-2 py-0.5 rounded-full inline-block">
                           {p.wilaya || p.location?.wilaya || 'Alger'}

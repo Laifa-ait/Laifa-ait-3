@@ -132,14 +132,14 @@ export const ReviewsAdminToolbar: React.FC<ReviewsAdminToolbarProps> = ({
 
         {/* Search Bar */}
         <div className="relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
           <input
             id="input-search-reviews"
             type="text"
             placeholder={t("Rechercher par client, produit, commande ou texte de l'avis...")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-10 pr-4 py-2 text-xs font-medium text-zinc-800 placeholder:text-zinc-400 outline-none focus:border-amber-500 focus:bg-white transition-all"
+            className="w-full bg-zinc-50 border border-zinc-200 rounded-xl ps-10 pe-4 py-2 text-xs font-medium text-zinc-800 placeholder:text-zinc-400 outline-none focus:border-amber-500 focus:bg-white transition-all"
           />
         </div>
       </div>

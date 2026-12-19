@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { OlmaLogo } from "../../components/Navbar";
 import { apiGet } from "../../lib/api";
 import { sanitizeRedirectPath, savePostAuthRedirect } from "../../utils/authRedirect";
+import { safeLogger } from "../../utils/logger";
 
 export const Auth: React.FC = () => {
   const { currentUser, userProfile, loading: authLoading, signUpWithEmail, signInWithGoogle } = useAuth();
@@ -47,7 +48,7 @@ export const Auth: React.FC = () => {
           setRegistrationRules(data.registrationRules);
         }
       } catch (error) {
-        console.error("Error fetching rules:", error);
+        safeLogger.error("Error fetching rules:", { err: error });
       }
     };
     fetchSettings();
@@ -128,7 +129,7 @@ export const Auth: React.FC = () => {
       } else if (errCode === 'auth/network-request-failed') {
         toast.error(t("auth_error_network_request_failed", "Erreur réseau. Veuillez vérifier votre connexion internet et réessayer."));
       } else {
-        console.error("Erreur de connexion Google:", error);
+        safeLogger.error("Erreur de connexion Google:", { err: error });
         toast.error(errMsg ? `Échec Google : ${errMsg}` : t("google_login_failed", "La connexion avec Google a échoué. Utilisez la connexion par Email et Mot de passe ci-dessus."));
       }
     } finally {
@@ -202,7 +203,7 @@ export const Auth: React.FC = () => {
         toast.success(t("account_created_success", "Compte créé avec succès ! Veuillez vérifier votre email."));
       }
     } catch (err: unknown) {
-      console.error("Erreur d'authentification:", err);
+      safeLogger.error("Erreur d'authentification:", { err: err });
       const errorCode = (err && typeof err === "object" && "code" in err && typeof (err as { code: unknown }).code === "string")
         ? (err as { code: string }).code
         : "";
@@ -221,7 +222,7 @@ export const Auth: React.FC = () => {
     <div className="min-h-screen flex text-cyan-950 bg-transparent selection:bg-pink-600/20 selection:text-pink-600">
       
       {/* Côté Gauche - Branding (Desktop) */}
-      <div className="hidden lg:flex lg:w-[45%] relative bg-[#F2FAFB] overflow-hidden items-center justify-center p-12 border-r border-cyan-900/10">
+      <div className="hidden lg:flex lg:w-[45%] relative bg-[#F2FAFB] overflow-hidden items-center justify-center p-12 border-e border-cyan-900/10">
          <div className="absolute inset-0">
             <img loading="lazy" 
               src="/images/placeholders/product.svg" 
@@ -233,7 +234,7 @@ export const Auth: React.FC = () => {
             
             {/* Asian-style / Bougainvillea floral borders using absolute positioned SVGs or decorative elements */}
             {/* Top Left Branch */}
-            <svg className="absolute top-0 left-0 w-64 h-64 text-pink-600/80 drop-shadow-lg -translate-x-1/4 -translate-y-1/4 rotate-12" viewBox="0 0 200 200" fill="currentColor">
+            <svg className="absolute top-0 start-0 w-64 h-64 text-pink-600/80 drop-shadow-lg -translate-x-1/4 -translate-y-1/4 rotate-12" viewBox="0 0 200 200" fill="currentColor">
                <path d="M100 0 C120 40, 180 50, 200 100 C150 90, 110 120, 100 200 C80 150, 20 140, 0 100 C50 110, 90 80, 100 0 Z" style={{transform: "scale(0.8) translate(20px, 20px)", opacity: 0.8}} />
                <path d="M100 0 C120 40, 180 50, 200 100 C150 90, 110 120, 100 200 C80 150, 20 140, 0 100 C50 110, 90 80, 100 0 Z" style={{transform: "scale(0.5) translate(-40px, 60px)", fill: "#D92B6B"}} />
                <path d="M100 0 C120 40, 180 50, 200 100 C150 90, 110 120, 100 200 C80 150, 20 140, 0 100 C50 110, 90 80, 100 0 Z" style={{transform: "scale(0.4) translate(120px, -20px)", fill: "#ff6b9e"}} />
@@ -242,7 +243,7 @@ export const Auth: React.FC = () => {
             </svg>
 
             {/* Bottom Right Branch */}
-            <svg className="absolute bottom-0 right-0 w-72 h-72 text-pink-500/80 drop-shadow-lg translate-x-1/4 translate-y-1/4 -rotate-45" viewBox="0 0 200 200" fill="currentColor">
+            <svg className="absolute bottom-0 end-0 w-72 h-72 text-pink-500/80 drop-shadow-lg translate-x-1/4 translate-y-1/4 -rotate-45" viewBox="0 0 200 200" fill="currentColor">
                <path d="M100 0 C120 40, 180 50, 200 100 C150 90, 110 120, 100 200 C80 150, 20 140, 0 100 C50 110, 90 80, 100 0 Z" style={{transform: "scale(0.8) translate(20px, 20px)", opacity: 0.9, fill: "#D92B6B"}} />
                <path d="M100 0 C120 40, 180 50, 200 100 C150 90, 110 120, 100 200 C80 150, 20 140, 0 100 C50 110, 90 80, 100 0 Z" style={{transform: "scale(0.6) translate(-30px, 80px)", fill: "#ff4d88"}} />
                <path d="M100 0 C120 40, 180 50, 200 100 C150 90, 110 120, 100 200 C80 150, 20 140, 0 100 C50 110, 90 80, 100 0 Z" style={{transform: "scale(0.4) translate(140px, -10px)", fill: "#ff8cba"}} />
@@ -259,7 +260,7 @@ export const Auth: React.FC = () => {
                className="backdrop-blur-xl bg-white/80 border border-white/60 p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden"
             >
                {/* Decorative corner inside card */}
-               <div className="absolute top-0 right-0 p-4 opacity-30 text-pink-500 pointer-events-none">
+               <div className="absolute top-0 end-0 p-4 opacity-30 text-pink-500 pointer-events-none">
                   <svg className="w-12 h-12" viewBox="0 0 100 100" fill="currentColor">
                     <path d="M50 0 C60 20, 90 25, 100 50 C75 45, 55 60, 50 100 C40 75, 10 70, 0 50 C25 55, 45 40, 50 0 Z" />
                   </svg>
@@ -296,8 +297,8 @@ export const Auth: React.FC = () => {
       {/* Côté Droit - Formulaire */}
       <div className="w-full lg:w-[55%] flex flex-col justify-center px-6 sm:px-12 md:px-24 py-12 relative overflow-hidden bg-transparent">
          {/* Décoration subtile en arrière-plan */}
-         <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-gradient-to-bl from-pink-100 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
-         <div className="absolute bottom-0 left-0 w-[40rem] h-[40rem] bg-gradient-to-tr from-cyan-50 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
+         <div className="absolute top-0 end-0 w-[40rem] h-[40rem] bg-gradient-to-bl from-pink-100 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
+         <div className="absolute bottom-0 start-0 w-[40rem] h-[40rem] bg-gradient-to-tr from-cyan-50 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
          
          <div className="w-full max-w-md mx-auto z-10">
             {/* Header Mobile */}
@@ -403,7 +404,7 @@ export const Auth: React.FC = () => {
                         transition={{ duration: 0.3, ease: "easeOut" }}
                       >
                         <div className="relative group">
-                           <User className="absolute ltr:left-5 rtl:right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-900/40 group-focus-within:text-pink-600 transition-colors pointer-events-none" />
+                           <User className="absolute ltr:start-5 rtl:end-5 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-900/40 group-focus-within:text-pink-600 transition-colors pointer-events-none" />
                            <input 
                               type="text" 
                               aria-label={t("auth.placeholder_name", "Nom complet")}
@@ -411,7 +412,7 @@ export const Auth: React.FC = () => {
                               required={!isLogin} 
                               value={name} 
                               onChange={(e) => setName(e.target.value)} 
-                              className="w-full bg-white border border-[#E8F6F8] rounded-2xl ltr:pl-12 rtl:pr-12 ltr:pr-5 rtl:pl-5 py-4 text-cyan-950 placeholder:text-cyan-900/40 outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-600/10 transition-all font-semibold shadow-sm" 
+                              className="w-full bg-white border border-[#E8F6F8] rounded-2xl ltr:ps-12 rtl:pe-12 ltr:pe-5 rtl:ps-5 py-4 text-cyan-950 placeholder:text-cyan-900/40 outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-600/10 transition-all font-semibold shadow-sm" 
                            />
                         </div>
                       </motion.div>
@@ -419,7 +420,7 @@ export const Auth: React.FC = () => {
                   </AnimatePresence>
                   
                   <div className="relative group">
-                    <Mail className="absolute ltr:left-5 rtl:right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-900/40 group-focus-within:text-pink-600 transition-colors pointer-events-none" />
+                    <Mail className="absolute ltr:start-5 rtl:end-5 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-900/40 group-focus-within:text-pink-600 transition-colors pointer-events-none" />
                     <input 
                         type="email" 
                         aria-label={t("auth.placeholder_email", "Adresse e-mail")}
@@ -427,12 +428,12 @@ export const Auth: React.FC = () => {
                         required 
                         value={email} 
                         onChange={(e) => setEmail(e.target.value)} 
-                        className="w-full bg-white border border-[#E8F6F8] rounded-2xl ltr:pl-12 rtl:pr-12 ltr:pr-5 rtl:pl-5 py-4 text-cyan-950 placeholder:text-cyan-900/40 outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-600/10 transition-all font-semibold shadow-sm" 
+                        className="w-full bg-white border border-[#E8F6F8] rounded-2xl ltr:ps-12 rtl:pe-12 ltr:pe-5 rtl:ps-5 py-4 text-cyan-950 placeholder:text-cyan-900/40 outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-600/10 transition-all font-semibold shadow-sm" 
                     />
                   </div>
                   
                   <div className="relative group">
-                    <Key className="absolute ltr:left-5 rtl:right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-900/40 group-focus-within:text-pink-600 transition-colors pointer-events-none" />
+                    <Key className="absolute ltr:start-5 rtl:end-5 top-1/2 -translate-y-1/2 w-5 h-5 text-cyan-900/40 group-focus-within:text-pink-600 transition-colors pointer-events-none" />
                     <input 
                         type="password" 
                         aria-label={t("auth.placeholder_password", "Mot de passe")}
@@ -440,7 +441,7 @@ export const Auth: React.FC = () => {
                         required 
                         value={password} 
                         onChange={(e) => setPassword(e.target.value)} 
-                        className="w-full bg-white border border-[#E8F6F8] rounded-2xl ltr:pl-12 rtl:pr-12 ltr:pr-5 rtl:pl-5 py-4 text-cyan-950 placeholder:text-cyan-900/40 outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-600/10 transition-all font-semibold shadow-sm" 
+                        className="w-full bg-white border border-[#E8F6F8] rounded-2xl ltr:ps-12 rtl:pe-12 ltr:pe-5 rtl:ps-5 py-4 text-cyan-950 placeholder:text-cyan-900/40 outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-600/10 transition-all font-semibold shadow-sm" 
                     />
                   </div>
                   

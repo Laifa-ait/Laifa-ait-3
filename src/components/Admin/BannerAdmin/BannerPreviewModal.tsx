@@ -182,7 +182,7 @@ export const BannerPreviewModal: React.FC<BannerPreviewModalProps> = ({
             </div>
           </div>
 
-          <div className="p-5 border-t lg:border-t-0 lg:border-l border-zinc-200 space-y-4 overflow-y-auto text-xs">
+          <div className="p-5 border-t lg:border-t-0 lg:border-s border-zinc-200 space-y-4 overflow-y-auto text-xs">
             <div className="p-3 bg-zinc-50 rounded-2xl border border-zinc-200 space-y-1">
               <span className="text-[10px] font-black uppercase text-zinc-400 flex items-center gap-1">
                 <Layers className="w-3 h-3" /> {t("Configuration Design")}

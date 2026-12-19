@@ -175,7 +175,7 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
       <label className="block text-[10px] font-bold text-[#475467]">
         URL (Slug)
         <div className="mt-1 flex items-center bg-white border border-[#D0D5DD] rounded-lg overflow-hidden">
-          <span className="px-2 py-1.5 text-[10px] font-mono text-[#64748B] bg-[#F1F5F9] border-r border-[#D0D5DD]">
+          <span className="px-2 py-1.5 text-[10px] font-mono text-[#64748B] bg-[#F1F5F9] border-e border-[#D0D5DD]">
             /store/{shopSlug}/p/
           </span>
           <input type="text" data-testid="page-slug-input" value={slug} onChange={(e) => setSlug(slugifyPagePath(e.target.value))} className="w-full px-2 py-1.5 text-xs font-mono" />

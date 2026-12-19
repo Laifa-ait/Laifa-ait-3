@@ -25,57 +25,57 @@ const CATEGORY_FEATURED_CONFIG: Record<
 > = {
   "Bricolage & Outillage": {
     title: "OUTILS DE PROS - Équipez-vous pour l'action",
-    image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=Bricolage%20%26%20Outillage",
   },
   "Maison & Déco": {
     title: "DESIGN & CONFORT - Sublimez votre intérieur",
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=Maison%20%26%20D%C3%A9co",
   },
   "Électronique": {
     title: "HIGH-TECH DE POINTE - Performance & Innovation",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=%C3%89lectronique",
   },
   "Électroménager": {
     title: "ÉLECTROMÉNAGER - L'art de vivre au quotidien",
-    image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=%C3%89lectrom%C3%A9nager",
   },
   "Home Appliances": {
     title: "ÉLECTROMÉNAGER - L'art de vivre au quotidien",
-    image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=%C3%89lectrom%C3%A9nager",
   },
   "Mode": {
     title: "STYLE & ÉLÉGANCE - Les nouvelles tendances",
-    image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=Mode",
   },
   "Auto & Moto": {
     title: "SHOWROOM AUTO - Véhicules & Pièces certifiées",
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/auto",
   },
   "Beauté & Santé": {
     title: "SOIN & BIEN-ÊTRE - Révélez votre éclat naturel",
-    image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=Beaut%C3%A9%20%26%20Sant%C3%A9",
   },
   "Sport & Loisirs": {
     title: "DÉPASSEZ VOS LIMITES - Équipement sportif pro",
-    image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=Sport%20%26%20Loisirs",
   },
   "Bébé & Puériculture": {
     title: "DOUCEUR & SÉCURITÉ - Le meilleur pour bébé",
-    image: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=B%C3%A9b%C3%A9%20%26%20Pu%C3%A9riculture",
   },
   "Artisanat & Tradition": {
     title: "AUTHENTICITÉ - L'artisanat d'exception",
-    image: "https://images.unsplash.com/photo-1606744824163-985d376605aa?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: "/shop?category=Artisanat%20%26%20Tradition",
   },
 };
@@ -100,7 +100,7 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
   const activeCategoryName = activeCategoryData?.name || "";
   const categoryConfig = CATEGORY_FEATURED_CONFIG[activeCategoryName] || {
     title: `${activeCategoryName.toUpperCase()} - Découvrez la sélection`,
-    image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80",
+    image: "/images/placeholders/category.svg",
     link: `/shop?category=${encodeURIComponent(activeCategoryName)}`,
   };
 
@@ -126,17 +126,17 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.995 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="absolute top-full left-0 right-0 z-50 pt-3 pb-8 px-4 sm:px-6 md:px-8 pointer-events-auto"
+          className="absolute top-full start-0 end-0 z-50 pt-3 pb-8 px-4 sm:px-6 md:px-8 pointer-events-auto"
         >
           {/* Cadre arrondi flottant haute fidélité */}
           <div className="max-w-[88rem] mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.14)] p-6 sm:p-8">
             <div className="grid grid-cols-12 gap-8 items-start">
               {/* Colonne 1 : SOUS-CATÉGORIES (SANS PETITS LOGOS, avec chevron sur l'actif) */}
-              <div className="col-span-12 md:col-span-4 lg:col-span-3 pr-2 lg:pr-6 lg:border-r border-slate-100">
+              <div className="col-span-12 md:col-span-4 lg:col-span-3 pe-2 lg:pe-6 lg:border-e border-slate-100">
                 <h3 className="text-xs font-bold tracking-wider text-slate-800 uppercase mb-4">
                   {t("sub_categories", "SOUS-CATÉGORIES")}
                 </h3>
-                <div className="flex flex-col gap-1.5 max-h-[460px] overflow-y-auto pr-1 scrollbar-thin">
+                <div className="flex flex-col gap-1.5 max-h-[460px] overflow-y-auto pe-1 scrollbar-thin">
                   {activeCategoryData.sections.map((section, idx) => {
                     const isActive = (activeSection?.name === section.name);
                     return (
@@ -145,7 +145,7 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
                         type="button"
                         onMouseEnter={() => setActiveSectionName(section.name)}
                         onClick={() => setActiveSectionName(section.name)}
-                        className={`w-full text-left py-2.5 px-3.5 rounded-xl text-[13px] font-semibold transition-all duration-150 flex items-center justify-between cursor-pointer ${
+                        className={`w-full text-start py-2.5 px-3.5 rounded-xl text-[13px] font-semibold transition-all duration-150 flex items-center justify-between cursor-pointer ${
                           isActive
                             ? "bg-[#5B4865] text-white shadow-xs"
                             : "bg-transparent text-slate-800 hover:text-slate-950 hover:bg-slate-50"
@@ -154,7 +154,7 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
                         <span className="truncate">
                           {t(section.name) || section.name}
                         </span>
-                        {isActive && <ChevronRight className="w-4 h-4 text-white shrink-0 ml-2" />}
+                        {isActive && <ChevronRight className="w-4 h-4 text-white shrink-0 ms-2" />}
                       </button>
                     );
                   })}
@@ -167,7 +167,7 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
                   {activeSection ? (t(activeSection.name) || activeSection.name).toUpperCase() : t("explore", "EXPLORER")}
                 </h3>
                 {activeSection ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 max-h-[460px] overflow-y-auto pr-2 scrollbar-thin">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 max-h-[460px] overflow-y-auto pe-2 scrollbar-thin">
                     {activeSection.links.map((link, linkIdx) => (
                       <Link
                         key={`link-${linkIdx}-${link.name}`}
@@ -185,7 +185,7 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
                         <span className="truncate group-hover:translate-x-0.5 transition-transform">
                           {t(link.name) || link.name}
                         </span>
-                        <span className="text-slate-300 group-hover:text-[#5B4865] text-xs font-bold shrink-0 ml-2">
+                        <span className="text-slate-300 group-hover:text-[#5B4865] text-xs font-bold shrink-0 ms-2">
                           {linkIdx % 4 === 3 ? "⌄" : "•"}
                         </span>
                       </Link>
@@ -195,7 +195,7 @@ export const MegaMenuDropdown: React.FC<MegaMenuDropdownProps> = ({
               </div>
 
               {/* Colonne 3 : EN VEDETTE (Poster visuel moderne avec CTA Découvrir) */}
-              <div className="col-span-12 lg:col-span-3 pl-2 lg:pl-6 lg:border-l border-slate-100 flex flex-col">
+              <div className="col-span-12 lg:col-span-3 ps-2 lg:ps-6 lg:border-s border-slate-100 flex flex-col">
                 <h3 className="text-xs font-bold tracking-wider text-slate-800 uppercase mb-4">
                   {t("featured", "EN VEDETTE")}
                 </h3>

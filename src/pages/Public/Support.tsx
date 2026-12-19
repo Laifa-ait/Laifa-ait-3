@@ -6,6 +6,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { apiPost } from '../../lib/api';
 import { settingsApi } from '../../services/api/settings.api';
+import { safeLogger } from "../../utils/logger";
 
 export const Support: React.FC = () => {
     const { t } = useTranslation();
@@ -45,7 +46,7 @@ export const Support: React.FC = () => {
             });
             setIsSubmitted(true);
         } catch (error) {
-            console.error("Error submitting support ticket:", error);
+            safeLogger.error("Error submitting support ticket:", { err: error });
             toast.error(t("Une erreur est survenue lors de l'envoi de votre demande."));
         } finally {
             setIsSubmitting(false);

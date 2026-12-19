@@ -38,7 +38,7 @@ export const SellerDashboardLayout: React.FC = () => {
       {/* Mobile Top Header */}
       {!isStudio && (
         <div
-          className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-[#1A1836] via-[#42164B] to-[#622347] text-white border-b border-[#A54055]/30 px-4 h-15 flex items-center justify-between shadow-md"
+          className="lg:hidden fixed top-0 start-0 end-0 z-40 bg-gradient-to-r from-[#1A1836] via-[#42164B] to-[#622347] text-white border-b border-[#A54055]/30 px-4 h-15 flex items-center justify-between shadow-md"
           id="seller-mobile-header"
         >
           <button
@@ -46,7 +46,7 @@ export const SellerDashboardLayout: React.FC = () => {
             id="seller-mobile-header-home-btn"
             onClick={() => setIsMobileNavOpen(true)}
             title={t("Ouvrir le menu vendeur")}
-            className="flex items-center gap-2.5 text-left border-none bg-transparent p-0 cursor-pointer group min-w-0"
+            className="flex items-center gap-2.5 text-start border-none bg-transparent p-0 cursor-pointer group min-w-0"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#A54055] to-[#E99856] flex items-center justify-center text-white shadow-xs shrink-0">
               <Store className="w-4.5 h-4.5" />

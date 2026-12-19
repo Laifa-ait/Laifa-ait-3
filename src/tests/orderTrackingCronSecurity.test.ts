@@ -92,13 +92,13 @@ describe("Finding 3 — Cron Secret Fail-Closed Security Tests", () => {
     expect(res.body.message).toBe("Tracking sync complete");
   });
 
-  it("5. Accepts with 200 when valid secret is provided via query parameter", async () => {
+  it("5. Rejects with 401 when secret is only provided via query parameter", async () => {
     process.env.CRON_SECRET = TEST_CRON_SECRET;
 
     const res = await request(app)
       .post(`/cron/sync-tracking?secret=${TEST_CRON_SECRET}`);
 
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
+    expect(res.status).toBe(401);
+    expect(res.body.error).toBe("Unauthorized cron access");
   });
 });

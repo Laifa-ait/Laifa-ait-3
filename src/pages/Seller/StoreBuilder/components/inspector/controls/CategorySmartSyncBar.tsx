@@ -143,7 +143,7 @@ export const CategorySmartSyncBar: React.FC<CategorySmartSyncBarProps> = ({
                   <span>Conserver les rayons personnalisés ({syncPlan.unmatchedExisting.length})</span>
                 </label>
                 {preserveCustom && (
-                  <div className="pl-4 space-y-1 max-h-24 overflow-y-auto">
+                  <div className="ps-4 space-y-1 max-h-24 overflow-y-auto">
                     {syncPlan.unmatchedExisting.map(({ category, activeCount }) => {
                       const markedRemove = removeIds.includes(category.id);
                       return (

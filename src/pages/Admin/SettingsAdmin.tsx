@@ -10,6 +10,7 @@ import { SettingsGeneralTab } from "./components/SettingsGeneralTab";
 import { SettingsOperationsTab } from "./components/SettingsOperationsTab";
 import { SettingsLegalTab } from "./components/SettingsLegalTab";
 import { SettingsWorkspaceTab } from "./components/SettingsWorkspaceTab";
+import { safeLogger } from "../../utils/logger";
 
 export const SettingsAdmin: React.FC = () => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export const SettingsAdmin: React.FC = () => {
       setSettings(normalized);
       setSavedSnapshot(normalized);
     } catch (error) {
-      console.error("Error fetching settings:", error);
+      safeLogger.error("Error fetching settings:", { err: error });
       toast.error(t("Impossible de charger les paramètres globaux."));
     } finally {
       setIsLoading(false);
@@ -78,7 +79,7 @@ export const SettingsAdmin: React.FC = () => {
       setSavedSnapshot(nextSaved);
       toast.success(t("Paramètres enregistrés sur Firestore."));
     } catch (error) {
-      console.error("Error saving settings:", error);
+      safeLogger.error("Error saving settings:", { err: error });
       toast.error(t("Erreur lors de l'enregistrement des paramètres."));
     } finally {
       setIsSaving(false);
@@ -153,7 +154,7 @@ export const SettingsAdmin: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border text-left transition-colors cursor-pointer shrink-0 lg:w-full ${
+                  className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border text-start transition-colors cursor-pointer shrink-0 lg:w-full ${
                     isActive ? "bg-[#0F1B1D] border-[#0F1B1D] text-white" : "bg-white border-[#E3E9E5] text-[#2E4144] hover:border-[#C3D3CB]"
                   }`}
                 >

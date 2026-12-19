@@ -32,13 +32,13 @@ export const OrdersGuide: React.FC<OrdersGuideProps> = ({ showGuide, onToggleGui
           <div className="bg-orange-50/50 border border-orange-100 rounded-[2rem] p-6 sm:p-8 relative">
             <button
               onClick={onToggleGuide}
-              className="absolute top-6 right-6 p-2 bg-white/50 hover:bg-white rounded-full text-orange-400 hover:text-orange-600 transition-colors border border-orange-100"
+              className="absolute top-6 end-6 p-2 bg-white/50 hover:bg-white rounded-full text-orange-400 hover:text-orange-600 transition-colors border border-orange-100"
               title={t("Masquer le guide") || "Masquer le guide"}
             >
               <ChevronUp className="w-5 h-5" />
             </button>
 
-            <div className="absolute top-0 right-10 p-8 opacity-5 pointer-events-none hidden md:block">
+            <div className="absolute top-0 end-10 p-8 opacity-5 pointer-events-none hidden md:block">
               <BookOpen className="w-32 h-32" />
             </div>
 
@@ -78,7 +78,7 @@ export const OrdersGuide: React.FC<OrdersGuideProps> = ({ showGuide, onToggleGui
 
                 {/* Etape 2 */}
                 <div className="bg-white/80 p-5 rounded-2xl border border-orange-100 shadow-sm relative">
-                  <div className="hidden xl:block absolute -left-3 top-1/2 -translate-y-1/2 text-orange-200 z-10">
+                  <div className="hidden xl:block absolute -start-3 top-1/2 -translate-y-1/2 text-orange-200 z-10">
                     <ArrowRight className="w-6 h-6" />
                   </div>
                   <div className="flex items-center justify-between mb-4">
@@ -99,7 +99,7 @@ export const OrdersGuide: React.FC<OrdersGuideProps> = ({ showGuide, onToggleGui
 
                 {/* Etape 3 */}
                 <div className="bg-white/80 p-5 rounded-2xl border border-orange-100 shadow-sm relative">
-                  <div className="hidden xl:block absolute -left-3 top-1/2 -translate-y-1/2 text-orange-200 z-10">
+                  <div className="hidden xl:block absolute -start-3 top-1/2 -translate-y-1/2 text-orange-200 z-10">
                     <ArrowRight className="w-6 h-6" />
                   </div>
                   <div className="flex items-center justify-between mb-4">
@@ -120,7 +120,7 @@ export const OrdersGuide: React.FC<OrdersGuideProps> = ({ showGuide, onToggleGui
 
                 {/* Etape 4 */}
                 <div className="bg-white/80 p-5 rounded-2xl border border-orange-100 shadow-sm relative">
-                  <div className="hidden xl:block absolute -left-3 top-1/2 -translate-y-1/2 text-orange-200 z-10">
+                  <div className="hidden xl:block absolute -start-3 top-1/2 -translate-y-1/2 text-orange-200 z-10">
                     <ArrowRight className="w-6 h-6" />
                   </div>
                   <div className="flex items-center justify-between mb-4">

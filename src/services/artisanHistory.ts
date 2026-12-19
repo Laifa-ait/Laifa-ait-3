@@ -1,4 +1,5 @@
 import { ArtisanProfile } from '../types/artisan';
+import { safeLogger } from "../utils/logger";
 
 export interface ArtisanSearchHistoryItem {
   id: string;
@@ -68,7 +69,7 @@ export function saveSearchHistory(item: {
     const updated = [newItem, ...filtered].slice(0, 10);
     localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(updated));
   } catch (err) {
-    console.error('Error saving search history', err);
+    safeLogger.error('Error saving search history', { err: err });
   }
 }
 
@@ -76,7 +77,7 @@ export function clearSearchHistory(): void {
   try {
     localStorage.removeItem(SEARCH_HISTORY_KEY);
   } catch (err) {
-    console.error('Error clearing search history', err);
+    safeLogger.error('Error clearing search history', { err: err });
   }
 }
 

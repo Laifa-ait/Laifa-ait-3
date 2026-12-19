@@ -142,7 +142,7 @@ export const CartConfigTab: React.FC<CartConfigTabProps> = ({
         )}
 
         {cartPreview && (
-          <div className="space-y-4 text-sm overflow-y-auto max-h-[350px] pr-2">
+          <div className="space-y-4 text-sm overflow-y-auto max-h-[350px] pe-2">
             <div className="bg-zinc-100 p-3 rounded-2xl border border-zinc-200 space-y-1">
               <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">
                 {t("Destinataire :")}

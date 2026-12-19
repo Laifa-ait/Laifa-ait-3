@@ -22,10 +22,10 @@ const COLOR_PRESETS = [
 ];
 
 const DECORATION_PRESETS = [
-  { label: "Luxe & Or DZ", url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800" },
-  { label: "Design Géométrique", url: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&q=80&w=800" },
-  { label: "Lueur Ambrée", url: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=800" },
-  { label: "Feuille & Nature", url: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&q=80&w=800" },
+  { label: "Luxe & Or DZ", url: "/images/placeholders/banner.svg" },
+  { label: "Design Géométrique", url: "/images/placeholders/banner.svg" },
+  { label: "Lueur Ambrée", url: "/images/placeholders/banner.svg" },
+  { label: "Feuille & Nature", url: "/images/placeholders/banner.svg" },
 ];
 
 export const SectionFrameDecorationControls: React.FC<SectionFrameDecorationControlsProps> = ({
@@ -126,7 +126,7 @@ export const SectionFrameDecorationControls: React.FC<SectionFrameDecorationCont
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
+            <div className="flex items-center gap-1.5 ms-auto sm:ms-0">
               <input
                 type="color"
                 value={secBackgroundColor || "#ffffff"}
@@ -142,7 +142,7 @@ export const SectionFrameDecorationControls: React.FC<SectionFrameDecorationCont
             </div>
           </div>
         ) : (
-          <p className="text-[11px] text-zinc-500 italic font-medium pl-6">
+          <p className="text-[11px] text-zinc-500 italic font-medium ps-6">
             {t("Le système appliquera automatiquement le fond et le style du thème sélectionné à l'Étape 1.")}
           </p>
         )}

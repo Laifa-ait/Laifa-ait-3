@@ -9,6 +9,7 @@ import { SponsorshipPackConfig, SponsorshipTier, DEFAULT_SPONSORSHIP_PACKS } fro
 import { AdminPackConfigModal } from '../../components/Admin/Sponsorship/AdminPackConfigModal';
 import { AdminSponsoredCampaignsTab } from '../../components/Admin/Sponsorship/AdminSponsoredCampaignsTab';
 import { AppTimestamp, normalizeTimestamp } from '../../utils/date';
+import { safeLogger } from "../../utils/logger";
 
 interface SponsorshipRequest {
   id: string;
@@ -41,7 +42,7 @@ export const SponsorshipsAdmin: React.FC = () => {
         setPacks(res.packs);
       }
     } catch (err) {
-      console.error("Error loading sponsorship packs config:", err);
+      safeLogger.error("Error loading sponsorship packs config:", { err: err });
     }
   };
 
@@ -56,7 +57,7 @@ export const SponsorshipsAdmin: React.FC = () => {
       })) as SponsorshipRequest[];
       setRequests(data);
     } catch (error) {
-      console.error("Error fetching sponsorship requests:", error);
+      safeLogger.error("Error fetching sponsorship requests:", { err: error });
       toast.error('Erreur de chargement des requêtes de sponsoring');
     } finally {
       setLoading(false);
@@ -98,7 +99,7 @@ export const SponsorshipsAdmin: React.FC = () => {
         await fetchRequests();
       }
     } catch (error: unknown) {
-      console.error(error);
+      safeLogger.error("[Olmart]", { err: error });
       const msg = error instanceof Error ? error.message : 'Erreur lors de la mise à jour.';
       toast.error(msg);
     }

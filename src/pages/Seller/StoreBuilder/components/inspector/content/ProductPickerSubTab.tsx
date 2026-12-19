@@ -149,9 +149,9 @@ export const ProductPickerSubTab: React.FC<ProductPickerSubTabProps> = ({
 
       <div className="space-y-2">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setVisibleLimit(50); }} placeholder="Rechercher par titre ou catégorie..." className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-8 pr-7 text-xs" />
-          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>}
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
+          <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setVisibleLimit(50); }} placeholder="Rechercher par titre ou catégorie..." className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 ps-8 pe-7 text-xs" />
+          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-3.5 h-3.5" /></button>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-1">
           <div className="flex flex-wrap items-center gap-1">

@@ -151,13 +151,13 @@ export const AdminSponsoredCampaignsTab: React.FC = () => {
       {/* Controls Bar */}
       <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+          <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
           <input
             type="text"
             placeholder="Rechercher par produit ou vendeur..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-2xl text-xs font-medium focus:border-zinc-900 outline-none transition-colors"
+            className="w-full ps-10 pe-4 py-2.5 bg-white border border-zinc-200 rounded-2xl text-xs font-medium focus:border-zinc-900 outline-none transition-colors"
           />
         </div>
 
@@ -193,16 +193,16 @@ export const AdminSponsoredCampaignsTab: React.FC = () => {
           <div className="p-12 text-center text-xs text-zinc-400">Aucune campagne correspondante.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-start text-xs border-collapse">
               <thead>
                 <tr className="border-b border-zinc-100 bg-zinc-50/70 text-zinc-500 font-bold uppercase text-[10px] tracking-wider">
-                  <th className="py-3 pl-4 pr-3">Produit & Vendeur</th>
-                  <th className="py-3 pr-3">Emplacement</th>
-                  <th className="py-3 pr-3">Période</th>
-                  <th className="py-3 pr-3">Budget & Reçu</th>
-                  <th className="py-3 pr-3">Modération</th>
-                  <th className="py-3 pr-3">Métriques</th>
-                  <th className="py-3 pr-4 text-right">Actions</th>
+                  <th className="py-3 ps-4 pe-3">Produit & Vendeur</th>
+                  <th className="py-3 pe-3">Emplacement</th>
+                  <th className="py-3 pe-3">Période</th>
+                  <th className="py-3 pe-3">Budget & Reçu</th>
+                  <th className="py-3 pe-3">Modération</th>
+                  <th className="py-3 pe-3">Métriques</th>
+                  <th className="py-3 pe-4 text-end">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-50">

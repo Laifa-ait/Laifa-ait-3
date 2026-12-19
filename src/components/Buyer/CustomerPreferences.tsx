@@ -6,6 +6,7 @@ import { apiPost } from "../../lib/api";
 import { UserProfile, AuthUser as FirebaseUser } from "../../domains/user/user.types";
 import { PreferenceCategoryCard } from "./preferences/PreferenceCategoryCard";
 import { CATEGORIES_DATA } from "./preferences/categoriesData";
+import { safeLogger } from "../../utils/logger";
 
 interface CustomerPreferencesProps {
   currentUser: FirebaseUser | { uid: string } | null;
@@ -76,7 +77,7 @@ export const CustomerPreferences: React.FC<CustomerPreferencesProps> = ({
 
       toast.success(t("🎯 Vos préférences d'achat ont été enregistrées avec succès !"));
     } catch (err: unknown) {
-      console.error("Save preferences failed:", err);
+      safeLogger.error("Save preferences failed:", { err: err });
       toast.error(t("Erreur lors de l'enregistrement de vos préférences."));
     } finally {
       setSaving(false);

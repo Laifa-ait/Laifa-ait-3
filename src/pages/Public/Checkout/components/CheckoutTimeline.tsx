@@ -28,7 +28,7 @@ export const CheckoutTimeline: React.FC<CheckoutTimelineProps> = ({
     <div className="mt-6 mb-6 max-w-2xl mx-auto px-2 sm:px-4" id="checkout-timeline">
       <div className="flex items-start justify-between relative">
         {/* Progress Line Connector aligned with circle center (top-4 sm:top-5) */}
-        <div className="absolute left-6 right-6 sm:left-8 sm:right-8 top-4.5 sm:top-5 -translate-y-1/2 h-0.5 bg-stone-200 z-0">
+        <div className="absolute start-6 end-6 sm:start-8 sm:end-8 top-4.5 sm:top-5 -translate-y-1/2 h-0.5 bg-stone-200 z-0">
           <motion.div
             className="h-full bg-amber-500 origin-left rtl:origin-right"
             initial={{ width: "0%" }}

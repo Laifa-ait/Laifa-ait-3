@@ -17,6 +17,10 @@ describe("storeLayout.schema — safePuckDataSchema (P0-bis NEW-07)", () => {
             ctaUrl: "https://olmart.dz/boutique",
             imageUrl: "https://firebasestorage.googleapis.com/v0/b/olmart/o/hero.webp",
             imageFit: "cover",
+            imageAlt: "Bannière principale Olmart",
+            logoText: "Olmart Boutique",
+            bannerTitle: "Nouvelle Collection",
+            videoCaption: "Présentation atelier",
             bannerStyle: "cinema-full",
             logoPosition: "left",
           },
@@ -60,6 +64,8 @@ describe("storeLayout.schema — safePuckDataSchema (P0-bis NEW-07)", () => {
       { content: [{ props: { html: "<script>alert(1)</script>" } }] },
       { content: [{ props: { caption: '<img src="x" onerror=alert(1)>' } }] },
       { content: [{ props: { logo: "ftp://evil.example.com/logo.png" } }] },
+      { content: [{ props: { videoSource: "ftp://evil.example.com/video.mp4" } }] },
+      { content: [{ props: { posterLink: "ftp://evil.example.com/poster.png" } }] },
     ];
 
     for (const payload of dangerousCases) {

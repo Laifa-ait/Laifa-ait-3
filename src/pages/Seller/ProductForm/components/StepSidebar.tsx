@@ -64,7 +64,7 @@ export const StepSidebar: React.FC<StepSidebarProps> = ({
       </div>
 
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex w-64 bg-[#FFFBF5] border-r border-[#E5DED4] flex-col overflow-y-auto shrink-0">
+      <div className="hidden md:flex w-64 bg-[#FFFBF5] border-e border-[#E5DED4] flex-col overflow-y-auto shrink-0">
         <div className="p-8 pb-6 flex items-center justify-between pointer-events-auto">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#C75C1A]">
@@ -84,7 +84,7 @@ export const StepSidebar: React.FC<StepSidebarProps> = ({
               <button
                 key={step.id}
                 onClick={() => setActiveStep(step.id)}
-                className={`flex items-center gap-3 p-3.5 rounded-xl transition-all border cursor-pointer text-left ${
+                className={`flex items-center gap-3 p-3.5 rounded-xl transition-all border cursor-pointer text-start ${
                   isActive
                     ? "bg-white border-[#C75C1A] shadow-sm"
                     : isPast

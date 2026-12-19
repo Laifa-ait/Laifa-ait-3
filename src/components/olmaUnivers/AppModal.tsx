@@ -81,7 +81,7 @@ export const AppModal: React.FC<AppModalProps> = ({ app, lang, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full bg-zinc-100 text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer border-none"
+            className="absolute top-5 end-5 p-2 rounded-full bg-zinc-100 text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer border-none"
           >
             <X className="w-5 h-5" />
           </button>
@@ -151,34 +151,34 @@ export const AppModal: React.FC<AppModalProps> = ({ app, lang, onClose }) => {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-zinc-400" />
+                    <Mail className="w-4 h-4 absolute start-3.5 top-3.5 text-zinc-400" />
                     <input
                       type="email"
                       placeholder="Votre adresse email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                      className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="relative">
-                      <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-zinc-400" />
+                      <Phone className="w-4 h-4 absolute start-3.5 top-3.5 text-zinc-400" />
                       <input
                         type="tel"
                         placeholder="N° Téléphone (ex: 0550...)"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                        className="w-full ps-10 pe-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                       />
                     </div>
                     <div className="relative">
-                      <MapPin className="w-4 h-4 absolute left-3.5 top-3.5 text-zinc-400" />
+                      <MapPin className="w-4 h-4 absolute start-3.5 top-3.5 text-zinc-400" />
                       <input
                         type="text"
                         placeholder="Wilaya (ex: Alger)"
                         value={wilaya}
                         onChange={(e) => setWilaya(e.target.value)}
-                        className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                        className="w-full ps-10 pe-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                       />
                     </div>
                   </div>

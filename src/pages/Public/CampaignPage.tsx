@@ -74,7 +74,7 @@ export const CampaignPage: React.FC = () => {
           <div className="max-w-[1600px] mx-auto w-full relative">
             <button 
               onClick={() => navigate(-1)}
-              className="absolute -top-16 left-0 text-white/80 hover:text-white flex items-center gap-2 text-sm font-bold bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full backdrop-blur-md transition-all cursor-pointer"
+              className="absolute -top-16 start-0 text-white/80 hover:text-white flex items-center gap-2 text-sm font-bold bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full backdrop-blur-md transition-all cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" /> {t("Retour")}</button>
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-sans font-bold text-white mb-3 md:mb-4 tracking-tight rtl:tracking-normal drop-shadow-md">

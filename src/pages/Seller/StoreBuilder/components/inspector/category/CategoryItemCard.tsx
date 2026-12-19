@@ -81,7 +81,7 @@ export const CategoryItemCard: React.FC<CategoryItemCardProps> = ({
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center relative">
             <img src={resolvedThumb} alt={cat.name} onError={(e) => handleCategoryImageError(e, index)} className="w-full h-full object-cover" />
-            <span className="absolute bottom-0 right-0 bg-slate-900/80 text-white text-[9px] font-bold px-1 rounded-tl tabular-nums">#{index + 1}</span>
+            <span className="absolute bottom-0 end-0 bg-slate-900/80 text-white text-[9px] font-bold px-1 rounded-tl tabular-nums">#{index + 1}</span>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">

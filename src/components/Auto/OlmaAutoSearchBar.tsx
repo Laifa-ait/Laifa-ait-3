@@ -75,7 +75,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
       >
         {/* Live Search Input */}
         <div className="relative flex-1 flex items-center min-w-0">
-          <Search className="w-4.5 h-4.5 text-[#5B6270] absolute left-3.5 pointer-events-none" />
+          <Search className="w-4.5 h-4.5 text-[#5B6270] absolute start-3.5 pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -89,7 +89,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
             }}
             placeholder="Rechercher une marque, un modèle (Golf 8, Clio 5, Tucson)..."
             aria-label="Rechercher un véhicule en temps réel"
-            className="w-full h-11 min-h-[44px] pl-10 pr-9 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
+            className="w-full h-11 min-h-[44px] ps-10 pe-9 bg-transparent text-sm font-semibold text-[#111317] placeholder:text-[#7A8291] focus:outline-none"
           />
           {query && (
             <button
@@ -98,7 +98,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
                 onQueryChange("");
                 setIsOpen(false);
               }}
-              className="absolute right-2 w-7 h-7 rounded-lg flex items-center justify-center text-[#5B6270] hover:bg-[#F6F7F9] hover:text-[#111317] cursor-pointer bg-transparent border-none"
+              className="absolute end-2 w-7 h-7 rounded-lg flex items-center justify-center text-[#5B6270] hover:bg-[#F6F7F9] hover:text-[#111317] cursor-pointer bg-transparent border-none"
               aria-label="Effacer la recherche"
             >
               <X className="w-4 h-4" />
@@ -112,12 +112,12 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
         {/* Wilaya Selector & Filters */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:flex-none sm:w-44">
-            <MapPin className="w-4 h-4 text-[#5B6270] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <MapPin className="w-4 h-4 text-[#5B6270] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={wilayaId || ""}
               onChange={(e) => onWilayaChange(e.target.value ? Number(e.target.value) : undefined)}
               aria-label="Filtrer par Wilaya"
-              className="w-full h-11 min-h-[44px] pl-9 pr-7 rounded-xl bg-[#F6F7F9] border border-transparent hover:border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer appearance-none"
+              className="w-full h-11 min-h-[44px] ps-9 pe-7 rounded-xl bg-[#F6F7F9] border border-transparent hover:border-[#E2E5EB] text-xs font-bold text-[#111317] focus:outline-none focus:border-[#111317] cursor-pointer appearance-none"
             >
               <option value="">69 Wilayas</option>
               {WILAYAS_69.map((w) => (
@@ -150,7 +150,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
 
       {/* Real-time Autocomplete Dropdown */}
       {showDropdown && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white rounded-2xl border border-[#E2E5EB] shadow-2xl overflow-hidden text-left">
+        <div className="absolute start-0 end-0 top-[calc(100%+8px)] z-50 bg-white rounded-2xl border border-[#E2E5EB] shadow-2xl overflow-hidden text-start">
           {brandSuggestions.length > 0 && (
             <div className="p-2.5 border-b border-[#E2E5EB]">
               <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5B6270]">
@@ -169,7 +169,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
                       }
                       setIsOpen(false);
                     }}
-                    className="w-full px-2.5 py-2 rounded-xl hover:bg-[#F6F7F9] flex items-center justify-between transition-colors cursor-pointer bg-transparent border-none text-left"
+                    className="w-full px-2.5 py-2 rounded-xl hover:bg-[#F6F7F9] flex items-center justify-between transition-colors cursor-pointer bg-transparent border-none text-start"
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="w-7 h-7 rounded-lg bg-[#F6F7F9] border border-[#E2E5EB] flex items-center justify-center shrink-0">
@@ -203,7 +203,7 @@ export const OlmaAutoSearchBar: React.FC<OlmaAutoSearchBarProps> = ({
                       setIsOpen(false);
                       navigate(`/auto/vehicules/${v.id}`);
                     }}
-                    className="w-full px-2.5 py-2 rounded-xl hover:bg-[#F6F7F9] flex items-center justify-between gap-3 transition-colors cursor-pointer bg-transparent border-none text-left"
+                    className="w-full px-2.5 py-2 rounded-xl hover:bg-[#F6F7F9] flex items-center justify-between gap-3 transition-colors cursor-pointer bg-transparent border-none text-start"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-9 rounded-lg overflow-hidden bg-[#111317] shrink-0 flex items-center justify-center">

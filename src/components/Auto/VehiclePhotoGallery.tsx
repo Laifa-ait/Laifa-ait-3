@@ -43,7 +43,7 @@ export const VehiclePhotoGallery: React.FC<VehiclePhotoGalleryProps> = ({ images
               type="button"
               onClick={handlePrev}
               aria-label="Photo précédente"
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-[#111317]/75 hover:bg-[#111317] text-white flex items-center justify-center transition-colors cursor-pointer border border-white/15"
+              className="absolute start-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-[#111317]/75 hover:bg-[#111317] text-white flex items-center justify-center transition-colors cursor-pointer border border-white/15"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -51,14 +51,14 @@ export const VehiclePhotoGallery: React.FC<VehiclePhotoGalleryProps> = ({ images
               type="button"
               onClick={handleNext}
               aria-label="Photo suivante"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-[#111317]/75 hover:bg-[#111317] text-white flex items-center justify-center transition-colors cursor-pointer border border-white/15"
+              className="absolute end-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-[#111317]/75 hover:bg-[#111317] text-white flex items-center justify-center transition-colors cursor-pointer border border-white/15"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </>
         )}
 
-        <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-[#111317]/80 backdrop-blur-xs text-white text-xs font-bold flex items-center gap-1.5 tabular-nums border border-white/10">
+        <div className="absolute bottom-3 end-3 px-3 py-1.5 rounded-lg bg-[#111317]/80 backdrop-blur-xs text-white text-xs font-bold flex items-center gap-1.5 tabular-nums border border-white/10">
           <Images className="w-3.5 h-3.5 text-[#F87171]" />
           <span>
             {activeIndex + 1} / {validImages.length}

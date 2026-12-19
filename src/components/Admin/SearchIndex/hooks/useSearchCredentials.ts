@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from "react-i18next";
 import toast from 'react-hot-toast';
 import { apiGet, apiPut } from '../../../../lib/api';
+import { safeLogger } from "../../../../utils/logger";
 
 export const useSearchCredentials = () => {
   const { t } = useTranslation();
@@ -30,7 +31,7 @@ export const useSearchCredentials = () => {
           if (creds.typesenseCollection) setTypesenseCollection(creds.typesenseCollection);
         }
       } catch (err: unknown) {
-        console.error("Error loading search credentials:", err);
+        safeLogger.error("Error loading search credentials:", { err: err });
       }
     };
     void initCredentials();
@@ -53,7 +54,7 @@ export const useSearchCredentials = () => {
       });
       toast.success(t("Identifiants enregistrés ! ✨"), { id: "save-creds" });
     } catch (err: unknown) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
       toast.error((err as Error)?.message || t("Erreur de sauvegarde"), { id: "save-creds" });
     }
   }, [selectedFormat, algoliaAppId, algoliaAdminKey, algoliaIndexName, typesenseHost, typesenseApiKey, typesenseCollection, t]);

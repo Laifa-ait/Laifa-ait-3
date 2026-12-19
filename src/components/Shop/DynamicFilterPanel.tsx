@@ -98,7 +98,7 @@ export const DynamicFilterPanel: React.FC<DynamicFilterPanelProps> = ({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed bottom-0 inset-x-0 h-[88vh] md:h-full md:left-auto md:right-0 md:w-[460px] bg-white md:rounded-l-[2.5rem] rounded-t-[2.5rem] shadow-2xl z-[200] flex flex-col overflow-hidden border-t md:border-t-0 md:border-l border-slate-100"
+            className="fixed bottom-0 inset-x-0 h-[88vh] md:h-full md:start-auto md:end-0 md:w-[460px] bg-white md:rounded-s-[2.5rem] rounded-t-[2.5rem] shadow-2xl z-[200] flex flex-col overflow-hidden border-t md:border-t-0 md:border-s border-slate-100"
           >
             {/* Grab handle for mobile gesture recognition */}
             <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto my-3 shrink-0 md:hidden animate-pulse" />

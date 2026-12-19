@@ -189,16 +189,16 @@ export const SponsoredCampaignsManager: React.FC<SponsoredCampaignsManagerProps>
         </div>
       ) : (
         <div className="bg-white border border-zinc-100 rounded-3xl shadow-sm overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-start text-xs border-collapse">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50 text-zinc-500 font-bold uppercase text-[10px] tracking-wider">
-                <th className="py-3 pl-4 pr-3">Produit</th>
-                <th className="py-3 pr-3">Emplacement</th>
-                <th className="py-3 pr-3">Période</th>
-                <th className="py-3 pr-3">Tarif</th>
-                <th className="py-3 pr-3">Statut</th>
-                <th className="py-3 pr-3">Performances</th>
-                <th className="py-3 pr-4 text-right">Actions</th>
+                <th className="py-3 ps-4 pe-3">Produit</th>
+                <th className="py-3 pe-3">Emplacement</th>
+                <th className="py-3 pe-3">Période</th>
+                <th className="py-3 pe-3">Tarif</th>
+                <th className="py-3 pe-3">Statut</th>
+                <th className="py-3 pe-3">Performances</th>
+                <th className="py-3 pe-4 text-end">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-50">

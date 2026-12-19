@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { apiGet } from '../../lib/api';
 import { ProApplicationData, ProApplicationResponse } from '../../types/realEstate';
 import { ProApplicationForm } from './ProApplicationForm';
+import { safeLogger } from "../../utils/logger";
 
 export const ProApplicationSection: React.FC = () => {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export const ProApplicationSection: React.FC = () => {
         setApplication(res.data);
       }
     } catch (err) {
-      console.error('Failed to load pro application status:', err);
+      safeLogger.error('Failed to load pro application status:', { err: err });
     } finally {
       setIsLoading(false);
     }

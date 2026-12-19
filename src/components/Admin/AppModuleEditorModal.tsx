@@ -110,7 +110,7 @@ export const AppModuleEditorModal: React.FC<AppModuleEditorModalProps> = ({
                     <IconComponent className="w-7 h-7 stroke-[2.2]" />
                     {formData.badge?.fr && (
                       <span
-                        className={`absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full text-xs font-extrabold shadow uppercase ${
+                        className={`absolute -top-2 -end-2 px-1.5 py-0.5 rounded-full text-xs font-extrabold shadow uppercase ${
                           formData.badgeColor || 'bg-red-500 text-white'
                         }`}
                       >

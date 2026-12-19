@@ -70,20 +70,20 @@ export const AutoComparePage: React.FC = () => {
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-[#E2E5EB] overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left border-collapse">
+            <table className="w-full min-w-[680px] text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E5EB]">
                   <th className="p-5 w-48 text-xs font-extrabold uppercase tracking-wider text-[#5B6270] align-bottom">
                     Critères
                   </th>
                   {comparedVehicles.map((v) => (
-                    <th key={v.id} className="p-5 align-top border-l border-[#E2E5EB] min-w-[220px]">
+                    <th key={v.id} className="p-5 align-top border-s border-[#E2E5EB] min-w-[220px]">
                       <div className="relative space-y-3">
                         <button
                           type="button"
                           onClick={() => removeFromCompare(v.id)}
                           aria-label={`Retirer ${v.title}`}
-                          className="absolute top-2 right-2 z-10 w-8 h-8 rounded-lg bg-[#111317]/80 hover:bg-[#C81E2B] text-white flex items-center justify-center transition-colors cursor-pointer border-none"
+                          className="absolute top-2 end-2 z-10 w-8 h-8 rounded-lg bg-[#111317]/80 hover:bg-[#C81E2B] text-white flex items-center justify-center transition-colors cursor-pointer border-none"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -116,7 +116,7 @@ export const AutoComparePage: React.FC = () => {
                   {comparedVehicles.map((v) => {
                     const isBest = lowestPrice !== null && v.price === lowestPrice;
                     return (
-                      <td key={v.id} className="p-4 border-l border-[#E2E5EB] tabular-nums">
+                      <td key={v.id} className="p-4 border-s border-[#E2E5EB] tabular-nums">
                         <div className={`text-base font-black ${isBest ? "text-[#C81E2B]" : "text-[#111317]"}`}>
                           {formatPriceMillions(v.price)}
                         </div>
@@ -128,7 +128,7 @@ export const AutoComparePage: React.FC = () => {
                 <tr>
                   <td className="p-4 text-xs font-extrabold uppercase tracking-wider text-[#5B6270]">Année</td>
                   {comparedVehicles.map((v) => (
-                    <td key={v.id} className="p-4 border-l border-[#E2E5EB] font-bold text-[#111317] tabular-nums">
+                    <td key={v.id} className="p-4 border-s border-[#E2E5EB] font-bold text-[#111317] tabular-nums">
                       {v.year}
                     </td>
                   ))}
@@ -140,7 +140,7 @@ export const AutoComparePage: React.FC = () => {
                     return (
                       <td
                         key={v.id}
-                        className={`p-4 border-l border-[#E2E5EB] font-bold tabular-nums ${
+                        className={`p-4 border-s border-[#E2E5EB] font-bold tabular-nums ${
                           isBest ? "text-[#C81E2B]" : "text-[#111317]"
                         }`}
                       >
@@ -152,7 +152,7 @@ export const AutoComparePage: React.FC = () => {
                 <tr>
                   <td className="p-4 text-xs font-extrabold uppercase tracking-wider text-[#5B6270]">Énergie / Boîte</td>
                   {comparedVehicles.map((v) => (
-                    <td key={v.id} className="p-4 border-l border-[#E2E5EB] font-semibold text-[#111317]">
+                    <td key={v.id} className="p-4 border-s border-[#E2E5EB] font-semibold text-[#111317]">
                       {FUEL_LABELS[v.fuel]} · {TRANSMISSION_LABELS[v.transmission]}
                     </td>
                   ))}
@@ -160,7 +160,7 @@ export const AutoComparePage: React.FC = () => {
                 <tr>
                   <td className="p-4 text-xs font-extrabold uppercase tracking-wider text-[#5B6270]">Papiers</td>
                   {comparedVehicles.map((v) => (
-                    <td key={v.id} className="p-4 border-l border-[#E2E5EB] font-semibold text-[#111317]">
+                    <td key={v.id} className="p-4 border-s border-[#E2E5EB] font-semibold text-[#111317]">
                       <span className="inline-flex items-center gap-1.5">
                         {v.paperStatus === "safia" && <ShieldCheck className="w-4 h-4 text-[#C81E2B]" />}
                         <span>{PAPER_STATUS_LABELS[v.paperStatus]?.label || v.paperStatus}</span>
@@ -171,7 +171,7 @@ export const AutoComparePage: React.FC = () => {
                 <tr>
                   <td className="p-4 text-xs font-extrabold uppercase tracking-wider text-[#5B6270]">Carrosserie</td>
                   {comparedVehicles.map((v) => (
-                    <td key={v.id} className="p-4 border-l border-[#E2E5EB] font-semibold text-[#111317]">
+                    <td key={v.id} className="p-4 border-s border-[#E2E5EB] font-semibold text-[#111317]">
                       {BODY_CONDITION_LABELS[v.bodyCondition]?.label || v.bodyCondition}
                     </td>
                   ))}

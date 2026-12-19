@@ -59,7 +59,7 @@ export const PropertyEditor: React.FC = () => {
     wilaya: 'Alger', commune: 'Bab Ezzouar', address: 'Cité résidentielle', lat: 36.721, lng: 3.183,
   });
   const [images, setImages] = useState<string[]>([
-    'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80',
+    '/images/immo-property-placeholder.svg',
   ]);
 
   const [areaSquareMeters, setAreaSquareMeters] = useState<number>(120);

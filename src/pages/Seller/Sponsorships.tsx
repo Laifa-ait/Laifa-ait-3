@@ -12,6 +12,7 @@ import { SponsorshipHistoryList } from "../../components/Seller/Sponsorship/Spon
 import { SponsorshipGuideSection } from "../../components/Seller/Sponsorship/SponsorshipGuideSection";
 import { SponsoredCampaignsManager } from "../../components/Seller/Sponsorship/SponsoredCampaignsManager";
 import { SponsorshipPackConfig, SponsorshipTier, SponsorshipAnalyticsSummary, SponsorshipRequest, DEFAULT_SPONSORSHIP_PACKS } from "../../domains/seller/sponsorship.types";
+import { safeLogger } from "../../utils/logger";
 
 export const SellerSponsorships: React.FC = () => {
   const { t } = useTranslation();
@@ -51,7 +52,7 @@ export const SellerSponsorships: React.FC = () => {
         if (data.analyticsSummary) setAnalyticsSummary(data.analyticsSummary);
       }
     } catch (error) {
-      console.error("Error fetching sponsorship data:", error);
+      safeLogger.error("Error fetching sponsorship data:", { err: error });
     } finally {
       setLoading(false);
     }
@@ -128,10 +129,10 @@ export const SellerSponsorships: React.FC = () => {
           </div>
 
           <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-4 h-4 absolute start-4 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
-              className="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-11 pr-4 py-2.5 text-xs font-bold outline-none focus:border-orange-500 transition-colors"
+              className="w-full bg-zinc-50 border border-zinc-200 rounded-xl ps-11 pe-4 py-2.5 text-xs font-bold outline-none focus:border-orange-500 transition-colors"
               placeholder={t("Rechercher dans votre catalogue...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

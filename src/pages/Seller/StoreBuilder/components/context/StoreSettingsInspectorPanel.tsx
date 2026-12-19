@@ -142,12 +142,12 @@ export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelPr
             <div className="space-y-1">
               <label className="text-[11.5px] font-medium text-slate-700 block">Lien URL (slug)</label>
               <div className="flex items-center min-w-0">
-                <span className="h-9 px-2.5 bg-slate-50 border border-r-0 border-slate-200 rounded-l-lg text-[11px] text-slate-500 font-mono flex items-center shrink-0">/store/</span>
+                <span className="h-9 px-2.5 bg-slate-50 border border-e-0 border-slate-200 rounded-s-lg text-[11px] text-slate-500 font-mono flex items-center shrink-0">/store/</span>
                 <input
                   type="text" value={shopSlug}
                   onChange={(e) => { setSaveError(null); setShopSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
                   placeholder="ma-boutique"
-                  className="min-w-0 flex-1 h-9 px-2.5 bg-white border border-slate-200 rounded-r-lg text-[12.5px] font-mono text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className="min-w-0 flex-1 h-9 px-2.5 bg-white border border-slate-200 rounded-e-lg text-[12.5px] font-mono text-slate-900 focus:border-slate-900 focus:outline-none"
                 />
               </div>
             </div>

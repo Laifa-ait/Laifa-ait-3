@@ -83,9 +83,9 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             />
           ) : (
             <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute -right-6 -top-8 w-32 h-32 rounded-full bg-white/55 blur-xl" />
-              <div className="absolute left-1/3 bottom-0 w-40 h-20 rounded-full bg-white/40 blur-lg" />
-              <div className="absolute right-6 bottom-3 flex items-center gap-1.5 opacity-60">
+              <div className="absolute -end-6 -top-8 w-32 h-32 rounded-full bg-white/55 blur-xl" />
+              <div className="absolute start-1/3 bottom-0 w-40 h-20 rounded-full bg-white/40 blur-lg" />
+              <div className="absolute end-6 bottom-3 flex items-center gap-1.5 opacity-60">
                 <span className="w-2.5 h-2.5 rounded-full bg-white" />
                 <span className="w-10 h-2.5 rounded-full bg-white/80" />
               </div>
@@ -93,7 +93,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           )}
 
           <div
-            className={`absolute top-2.5 left-2.5 rtl:left-auto rtl:right-2.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1 ${rankBadge.classes}`}
+            className={`absolute top-2.5 start-2.5 rtl:start-auto rtl:end-2.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1 ${rankBadge.classes}`}
           >
             {rankBadge.showCrown ? (
               <Crown className="w-3.5 h-3.5" />
@@ -107,7 +107,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             type="button"
             onClick={(e) => onToggleLike(shop, e)}
             aria-label={isArabic ? "متابعة المتجر" : "Suivre cette boutique"}
-            className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-sm shadow-sm flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+            className="absolute top-2.5 end-2.5 rtl:end-auto rtl:start-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-sm shadow-sm flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
           >
             <Heart
               className={`w-4 h-4 transition-colors ${

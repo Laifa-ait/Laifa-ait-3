@@ -86,7 +86,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
         aria-labelledby="visit-modal-title"
         className="max-w-md w-full relative animate-scale-up max-h-[90vh] overflow-y-auto"
       >
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 end-4 z-10">
           <OlmaButton
             variant="ghost"
             size="icon"

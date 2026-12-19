@@ -67,7 +67,7 @@ export const MarketingOverviewTab: React.FC<MarketingOverviewTabProps> = ({ over
           <p className="text-xs text-zinc-400 py-6 text-center">{t("Aucun événement marketing enregistré pour le moment.")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-zinc-100 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                   <th className="py-3 px-4">{t("Date & Heure")}</th>

@@ -26,7 +26,7 @@ export const ShippingLabelPreview: React.FC<ShippingLabelPreviewProps> = ({
         id="print-label-container"
       >
         {/* Embedded inner print sheet to capture as html */}
-        <div className="bg-white text-zinc-950 text-left select-text" ref={printAreaRef}>
+        <div className="bg-white text-zinc-950 text-start select-text" ref={printAreaRef}>
           <div className="border-[3px] border-zinc-950 p-4 font-mono space-y-4 rounded-xl">
             {/* Header info */}
             <div className="flex items-center justify-between border-b-2 border-zinc-950 pb-2">
@@ -54,7 +54,7 @@ export const ShippingLabelPreview: React.FC<ShippingLabelPreviewProps> = ({
                 <strong className="block text-zinc-900 leading-tight">{t("OLMART DIRECT")}</strong>
                 <span className="block text-zinc-500 font-bold">+213 23 00 00</span>
               </div>
-              <div className="space-y-1 border-l border-zinc-200 pl-3">
+              <div className="space-y-1 border-s border-zinc-200 ps-3">
                 <span className="block text-[8px] font-sans font-bold text-zinc-500 uppercase tracking-wide">
                   {t("DESTINATAIRE :")}
                 </span>

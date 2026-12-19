@@ -52,7 +52,7 @@ export const CollectionFilterDrawer: React.FC<CollectionFilterDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 260 }}
-            className="fixed inset-y-0 right-0 w-full max-w-md bg-white border-l border-zinc-200 shadow-2xl z-[201] flex flex-col text-zinc-900"
+            className="fixed inset-y-0 end-0 w-full max-w-md bg-white border-s border-zinc-200 shadow-2xl z-[201] flex flex-col text-zinc-900"
           >
             {/* Header */}
             <div className="p-6 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/70">
@@ -93,7 +93,7 @@ export const CollectionFilterDrawer: React.FC<CollectionFilterDrawerProps> = ({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                  <ChevronDown className="absolute end-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 </div>
               </div>
 
@@ -170,7 +170,7 @@ export const CollectionFilterDrawer: React.FC<CollectionFilterDrawerProps> = ({
                         key={opt.id}
                         type="button"
                         onClick={() => onSelectQuickFilter(isChecked ? null : opt.id)}
-                        className={`w-full flex items-start gap-3 p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-start gap-3 p-3.5 rounded-2xl border text-start transition-all cursor-pointer ${
                           isChecked
                             ? "bg-rose-50/80 border-rose-500 text-slate-950 shadow-xs"
                             : "bg-white border-slate-200 hover:border-slate-300 text-slate-700"

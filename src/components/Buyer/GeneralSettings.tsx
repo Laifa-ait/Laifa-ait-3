@@ -61,7 +61,7 @@ export const GeneralSettings: React.FC = () => {
           >
             <div className="flex items-center gap-3">
               <span className="text-lg">🇫🇷</span>
-              <div className="text-left">
+              <div className="text-start">
                 <p className="text-sm font-semibold">Français</p>
                 <p className="text-xs text-[#444746]">Langue par défaut</p>
               </div>
@@ -82,7 +82,7 @@ export const GeneralSettings: React.FC = () => {
           >
             <div className="flex items-center gap-3">
               <span className="text-lg">🇩🇿</span>
-              <div className="text-right">
+              <div className="text-end">
                 <p className="text-sm font-semibold">العربية</p>
                 <p className="text-xs text-[#444746]">اللغة العربية</p>
               </div>

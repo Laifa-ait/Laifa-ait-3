@@ -134,19 +134,19 @@ export const BannerFeaturedProductsForm: React.FC<BannerFeaturedProductsFormProp
       {/* Search & Category Filter */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="sm:col-span-2 relative">
-          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder={t("Rechercher par nom, boutique ou rayon...")}
             value={productSearchTerm}
             onChange={(e) => setProductSearchTerm(e.target.value)}
-            className="w-full h-10 pl-8 pr-8 rounded-xl border border-zinc-200 text-xs bg-white focus:outline-none focus:border-orange-500"
+            className="w-full h-10 ps-8 pe-8 rounded-xl border border-zinc-200 text-xs bg-white focus:outline-none focus:border-orange-500"
           />
           {productSearchTerm && (
             <button
               type="button"
               onClick={() => setProductSearchTerm("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -184,7 +184,7 @@ export const BannerFeaturedProductsForm: React.FC<BannerFeaturedProductsFormProp
                 key={p.id}
                 type="button"
                 onClick={() => toggleProduct(p.id)}
-                className={`flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex items-center gap-2.5 p-2 rounded-xl border text-start transition-all cursor-pointer ${
                   isSelected
                     ? "bg-orange-50/90 border-orange-500 ring-1 ring-orange-500/30"
                     : "bg-white border-zinc-200/80 hover:border-zinc-300"

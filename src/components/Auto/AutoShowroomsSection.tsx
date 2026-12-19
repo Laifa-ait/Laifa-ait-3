@@ -65,7 +65,7 @@ export const AutoShowroomsSection: React.FC = () => {
             key={s.id}
             type="button"
             onClick={() => navigate(`/auto?wilayaId=${s.wilayaId}`)}
-            className="group text-left bg-white rounded-2xl border border-[#E2E5EB] hover:border-[#111317]/40 overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg cursor-pointer p-0"
+            className="group text-start bg-white rounded-2xl border border-[#E2E5EB] hover:border-[#111317]/40 overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg cursor-pointer p-0"
           >
             <div className="aspect-16/10 bg-[#111317] relative overflow-hidden">
               <img
@@ -74,7 +74,7 @@ export const AutoShowroomsSection: React.FC = () => {
                 className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
               <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#111317]/80 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-bold">
+              <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between text-white text-xs font-bold">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#F87171]" />
                   <span>{s.city}</span>

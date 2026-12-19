@@ -3,6 +3,7 @@ import { X, Check, AlertCircle, Search, Layers, User, CheckSquare, Square } from
 import { useTranslation } from "react-i18next";
 import { apiGet, apiPost } from "../../lib/api";
 import { Coupon, CouponDiscountType } from "../../domains/marketing/coupon.types";
+import { safeLogger } from "../../utils/logger";
 
 interface CategoryApiItem {
   id?: string;
@@ -81,7 +82,7 @@ export const CouponModal: React.FC<CouponModalProps> = ({
           setSellersList(sellersRes.sellers);
         }
       } catch (err) {
-        console.error("Error loading categories or sellers for coupon modal:", err);
+        safeLogger.error("Error loading categories or sellers for coupon modal:", { err: err });
       }
     };
 
@@ -377,7 +378,7 @@ export const CouponModal: React.FC<CouponModalProps> = ({
               </p>
 
               <div className="relative mb-2">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-3" />
                 <input
                   type="text"
                   placeholder={t("Filtrer les catégories...")}
@@ -399,7 +400,7 @@ export const CouponModal: React.FC<CouponModalProps> = ({
                           key={cat}
                           type="button"
                           onClick={() => handleToggleCategory(cat)}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-bold transition-all text-left ${
+                          className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-bold transition-all text-start ${
                             isSelected
                               ? "bg-zinc-950 text-white shadow-sm"
                               : "bg-white text-zinc-700 border border-zinc-200 hover:border-zinc-300"
@@ -430,7 +431,7 @@ export const CouponModal: React.FC<CouponModalProps> = ({
               </p>
 
               <div className="relative mb-2">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-3" />
                 <input
                   type="text"
                   placeholder={t("Filtrer les vendeurs par boutique ou email...")}
@@ -452,7 +453,7 @@ export const CouponModal: React.FC<CouponModalProps> = ({
                           key={seller.id}
                           type="button"
                           onClick={() => handleToggleSeller(seller.id)}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-bold transition-all text-left ${
+                          className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-xs font-bold transition-all text-start ${
                             isSelected
                               ? "bg-zinc-950 text-white shadow-sm"
                               : "bg-white text-zinc-700 border border-zinc-200 hover:border-zinc-300"

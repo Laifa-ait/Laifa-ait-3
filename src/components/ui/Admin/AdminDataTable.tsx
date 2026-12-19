@@ -102,7 +102,7 @@ export function AdminDataTable<T>({
                     {col.mobileLabel ||
                       (isHeaderString ? col.header : colIdx === 0 ? "Sélection" : col.header)}
                   </div>
-                  <div className="text-right font-medium text-[#0F1B1D] min-w-0 flex-1 flex justify-end">
+                  <div className="text-end font-medium text-[#0F1B1D] min-w-0 flex-1 flex justify-end">
                     {cellValue}
                   </div>
                 </div>
@@ -114,7 +114,7 @@ export function AdminDataTable<T>({
 
       {/* Desktop & Tablet high-density table */}
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-start border-collapse">
           <thead className="bg-[#F7F8F6] border-b border-[#E3E9E5]">
             <tr>
               {columns.map((col, idx) => (

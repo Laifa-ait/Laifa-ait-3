@@ -107,7 +107,7 @@ export const OrderDetailsDrawer: React.FC<OrderDetailsDrawerProps> = ({
                 <OrderCustomerInfo order={selectedOrder} />
 
                 <div className="space-y-4">
-                  <h4 className="text-[10px] font-sans font-bold text-zinc-400 uppercase tracking-widest rtl:tracking-normal mb-4 ml-1">
+                  <h4 className="text-[10px] font-sans font-bold text-zinc-400 uppercase tracking-widest rtl:tracking-normal mb-4 ms-1">
                     {t("Items Commandés")}
                   </h4>
                   {selectedOrder.items?.map((item, i: number) => (

@@ -19,7 +19,7 @@ export const AdminCampaignRow: React.FC<AdminCampaignRowProps> = ({
 }) => {
   return (
     <tr className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50/50 transition-colors">
-      <td className="py-3.5 pl-4 pr-3">
+      <td className="py-3.5 ps-4 pe-3">
         <div className="flex items-center gap-3">
           {c.productImage ? (
             <img
@@ -39,12 +39,12 @@ export const AdminCampaignRow: React.FC<AdminCampaignRowProps> = ({
           </div>
         </div>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <span className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-100 text-zinc-800 uppercase tracking-wider">
           {c.placement}
         </span>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <div className="text-[11px]">
           <span>{new Date(c.startAt).toLocaleDateString()}</span>
           <span className="text-zinc-400 mx-1">→</span>
@@ -52,7 +52,7 @@ export const AdminCampaignRow: React.FC<AdminCampaignRowProps> = ({
           <span className="block text-[10px] text-zinc-400">({c.durationDays}j)</span>
         </div>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <p className="font-mono font-bold text-zinc-900">{c.priceAmount.toLocaleString()} DZD</p>
         <div className="mt-0.5 space-y-0.5">
           <span
@@ -69,7 +69,7 @@ export const AdminCampaignRow: React.FC<AdminCampaignRowProps> = ({
           )}
         </div>
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         {c.moderationStatus === "approved" ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
             <CheckCircle2 className="w-3 h-3" /> Approuvée
@@ -88,7 +88,7 @@ export const AdminCampaignRow: React.FC<AdminCampaignRowProps> = ({
           </span>
         )}
       </td>
-      <td className="py-3.5 pr-3">
+      <td className="py-3.5 pe-3">
         <div className="flex items-center gap-2 text-zinc-600 text-[11px]">
           <span title="Impressions" className="inline-flex items-center gap-0.5">
             <Eye className="w-3 h-3 text-zinc-400" />
@@ -100,7 +100,7 @@ export const AdminCampaignRow: React.FC<AdminCampaignRowProps> = ({
           </span>
         </div>
       </td>
-      <td className="py-3.5 text-right pr-4">
+      <td className="py-3.5 text-end pe-4">
         <div className="flex items-center justify-end gap-1.5">
           {c.paymentStatus !== "paid" && c.status !== "cancelled" && (
             <button

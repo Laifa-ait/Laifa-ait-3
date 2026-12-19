@@ -18,7 +18,7 @@ export const SectionShapeDivider: React.FC<SectionShapeDividerProps> = ({
 
   if (type === "wave") {
     return (
-      <div className={`absolute left-0 right-0 w-full overflow-hidden leading-none z-10 pointer-events-none ${transformClass}`}>
+      <div className={`absolute start-0 end-0 w-full overflow-hidden leading-none z-10 pointer-events-none ${transformClass}`}>
         <svg
           viewBox="0 0 1200 120"
           preserveAspectRatio="none"
@@ -33,7 +33,7 @@ export const SectionShapeDivider: React.FC<SectionShapeDividerProps> = ({
 
   if (type === "slant") {
     return (
-      <div className={`absolute left-0 right-0 w-full overflow-hidden leading-none z-10 pointer-events-none ${transformClass}`}>
+      <div className={`absolute start-0 end-0 w-full overflow-hidden leading-none z-10 pointer-events-none ${transformClass}`}>
         <svg
           viewBox="0 0 1200 120"
           preserveAspectRatio="none"
@@ -48,7 +48,7 @@ export const SectionShapeDivider: React.FC<SectionShapeDividerProps> = ({
 
   if (type === "curve") {
     return (
-      <div className={`absolute left-0 right-0 w-full overflow-hidden leading-none z-10 pointer-events-none ${transformClass}`}>
+      <div className={`absolute start-0 end-0 w-full overflow-hidden leading-none z-10 pointer-events-none ${transformClass}`}>
         <svg
           viewBox="0 0 1200 120"
           preserveAspectRatio="none"

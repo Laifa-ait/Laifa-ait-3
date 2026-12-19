@@ -17,6 +17,7 @@ import { Coupon, CouponDateType } from '../../../../domains/marketing/coupon.typ
 import { generateRandomAlphanumeric } from '../../../../utils/secureCrypto';
 import type { CheckoutFormData } from "../types";
 import { PlacedSubOrderSummary } from '../../../../types/splitOrder';
+import { safeLogger } from "../../../../utils/logger";
 
 export interface CheckoutOrderSummary {
   id: string;
@@ -48,7 +49,7 @@ export const useCheckout = () => {
          if (res && res.data) {
              setShippingData(res.data);
          }
-     }).catch(e => console.error("Could not fetch shipping locations", e));
+     }).catch(e => safeLogger.error("Could not fetch shipping locations", { err: e }));
   }, []);
 
   const [formData, setFormData] = useState<CheckoutFormData>({
@@ -83,7 +84,7 @@ export const useCheckout = () => {
   useEffect(() => {
      let cancelled = false;
      revalidateCart().catch(err => {
-        if (!cancelled) console.error("Checkout cart hydration error:", err);
+        if (!cancelled) safeLogger.error("Checkout cart hydration error:", { err: err });
      });
      return () => { cancelled = true; };
   }, [revalidateCart]);
@@ -126,7 +127,7 @@ export const useCheckout = () => {
                           setShippingRate(rateData);
                       }
                   }
-              }).catch(e => console.error(e));
+              }).catch(e => safeLogger.error("[Olmart]", { err: e }));
           }
       }
   }, [formData.wilaya, shippingData.wilayas]);
@@ -322,7 +323,7 @@ export const useCheckout = () => {
       setCouponDiscount(amount);
       toast.success(t("checkout.coupon_applied", "Coupon \"{{code}}\" appliqué (-{{amount}}) ! 🎫", { code: couponData.code, amount: formatPrice(amount) }));
     } catch (e: unknown) {
-      console.error(e);
+      safeLogger.error("[Olmart]", { err: e });
       const errObj = e as { error?: string; message?: string };
       const msg = errObj?.error || errObj?.message || t("checkout.coupon_validation_error", "Erreur lors de la validation du coupon.");
       toast.error(msg);
@@ -369,7 +370,7 @@ export const useCheckout = () => {
             });
           }
         } catch (err) {
-          if (!cancelled) console.error("Error fetching shops in checkout:", err);
+          if (!cancelled) safeLogger.error("Error fetching shops in checkout:", { err: err });
         }
       };
 
@@ -432,7 +433,7 @@ export const useCheckout = () => {
            wilaya: formData.wilaya,
            commune: formData.commune,
            address: formData.address,
-         }).catch(err => console.warn("Non-blocking profile sync warning:", err));
+         }).catch(err => safeLogger.warn("Non-blocking profile sync warning:", { detail: err }));
       }
 
       const finalAddress = deliveryMethod === 'stopdesk'
@@ -473,7 +474,7 @@ export const useCheckout = () => {
 
       toast.success(t("checkout.info_confirmed_success", "Coordonnées de livraison validées avec succès !"));
     } catch (err: unknown) {
-      console.error("OLMART delivery confirmation failed:", err);
+      safeLogger.error("OLMART delivery confirmation failed:", { err: err });
       const errMsg = err instanceof Error ? err.message : "";
       toast.error(errMsg || t("confirmation_error") || "Erreur lors de la confirmation de vos informations.");
     } finally {
@@ -541,7 +542,7 @@ export const useCheckout = () => {
       setIdempotencyKey(`ik_${currentUser?.uid || 'guest'}_${Date.now()}_${crypto.randomUUID()}`);
       setStep('success');
     } catch (err: unknown) {
-      console.error("OLMART order finalization failed:", err);
+      safeLogger.error("OLMART order finalization failed:", { err: err });
       const errMsg = err instanceof Error ? err.message : "";
       toast.error(errMsg || t("checkout.order_finalization_error", "Erreur lors de la finalisation de votre commande."));
     } finally {
@@ -572,7 +573,7 @@ export const useCheckout = () => {
       toast.success(t("account_converted_success") || "Compte créé avec succès ! Vos commandes sont maintenant associées.");
       setIsConverted(true);
     } catch (err: unknown) {
-      console.error("Guest conversion failed:", err);
+      safeLogger.error("Guest conversion failed:", { err: err });
       const errMsg = err instanceof Error ? err.message : "";
       toast.error(errMsg || "La conversion de compte a échoué.");
     } finally {

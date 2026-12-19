@@ -146,7 +146,7 @@ export const ModeratorConfigTab: React.FC<ModeratorConfigTabProps> = ({
         )}
 
         {moderatorResult && (
-          <div className="space-y-4 text-sm overflow-y-auto max-h-[420px] pr-2">
+          <div className="space-y-4 text-sm overflow-y-auto max-h-[420px] pe-2">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 {moderatorResult.approved ? (

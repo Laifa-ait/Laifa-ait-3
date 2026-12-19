@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { apiGet, apiPost } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { ShopDirectoryItem, ShopsFilterState, ShopSortOption } from "../types/shopsDirectory";
+import { safeLogger } from "../utils/logger";
 
 const INITIAL_FILTERS: ShopsFilterState = {
   searchQuery: "",
@@ -42,7 +43,7 @@ export function useShopsDirectory(isArabic: boolean) {
         );
       }
     } catch (err: unknown) {
-      console.error("Error fetching shops directory:", err);
+      safeLogger.error("Error fetching shops directory:", { err: err });
       setShops([]);
       setErrorMessage(
         isArabic

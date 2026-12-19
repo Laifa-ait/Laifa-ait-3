@@ -90,9 +90,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             key={conv.id}
             type="button"
             onClick={() => onSelect(conv)}
-            className={`w-full text-left p-3.5 transition-all flex items-start gap-3 cursor-pointer ${
+            className={`w-full text-start p-3.5 transition-all flex items-start gap-3 cursor-pointer ${
               isSelected
-                ? 'bg-[#f8f5ee] border-l-4 border-[#1e3835]'
+                ? 'bg-[#f8f5ee] border-s-4 border-[#1e3835]'
                 : 'hover:bg-[#faf7f2]'
             }`}
           >
@@ -109,7 +109,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 )}
               </div>
               {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 bg-[#1e3835] text-white rounded-full text-[10px] font-extrabold min-w-[18px] text-center shadow-xs">
+                <span className="absolute -top-1.5 -end-1.5 px-1.5 py-0.5 bg-[#1e3835] text-white rounded-full text-[10px] font-extrabold min-w-[18px] text-center shadow-xs">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}

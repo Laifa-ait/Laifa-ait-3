@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { ProductFormData } from "../../../../types/seller";
 import { compressClientImage } from "../../../../utils/imageUtils";
 import { generateClientUUID } from "../../../../utils/secureCrypto";
+import { safeLogger } from "../../../../utils/logger";
 
 const MAX_IMAGES = 8;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -144,7 +145,7 @@ export function useProductMediaUpload(
         toast.success("Vidéo importée ! 🎥");
       }
     } catch (err: unknown) {
-      console.error("Upload error:", err);
+      safeLogger.error("Upload error:", { err: err });
       const isTimeout = err instanceof Error && err.message === "TIMEOUT_STORAGE";
       if (isTimeout) {
         toast.error("Le délai d'envoi est dépassé. Veuillez activer 'Storage' dans votre console Firebase.", { duration: 5000 });

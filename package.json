@@ -36,6 +36,7 @@
     "design:lint": "node scripts/design-system.mjs lint",
     "design:export": "node scripts/design-system.mjs export",
     "lint:firestore-rules": "tsx scripts/lint-firestore-rules-coherence.ts",
+    "render:storage-rules": "node scripts/render-storage-rules.mjs",
     "audit:ci": "npm audit --omit=dev --audit-level=high"
   },
   "scarfSettings": {

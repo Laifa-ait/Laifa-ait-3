@@ -63,7 +63,7 @@ export const CataloguesMarketplace: React.FC<CataloguesMarketplaceProps> = ({
           </h3>
         </div>
 
-        <div className="space-y-1.5 max-h-[520px] overflow-y-auto pr-1">
+        <div className="space-y-1.5 max-h-[520px] overflow-y-auto pe-1">
           {Object.keys(DEFAULT_CATEGORIES).map((catName) => {
             const isSelected = selectedCategory === catName;
             return (
@@ -71,7 +71,7 @@ export const CataloguesMarketplace: React.FC<CataloguesMarketplaceProps> = ({
                 key={catName}
                 type="button"
                 onClick={() => setSelectedCategory(catName)}
-                className={`w-full text-left px-3.5 py-3 rounded-2xl font-bold text-xs transition-all cursor-pointer border flex items-center justify-between ${
+                className={`w-full text-start px-3.5 py-3 rounded-2xl font-bold text-xs transition-all cursor-pointer border flex items-center justify-between ${
                   isSelected
                     ? "bg-zinc-900 text-white border-zinc-900 shadow-xs"
                     : "bg-zinc-50 hover:bg-zinc-100 text-zinc-800 border-zinc-200"
@@ -153,7 +153,7 @@ export const CataloguesMarketplace: React.FC<CataloguesMarketplaceProps> = ({
             type="url"
             value={catImage}
             onChange={(e) => setCatImage(e.target.value)}
-            placeholder="https://images.unsplash.com/photo-..."
+            placeholder="/images/placeholders/category.svg"
             className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
           />
         </div>
@@ -178,13 +178,13 @@ export const CataloguesMarketplace: React.FC<CataloguesMarketplaceProps> = ({
           </div>
 
           <div className="relative">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchProductQuery}
               onChange={(e) => setSearchProductQuery(e.target.value)}
               placeholder={t("Recherche pertinente (nom, marque, tags)...")}
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+              className="w-full ps-9 pe-3 py-2 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
             />
           </div>
 
@@ -205,7 +205,7 @@ export const CataloguesMarketplace: React.FC<CataloguesMarketplaceProps> = ({
                     key={p.id}
                     type="button"
                     onClick={() => toggleProductFeatured(p.id)}
-                    className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 p-2 rounded-xl border text-start transition-all cursor-pointer ${
                       isFeatured
                         ? "bg-amber-50 border-amber-500 ring-1 ring-amber-500"
                         : "bg-white border-zinc-200 hover:border-zinc-300"

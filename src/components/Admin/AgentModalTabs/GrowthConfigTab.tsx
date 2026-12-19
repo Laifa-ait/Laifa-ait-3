@@ -128,7 +128,7 @@ export const GrowthConfigTab: React.FC<GrowthConfigTabProps> = ({
         )}
 
         {growthReport && (
-          <div className="space-y-4 text-sm overflow-y-auto max-h-[350px] pr-2">
+          <div className="space-y-4 text-sm overflow-y-auto max-h-[350px] pe-2">
             <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 text-zinc-700 text-xs leading-relaxed">
               <strong className="text-blue-900 block mb-1">
                 💡 {t("Synthèse Globale :")}

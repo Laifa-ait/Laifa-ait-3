@@ -108,15 +108,15 @@ export const IconPickerModal: React.FC<IconPickerModalProps> = ({
           {/* Content Body */}
           <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-hidden">
             {/* Left Column: Icon Selection (7 cols) */}
-            <div className="lg:col-span-7 p-5 flex flex-col border-r border-zinc-200 dark:border-zinc-800 overflow-y-auto max-h-[60vh] lg:max-h-[70vh]">
+            <div className="lg:col-span-7 p-5 flex flex-col border-e border-zinc-200 dark:border-zinc-800 overflow-y-auto max-h-[60vh] lg:max-h-[70vh]">
               <div className="relative mb-3">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <input
                   type="text"
                   placeholder="Rechercher une icône (ex: panier, flash, tech, voiture, artisan)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                  className="w-full ps-10 pe-4 py-2.5 text-sm bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/50"
                 />
               </div>
 
@@ -137,7 +137,7 @@ export const IconPickerModal: React.FC<IconPickerModalProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 flex-1 overflow-y-auto pr-1">
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 flex-1 overflow-y-auto pe-1">
                 {filteredIcons.map((item) => {
                   const ItemIcon = item.component;
                   const isSelected = selectedIcon === item.name;
@@ -158,7 +158,7 @@ export const IconPickerModal: React.FC<IconPickerModalProps> = ({
                         {item.name}
                       </span>
                       {isSelected && (
-                        <div className="absolute top-1 right-1 w-3.5 h-3.5 bg-orange-500 text-white rounded-full flex items-center justify-center shadow-xs">
+                        <div className="absolute top-1 end-1 w-3.5 h-3.5 bg-orange-500 text-white rounded-full flex items-center justify-center shadow-xs">
                           <Check className="w-2.5 h-2.5" />
                         </div>
                       )}

@@ -163,7 +163,7 @@ export const SearchOverlay: React.FC = () => {
 
           <div className="w-full max-w-5xl mx-auto px-4 md:px-8 mt-6 md:mt-10 flex-grow space-y-6">
             <form onSubmit={handleSearchSubmit} className="relative group">
-              <div className={`absolute inset-y-0 ${isRtl ? "right-4 sm:right-6" : "left-4 sm:left-6"} flex items-center pointer-events-none text-slate-400 group-focus-within:text-emerald-600 transition-colors`}>
+              <div className={`absolute inset-y-0 ${isRtl ? "end-4 sm:end-6" : "start-4 sm:start-6"} flex items-center pointer-events-none text-slate-400 group-focus-within:text-emerald-600 transition-colors`}>
                 {isSearching ? <Loader2 className="w-6 h-6 animate-spin text-emerald-600" /> : <Search className="w-6 h-6" />}
               </div>
 
@@ -173,10 +173,10 @@ export const SearchOverlay: React.FC = () => {
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
                 placeholder={t("search_today_prompt", "Que recherchez-vous sur Olmart ? (ex: Robe, Smartphone, Babouche...)")}
-                className={`w-full bg-white border-2 border-emerald-600/30 focus:border-emerald-600 text-slate-900 placeholder-slate-400 rounded-2xl py-4 ${isRtl ? "pr-14 pl-28" : "pl-14 pr-28"} text-base sm:text-xl font-medium outline-none shadow-lg transition-all`}
+                className={`w-full bg-white border-2 border-emerald-600/30 focus:border-emerald-600 text-slate-900 placeholder-slate-400 rounded-2xl py-4 ${isRtl ? "pe-14 ps-28" : "ps-14 pe-28"} text-base sm:text-xl font-medium outline-none shadow-lg transition-all`}
               />
 
-              <div className={`absolute inset-y-2 ${isRtl ? "left-2" : "right-2"} flex items-center gap-1`}>
+              <div className={`absolute inset-y-2 ${isRtl ? "start-2" : "end-2"} flex items-center gap-1`}>
                 {localSearch && (
                   <button
                     type="button"

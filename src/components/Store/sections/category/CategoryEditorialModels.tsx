@@ -83,14 +83,14 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
             >
               <img src={photoUrl} alt={cat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }} className={`absolute inset-0 w-full h-full ${posClass} ${fitClass} transition-transform duration-500 ${hoverImgClass}`} />
               <div data-testid="category-card-scrim" className="absolute inset-0 pointer-events-none" style={{ background: accScrim }} />
-              <div className="absolute top-3 left-3 z-10 flex items-center gap-2 text-[11px] font-mono font-semibold text-white/90">
+              <div className="absolute top-3 start-3 z-10 flex items-center gap-2 text-[11px] font-mono font-semibold text-white/90">
                 <span className="tabular-nums">{idxLabel}</span>
                 {showBadge && cat.badge && isExpanded && (
                   <span className="px-2 py-0.5 rounded-sm text-[10px] font-semibold" style={resolveCategoryBadgeStyle(d, cat.badgeColor)}>{cat.badge}</span>
                 )}
               </div>
               {isEditable && (
-                <button type="button" onClick={(e) => onEditItem(idx, e)} className="absolute top-3 right-3 z-20 bg-slate-900/90 text-white text-[10px] font-medium px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer border border-white/20"><Camera className="w-3 h-3" /></button>
+                <button type="button" onClick={(e) => onEditItem(idx, e)} className="absolute top-3 end-3 z-20 bg-slate-900/90 text-white text-[10px] font-medium px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer border border-white/20"><Camera className="w-3 h-3" /></button>
               )}
               <div className="absolute inset-x-3 bottom-3 z-10">
                 {isExpanded ? (
@@ -111,7 +111,7 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
                 ) : (
                   <div className="flex items-center justify-between gap-2 px-1">
                     {showTitle && <span className="font-semibold text-xs text-white truncate drop-shadow-xs">{cat.name}</span>}
-                    <ArrowUpRight className="w-3.5 h-3.5 text-white shrink-0 ml-auto" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-white shrink-0 ms-auto" />
                   </div>
                 )}
               </div>
@@ -226,7 +226,7 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
             <div className={`relative w-full ${galleryAspect} rounded-sm overflow-hidden bg-slate-100 ring-1 ring-black/5`}>
               <img src={photoUrl} alt={cat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }} className={`w-full h-full ${posClass} ${fitClass} transition-transform duration-500 ${hoverImgClass}`} />
               {showBadge && cat.badge && (
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-sm text-[9px] font-bold shadow-xs" style={resolveCategoryBadgeStyle(d, cat.badgeColor)}>{cat.badge}</span>
+                <span className="absolute top-2 start-2 px-2 py-0.5 rounded-sm text-[9px] font-bold shadow-xs" style={resolveCategoryBadgeStyle(d, cat.badgeColor)}>{cat.badge}</span>
               )}
             </div>
             <div className={`absolute inset-x-3 bottom-0 ${polaroidFootH} flex items-center justify-between gap-2`}>

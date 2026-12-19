@@ -140,7 +140,7 @@ export const HeroModelSpecificConfigPanel: React.FC<HeroModelSpecificConfigPanel
                 >
                   <span className="w-5 h-5 rounded-md border border-black/15 shrink-0 flex items-center justify-center relative overflow-hidden" style={{ background: pal.bannerBgGradient || pal.bannerBgColor }}>
                     <span className="w-2.5 h-1 rounded-full" style={{ backgroundColor: pal.titleColor }} />
-                    <span className="w-2 h-2 rounded-full absolute bottom-0.5 right-0.5 border border-white/40" style={{ backgroundColor: pal.ctaBgColor }} />
+                    <span className="w-2 h-2 rounded-full absolute bottom-0.5 end-0.5 border border-white/40" style={{ backgroundColor: pal.ctaBgColor }} />
                   </span>
                   <span className="text-[11px] font-medium truncate">{pal.label}</span>
                 </button>

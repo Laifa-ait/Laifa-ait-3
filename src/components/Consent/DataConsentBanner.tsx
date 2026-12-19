@@ -19,7 +19,7 @@ export const DataConsentBanner: React.FC = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 60, opacity: 0 }}
           transition={{ type: "spring", stiffness: 350, damping: 30 }}
-          className="fixed bottom-4 left-4 right-4 md:left-6 md:right-auto md:max-w-md z-[9990]"
+          className="fixed bottom-4 start-4 end-4 md:start-6 md:end-auto md:max-w-md z-[9990]"
         >
           <div className="bg-white text-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl border border-slate-200/80">
             <div className="flex items-start gap-3">

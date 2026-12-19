@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { adminHomepageApi, VersionSnapshot } from "../../services/api/adminHomepage.api";
 import { HomepageSection } from "../../domains/home/homepage.types";
 import toast from "react-hot-toast";
+import { safeLogger } from "../../utils/logger";
 
 export type VersionInfo = VersionSnapshot;
 
@@ -16,7 +17,7 @@ export function useHomepageVersions() {
       const list = await adminHomepageApi.getVersions();
       setVersions(list);
     } catch (err) {
-      console.error("Error fetching versions:", err);
+      safeLogger.error("Error fetching versions:", { err: err });
     } finally {
       setIsLoadingVersions(false);
     }
@@ -34,7 +35,7 @@ export function useHomepageVersions() {
       toast.success("Point de sauvegarde créé avec succès !", { id: "backup-hp" });
       await fetchVersions();
     } catch (err) {
-      console.error("Error creating backup:", err);
+      safeLogger.error("Error creating backup:", { err: err });
       toast.error("Erreur lors de la sauvegarde", { id: "backup-hp" });
     }
   }, [backupName, fetchVersions]);
@@ -53,7 +54,7 @@ export function useHomepageVersions() {
       fetchData();
       await fetchVersions();
     } catch (err) {
-      console.error("Error restoring version:", err);
+      safeLogger.error("Error restoring version:", { err: err });
       toast.error("Erreur lors de la restauration", { id: "restore-hp" });
     }
   }, [fetchVersions]);
@@ -65,7 +66,7 @@ export function useHomepageVersions() {
       toast.success("Point de sauvegarde supprimé !");
       await fetchVersions();
     } catch (err) {
-      console.error("Error deleting version:", err);
+      safeLogger.error("Error deleting version:", { err: err });
       toast.error("Erreur de suppression");
     }
   }, [fetchVersions]);

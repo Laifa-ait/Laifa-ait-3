@@ -54,7 +54,7 @@ export const KineticMarqueeContentEditor: React.FC<
                   showBilingual: true,
                 })
               }
-              className="p-2 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-left transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-start transition-colors cursor-pointer"
             >
               <span className="block text-[11px] font-semibold text-slate-900">
                 {preset.label}

@@ -4,6 +4,7 @@ import { ProductCard } from '../../components/Product/ProductCard';
 import { ArrowLeft, Loader2, Star, Sparkles } from 'lucide-react';
 import { useTranslation } from "react-i18next";
 import { Product } from '../../domains/product/product.types';
+import { safeLogger } from "../../utils/logger";
 
 interface CampaignBanner {
   desktop_image: string;
@@ -69,7 +70,7 @@ export const CampaignCollection: React.FC = () => {
       setPage(nextPage);
       setHasMore(json.hasMore);
     } catch (err) {
-      console.error(err);
+      safeLogger.error("[Olmart]", { err: err });
     } finally {
       setLoadingMore(false);
     }
@@ -114,7 +115,7 @@ export const CampaignCollection: React.FC = () => {
         <div className="relative z-10 text-center px-6 max-w-4xl mx-auto flex flex-col items-center pt-16">
           <button 
             onClick={() => navigate('/')} 
-            className="absolute top-0 left-6 text-white/70 hover:text-white flex items-center gap-2 text-sm font-semibold transition-colors bg-black/20 hover:bg-black/40 px-4 py-2 rounded-full backdrop-blur-md border border-white/10"
+            className="absolute top-0 start-6 text-white/70 hover:text-white flex items-center gap-2 text-sm font-semibold transition-colors bg-black/20 hover:bg-black/40 px-4 py-2 rounded-full backdrop-blur-md border border-white/10"
           >
             <ArrowLeft className="w-4 h-4" />
             {t("Retour")}</button>
@@ -161,7 +162,7 @@ export const CampaignCollection: React.FC = () => {
                 return (
                               <div key={product.id} className="relative group flex flex-col h-full">
                                 {product.isBannerFeatured && (
-                                  <div className="absolute -top-3 -left-3 z-20 bg-gradient-to-r from-orange-400 to-orange-500 text-white text-[10px] uppercase font-sans font-bold tracking-wider rtl:tracking-normal px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 border-2 border-white">
+                                  <div className="absolute -top-3 -start-3 z-20 bg-gradient-to-r from-orange-400 to-orange-500 text-white text-[10px] uppercase font-sans font-bold tracking-wider rtl:tracking-normal px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 border-2 border-white">
                                     <Star className="w-3 h-3 fill-current" />
                                     {t("Coup de cœur")}</div>
                                 )}

@@ -73,7 +73,7 @@ export const OlmaImmoLocationsSection: React.FC<OlmaImmoLocationsSectionProps> =
               type="button"
               onClick={() => onSelectWilaya(loc.name)}
               aria-pressed={isSelected}
-              className={`group text-left p-5 rounded-2xl border flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173F4F] ${
+              className={`group text-start p-5 rounded-2xl border flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173F4F] ${
                 isSelected
                   ? 'bg-[#173F4F] border-[#173F4F] text-white'
                   : 'bg-white border-[#E6E2DB] hover:border-[#557786] hover:bg-[#FAF9F6] text-[#202A30]'

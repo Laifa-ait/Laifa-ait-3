@@ -95,7 +95,7 @@ export const CategoryMesh3DRow: React.FC<CategoryMesh3DRowProps> = ({
               isCardSelected ? "ring-2 ring-[#2563EB] ring-offset-1" : ""
             }`}
           >
-            <div style={{ backgroundColor: leftPanelBg, borderColor: d.cardBorderColor }} className={`col-span-5 min-w-0 p-3 @[768px]:p-4 flex flex-col justify-between z-10 border-r ${isFramed ? "rounded-l-lg" : ""}`}>
+            <div style={{ backgroundColor: leftPanelBg, borderColor: d.cardBorderColor }} className={`col-span-5 min-w-0 p-3 @[768px]:p-4 flex flex-col justify-between z-10 border-e ${isFramed ? "rounded-s-lg" : ""}`}>
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span style={{ color: d.mutedTextColor }} className="text-[10px] font-mono font-extrabold tracking-wider uppercase tabular-nums">
@@ -144,7 +144,7 @@ export const CategoryMesh3DRow: React.FC<CategoryMesh3DRowProps> = ({
               {isEditable && (
                 <button
                   type="button" onClick={(e) => { e.stopPropagation(); onEditItem?.(idx, e); }}
-                  className="absolute top-2 right-2 z-20 bg-slate-900/90 hover:bg-slate-950 text-white text-[9px] font-bold px-2 py-1 rounded-md shadow-xs flex items-center gap-1 cursor-pointer border border-white/20"
+                  className="absolute top-2 end-2 z-20 bg-slate-900/90 hover:bg-slate-950 text-white text-[9px] font-bold px-2 py-1 rounded-md shadow-xs flex items-center gap-1 cursor-pointer border border-white/20"
                 >
                   <Camera className="w-2.5 h-2.5" />
                 </button>

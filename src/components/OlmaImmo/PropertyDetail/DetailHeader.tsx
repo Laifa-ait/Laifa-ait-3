@@ -120,7 +120,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           />
         </div>
 
-        <div className="olma-soft-navy-cta text-white px-6 py-4 rounded-[20px] shrink-0 text-left lg:text-right rtl:lg:text-left border border-white/15">
+        <div className="olma-soft-navy-cta text-white px-6 py-4 rounded-[20px] shrink-0 text-start lg:text-end rtl:lg:text-start border border-white/15">
           <span className="block text-[10px] text-[#93C5FD] uppercase font-bold tracking-widest mb-1">
             {t('immo_price_requested', 'Prix demandé')}
           </span>

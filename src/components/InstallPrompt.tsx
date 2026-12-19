@@ -75,7 +75,7 @@ export const InstallPrompt: React.FC = () => {
           <div className="flex-1 mt-0.5">
              <div className="flex justify-between items-start">
                <h4 className="font-sans font-bold text-[var(--color-zinc-900, #0f172a)] text-sm tracking-tight rtl:tracking-normal leading-none mb-1.5 pt-0.5">{t("Installez l'application")}</h4>
-               <button onClick={handleDismiss} className="text-zinc-400 hover:text-zinc-600 -mt-1 -mr-1 p-1">
+               <button onClick={handleDismiss} className="text-zinc-400 hover:text-zinc-600 -mt-1 -me-1 p-1">
                  <X className="w-4 h-4" />
                </button>
              </div>
