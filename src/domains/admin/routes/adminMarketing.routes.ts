@@ -234,32 +234,56 @@ router.post("/admin/send-newsletter", authenticateToken, authorizeAdmin, require
       subscribersQuery = subscribersQuery.where("segment", "==", targetAudience);
     }
 
-    const snap = await subscribersQuery.get();
-    const emails = snap.docs.map(doc => doc.data().email as string).filter(Boolean);
+    const pageSize = 500;
+    const batchSize = 100;
+    let lastDoc: admin.firestore.QueryDocumentSnapshot<admin.firestore.DocumentData> | null = null;
+    let totalSent = 0;
 
-    if (emails.length === 0) {
-      return res.status(400).json({ error: "Aucun abonné actif trouvé pour ce segment" });
+    let hasMore = true;
+    while (hasMore) {
+      let pageQuery = subscribersQuery
+        .orderBy(admin.firestore.FieldPath.documentId())
+        .limit(pageSize);
+      if (lastDoc) {
+        pageQuery = pageQuery.startAfter(lastDoc);
+      }
+
+      const snap = await pageQuery.get();
+      if (snap.empty) {
+        break;
+      }
+
+      const emails = snap.docs
+        .map((doc) => doc.data().email)
+        .filter((email): email is string => typeof email === "string" && email.trim().length > 0);
+
+      for (let i = 0; i < emails.length; i += batchSize) {
+        const chunk = emails.slice(i, i + batchSize);
+        const mailPromises = chunk.map((email: string) =>
+          db.collection("mail").add({
+            to: email,
+            message: {
+              subject,
+              html: htmlContent,
+            },
+          })
+        );
+        await Promise.all(mailPromises);
+      }
+
+      totalSent += emails.length;
+      lastDoc = snap.docs[snap.docs.length - 1];
+      hasMore = snap.docs.length === pageSize;
     }
 
-    const batchSize = 100;
-    for (let i = 0; i < emails.length; i += batchSize) {
-      const chunk = emails.slice(i, i + batchSize);
-      const mailPromises = chunk.map((email: string) =>
-        db.collection("mail").add({
-          to: email,
-          message: {
-            subject,
-            html: htmlContent,
-          },
-        })
-      );
-      await Promise.all(mailPromises);
+    if (totalSent === 0) {
+      return res.status(400).json({ error: "Aucun abonné actif trouvé pour ce segment" });
     }
 
     await db.collection("newsletter_campaigns").add({
       subject,
       targetAudience: targetAudience || "all",
-      recipientCount: emails.length,
+      recipientCount: totalSent,
       sentAt: admin.firestore.FieldValue.serverTimestamp(),
       sentBy: req.user?.uid || "admin",
     });
@@ -268,11 +292,11 @@ router.post("/admin/send-newsletter", authenticateToken, authorizeAdmin, require
       type: "MARKETING",
       action: "NEWSLETTER_SENT",
       adminId: req.user?.uid || "admin",
-      details: { subject, recipientCount: emails.length },
+      details: { subject, recipientCount: totalSent },
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    res.json({ success: true, count: emails.length });
+    res.json({ success: true, count: totalSent });
   } catch (err: unknown) {
     safeLogger.error("[AdminMarketing] ❌ Erreur envoi newsletter", { err });
     res.status(500).json({ error: "Erreur interne du serveur." });

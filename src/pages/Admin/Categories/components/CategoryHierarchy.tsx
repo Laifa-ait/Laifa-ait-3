@@ -221,7 +221,7 @@ export const CategoryHierarchy: React.FC = () => {
                         {c.isActive === false && <EyeOff className="w-3 h-3 text-rose-400 shrink-0" />}
                       </p>
                       <p className={`text-[10px] ${isSelected ? "text-zinc-300" : "text-zinc-500"}`}>
-                        {subCount} {t("sous-catégories")} • {c.commissionRate ?? 5}%
+                        {subCount} {t("sous-catégories")} • {c.commissionRate ?? 0}%
                       </p>
                     </div>
                   </div>

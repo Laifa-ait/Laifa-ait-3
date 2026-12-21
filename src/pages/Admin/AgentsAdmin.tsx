@@ -50,7 +50,7 @@ export const AgentsAdmin: React.FC = () => {
   const [testProduct, setTestProduct] = useState({
     title: "Robe Kabyle de Fête Authentique",
     description:
-      "Sublime robe kabyle cousue main avec foutha assortie. Qualité premium d'artisanat d'art de Tizi Ouzou. Contactez-moi sur mon WhatsApp +213550123456 pour plus de détails !",
+      "Sublime robe kabyle cousue main avec foutha assortie. Qualité premium d'artisanat d'art de Tizi Ouzou. Livraison rapide partout en Algérie.",
   });
 
   const loadConfigs = useCallback(async () => {

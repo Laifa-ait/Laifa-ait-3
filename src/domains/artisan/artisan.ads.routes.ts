@@ -4,6 +4,7 @@ import {
   authorizeAdmin,
   AuthenticatedRequest,
 } from "../../middlewares/auth";
+import { sponsorshipTrackLimiter } from "../../middlewares/rateLimiters";
 import { safeLogger } from "../../utils/logger";
 import { ArtisanServiceLayer } from "./artisan.service";
 import {
@@ -52,7 +53,7 @@ artisanAdsRouter.get("/artisans/ads/feed", async (req, res: Response) => {
 /**
  * POST /api/v1/artisans/ads/events
  */
-artisanAdsRouter.post("/artisans/ads/events", async (req, res: Response) => {
+artisanAdsRouter.post("/artisans/ads/events", sponsorshipTrackLimiter, async (req, res: Response) => {
   try {
     const { campaignId, eventType } = req.body as {
       campaignId?: string;

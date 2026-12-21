@@ -4,13 +4,11 @@ import { SponsoredCampaignService } from "../sponsoredCampaign.service";
 import { SponsoredPlacement } from "../../../types/sponsoredCampaign";
 import { isFirestoreQuotaError, isFirestoreAdminCircuitOpen } from "../../../utils/firestoreTimeout";
 import { safeLogger } from "../../../utils/logger";
+import { sponsorshipTrackLimiter } from "../../../middlewares/rateLimiters";
 
 const router = Router();
 
-function deriveClientFingerprint(req: Request, clientSessionId?: string): string {
-  if (clientSessionId && typeof clientSessionId === "string" && clientSessionId.trim().length >= 8) {
-    return clientSessionId.trim().substring(0, 64);
-  }
+export function deriveClientFingerprint(req: Request): string {
   const ip = req.ip || req.socket.remoteAddress || "127.0.0.1";
   const ua = req.headers["user-agent"] || "unknown_ua";
   return crypto.createHash("sha256").update(`${ip}:${ua}`).digest("hex").substring(0, 24);
@@ -59,9 +57,9 @@ router.get("/products", async (req: Request, res: Response) => {
  * Record an impression or click event unitarily
  * Anti-tampering: productId is verified against the stored campaign, status must be paid & active
  */
-router.post("/events", async (req: Request, res: Response) => {
+router.post("/events", sponsorshipTrackLimiter, async (req: Request, res: Response) => {
   try {
-    const { campaignId, eventType, placement, productId, sessionId } = req.body;
+    const { campaignId, eventType, placement, productId } = req.body;
 
     if (!campaignId || typeof campaignId !== "string") {
       return res.status(400).json({ error: "Identifiant de campagne requis." });
@@ -79,7 +77,7 @@ router.post("/events", async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Identifiant produit requis." });
     }
 
-    const clientIdentifier = deriveClientFingerprint(req, typeof sessionId === "string" ? sessionId : undefined);
+    const clientIdentifier = deriveClientFingerprint(req);
 
     const result = await SponsoredCampaignService.recordAnalyticsEvent({
       campaignId,
@@ -101,11 +99,11 @@ router.post("/events", async (req: Request, res: Response) => {
  * POST /api/v1/public/sponsorships/:campaignId/impression
  * Direct impression endpoint
  */
-router.post("/sponsorships/:campaignId/impression", async (req: Request, res: Response) => {
+router.post("/sponsorships/:campaignId/impression", sponsorshipTrackLimiter, async (req: Request, res: Response) => {
   try {
     const { campaignId } = req.params;
-    const { placement = "home", productId, sessionId } = req.body;
-    const clientIdentifier = deriveClientFingerprint(req, typeof sessionId === "string" ? sessionId : undefined);
+    const { placement = "home", productId } = req.body;
+    const clientIdentifier = deriveClientFingerprint(req);
 
     const result = await SponsoredCampaignService.recordAnalyticsEvent({
       campaignId,
@@ -125,11 +123,11 @@ router.post("/sponsorships/:campaignId/impression", async (req: Request, res: Re
  * POST /api/v1/public/sponsorships/:campaignId/click
  * Direct click endpoint
  */
-router.post("/sponsorships/:campaignId/click", async (req: Request, res: Response) => {
+router.post("/sponsorships/:campaignId/click", sponsorshipTrackLimiter, async (req: Request, res: Response) => {
   try {
     const { campaignId } = req.params;
-    const { placement = "home", productId, sessionId } = req.body;
-    const clientIdentifier = deriveClientFingerprint(req, typeof sessionId === "string" ? sessionId : undefined);
+    const { placement = "home", productId } = req.body;
+    const clientIdentifier = deriveClientFingerprint(req);
 
     const result = await SponsoredCampaignService.recordAnalyticsEvent({
       campaignId,
