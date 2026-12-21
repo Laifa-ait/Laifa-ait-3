@@ -368,6 +368,17 @@ router.post(
   }
 );
 
+const FORBIDDEN_TRANSLATION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const translateCommitSchema = z.object({
+  translations: z.record(
+    z.string().min(1).max(200),
+    z.object({
+      ar: z.string().max(2000),
+      en: z.string().max(2000),
+    })
+  ),
+});
+
 router.post(
   "/admin/translate-commit",
   authenticateToken,
@@ -375,9 +386,16 @@ router.post(
   require2FA,
   async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const { translations } = req.body;
-      if (!translations || typeof translations !== "object") {
-        return res.status(400).json({ error: "Traductions requises" });
+      const parsed = translateCommitSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Traductions invalides ou manquantes" });
+      }
+      const entries = Object.entries(parsed.data.translations);
+      if (entries.length === 0 || entries.length > 500) {
+        return res.status(400).json({ error: "Nombre de clés de traduction hors limite (1 à 500)." });
+      }
+      if (entries.some(([term]) => FORBIDDEN_TRANSLATION_KEYS.has(term))) {
+        return res.status(400).json({ error: "Clé de traduction interdite." });
       }
 
       const frContent = await LocaleStorageService.getMergedLocale("fr");
@@ -386,14 +404,28 @@ router.post(
 
       let modified = false;
 
-      Object.entries(translations).forEach(([term, trans]) => {
-        const tAny = trans as { ar: string; en: string };
-        if (!frContent[term]) {
-          frContent[term] = term;
+      entries.forEach(([term, trans]) => {
+        if (!Object.prototype.hasOwnProperty.call(frContent, term) || !frContent[term]) {
+          Object.defineProperty(frContent, term, {
+            value: term,
+            enumerable: true,
+            configurable: true,
+            writable: true,
+          });
           modified = true;
         }
-        arContent[term] = tAny.ar;
-        enContent[term] = tAny.en;
+        Object.defineProperty(arContent, term, {
+          value: trans.ar,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+        Object.defineProperty(enContent, term, {
+          value: trans.en,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
       });
 
       if (modified) {
@@ -414,6 +446,7 @@ router.post(
   "/admin/generate-newsletter",
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   aiLimiter,
   async (req: AuthenticatedRequest, res: Response) => {
     const rawPrompt = req.body?.prompt;

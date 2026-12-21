@@ -1,4 +1,4 @@
-import { db } from "../../config/firebase-admin";
+import { admin, db } from "../../config/firebase-admin";
 import { safeLogger } from "../../utils/logger";
 import {
   VehicleListingStatus,
@@ -58,7 +58,14 @@ export const autoService = {
     const data = doc.data();
     if (!data || data.deletedAt != null || data.status !== "active") return null;
 
-    doc.ref.update({ viewCount: (data.viewCount || 0) + 1 }).catch(() => {});
+    doc.ref
+      .update({ viewCount: admin.firestore.FieldValue.increment(1) })
+      .catch((err: unknown) => {
+        safeLogger.debug("[AutoService] Failed to increment vehicle viewCount", {
+          id: doc.id,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     return toPublicDetailDto(doc.id, data);
   },
 

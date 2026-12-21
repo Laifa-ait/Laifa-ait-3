@@ -298,29 +298,6 @@ export function useWorkspaceActions() {
         });
       });
 
-      if (realRows.length === 0) {
-        realRows.push([
-          "CMD-2026-001",
-          "VND-100",
-          "Boutique Artisanat Algérois",
-          85000,
-          8500,
-          76500,
-          "Validé",
-          "Ahmed D.",
-          "0555123456",
-          "Cité 11 Décembre",
-          "Alger",
-          "En transit Hub",
-          "Livraison Directe",
-          "LIV-1001",
-        ]);
-        provinces.add("Alger");
-        totalBrut = 85000;
-        totalCommission = 8500;
-        totalNet = 76500;
-      }
-
       const isArabicLang = i18n.language.startsWith("ar");
       const isEnglishLang = i18n.language.startsWith("en");
       const lang = i18n.language;

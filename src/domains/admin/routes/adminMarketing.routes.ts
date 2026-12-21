@@ -1,10 +1,38 @@
 import { Response, Router } from "express";
+import DOMPurify from "isomorphic-dompurify";
 import { admin, db } from "../../../config/firebase-admin";
 import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { AdminCouponCreateSchema, AdminCouponStatusUpdateSchema } from "../../../validators/adminValidators";
 import { safeLogger } from "../../../utils/logger";
 import { CouponService } from "../../marketing/coupon.service";
 import adminBannerRouter from "./adminBanner.routes";
+
+function escapeNewsletterHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeNewsletterImageUrl(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return escapeNewsletterHtml(trimmed);
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    return escapeNewsletterHtml(parsed.toString());
+  } catch {
+    return null;
+  }
+}
 
 const router = Router();
 
@@ -213,15 +241,28 @@ router.post("/admin/send-newsletter", authenticateToken, authorizeAdmin, require
     const { subject, content, blocks, targetAudience } = req.body;
     const htmlContent =
       typeof content === "string" && content.trim()
-        ? content
+        ? DOMPurify.sanitize(content, {
+            ALLOWED_URI_REGEXP: /^(?:https?:\/\/|mailto:|\/(?!\/))/i,
+          })
         : Array.isArray(blocks) && blocks.length > 0
           ? blocks
+              .slice(0, 100)
               .map((b: { type?: string; content?: string; productName?: string; productPrice?: number }) => {
-                if (b.type === "title") return `<h2>${b.content || ""}</h2>`;
-                if (b.type === "image" && b.content) return `<img src="${b.content}" alt="Olmart" style="max-width:100%;border-radius:16px;" />`;
-                if (b.type === "product") return `<div><strong>${b.productName || b.content || ""}</strong> - ${b.productPrice || 0} DZD</div>`;
-                return `<p>${b.content || ""}</p>`;
+                if (b.type === "title") return `<h2>${escapeNewsletterHtml(b.content)}</h2>`;
+                if (b.type === "image") {
+                  const safeSrc = sanitizeNewsletterImageUrl(b.content);
+                  return safeSrc
+                    ? `<img src="${safeSrc}" alt="Olmart" style="max-width:100%;border-radius:16px;" />`
+                    : "";
+                }
+                if (b.type === "product") {
+                  const numericPrice = Number(b.productPrice);
+                  const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+                  return `<div><strong>${escapeNewsletterHtml(b.productName || b.content)}</strong> - ${safePrice} DZD</div>`;
+                }
+                return `<p>${escapeNewsletterHtml(b.content)}</p>`;
               })
+              .filter(Boolean)
               .join("\n")
           : "";
 

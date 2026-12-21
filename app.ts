@@ -36,7 +36,6 @@ import { domainUserDocumentsRouter } from "./src/domains/userDocuments/userDocum
 import { autoRouter } from "./src/domains/auto/auto.routes";
 
 if (!process.env.NODE_ENV) {
-  const isCloudRunInstance = Boolean(process.env.K_SERVICE || process.env.CLOUD_RUN_JOB);
   const isRunningTsx = Boolean(
     process.env.npm_lifecycle_event === "dev" ||
     process.env.TSX_TSCONFIG_PATH ||
@@ -45,20 +44,24 @@ if (!process.env.NODE_ENV) {
     process.argv.some((arg) => arg.includes("tsx")) ||
     process.execArgv.some((arg) => arg.includes("tsx"))
   );
-  process.env.NODE_ENV = isRunningTsx ? "development" : isCloudRunInstance ? "production" : "production";
+  process.env.NODE_ENV = isRunningTsx ? "development" : "production";
 }
 
 
-let sentryModulePromise: Promise<typeof import("@sentry/node")> | null = null;
+let sentryInstance: typeof import("@sentry/node") | null = null;
 if (process.env.SENTRY_DSN) {
-  sentryModulePromise = import("@sentry/node").then((Sentry) => {
-    Sentry.init({
-      dsn: process.env.SENTRY_DSN,
-      environment: process.env.NODE_ENV || "development",
-      tracesSampleRate: 0.1,
+  void import("@sentry/node")
+    .then((Sentry) => {
+      Sentry.init({
+        dsn: process.env.SENTRY_DSN,
+        environment: process.env.NODE_ENV || "development",
+        tracesSampleRate: 0.1,
+      });
+      sentryInstance = Sentry;
+    })
+    .catch(() => {
+      sentryInstance = null;
     });
-    return Sentry;
-  });
 }
 
 // Guard express.static.mime (send.mime) against mime@2.x hoisting where lookup/charsets.lookup are removed.
@@ -189,19 +192,16 @@ app.all(["/api", "/api/*"], (req: Request, res: Response) => {
   return res.status(404).json({ error: `Endpoint API introuvable: ${req.method} ${req.originalUrl}` });
 });
 
-if (sentryModulePromise) {
-  sentryModulePromise
-    .then((Sentry) => {
-      Sentry.setupExpressErrorHandler(app);
-    })
-    .catch(() => {});
-}
-
 export const globalErrorMiddleware = (err: unknown, req: Request, res: Response, _next: NextFunction): void => {
   const isError = err instanceof Error;
   const message = isError ? err.message : String(err);
   const stack = isError ? err.stack : undefined;
   const requestId = req.requestId || getCurrentRequestId();
+  if (sentryInstance) {
+    sentryInstance.captureException(err, {
+      tags: { requestId, method: req.method, path: req.path },
+    });
+  }
   safeLogger.error(`[Global Error Handler] ❌ Request to ${req.method} ${req.path} failed`, {
     requestId,
     message,

@@ -1,5 +1,5 @@
 import { db, admin } from "../../../config/firebase-admin";
-import { ai } from "../../../config/gemini";
+import { ai, DEFAULT_GEMINI_MODEL } from "../../../config/gemini";
 import { safeLogger } from "../../../utils/logger";
 import { validateExternalUrl } from "../../../utils/security";
 import type { WorkspaceSellerRecord, WorkspaceOrderRecord } from "../types/adminWorkspace.types";
@@ -91,10 +91,22 @@ export class AdminWorkspaceService {
     }
 
     if (!imageResp.ok) throw new Error("Failed to fetch image");
+    const rawContentType = (imageResp.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!rawContentType.startsWith("image/") || rawContentType === "image/svg+xml") {
+      throw new Error("Unsupported document content type");
+    }
+    const maxBytes = 10 * 1024 * 1024;
+    const contentLengthHeader = Number(imageResp.headers.get("content-length") || 0);
+    if (Number.isFinite(contentLengthHeader) && contentLengthHeader > maxBytes) {
+      throw new Error("Document image exceeds maximum allowed size (10 MB)");
+    }
     const arrayBuffer = await imageResp.arrayBuffer();
+    if (arrayBuffer.byteLength > maxBytes) {
+      throw new Error("Document image exceeds maximum allowed size (10 MB)");
+    }
     const buffer = Buffer.from(arrayBuffer);
     const base64Data = buffer.toString("base64");
-    const mimeType = imageResp.headers.get("content-type") || "image/jpeg";
+    const mimeType = rawContentType;
 
     const prompt = `Extraire les informations suivantes de cette pièce d'identité algérienne (Carte Nationale, Permis ou Passeport). 
 Retourne UNIQUEMENT un objet JSON valide avec les clés suivantes :
@@ -107,7 +119,7 @@ Retourne UNIQUEMENT un objet JSON valide avec les clés suivantes :
 - OCRConfidence (un score de 0 à 100 de ta confiance sur la lecture).`;
 
     const result = await ai.models.generateContent({
-      model: "gemini-2.0-flash",
+      model: DEFAULT_GEMINI_MODEL,
       contents: [
         { role: "user", parts: [{ inlineData: { data: base64Data, mimeType } }, { text: prompt }] },
       ],

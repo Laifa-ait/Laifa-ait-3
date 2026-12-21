@@ -27,6 +27,9 @@ vi.mock("../config/firebase-admin", () => {
       get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
     })),
     orderBy: vi.fn(() => ({
+      limit: vi.fn(() => ({
+        get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
+      })),
       get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
     })),
     limit: vi.fn(() => ({

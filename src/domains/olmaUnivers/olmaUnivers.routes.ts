@@ -4,7 +4,8 @@ import { db } from "../../config/firebase-admin";
 import { DEFAULT_OLMA_APPS } from "../../data/olmaUniversData";
 import { OlmaAppModule } from "../../types/olmaUnivers";
 import { safeLogger } from "../../utils/logger";
-import { authenticateToken, authorizeAdmin } from "../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA } from "../../middlewares/auth";
+import { strictLimiter } from "../../middlewares/rateLimiters";
 
 const waitlistNotifySchema = z.object({
   email: z.string().trim().email("Format email invalide").max(254).optional().or(z.literal("")),
@@ -12,10 +13,53 @@ const waitlistNotifySchema = z.object({
   wilaya: z.string().trim().max(80).optional().or(z.literal("")),
 });
 
+const safeAppIdSchema = z.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/);
+const localizedTextSchema = z.object({
+  fr: z.string().max(500).optional(),
+  ar: z.string().max(500).optional(),
+  en: z.string().max(500).optional(),
+});
+const olmaAppPayloadSchema = z
+  .object({
+    id: safeAppIdSchema.optional(),
+    slug: z.string().trim().min(1).max(80).optional(),
+    title: localizedTextSchema.optional(),
+    description: localizedTextSchema.optional(),
+    longDescription: localizedTextSchema.optional(),
+    icon: z.string().max(120).optional(),
+    gradient: z.string().max(160).optional(),
+    badgeColor: z.string().max(80).optional(),
+    category: z.enum([
+      "services",
+      "immo",
+      "auto",
+      "ecommerce",
+      "logistics",
+      "food",
+      "deals",
+      "tech",
+      "fashion",
+      "artisanat",
+      "general",
+    ]).optional(),
+    status: z.enum(["active", "beta", "coming_soon", "maintenance", "hidden"]).optional(),
+    badge: localizedTextSchema.optional(),
+    isFeatured: z.boolean().optional(),
+    order: z.number().int().min(0).max(10000).optional(),
+    targetRoute: z.string().max(200).optional(),
+    actionType: z.enum(["route", "category", "filter", "external"]).optional(),
+    filterKey: z.string().max(120).optional(),
+    externalUrl: z.string().url().max(500).refine((u) => /^https?:\/\//i.test(u), "Protocole http(s) requis").optional(),
+    tags: z.array(z.string().max(60)).max(20).optional(),
+    waitingListCount: z.number().int().min(0).optional(),
+    showInHomeShortcuts: z.boolean().optional(),
+  })
+  .strict();
+
 export const olmaUniversRouter = Router();
 
 // Protect all admin endpoints under /admin/univers
-olmaUniversRouter.use("/admin/univers", authenticateToken, authorizeAdmin);
+olmaUniversRouter.use("/admin/univers", authenticateToken, authorizeAdmin, require2FA);
 
 // 1. Get Ecosystem Applications
 olmaUniversRouter.get("/univers/apps", async (_req: Request, res: Response) => {
@@ -23,7 +67,7 @@ olmaUniversRouter.get("/univers/apps", async (_req: Request, res: Response) => {
     if (!db) {
       return res.json({ success: true, data: DEFAULT_OLMA_APPS, source: "default" });
     }
-    const snapshot = await db.collection("olma_univers_apps").orderBy("order", "asc").get();
+    const snapshot = await db.collection("olma_univers_apps").orderBy("order", "asc").limit(100).get();
     if (snapshot.empty) {
       return res.json({ success: true, data: DEFAULT_OLMA_APPS, source: "default" });
     }
@@ -55,8 +99,15 @@ olmaUniversRouter.get("/univers/apps", async (_req: Request, res: Response) => {
 });
 
 // 2. Register User Interest / Waitlist (ACID Transaction)
-olmaUniversRouter.post("/univers/apps/:id/notify", async (req: Request, res: Response) => {
-  const { id } = req.params;
+olmaUniversRouter.post("/univers/apps/:id/notify", strictLimiter, async (req: Request, res: Response) => {
+  const idParsed = safeAppIdSchema.safeParse(req.params.id);
+  if (!idParsed.success) {
+    return res.status(400).json({
+      success: false,
+      error: "Identifiant d'application invalide.",
+    });
+  }
+  const id = idParsed.data;
   const parsed = waitlistNotifySchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     return res.status(400).json({
@@ -94,17 +145,29 @@ olmaUniversRouter.post("/univers/apps/:id/notify", async (req: Request, res: Res
     });
   } catch (err) {
     safeLogger.error("Waitlist transaction error", { appId: id, err: err instanceof Error ? err.message : String(err) });
-    return res.json({
-      success: true,
-      message: "Inscription enregistrée en mode hors-ligne !"
+    return res.status(500).json({
+      success: false,
+      error: "Impossible d'enregistrer votre inscription pour le moment."
     });
   }
 });
 
 // 3. Admin: Update or Toggle Application
 olmaUniversRouter.put("/admin/univers/apps/:id", async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const updateData = req.body as Partial<OlmaAppModule>;
+  const idParsed = safeAppIdSchema.safeParse(req.params.id);
+  if (!idParsed.success) {
+    return res.status(400).json({ success: false, error: "Identifiant d'application invalide." });
+  }
+  const parsed = olmaAppPayloadSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      error: "Données de mise à jour invalides.",
+      details: parsed.error.issues,
+    });
+  }
+  const id = idParsed.data;
+  const updateData = parsed.data;
 
   try {
     if (db) {
@@ -122,10 +185,18 @@ olmaUniversRouter.put("/admin/univers/apps/:id", async (req: Request, res: Respo
 
 // 4. Admin: Create New Application / Shortcut
 olmaUniversRouter.post("/admin/univers/apps", async (req: Request, res: Response) => {
-  const newApp = req.body as OlmaAppModule;
-  if (!newApp.id) {
-    newApp.id = `app-${Date.now()}`;
+  const parsed = olmaAppPayloadSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      error: "Données de création invalides.",
+      details: parsed.error.issues,
+    });
   }
+  const newApp = {
+    ...parsed.data,
+    id: parsed.data.id || `app-${Date.now()}`,
+  };
 
   try {
     if (db) {
@@ -144,7 +215,11 @@ olmaUniversRouter.post("/admin/univers/apps", async (req: Request, res: Response
 
 // 5. Admin: Delete Application / Shortcut
 olmaUniversRouter.delete("/admin/univers/apps/:id", async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const idParsed = safeAppIdSchema.safeParse(req.params.id);
+  if (!idParsed.success) {
+    return res.status(400).json({ success: false, error: "Identifiant d'application invalide." });
+  }
+  const id = idParsed.data;
 
   try {
     if (db) {
@@ -165,7 +240,7 @@ olmaUniversRouter.post("/admin/univers/seed", async (_req: Request, res: Respons
   try {
     if (db) {
       // Purge legacy records to ensure clean ecosystem app catalog
-      const existing = await db.collection("olma_univers_apps").get();
+      const existing = await db.collection("olma_univers_apps").limit(200).get();
       if (!existing.empty) {
         const deleteBatch = db.batch();
         existing.forEach((doc) => deleteBatch.delete(doc.ref));
