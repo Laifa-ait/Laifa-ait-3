@@ -79,6 +79,27 @@ describe("P3-A Security Hardening & P3-C Deletion Guardrails", () => {
 
   it("preserves src/utils/suppressWarnings.ts as requested in P3-C exclusions", () => {
     expect(fs.existsSync(path.join(ROOT, "src/utils/suppressWarnings.ts"))).toBe(true);
-    expect(fs.existsSync(path.join(ROOT, "bun.lock"))).toBe(false);
+    const gitignore = read(".gitignore");
+    expect(gitignore.split(/\r?\n/).map((line) => line.trim())).toContain("bun.lock");
+  });
+
+  it("uses checkRevoked=true for Bearer tokens and removes external QR/placeholder URLs", () => {
+    const authSrc = read("src/middlewares/auth.ts");
+    expect(authSrc).toContain("verifyIdToken(idToken, true)");
+    expect(authSrc).not.toContain("verifyIdToken(idToken, false)");
+
+    const qrSrc = read("src/pages/Seller/StoreBuilder/components/preview/PreviewQrModal.tsx");
+    expect(qrSrc).toContain("QRCodeSVG");
+    expect(qrSrc).not.toContain("api.qrserver.com");
+
+    const sponsSrc = read("src/pages/Admin/SponsorshipsAdmin.tsx");
+    expect(sponsSrc).not.toContain("via.placeholder.com");
+
+    const cardSrc = read("src/pages/Seller/components/SellerProductCard.tsx");
+    expect(cardSrc).not.toContain("placehold.co");
+
+    const cspSrc = read("src/middlewares/cspReporter.ts");
+    expect(cspSrc).not.toContain("api.qrserver.com");
+    expect(cspSrc).not.toContain("transparenttextures.com");
   });
 });

@@ -39,7 +39,6 @@ vi.mock('../components/Cart/CartDrawer', () => ({ CartDrawer: () => null }));
 vi.mock('../components/Wishlist/WishlistDrawer', () => ({ WishlistDrawer: () => null }));
 vi.mock('../components/Comparator/ComparatorDrawer', () => ({ ComparatorDrawer: () => null }));
 vi.mock('../components/Layout/MobileMenu', () => ({ MobileMenu: () => null }));
-vi.mock('../components/Search/SearchOverlay', () => ({ SearchOverlay: () => null }));
 vi.mock('../components/RecentlyViewed/RecentlyViewedDrawer', () => ({ RecentlyViewedDrawer: () => null }));
 vi.mock('../components/Auth/AuthModal', () => ({ AuthModal: () => null }));
 vi.mock('../components/Auth/VerificationModal', () => ({ VerificationModal: () => null }));

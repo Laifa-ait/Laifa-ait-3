@@ -18,7 +18,6 @@ vi.mock('../components/Navbar', () => ({ Navbar: () => <div id="global-navbar">G
 vi.mock('../components/Footer', () => ({ Footer: () => <div id="global-footer">Global Footer</div> }));
 vi.mock('../components/MobileBottomNav', () => ({ MobileBottomNav: () => <div id="mobile-bottom-nav">Mobile Bottom Nav</div> }));
 vi.mock('../components/artisans/ArtisanMobileBottomNav', () => ({ ArtisanMobileBottomNav: () => <div id="artisan-nav">Artisan Nav</div> }));
-vi.mock('../components/Search/SearchOverlay', () => ({ SearchOverlay: () => <div id="search-overlay" /> }));
 vi.mock('../components/Cart/CartDrawer', () => ({ CartDrawer: () => <div id="cart-drawer" /> }));
 vi.mock('../components/Wishlist/WishlistDrawer', () => ({ WishlistDrawer: () => <div id="wishlist-drawer" /> }));
 vi.mock('../components/Comparator/ComparatorDrawer', () => ({ ComparatorDrawer: () => <div id="comparator-drawer" /> }));

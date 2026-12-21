@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { X, Copy, Check, ExternalLink, Smartphone, Share2 } from "lucide-react";
 
 interface PreviewQrModalProps {
@@ -69,13 +70,14 @@ export const PreviewQrModal: React.FC<PreviewQrModalProps> = ({
         <div className="p-6 flex flex-col items-center text-center space-y-4">
           {/* QR Code Container */}
           <div className="p-3 bg-white border-2 border-dashed border-[var(--studio-border-strong)] rounded-2xl shadow-xs">
-            <img
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-                previewUrl
-              )}&color=0F172A&bgcolor=ffffff&margin=1`}
-              alt={`QR Code pour tester ${shopName}`}
+            <QRCodeSVG
+              value={previewUrl}
+              size={192}
+              fgColor="#0F172A"
+              bgColor="#ffffff"
+              level="M"
+              title={`QR Code pour tester ${shopName}`}
               className="w-48 h-48 rounded-lg block"
-              loading="lazy"
             />
           </div>
 

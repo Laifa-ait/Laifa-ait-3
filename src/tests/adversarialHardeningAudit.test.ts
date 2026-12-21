@@ -7,7 +7,16 @@ vi.mock("../config/firebase-admin", () => {
   const mockDoc = {
     get: vi.fn().mockResolvedValue({
       exists: true,
-      data: () => ({ role: "admin", status: "active", admin: true }),
+      data: () => ({
+        role: "admin",
+        status: "active",
+        admin: true,
+        is2FAEnabled: true,
+        verification: {
+          verified: true,
+          verifiedAt: { toMillis: () => Date.now() + 60_000 },
+        },
+      }),
     }),
     set: vi.fn().mockResolvedValue(undefined),
     update: vi.fn().mockResolvedValue(undefined),
@@ -129,6 +138,7 @@ describe("Adversarial Security Hardening Audit Suite", () => {
         role: "admin",
         admin: true,
         email: "admin@olmart.dz",
+        auth_time: Math.floor(Date.now() / 1000),
       } as unknown as ReturnType<typeof admin.auth> extends { verifyIdToken: infer Fn }
         ? Awaited<ReturnType<Fn extends (...args: unknown[]) => unknown ? Fn : never>>
         : never);

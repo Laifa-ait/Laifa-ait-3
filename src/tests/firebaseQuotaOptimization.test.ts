@@ -45,15 +45,20 @@ describe("Firebase Quota & Token Optimization Guards", () => {
     const { require2FA, setUserProfileInCache, clearUserProfileCache } = await import("../middlewares/auth");
     clearUserProfileCache();
 
+    const authTimeSec = Math.floor(Date.now() / 1000);
     setUserProfileInCache("admin_uid_1", {
       uid: "admin_uid_1",
       role: "admin",
       status: "active",
-      is2FAEnabled: false,
+      is2FAEnabled: true,
+      verification: {
+        verified: true,
+        verifiedAt: { toMillis: () => (authTimeSec + 5) * 1000 },
+      },
     });
 
     const req = {
-      user: { uid: "admin_uid_1", role: "admin", auth_time: Math.floor(Date.now() / 1000) },
+      user: { uid: "admin_uid_1", role: "admin", auth_time: authTimeSec },
     } as unknown as Request;
     const res = {
       status: vi.fn().mockReturnThis(),

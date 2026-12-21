@@ -107,7 +107,7 @@ export async function resolveAuthentication(req: AuthenticatedRequest): Promise<
         decodedToken = await authClient.verifyIdToken(idToken, true);
       }
     } else {
-      decodedToken = await admin.auth().verifyIdToken(idToken, false);
+      decodedToken = await admin.auth().verifyIdToken(idToken, true);
     }
 
     const tokenRole = (decodedToken.role as string) || "buyer";
@@ -224,21 +224,37 @@ export const require2FA = async (req: AuthenticatedRequest, res: Response, next:
         if (userData) setUserProfileInCache(req.user.uid, { uid: req.user.uid, ...userData });
       }
     }
-    if (userData) {
-      const verification = userData.verification as { verified?: boolean; verifiedAt?: unknown } | undefined;
-      if (verification?.verified === true || userData.is2FAEnabled === true) {
-        const verifiedAt = verification?.verifiedAt as { toMillis?: () => number } | number | string | undefined;
-        const authTime = Number(req.user.auth_time || 0);
-        if (!authTime) return res.status(403).json({ error: "MFA_REQUIRED", message: "Date d'authentification invalide pour cette session." });
-        const verifiedAtMillis = verifiedAt
-          ? typeof verifiedAt === "object" && typeof verifiedAt.toMillis === "function"
-            ? verifiedAt.toMillis()
-            : typeof verifiedAt === "number" ? verifiedAt : new Date(String(verifiedAt)).getTime()
-          : 0;
-        if (verifiedAtMillis < authTime * 1000) {
-          return res.status(403).json({ error: "MFA_REQUIRED", message: "Double authentification requise pour cette session." });
-        }
-      }
+    if (!userData) {
+      return res.status(403).json({
+        error: "MFA_REQUIRED",
+        message: "Double authentification requise pour cette session.",
+      });
+    }
+    const verification = userData.verification as { verified?: boolean; verifiedAt?: unknown } | undefined;
+    if (verification?.verified !== true && userData.is2FAEnabled !== true) {
+      return res.status(403).json({
+        error: "MFA_REQUIRED",
+        message: "Double authentification requise pour cette session.",
+      });
+    }
+    const verifiedAt = verification?.verifiedAt as { toMillis?: () => number } | number | string | undefined;
+    const authTime = Number(req.user.auth_time || 0);
+    if (!authTime) {
+      return res.status(403).json({
+        error: "MFA_REQUIRED",
+        message: "Date d'authentification invalide pour cette session.",
+      });
+    }
+    const verifiedAtMillis = verifiedAt
+      ? typeof verifiedAt === "object" && typeof verifiedAt.toMillis === "function"
+        ? verifiedAt.toMillis()
+        : typeof verifiedAt === "number" ? verifiedAt : new Date(String(verifiedAt)).getTime()
+      : 0;
+    if (verifiedAtMillis < authTime * 1000) {
+      return res.status(403).json({
+        error: "MFA_REQUIRED",
+        message: "Double authentification requise pour cette session.",
+      });
     }
     next();
   } catch (error: unknown) {

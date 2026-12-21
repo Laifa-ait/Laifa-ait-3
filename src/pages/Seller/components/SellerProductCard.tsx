@@ -53,13 +53,28 @@ export const SellerProductCard: React.FC<SellerProductCardProps> = ({
       {/* Product Image + Details */}
       <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
         {/* Thumbnail */}
-        <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-xl bg-zinc-100 border border-zinc-200/80 overflow-hidden shrink-0 relative shadow-sm">
-          <img
-            loading="lazy"
-            src={getOptimizedImageUrl(product.image, 200) || "https://placehold.co/200x200/png?text=Article"}
-            className="w-full h-full object-cover"
-            alt={product.name}
-          />
+        <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-xl bg-zinc-100 border border-zinc-200/80 overflow-hidden shrink-0 relative shadow-sm flex items-center justify-center">
+          {getOptimizedImageUrl(product.image, 200) ? (
+            <img
+              loading="lazy"
+              src={getOptimizedImageUrl(product.image, 200)}
+              className="w-full h-full object-cover"
+              alt={product.name}
+            />
+          ) : (
+            <svg
+              aria-label={product.name}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              className="w-7 h-7 text-zinc-400"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+          )}
           {product.isSponsored && (
             <div className="absolute top-1 start-1 bg-amber-500 text-white p-0.5 rounded-md shadow">
               <Zap className="w-3 h-3 fill-white" />

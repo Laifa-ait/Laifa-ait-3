@@ -36,8 +36,8 @@ describe("OLMART — Two-Factor Authentication Session Verification & Security T
     expect(mockNext).not.toHaveBeenCalled();
   });
 
-  // TEST 2: Utilisateur authentifié + 2FA désactivé => comportement normal
-  it("TEST 2: allows user with 2FA disabled to pass through", async () => {
+  // TEST 2: Utilisateur authentifié + 2FA désactivé => DENY (403, Fail-Closed)
+  it("TEST 2: rejects user with 2FA disabled (Fail-Closed)", async () => {
     const mockDocGet = vi.fn().mockResolvedValue({
       exists: true,
       data: () => ({
@@ -58,8 +58,12 @@ describe("OLMART — Two-Factor Authentication Session Verification & Security T
 
     await require2FA(mockReq, mockRes as Response, mockNext);
 
-    expect(mockNext).toHaveBeenCalled();
-    expect(mockStatus).not.toHaveBeenCalled();
+    expect(mockStatus).toHaveBeenCalledWith(403);
+    expect(mockJson).toHaveBeenCalledWith({
+      error: "MFA_REQUIRED",
+      message: "Double authentification requise pour cette session.",
+    });
+    expect(mockNext).not.toHaveBeenCalled();
     mockCollection.mockRestore();
   });
 

@@ -189,7 +189,13 @@ export const SponsorshipsAdmin: React.FC = () => {
                       return (
                                       <div key={req.id} className="border border-zinc-100 rounded-[2rem] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all bg-white hover:shadow-lg">
                                          <div className="flex items-center gap-6">
-                                            <img loading="lazy" src={req.productImage || 'https://via.placeholder.com/150'} alt={req.productName} className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-zinc-50" />
+                                            {req.productImage ? (
+                                              <img loading="lazy" src={req.productImage} alt={req.productName} className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-zinc-50" />
+                                            ) : (
+                                              <div aria-label={req.productName} className="w-20 h-20 rounded-2xl bg-zinc-100 border border-zinc-200/80 shrink-0 flex items-center justify-center text-zinc-400">
+                                                <Star className="w-7 h-7" aria-hidden="true" />
+                                              </div>
+                                            )}
                                             <div>
                                                <div className="flex items-center gap-3 mb-1">
                                                   <h4 className="font-sans font-bold text-zinc-950 text-lg uppercase">{req.productName}</h4>
