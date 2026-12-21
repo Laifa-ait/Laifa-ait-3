@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { messagingApi } from "../services/messagingApi";
 import { ChatMessageDocument, ConversationDocument } from "../types/messaging";
 import { localizeArtisanError } from "../utils/artisanI18n";
+import { safeLogger } from "../utils/logger";
 
 const CONVERSATION_PAGE_SIZE = 40;
 const MESSAGE_PAGE_SIZE = 50;
@@ -113,7 +114,12 @@ export function useArtisanInbox(uid: string, initialConversationId?: string | nu
         if (!silent) setHasMoreMessages(Boolean(res?.hasMore));
         setLoadError(null);
 
-        messagingApi.markConversationRead(convId).catch(() => {});
+        messagingApi.markConversationRead(convId).catch((err: unknown) => {
+          safeLogger.debug("[useArtisanInbox] Failed to mark conversation as read", {
+            convId,
+            err: err instanceof Error ? err.message : String(err),
+          });
+        });
         setConversations((prev) =>
           prev.map((c) =>
             c.id !== convId || !c.participantDetails?.[uid]

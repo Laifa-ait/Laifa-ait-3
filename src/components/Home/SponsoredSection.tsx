@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PublicSponsoredProductDTO } from "../../types/sponsoredCampaign";
 import { SponsoredProductCard } from "../Sponsorship/SponsoredProductCard";
 import { fetchWithClientCache, getCachedClientData } from "../../utils/clientReadCache";
+import { safeLogger } from "../../utils/logger";
 
 const SPONSORED_HOME_CACHE_KEY = "home:sponsored:v1";
 const SPONSORED_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -62,7 +63,12 @@ export const SponsoredSection: React.FC = () => {
         placement: item.placement,
         productId: item.product.id,
       }),
-    }).catch(() => {});
+    }).catch((err: unknown) => {
+      safeLogger.debug("[SponsoredSection] Failed to track impression", {
+        campaignId: item.campaignId,
+        err: err instanceof Error ? err.message : String(err),
+      });
+    });
   };
 
   const handleClick = (item: PublicSponsoredProductDTO) => {
@@ -75,7 +81,12 @@ export const SponsoredSection: React.FC = () => {
         placement: item.placement,
         productId: item.product.id,
       }),
-    }).catch(() => {});
+    }).catch((err: unknown) => {
+      safeLogger.debug("[SponsoredSection] Failed to track click", {
+        campaignId: item.campaignId,
+        err: err instanceof Error ? err.message : String(err),
+      });
+    });
   };
 
   if (loading || sponsoredItems.length === 0) {

@@ -389,7 +389,13 @@ export class PushNotificationService {
                   .collection("pushTokens")
                   .doc(invalidDocId)
                   .delete()
-                  .catch(() => {});
+                  .catch((err: unknown) => {
+                    safeLogger.warn("[PushNotificationService] Failed to delete invalid push token", {
+                      recipientId,
+                      invalidDocId,
+                      err: err instanceof Error ? err.message : String(err),
+                    });
+                  });
               }
             }
           }

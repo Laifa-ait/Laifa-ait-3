@@ -7,9 +7,11 @@ import { Order } from "../../../domains/order/order.types";
 import { formatOrderDate } from "../components/orders/orderTypes";
 import { exportPremiumToSheets } from "../../../services/googleWorkspace";
 import { safeLogger } from "../../../utils/logger";
+import { useConfirm } from "../../../hooks/useConfirm";
 
 export const useSellerOrdersExport = () => {
   const { t, i18n } = useTranslation();
+  const { confirm, ConfirmationDialog } = useConfirm();
   const { currentUser, userProfile } = useAuth();
   const [loadingSheets, setLoadingSheets] = useState(false);
 
@@ -152,7 +154,8 @@ export const useSellerOrdersExport = () => {
           ? `Generate premium personalized sales report on Google Sheets with live shop logs?`
           : `Générer le Bilan Financier Vendeur Canva-like vers Google Sheets (avec DONNÉES RÉELLES de votre boutique) ?`;
 
-      if (!window.confirm(confirmedMsg)) {
+      const confirmed = await confirm(confirmedMsg, t("Confirmation"));
+      if (!confirmed) {
         setLoadingSheets(false);
         return;
       }
@@ -167,10 +170,11 @@ export const useSellerOrdersExport = () => {
     } finally {
       setLoadingSheets(false);
     }
-  }, [currentUser, userProfile, i18n.language, t]);
+  }, [confirm, currentUser, userProfile, i18n.language, t]);
 
   return {
     loadingSheets,
     handleExportPremium,
+    ConfirmationDialog,
   };
 };

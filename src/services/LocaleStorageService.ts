@@ -57,7 +57,12 @@ export class LocaleStorageService {
           this.setCachedLocale(lang, { ...baseTranslations, ...dynamicTranslations });
         }
       })
-      .catch(() => {})
+      .catch((err: unknown) => {
+        safeLogger.debug("[LocaleStorageService] Background translation refresh skipped", {
+          lang,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      })
       .finally(() => {
         this.refreshingLangs.delete(lang);
       });

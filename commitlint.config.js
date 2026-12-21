@@ -16,6 +16,7 @@ export default {
         'ci',
         'chore',
         'revert',
+        'sec',
       ],
     ],
     'subject-case': [0],

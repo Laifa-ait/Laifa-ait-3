@@ -1,5 +1,6 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
+import { safeLogger } from "../../utils/logger";
 import { StoreAboutView } from "../../components/Store/StoreAboutView";
 import { StoreProfileHeader } from "../../components/Store/StoreProfileHeader";
 import { StoreBoutiqueNavbar } from "../../components/Store/StoreBoutiqueNavbar";
@@ -127,7 +128,12 @@ export const StoreProfile: React.FC = () => {
       apiPost(`/api/v1/public/stores/${encodeURIComponent(storeInfo.sellerId)}/track`, {
         eventType: "store_view",
         source: new URLSearchParams(window.location.search).get("src") || "direct",
-      }).catch(() => {});
+      }).catch((err: unknown) => {
+        safeLogger.debug("[StoreProfile] Failed to track store view", {
+          sellerId: storeInfo.sellerId,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
   }, [storeInfo?.sellerId, sp.isVipLocked]);
 

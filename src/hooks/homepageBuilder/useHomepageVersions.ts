@@ -3,10 +3,12 @@ import { adminHomepageApi, VersionSnapshot } from "../../services/api/adminHomep
 import { HomepageSection } from "../../domains/home/homepage.types";
 import toast from "react-hot-toast";
 import { safeLogger } from "../../utils/logger";
+import { useConfirm } from "../useConfirm";
 
 export type VersionInfo = VersionSnapshot;
 
 export function useHomepageVersions() {
+  const { confirm, ConfirmationDialog } = useConfirm();
   const [versions, setVersions] = useState<VersionInfo[]>([]);
   const [backupName, setBackupName] = useState("");
   const [isLoadingVersions, setIsLoadingVersions] = useState(false);
@@ -44,7 +46,11 @@ export function useHomepageVersions() {
     version: VersionInfo,
     fetchData: () => void
   ) => {
-    if (!window.confirm(`Êtes-vous sûr de vouloir restaurer la version "${version.name}" ? Les paramètres actuels des sections d'accueil seront remplacés.`)) {
+    const ok = await confirm(
+      `Êtes-vous sûr de vouloir restaurer la version "${version.name}" ? Les paramètres actuels des sections d'accueil seront remplacés.`,
+      "Restaurer la version"
+    );
+    if (!ok) {
       return;
     }
     try {
@@ -57,10 +63,11 @@ export function useHomepageVersions() {
       safeLogger.error("Error restoring version:", { err: err });
       toast.error("Erreur lors de la restauration", { id: "restore-hp" });
     }
-  }, [fetchVersions]);
+  }, [confirm, fetchVersions]);
 
   const handleDeleteVersion = useCallback(async (id: string) => {
-    if (!window.confirm("Supprimer cette sauvegarde définitivement ?")) return;
+    const ok = await confirm("Supprimer cette sauvegarde définitivement ?", "Supprimer la sauvegarde");
+    if (!ok) return;
     try {
       await adminHomepageApi.deleteVersion(id);
       toast.success("Point de sauvegarde supprimé !");
@@ -69,7 +76,7 @@ export function useHomepageVersions() {
       safeLogger.error("Error deleting version:", { err: err });
       toast.error("Erreur de suppression");
     }
-  }, [fetchVersions]);
+  }, [confirm, fetchVersions]);
 
   return {
     versions,
@@ -82,5 +89,6 @@ export function useHomepageVersions() {
     handleCreateBackup,
     handleRestoreBackup,
     handleDeleteVersion,
+    ConfirmationDialog,
   };
 }

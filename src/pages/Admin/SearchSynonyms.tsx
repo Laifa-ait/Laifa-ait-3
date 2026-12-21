@@ -4,6 +4,7 @@ import { Plus, Trash2, Edit2, Check, X, RefreshCw, ArrowRight, HelpCircle } from
 import { fetchAdminSettingsDoc, saveAdminSettingsDoc } from "../../services/adminRepository";
 import toast from "react-hot-toast";
 import { safeLogger } from "../../utils/logger";
+import { useConfirm } from "../../hooks/useConfirm";
 
 export interface SynonymRule {
   id: string;
@@ -22,6 +23,7 @@ interface SearchSynonymsProps {
 
 export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentials }) => {
   const { t } = useTranslation();
+  const { confirm, ConfirmationDialog } = useConfirm();
   const [synonyms, setSynonyms] = useState<SynonymRule[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -107,7 +109,8 @@ export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentia
   };
 
   const handleDeleteSynonym = async (id: string) => {
-    if (!window.confirm(t("Voulez-vous supprimer cette règle de synonyme ?"))) return;
+    const ok = await confirm(t("Voulez-vous supprimer cette règle de synonyme ?"), t("Supprimer la règle"));
+    if (!ok) return;
     const updated = synonyms.filter((r) => r.id !== id);
     await saveToFirestore(updated);
   };
@@ -424,6 +427,7 @@ export const SearchSynonyms: React.FC<SearchSynonymsProps> = ({ algoliaCredentia
           </p>
         </div>
       </div>
+      <ConfirmationDialog />
     </div>
   );
 };

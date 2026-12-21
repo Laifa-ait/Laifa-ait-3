@@ -244,6 +244,7 @@ export const HomepageBuilder: React.FC = () => {
           />,
           document.body
         )}
+      <state.versionsState.ConfirmationDialog />
     </div>
   );
 };

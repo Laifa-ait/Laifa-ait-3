@@ -6,6 +6,7 @@ import { useDataConsent } from "../../context/DataConsentContext";
 import { fetchMyDocuments, deleteUserDocument } from "../../services/documents.service";
 import { formatBytes } from "../../utils/userStorageManager";
 import { DocumentCategory, UserDocumentDTO } from "../../types/documents";
+import { useConfirm } from "../../hooks/useConfirm";
 
 const CATEGORY_LABELS: Record<DocumentCategory, string> = {
   identity: "Pièce d'identité",
@@ -27,6 +28,7 @@ export const UserDocumentsVault: React.FC<UserDocumentsVaultProps> = ({
   onSelectDocument,
 }) => {
   const { currentUser } = useAuth();
+  const { confirm, ConfirmationDialog } = useConfirm();
   const { preferences, storageUsage, refreshStorageUsage, clearBrowserCache, openConsentModal } = useDataConsent();
   const [documents, setDocuments] = useState<UserDocumentDTO[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<DocumentCategory | "all">(initialCategory || "all");
@@ -54,7 +56,8 @@ export const UserDocumentsVault: React.FC<UserDocumentsVaultProps> = ({
   }, [loadDocuments]);
 
   const handleDelete = async (docId: string) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer définitivement ce document ?")) return;
+    const ok = await confirm("Êtes-vous sûr de vouloir supprimer définitivement ce document ?", "Supprimer le document");
+    if (!ok) return;
     setDeletingId(docId);
     try {
       await deleteUserDocument(docId);
@@ -67,8 +70,9 @@ export const UserDocumentsVault: React.FC<UserDocumentsVaultProps> = ({
     }
   };
 
-  const handlePurgeMemory = () => {
-    if (window.confirm("Voulez-vous vider le cache local pour libérer de la mémoire sur votre appareil ?")) {
+  const handlePurgeMemory = async () => {
+    const ok = await confirm("Voulez-vous vider le cache local pour libérer de la mémoire sur votre appareil ?", "Vider le cache local");
+    if (ok) {
       const { clearedBytes } = clearBrowserCache();
       toast.success(`Cache vidé avec succès (${formatBytes(clearedBytes)} libérés).`);
     }
@@ -235,6 +239,7 @@ export const UserDocumentsVault: React.FC<UserDocumentsVaultProps> = ({
           ))}
         </div>
       )}
+      <ConfirmationDialog />
     </div>
   );
 };

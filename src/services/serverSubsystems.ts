@@ -95,7 +95,11 @@ export async function initializeSubsystems(app: Express): Promise<void> {
 
 export function rollbackSubsystems(): void {
   stopServiceWatchdog();
-  closeDevViteServer().catch(() => {});
+  closeDevViteServer().catch((err: unknown) => {
+    safeLogger.warn("[Shutdown] Error closing dev Vite server", {
+      err: err instanceof Error ? err.message : String(err),
+    });
+  });
 
   try {
     stopProductCacheCleanupTimer();

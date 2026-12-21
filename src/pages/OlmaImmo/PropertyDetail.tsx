@@ -10,6 +10,7 @@ import { PublicPropertyDTO, PublicOwnerProfile, PropertyResponse, PropertyListRe
 import { apiGet } from '../../lib/api';
 import { isFavoritePropertyId, toggleFavoritePropertyId } from '../../utils/realEstateFavorites';
 import toast from 'react-hot-toast';
+import { safeLogger } from '../../utils/logger';
 import { Building2, ArrowLeft } from 'lucide-react';
 
 import { DetailHeader } from '../../components/OlmaImmo/PropertyDetail/DetailHeader';
@@ -119,7 +120,11 @@ export const PropertyDetail: React.FC = () => {
 
   const handleShare = () => {
     if (navigator.share) {
-      navigator.share({ title: property.title, url: window.location.href }).catch(() => {});
+      navigator.share({ title: property.title, url: window.location.href }).catch((err: unknown) => {
+        safeLogger.debug("[PropertyDetail] Web share dismissed or unavailable", {
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     } else {
       navigator.clipboard.writeText(window.location.href);
       toast.success(t('immo_toast_link_copied', 'Lien copié !'));

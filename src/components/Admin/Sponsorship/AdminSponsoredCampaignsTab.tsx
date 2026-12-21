@@ -5,8 +5,10 @@ import { SponsoredCampaign } from "../../../types/sponsoredCampaign";
 import { toast } from "react-hot-toast";
 import { AdminCampaignRow } from "./AdminCampaignRow";
 import { AdminRejectModal } from "./AdminRejectModal";
+import { usePrompt } from "../../../hooks/usePrompt";
 
 export const AdminSponsoredCampaignsTab: React.FC = () => {
+  const { prompt, PromptDialog } = usePrompt();
   const [campaigns, setCampaigns] = useState<SponsoredCampaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,7 +40,11 @@ export const AdminSponsoredCampaignsTab: React.FC = () => {
   }, [fetchCampaigns]);
 
   const handleConfirmPayment = async (campaignId: string) => {
-    const notes = window.prompt("Notes de validation du paiement (ex: Reçu vérifié sur BaridiMob / CCP) :", "Paiement manuel vérifié et confirmé");
+    const notes = await prompt("Notes de validation du paiement (ex: Reçu vérifié sur BaridiMob / CCP) :", {
+      title: "Valider le paiement",
+      defaultValue: "Paiement manuel vérifié et confirmé",
+      confirmText: "Valider",
+    });
     if (notes === null) return; // user cancelled prompt
 
     try {
@@ -97,7 +103,13 @@ export const AdminSponsoredCampaignsTab: React.FC = () => {
   };
 
   const handleSuspend = async (campaignId: string) => {
-    const reason = window.prompt("Motif de la suspension (optionnel) :") || "Suspendue par l'administrateur";
+    const inputReason = await prompt("Motif de la suspension (optionnel) :", {
+      title: "Suspendre la campagne",
+      placeholder: "Suspendue par l'administrateur",
+      confirmText: "Suspendre",
+    });
+    if (inputReason === null) return;
+    const reason = inputReason.trim() || "Suspendue par l'administrateur";
     try {
       const res = await apiPost<{ success: boolean; data: SponsoredCampaign }>(
         `/api/v1/admin/sponsored-campaigns/${campaignId}/suspend`,
@@ -233,6 +245,7 @@ export const AdminSponsoredCampaignsTab: React.FC = () => {
         setRejectionReason={setRejectionReason}
         actionLoading={actionLoading}
       />
+      <PromptDialog />
     </div>
   );
 };

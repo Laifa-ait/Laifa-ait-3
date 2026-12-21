@@ -1,6 +1,7 @@
 import type { ServiceCheckResult, SystemSelfHealReport } from "../types/systemHealth";
 import { isFirebaseReady, verifyAndFixDb } from "../config/firebase-admin";
 import { startProductCacheCleanupTimer } from "./ProductSeoService";
+import { safeLogger } from "../utils/logger";
 import {
   isTestEnv,
   makeCheckResult,
@@ -81,7 +82,11 @@ export function getLastSelfHealReport(): SystemSelfHealReport | null {
 export function startServiceWatchdog(intervalMs = 300_000): void {
   if (isTestEnv() || watchdogTimer) return;
   watchdogTimer = setInterval(() => {
-    verifyAndHealAllServices().catch(() => {});
+    verifyAndHealAllServices().catch((err: unknown) => {
+      safeLogger.warn("[ServiceAutoHealer] Scheduled self-heal failed", {
+        err: err instanceof Error ? err.message : String(err),
+      });
+    });
   }, intervalMs);
   watchdogTimer.unref?.();
 }

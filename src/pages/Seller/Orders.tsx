@@ -36,6 +36,7 @@ export const Orders: React.FC = () => {
     handleSaveTracking,
     exportCSV,
     handleExportPremium,
+    ConfirmationDialog,
   } = useSellerOrders();
 
   if (printingOrder) {
@@ -85,6 +86,7 @@ export const Orders: React.FC = () => {
         onSaveTracking={handleSaveTracking}
         onUpdateStatus={handleUpdateStatus}
       />
+      <ConfirmationDialog />
     </div>
   );
 };

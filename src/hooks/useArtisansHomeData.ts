@@ -4,6 +4,7 @@ import { fetchApprovedArtisans, fetchArtisanTrades } from "../services/artisan.a
 import { fetchPublicArtisanOffers } from "../services/artisanOffers.api";
 import { fetchArtisanSponsoredFeed } from "../services/artisanAds.api";
 import { fetchWithClientCache } from "../utils/clientReadCache";
+import { safeLogger } from "../utils/logger";
 import { saveSearchHistory } from "../services/artisanHistory";
 import { ArtisanProfile, ArtisanTrade } from "../types/artisan";
 import { ArtisanOffer, ArtisanOfferPricingType } from "../types/artisanOffers";
@@ -50,7 +51,11 @@ export function useArtisansHomeData() {
         tradesRef.current = data;
         setTrades(data);
       })
-      .catch(() => {});
+      .catch((err: unknown) => {
+        safeLogger.debug("[useArtisansHomeData] Failed to load artisan trades", {
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
   }, []);
 
   // Keep URL query parameters synchronized with active search filters

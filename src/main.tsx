@@ -16,6 +16,7 @@ import { UIProvider } from "./context/UIContext";
 import { MegaMenuProvider } from "./context/MegaMenuContext";
 import { DataConsentProvider } from "./context/DataConsentContext";
 import { Toaster } from "react-hot-toast";
+import { safeLogger } from "./utils/logger";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,10 +37,18 @@ if (typeof window !== "undefined") {
       navigator.serviceWorker.getRegistrations().then((registrations) => {
         for (const registration of registrations) {
           if (!registration.active?.scriptURL.includes("firebase")) {
-            registration.unregister().catch(() => {});
+            registration.unregister().catch((err: unknown) => {
+              safeLogger.debug("[SW Cleanup] Failed to unregister stale service worker", {
+                err: err instanceof Error ? err.message : String(err),
+              });
+            });
           }
         }
-      }).catch(() => {});
+      }).catch((err: unknown) => {
+        safeLogger.debug("[SW Cleanup] Failed to enumerate service workers", {
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
     if ("caches" in window) {
       caches.keys().then((keys) => {
@@ -50,10 +59,19 @@ if (typeof window !== "undefined") {
             key.includes("assets") ||
             key.includes("precache")
           ) {
-            caches.delete(key).catch(() => {});
+            caches.delete(key).catch((err: unknown) => {
+              safeLogger.debug("[SW Cleanup] Failed to delete stale cache entry", {
+                key,
+                err: err instanceof Error ? err.message : String(err),
+              });
+            });
           }
         }
-      }).catch(() => {});
+      }).catch((err: unknown) => {
+        safeLogger.debug("[SW Cleanup] Failed to enumerate browser caches", {
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
   } catch {
     // Graceful no-op in restricted iframe security sandbox

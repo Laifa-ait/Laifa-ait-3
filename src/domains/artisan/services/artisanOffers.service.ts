@@ -154,7 +154,12 @@ export class ArtisanOffersService {
       if (incrementViews) {
         ref
           .update({ viewsCount: admin.firestore.FieldValue.increment(1) })
-          .catch(() => {});
+          .catch((err: unknown) => {
+            safeLogger.debug("[ArtisanOffersService] Failed to increment offer views", {
+              offerId,
+              err: err instanceof Error ? err.message : String(err),
+            });
+          });
       }
 
       return { id: snap.id, ...(snap.data() as Omit<ArtisanOffer, "id">) };

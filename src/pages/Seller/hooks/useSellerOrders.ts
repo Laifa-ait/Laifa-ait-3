@@ -26,7 +26,7 @@ export const useSellerOrders = () => {
   const [trackingLink, setTrackingLink] = useState("");
   const [savingTracking, setSavingTracking] = useState(false);
 
-  const { loadingSheets, handleExportPremium } = useSellerOrdersExport();
+  const { loadingSheets, handleExportPremium, ConfirmationDialog } = useSellerOrdersExport();
 
   useEffect(() => {
     if (selectedOrder) {
@@ -238,5 +238,6 @@ export const useSellerOrders = () => {
     handleSaveTracking,
     exportCSV: () => exportOrdersToCSV(orders),
     handleExportPremium,
+    ConfirmationDialog,
   };
 };

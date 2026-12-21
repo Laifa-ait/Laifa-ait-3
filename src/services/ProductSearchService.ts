@@ -142,7 +142,13 @@ export class ProductSearchService {
 
     const now = Date.now();
     if (cachedProducts.length === 0) await refreshMemoryIndex();
-    else if (now - lastCacheUpdate > CACHE_TTL_MS) refreshMemoryIndex().catch(() => {});
+    else if (now - lastCacheUpdate > CACHE_TTL_MS) {
+      refreshMemoryIndex().catch((err: unknown) => {
+        safeLogger.debug("[ProductSearchService] Background index refresh failed", {
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
+    }
 
     const productPool = cachedProducts;
     const allStores = cachedStores;
@@ -239,7 +245,11 @@ export class ProductSearchService {
           timestamp: admin.firestore.FieldValue.serverTimestamp(),
           userId: req.user?.uid || "anonymous",
           filters: { minPrice, maxPrice, wilaya: wilayaFilter, category: categoryFilter },
-        }).catch(() => {});
+        }).catch((err: unknown) => {
+          safeLogger.debug("[ProductSearchService] Search log write failed", {
+            err: err instanceof Error ? err.message : String(err),
+          });
+        });
       }
     } catch { /* ignore */ }
 

@@ -114,7 +114,11 @@ export class OrderPostPlacementService {
             });
           }
         })
-      ).catch(() => {});
+      ).catch((err: unknown) => {
+        safeLogger.warn("[OrderPostPlacement] Unexpected error in seller notification batch", {
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
 
     // 6. Low stock alert emails

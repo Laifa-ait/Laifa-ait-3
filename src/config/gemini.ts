@@ -40,7 +40,7 @@ export const setGeminiTimeoutsForTesting = (requestTimeoutMs = GEMINI_REQUEST_TI
  * Executes a Gemini generateContent call with:
  * 1. Native AbortSignal client-side cancellation (@google/genai 2.19.0 config.abortSignal).
  * 2. Per-attempt timeout and total global deadline (25s max).
- * 3. Exponential backoff with jitter and model fallback (gemini-2.0-flash -> 1.5-flash -> 1.5-pro).
+ * 3. Exponential backoff with jitter and model fallback (gemini-2.5-flash -> gemini-flash-latest).
  * 4. Circuit Breaker protection (fast-fails if Gemini is experiencing persistent outages).
  *
  * NOTE ON CANCELLATION:

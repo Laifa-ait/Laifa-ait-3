@@ -64,7 +64,7 @@ async function getFreshHtmlTemplate(distPath: string): Promise<string> {
 const SW_UNREGISTER_SCRIPT =
   "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>self.registration.unregister()).then(()=>self.clients.matchAll({type:'window'})).then(cs=>cs.forEach(c=>{if(c.url&&'navigate'in c)c.navigate(c.url);})));});\n";
 const REGISTER_SW_CLEANUP_SCRIPT =
-  "if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(!r.active||!r.active.scriptURL.includes('firebase-messaging-sw.js'))r.unregister();})).catch(()=>{});}\n";
+  "if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(!r.active||!r.active.scriptURL.includes('firebase-messaging-sw.js'))r.unregister();})).catch(function(e){return e;});}\n";
 
 export async function setupViteAndStaticServing(app: Express): Promise<void> {
   const distPath = existsSync(path.join(process.cwd(), "dist"))
