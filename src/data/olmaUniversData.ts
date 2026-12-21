@@ -260,19 +260,19 @@ export const DEFAULT_OLMA_APPS: OlmaAppModule[] = [
     id: 'olma-pay',
     slug: 'olma-pay-wallet',
     title: {
-      fr: 'Olma Pay & Portefeuille Séquestre',
-      ar: 'أولما باي والمحفظة الرقمية',
-      en: 'Olma Pay & Digital Escrow'
+      fr: 'Olma Pay & Paiements Marchands',
+      ar: 'أولما باي والمدفوعات الرقمية',
+      en: 'Olma Pay & Merchant Payments'
     },
     description: {
-      fr: 'Solution financière intégrée : portefeuille numérique, paiements marchands CIB/Edahabia et protection des transactions sous séquestre.',
-      ar: 'محفظة دفع رقمية، دفع إلكتروني بالبطاقة الذهبية وCIB ونظام الحساب الوسيط الآمن.',
-      en: 'Integrated fintech wallet, CIB/Edahabia digital payments and escrow security.'
+      fr: 'Solution de paiement intégrée pour les services partenaires : suivi des règlements et compatibilité CIB/Edahabia en mise en relation directe.',
+      ar: 'حلول دفع ميسرة للمتاجر والشركاء مع دعم البطاقة الذهبية وCIB والتواصل المباشر بين المشتري والبائع.',
+      en: 'Integrated merchant payment tools with CIB/Edahabia compatibility for direct buyer-seller exchanges.'
     },
     longDescription: {
-      fr: 'Paiements instantanés entre membres, conservation des fonds sous séquestre jusqu\'à confirmation de réception, et retraits sécurisés.',
-      ar: 'معاملات مالية فورية ومحمية لحماية المشتري والبائع على حد سواء.',
-      en: 'Instant transfers, secure merchant escrow checkout and verified buyer-seller protection.'
+      fr: 'Outils de suivi des paiements et facturation dédiés aux boutiques et services Olmart, sans retenue ni séquestre de fonds.',
+      ar: 'أدوات متابعة المدفوعات والفوترة للمتاجر والخدمات الشريكة على أولما دون حجز للأموال.',
+      en: 'Payment tracking and billing utilities for Olmart merchants and services without holding funds in escrow.'
     },
     icon: 'CreditCard',
     gradient: 'from-purple-600 via-violet-600 to-indigo-800',
@@ -288,7 +288,7 @@ export const DEFAULT_OLMA_APPS: OlmaAppModule[] = [
     targetRoute: '/pay',
     actionType: 'route',
     order: 8,
-    tags: ['Paiement', 'Portefeuille', 'Séquestre', 'CIB & Edahabia'],
+    tags: ['Paiement', 'Facturation', 'Mise en relation', 'CIB & Edahabia'],
     showInHomeShortcuts: true,
     waitingListCount: 6140
   }

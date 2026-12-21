@@ -21,6 +21,7 @@ import { authenticateToken } from "../../../middlewares/auth";
 import { GoogleGenAI, Part } from "@google/genai";
 import { safeLogger } from "../../../utils/logger";
 import { validateExternalUrl } from "../../../utils/security";
+import { DEFAULT_GEMINI_MODEL } from "../../../config/gemini";
 
 async function getGeminiImagePart(photoStr: string): Promise<Part | null> {
   try {
@@ -239,7 +240,7 @@ Veuillez analyser ces éléments textuels ainsi que les photos d'évidence joint
           }
 
           const aiResponse = await genAI.models.generateContent({
-            model: "gemini-2.0-flash",
+            model: DEFAULT_GEMINI_MODEL,
             contents: { parts },
             config: {
               systemInstruction: systemInstruction,

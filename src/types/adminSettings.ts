@@ -50,9 +50,9 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettingsData = {
   maintenanceMode: false,
   maintenanceMessage: "Maintenance planifiée en cours. Retour imminent sur les 69 Wilayas.",
   minOrderAmountDzd: 500,
-  defaultCommissionRatePercent: 8,
+  defaultCommissionRatePercent: 0,
   codEnabled: true,
-  escrowProtectionEnabled: true,
+  escrowProtectionEnabled: false,
   autoConfirmDeliveryDays: 7,
 };
 

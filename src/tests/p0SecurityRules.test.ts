@@ -59,6 +59,17 @@ describe.skipIf(!hasEmulator)("P0 Firestore Security Rules Hardening (Emulator)"
         comment: "Très bon produit",
         verifiedPurchase: true,
       });
+      await db.collection("reviews").doc("rev_flagged").set({
+        userId: "buyer_1",
+        productId: "prod_1",
+        rating: 1,
+        comment: "Contenu signalé",
+        status: "flagged",
+      });
+      await db.collection("homepage_versions").doc("v_draft").set({
+        name: "Brouillon accueil",
+        createdAt: "2026-12-01T00:00:00.000Z",
+      });
       await db.collection("disputes").doc("disp_1").set({
         buyerId: "buyer_1",
         sellerId: "seller_1",
@@ -182,6 +193,12 @@ describe.skipIf(!hasEmulator)("P0 Firestore Security Rules Hardening (Emulator)"
       const adminDb = testEnv.authenticatedContext("admin_1", { admin: true }).firestore();
 
       await assertSucceeds(unauthDb.collection("reviews").doc("rev_1").get());
+      await assertFails(unauthDb.collection("reviews").doc("rev_flagged").get());
+      await assertSucceeds(buyerDb.collection("reviews").doc("rev_flagged").get());
+      await assertSucceeds(adminDb.collection("reviews").doc("rev_flagged").get());
+      await assertFails(unauthDb.collection("homepage_versions").doc("v_draft").get());
+      await assertFails(buyerDb.collection("homepage_versions").doc("v_draft").get());
+      await assertSucceeds(adminDb.collection("homepage_versions").doc("v_draft").get());
       await assertFails(
         buyerDb.collection("reviews").doc("rev_new").set({
           userId: "buyer_1",

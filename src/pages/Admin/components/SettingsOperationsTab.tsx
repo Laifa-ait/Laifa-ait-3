@@ -130,15 +130,15 @@ export const SettingsOperationsTab: React.FC<SettingsOperationsTabProps> = ({
 
           <div className="p-4 rounded-lg bg-[#F7F8F6] border border-[#E3E9E5] flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#0F1B1D]">{t("Protection Séquestre (Escrow)")}</p>
+              <p className="text-sm font-semibold text-[#0F1B1D]">{t("Mode de médiation avec retenue (option héritée)")}</p>
               <p className="text-xs text-[#5F7073]">
-                {t("Verrouille la libération des fonds vendeur jusqu'à confirmation de livraison.")}
+                {t("Désactivé par défaut : Olmart opère en mise en relation directe sans séquestre de fonds.")}
               </p>
             </div>
             <AdminToggleSwitch
               checked={settings.escrowProtectionEnabled}
               onChange={(val) => onChange("escrowProtectionEnabled", val)}
-              ariaLabel={t("Activer la protection séquestre")}
+              ariaLabel={t("Activer le mode de médiation avec retenue")}
             />
           </div>
         </div>

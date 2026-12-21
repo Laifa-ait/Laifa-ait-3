@@ -6,6 +6,7 @@ export class BuyerService {
     const snap = await db.collection("orders")
       .where("userId", "==", userId)
       .where("returnRequest", "!=", null)
+      .limit(100)
       .get();
     return snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as BuyerReturnRecord));
   }

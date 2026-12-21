@@ -250,7 +250,7 @@ export const require2FA = async (req: AuthenticatedRequest, res: Response, next:
         ? verifiedAt.toMillis()
         : typeof verifiedAt === "number" ? verifiedAt : new Date(String(verifiedAt)).getTime()
       : 0;
-    if (verifiedAtMillis < authTime * 1000) {
+    if (!Number.isFinite(verifiedAtMillis) || verifiedAtMillis < authTime * 1000) {
       return res.status(403).json({
         error: "MFA_REQUIRED",
         message: "Double authentification requise pour cette session.",

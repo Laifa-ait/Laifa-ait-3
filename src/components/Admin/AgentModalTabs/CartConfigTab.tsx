@@ -148,7 +148,7 @@ export const CartConfigTab: React.FC<CartConfigTabProps> = ({
                 {t("Destinataire :")}
               </span>
               <span className="text-xs text-zinc-700 font-bold block">
-                Amine Belkacem (amine.belk@gmail.com)
+                client@example.com
               </span>
               <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block pt-1">
                 {t("Sujet de l'Email :")}

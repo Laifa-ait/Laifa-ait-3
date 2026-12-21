@@ -133,7 +133,7 @@ router.post("/api/v1/checkout/validate-coupon", optionalAuthenticateToken, async
     }
 
     const upperCode = code.trim().toUpperCase();
-    const qSnap = await db.collection("coupons").where("code", "==", upperCode).get();
+    const qSnap = await db.collection("coupons").where("code", "==", upperCode).limit(10).get();
     
     const resolveResult = CouponService.resolveActiveCouponFromDocs(qSnap.docs);
     if (!resolveResult.couponDoc) {

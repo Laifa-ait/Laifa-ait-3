@@ -224,12 +224,24 @@ router.delete("/admin/promotions/coupons/:id", authenticateToken, authorizeAdmin
 
 router.post("/admin/promotions/coupons/:id/click", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { id } = req.params;
-    await db.collection("coupons").doc(id).update({
+    const id = typeof req.params.id === "string" ? req.params.id.trim() : "";
+    if (!id) {
+      return res.status(400).json({ error: "Identifiant de coupon invalide." });
+    }
+    const couponRef = db.collection("coupons").doc(id);
+    const couponSnap = await couponRef.get();
+    if (!couponSnap.exists) {
+      return res.status(404).json({ error: "Coupon introuvable." });
+    }
+    await couponRef.update({
       clickCount: admin.firestore.FieldValue.increment(1),
     });
     res.json({ success: true });
   } catch (err: unknown) {
+    const errCode = (err as { code?: number | string } | null)?.code;
+    if (errCode === 5 || errCode === "not-found") {
+      return res.status(404).json({ error: "Coupon introuvable." });
+    }
     safeLogger.error("[AdminMarketing] ❌ Erreur incrément clic coupon", { err });
     res.status(500).json({ error: "Erreur interne du serveur." });
   }

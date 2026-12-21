@@ -108,7 +108,7 @@ router.post("/api/v1/messages/mark-read", authenticateToken, async (req: Authent
     if (userId !== buyerId && userId !== sellerId) return res.status(403).json({ error: "Not an order participant" });
 
     await orderRef.update({ [userId === buyerId ? "unreadBuyerMessages" : "unreadSellerMessages"]: false });
-    const unreadSnap = await orderRef.collection("messages").where("senderId", "!=", userId).where("read", "==", false).get();
+    const unreadSnap = await orderRef.collection("messages").where("senderId", "!=", userId).where("read", "==", false).limit(200).get();
     if (!unreadSnap.empty) {
       const batch = db.batch();
       unreadSnap.docs.forEach((d) => batch.update(d.ref, { read: true, readAt: admin.firestore.FieldValue.serverTimestamp() }));
@@ -188,8 +188,8 @@ router.get("/api/v1/orders/:orderId/chat", authenticateToken, async (req: Authen
     }
 
     const [msgsSnap, logsSnap] = await Promise.all([
-      db.collection("orders").doc(orderId.trim()).collection("messages").orderBy("createdAt", "asc").get(),
-      db.collection("orders").doc(orderId.trim()).collection("order_logs").orderBy("date", "asc").get(),
+      db.collection("orders").doc(orderId.trim()).collection("messages").orderBy("createdAt", "asc").limit(200).get(),
+      db.collection("orders").doc(orderId.trim()).collection("order_logs").orderBy("date", "asc").limit(200).get(),
     ]);
     return res.json({
       buyerName,

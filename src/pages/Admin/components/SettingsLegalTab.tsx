@@ -38,7 +38,7 @@ export const SettingsLegalTab: React.FC<SettingsLegalTabProps> = ({ settings, on
     {
       key: "refundPolicy",
       title: t("Politique de retour, litiges & remboursement"),
-      subtitle: t("Conditions de médiation séquestre, délais de rétractation et preuves."),
+      subtitle: t("Conditions de médiation directe, délais de rétractation et preuves."),
       placeholder: t("Rédigez les conditions de retour et de remboursement..."),
       icon: Scale,
     },

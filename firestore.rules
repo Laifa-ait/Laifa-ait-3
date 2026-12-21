@@ -418,7 +418,7 @@ service cloud.firestore {
     }
 
     match /homepage_versions/{id} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
 
@@ -461,7 +461,12 @@ service cloud.firestore {
     }
 
     match /reviews/{id} {
-      allow read: if true;
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid)
+        || (
+          (!('isHidden' in resource.data) || resource.data.isHidden != true)
+          && (!('status' in resource.data) || resource.data.status in ['approved', 'replied', 'active'])
+        );
       // Création, modification et suppression exclusivement via les routes API serveur Admin SDK
       allow write: if false;
     }

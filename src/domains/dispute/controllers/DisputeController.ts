@@ -5,6 +5,7 @@ import { firestore } from "firebase-admin";
 import { GoogleGenAI } from "@google/genai";
 import { validateFileContent } from "../../../utils/fileSignatureValidator";
 import { safeLogger } from "../../../utils/logger";
+import { DEFAULT_GEMINI_MODEL } from "../../../config/gemini";
 
 export class BusinessError extends Error {
   constructor(public statusCode: number, message: string) {
@@ -377,7 +378,7 @@ Veuillez réanalyser le dossier complet incluant la nouvelle réponse du vendeur
           }
 
           const aiResponse = await genAI.models.generateContent({
-            model: "gemini-2.0-flash",
+            model: DEFAULT_GEMINI_MODEL,
             contents: { parts },
             config: {
               systemInstruction: systemInstruction,

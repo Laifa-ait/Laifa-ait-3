@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const {
   mockCollection,
   mockDoc,
+  mockLimit,
   mockSet,
   mockDelete,
   mockGet,
@@ -10,6 +11,7 @@ const {
 } = vi.hoisted(() => ({
   mockCollection: vi.fn(),
   mockDoc: vi.fn(),
+  mockLimit: vi.fn(),
   mockSet: vi.fn(),
   mockDelete: vi.fn(),
   mockGet: vi.fn(),
@@ -40,8 +42,13 @@ describe("PushNotificationService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
+    mockLimit.mockImplementation(() => ({
+      get: mockGet,
+    }));
+
     mockCollection.mockImplementation(() => ({
       doc: mockDoc,
+      limit: mockLimit,
       get: mockGet,
     }));
 
@@ -119,6 +126,7 @@ describe("PushNotificationService", () => {
       violationDetected: false,
     });
 
+    expect(mockLimit).toHaveBeenCalledWith(20);
     expect(mockSendEachForMulticast).toHaveBeenCalled();
     expect(mockSet).toHaveBeenCalled();
   });

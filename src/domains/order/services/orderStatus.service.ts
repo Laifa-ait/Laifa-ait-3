@@ -240,8 +240,9 @@ export class OrderStatusService {
             updatePayload.commissionAmount = commissionAmount;
             updatePayload.sellerEarned = sellerEarned;
             updatePayload.payoutAmount = sellerEarned;
+            // Legacy escrowStatus retained strictly for backward compatibility with existing order documents and confirmation tests
             updatePayload.escrowStatus = data.confirmedByBuyer === true ? "released" : "held";
-            updatePayload.paymentStatus = data.confirmedByBuyer === true || isUserAdmin ? "paid" : "escrow_held";
+            updatePayload.paymentStatus = data.confirmedByBuyer === true || isUserAdmin ? "paid" : "pending_confirmation";
             if (deliveryPhoto) updatePayload.deliveryPhoto = deliveryPhoto;
             if (latitude !== undefined && longitude !== undefined) {
               updatePayload.deliveryCoordinates = { latitude, longitude };

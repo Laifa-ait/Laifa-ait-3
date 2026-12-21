@@ -260,6 +260,7 @@ productCatalogRouter.get("/api/v1/products", async (req, res) => {
       const tagSnap = await db
         .collection("tags")
         .where("slug", "==", String(tag).toLowerCase().trim())
+        .limit(1)
         .get();
       if (tagSnap.empty) {
         const prodSnap = await applyLimitOffset(db.collection("products").where("tags", "array-contains", tag)).get();
@@ -701,6 +702,7 @@ productCatalogRouter.get("/api/v1/products-by-tag", async (req, res) => {
     const tagSnap = await db
       .collection("tags")
       .where("slug", "==", String(tag).toLowerCase().trim())
+      .limit(1)
       .get();
     if (tagSnap.empty) {
       return res.json({ products: [], tag: { name: tag, slug: tag } });

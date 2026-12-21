@@ -210,7 +210,7 @@ export const OlmaVectorMap: React.FC<OlmaVectorMapProps> = ({
 
       {/* Floating Property Preview Card */}
       {showPreviewCard && selectedProperty && selectedProperty.id !== highlightPropertyId && (
-        <div className="absolute bottom-4 start-4 end-4 sm:left-auto sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 max-w-sm pointer-events-auto">
+        <div className="absolute bottom-4 start-4 end-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 max-w-sm pointer-events-auto">
           <PropertyMapPreview
             property={selectedProperty}
             onClose={() => onSelectProperty && onSelectProperty('')}

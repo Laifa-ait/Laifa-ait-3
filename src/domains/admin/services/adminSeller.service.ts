@@ -58,7 +58,7 @@ export class AdminSellerService {
    * Get simplified list of sellers for dropdowns/quick selection
    */
   static async listSellersSimple(): Promise<SellerListSimpleResult[]> {
-    const sellersSnap = await db.collection("users").where("role", "==", "seller").get();
+    const sellersSnap = await db.collection("users").where("role", "==", "seller").limit(200).get();
     return sellersSnap.docs.map((doc) => {
       const data = doc.data();
       return {

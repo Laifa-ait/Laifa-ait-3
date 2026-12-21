@@ -203,6 +203,7 @@ export class SellerCampaignService {
     const snap = await db
       .collection("sponsored_campaigns")
       .where("sellerId", "==", sellerId)
+      .limit(100)
       .get();
 
     const campaigns: SponsoredCampaign[] = [];

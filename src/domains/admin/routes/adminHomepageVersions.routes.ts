@@ -25,10 +25,10 @@ router.get("/admin/homepage/versions", authenticateToken, authorizeAdmin, async 
 router.post("/admin/homepage/versions", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { name } = req.body || {};
-    const sectionsSnap = await db.collection("homepage_sections").get();
+    const sectionsSnap = await db.collection("homepage_sections").limit(100).get();
     const sections = sectionsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-    const categoriesSnap = await db.collection("homepage_categories_v2").get();
+    const categoriesSnap = await db.collection("homepage_categories_v2").limit(100).get();
     const categories = categoriesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
     const payload = {
@@ -61,7 +61,7 @@ router.post("/admin/homepage/versions/:id/restore", authenticateToken, authorize
     const sections = Array.isArray(versionData.sections) ? versionData.sections : [];
 
     // Delete existing sections
-    const existingSnap = await db.collection("homepage_sections").get();
+    const existingSnap = await db.collection("homepage_sections").limit(100).get();
     const deleteBatch = db.batch();
     existingSnap.docs.forEach((d) => deleteBatch.delete(d.ref));
     await deleteBatch.commit();

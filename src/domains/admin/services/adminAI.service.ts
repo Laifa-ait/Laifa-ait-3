@@ -47,7 +47,7 @@ export const DEFAULT_AGENTS_CONFIG: AiAgentsConfigMap = {
 
 export class AdminAIService {
   static async getAgentsConfigFromDb(): Promise<AiAgentsConfigMap> {
-    const snapshot = await db.collection("ai_agents").get();
+    const snapshot = await db.collection("ai_agents").limit(20).get();
     const configs: AiAgentsConfigMap = JSON.parse(JSON.stringify(DEFAULT_AGENTS_CONFIG));
     snapshot.docs.forEach((doc) => {
       const key = doc.id;

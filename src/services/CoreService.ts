@@ -264,7 +264,7 @@ export class CoreService {
     const reconstructed = await CouponService.reconstructVerifiedCartFromFirestore(items, db);
     if (!reconstructed.valid) throw new Error(reconstructed.error || "Panier invalide pour ce code promo.");
     const upperCode = code.trim().toUpperCase();
-    const qSnap = await db.collection("coupons").where("code", "==", upperCode).get();
+    const qSnap = await db.collection("coupons").where("code", "==", upperCode).limit(10).get();
     const resolveResult = CouponService.resolveActiveCouponFromDocs(qSnap.docs);
     if (!resolveResult.couponDoc) throw new Error(resolveResult.error || "Coupon not found");
     const couponDoc = resolveResult.couponDoc;

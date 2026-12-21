@@ -92,6 +92,7 @@ export class PushNotificationService {
         .collection("users")
         .doc(recipientId)
         .collection("pushTokens")
+        .limit(20)
         .get();
 
       if (tokensSnap.empty) {
@@ -219,6 +220,7 @@ export class PushNotificationService {
         .collection("users")
         .doc(recipientId)
         .collection("pushTokens")
+        .limit(20)
         .get();
 
       if (tokensSnap.empty) {
@@ -346,6 +348,7 @@ export class PushNotificationService {
         .collection("users")
         .doc(recipientId)
         .collection("pushTokens")
+        .limit(20)
         .get();
 
       if (tokensSnap.empty) return;

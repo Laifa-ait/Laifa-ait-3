@@ -34,7 +34,7 @@ export const renderSellerRoutes = () => (
     <Route
       path="/dashboard/seller"
       element={
-        <AppGuard allowedRoles={[ROLES.SELLER, ROLES.ADMIN]}>
+        <AppGuard allowedRoles={[ROLES.SELLER, ROLES.ADMIN, ROLES.SUPERADMIN]}>
           <SellerDashboardLayout />
         </AppGuard>
       }

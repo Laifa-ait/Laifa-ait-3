@@ -51,7 +51,7 @@ export const DisputeManagement: React.FC = () => {
     }
     try {
       await apiPost(`/api/v1/disputes/admin/${c.id}/resolve`, { resolution: decision, note: notes[c.id] || "" });
-      toast.success(t("Litige résolu et transaction séquestre exécutée !"));
+      toast.success(t("Litige résolu et décision de médiation enregistrée !"));
       await fetchCases();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : t("Erreur lors de la résolution"));
@@ -82,10 +82,10 @@ export const DisputeManagement: React.FC = () => {
         <div>
           <h2 className="text-xl sm:text-2xl font-sans font-bold text-[#1A1836] flex items-center gap-3">
             <Scale className="w-6 h-6 sm:w-7 sm:h-7 text-[#A54055] shrink-0" />
-            <span>{t("Arbitrage des Litiges & Fonds Séquestres")}</span>
+            <span>{t("Médiation des Litiges Directs")}</span>
           </h2>
           <p className="text-xs sm:text-sm text-zinc-500 font-medium mt-1">
-            Médiation tripartite Acheteur / Vendeur et déblocage transactionnel des fonds gelés.
+            Médiation tripartite Acheteur / Vendeur et suivi des montants contestés (sans séquestre).
           </p>
         </div>
         <button
@@ -100,7 +100,7 @@ export const DisputeManagement: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
         {[
-          { label: "Fonds Séquestrés (Gelés)", val: formatPrice(kpis.totalFrozen), icon: Package, color: "text-[#A54055]", bg: "bg-[#A54055]/10 text-[#A54055]" },
+          { label: "Montants Contestés", val: formatPrice(kpis.totalFrozen), icon: Package, color: "text-[#A54055]", bg: "bg-[#A54055]/10 text-[#A54055]" },
           { label: "Dossiers Actifs / Médiation", val: kpis.activeCount, icon: AlertTriangle, color: "text-[#1A1836]", bg: "bg-amber-50 text-amber-600" },
           { label: "Dossiers Clôturés", val: kpis.resolvedCount, icon: ShieldCheck, color: "text-emerald-700", bg: "bg-emerald-50 text-emerald-600" },
         ].map((card) => (
@@ -186,7 +186,7 @@ export const DisputeManagement: React.FC = () => {
                       )}
                       <div className="pt-2 flex flex-wrap items-center gap-3">
                         <Package className="w-3.5 h-3.5 text-zinc-600" />
-                        <span className="text-xs font-sans font-bold text-emerald-700 tabular-nums">{formatPrice(c.frozenAmount || 0)} ({t("Séquestre")})</span>
+                        <span className="text-xs font-sans font-bold text-emerald-700 tabular-nums">{formatPrice(c.frozenAmount || 0)} ({t("Montant contesté")})</span>
                         <button
                           onClick={() => setChatOpenFor(id)}
                           className="ms-auto flex items-center gap-2 px-4 py-2 bg-[#1A1836]/10 hover:bg-[#1A1836] text-[#1A1836] hover:text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"

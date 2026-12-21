@@ -170,6 +170,7 @@ export class SellerMarketingService {
     const snap = await db
       .collection("seller_promo_campaigns")
       .where("sellerId", "==", sellerId)
+      .limit(100)
       .get();
 
     const nowMs = Date.now();
@@ -220,6 +221,7 @@ export class SellerMarketingService {
     const sponsoSnap = await db
       .collection("sponsored_campaigns")
       .where("sellerId", "==", sellerId)
+      .limit(100)
       .get();
 
     const sponsoredCampaigns = sponsoSnap.docs.map((d) => ({ id: d.id, ...d.data() })) as SponsoredCampaign[];

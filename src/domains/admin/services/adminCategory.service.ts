@@ -79,8 +79,8 @@ export class AdminCategoryService {
   static async listCategoriesFull(): Promise<MarketplaceCategoryDTO[]> {
     const [settingsDoc, categoriesSnap, hpSnap] = await Promise.all([
       this.getMergedSettingsDoc(),
-      db.collection("categories").get().catch(() => ({ docs: [] })),
-      db.collection("homepage_categories_v2").get().catch(() => ({ docs: [] })),
+      db.collection("categories").limit(200).get().catch(() => ({ docs: [] })),
+      db.collection("homepage_categories_v2").limit(100).get().catch(() => ({ docs: [] })),
     ]);
 
     const catDocsMap = new Map<string, Record<string, unknown>>();
