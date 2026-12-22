@@ -1,6 +1,6 @@
 import { Response, Router } from "express";
 import { admin, db } from "../../../config/firebase-admin";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../../middlewares/auth";
 import { firestore } from "firebase-admin";
 import { GoogleGenAI } from "@google/genai";
 import { validateFileContent } from "../../../utils/fileSignatureValidator";
@@ -432,7 +432,7 @@ router.get("/admin/all", authenticateToken, authorizeAdmin, async (req: Authenti
 });
 
 // 6. POST /api/v1/disputes/admin/:id/resolve - Admin resolve dispute
-router.post("/admin/:id/resolve", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/:id/resolve", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   const disputeId = req.params.id;
   const { resolution, note } = req.body;
   

@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import { authenticateToken, authorizeAdmin } from "../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA } from "../../middlewares/auth";
 import { validateIdParam } from "../../middlewares/validation";
 import { newsletterLimiter } from "../../middlewares/rateLimiters";
 import type { AuthenticatedSettingsRequest, NewsletterSubscribeDTO } from "./types/settings.types";
@@ -55,7 +55,7 @@ router.get("/api/v1/settings/:id", validateIdParam({ reservedNames: ["categories
 });
 
 // POST any setting document by id (Admin only)
-router.post("/api/v1/settings/:id", authenticateToken, authorizeAdmin, validateIdParam({ reservedNames: ["categories", "categories-hierarchy", "homepage-categories", "public", "support"] }), async (req: AuthenticatedSettingsRequest, res: Response) => {
+router.post("/api/v1/settings/:id", authenticateToken, authorizeAdmin, require2FA, validateIdParam({ reservedNames: ["categories", "categories-hierarchy", "homepage-categories", "public", "support"] }), async (req: AuthenticatedSettingsRequest, res: Response) => {
   const { id } = req.params;
   try {
     if (id === "global") {
@@ -148,7 +148,7 @@ router.get("/api/v1/homepage-categories-v2/:id", validateIdParam(), async (req: 
 });
 
 // POST homepage-categories-v2 document by id (Admin only)
-router.post("/api/v1/homepage-categories-v2/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedSettingsRequest, res: Response) => {
+router.post("/api/v1/homepage-categories-v2/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedSettingsRequest, res: Response) => {
   try {
     const id = decodeURIComponent(req.params.id);
     const data = (req.body as Record<string, unknown>) || {};

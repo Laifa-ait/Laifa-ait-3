@@ -288,7 +288,7 @@ router.patch("/admin/site-errors/:id/resolve", require2FA, async (req: Authentic
     const { resolved } = req.body as { resolved?: boolean };
     const docRef = db.collection("site_errors").doc(id);
 
-    await db.runTransaction(async (tx) => {
+    const finalResolved = await db.runTransaction(async (tx) => {
       const snap = await tx.get(docRef);
       if (!snap.exists) {
         throw new Error("Log d'erreur introuvable.");
@@ -299,9 +299,10 @@ router.patch("/admin/site-errors/:id/resolve", require2FA, async (req: Authentic
         resolvedAt: nextResolved ? admin.firestore.FieldValue.serverTimestamp() : null,
         resolvedBy: req.user?.uid || "admin",
       });
+      return nextResolved;
     });
 
-    return res.json({ success: true, data: { id, resolved: Boolean(resolved) } });
+    return res.json({ success: true, data: { id, resolved: finalResolved } });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Erreur mise à jour site_errors";
     if (message.includes("introuvable")) {

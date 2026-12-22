@@ -1,5 +1,5 @@
 import { Router, Response } from "express";
-import { authenticateToken, authorizeAdmin, authorizeSeller, AuthenticatedRequest } from "../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, authorizeSeller, require2FA, AuthenticatedRequest } from "../../middlewares/auth";
 import { FirebaseReviewRepository } from "./review.repository";
 import { ReviewService } from "./review.service";
 import { enqueueSellerVelocityCheck } from "../../utils/velocity";
@@ -89,7 +89,7 @@ router.get("/admin", authenticateToken, authorizeAdmin, async (req: Authenticate
   }
 });
 
-router.post("/approve", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/approve", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { reviewId } = req.body;
     const result = await reviewService.approveReview(reviewId);
@@ -99,7 +99,7 @@ router.post("/approve", authenticateToken, authorizeAdmin, async (req: Authentic
   }
 });
 
-router.post("/:id/approve", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/:id/approve", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const reviewId = req.params.id;
     const result = await reviewService.approveReview(reviewId);
@@ -109,7 +109,7 @@ router.post("/:id/approve", authenticateToken, authorizeAdmin, async (req: Authe
   }
 });
 
-router.delete("/:id", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/:id", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const reviewId = req.params.id;
     const result = await reviewService.deleteReview(reviewId);
@@ -119,7 +119,7 @@ router.delete("/:id", authenticateToken, authorizeAdmin, async (req: Authenticat
   }
 });
 
-router.post("/:id/delete", authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/:id/delete", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const reviewId = req.params.id;
     const result = await reviewService.deleteReview(reviewId);

@@ -2,7 +2,7 @@ import { Router, Request, Response } from "express";
 import { admin, db, isFirebaseReady, getFirebaseInitState, getFirebaseInitError, FirebaseInitState } from "../../config/firebase-admin";
 import { isFrontendReady } from "../../services/ViteStaticService";
 import { verifyAndHealAllServices, getLastSelfHealReport } from "../../services/ServiceAutoHealer";
-import { authenticateToken, authorizeAdmin, AuthenticatedRequest } from "../../middlewares/auth";
+import { authenticateToken, authorizeAdmin, require2FA, AuthenticatedRequest } from "../../middlewares/auth";
 import { strictLimiter } from "../../middlewares/rateLimiters";
 import { safeLogger } from "../../utils/logger";
 
@@ -136,6 +136,7 @@ router.post(
   strictLimiter,
   authenticateToken,
   authorizeAdmin,
+  require2FA,
   async (_req: Request, res: Response) => {
     const report = await verifyAndHealAllServices();
     return res.status(200).json({ success: true, data: report });

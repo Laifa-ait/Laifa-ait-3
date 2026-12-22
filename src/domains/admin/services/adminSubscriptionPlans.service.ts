@@ -25,7 +25,7 @@ export const DEFAULT_PLANS: Omit<SubscriptionPlan, "createdAt" | "updatedAt">[] 
 ];
 
 export async function listAllPlans(): Promise<SubscriptionPlan[]> {
-  const snapshot = await db.collection(PLANS_COLLECTION).get();
+  const snapshot = await db.collection(PLANS_COLLECTION).limit(50).get();
   if (snapshot.empty) {
     const now = new Date().toISOString();
     const batch = db.batch();

@@ -14,7 +14,7 @@ export class AutoAdminService {
     if (!db) return { pending: [], rejected: [] };
 
     try {
-      const snap = await db.collection(COLLECTION_NAME).where("deletedAt", "==", null).get();
+      const snap = await db.collection(COLLECTION_NAME).where("deletedAt", "==", null).limit(200).get();
       const all: AdminModerationListingItemDto[] = [];
 
       snap.forEach((doc) => {
@@ -129,7 +129,7 @@ export class AutoAdminService {
   async listReports(): Promise<AdminReportItemDto[]> {
     if (!db) return [];
     try {
-      const snap = await db.collection(REPORTS_COLLECTION).where("status", "==", "pending").get();
+      const snap = await db.collection(REPORTS_COLLECTION).where("status", "==", "pending").limit(100).get();
       return snap.docs.map((doc) => {
         const d = doc.data();
         return {

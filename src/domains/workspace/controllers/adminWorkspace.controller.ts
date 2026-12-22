@@ -1,6 +1,7 @@
 import { Router, Response } from "express";
 import { db } from "../../../config/firebase-admin";
 import { authenticateToken, authorizeAdmin, require2FA } from "../../../middlewares/auth";
+import { SAFE_RESOURCE_ID_REGEX } from "../../../middlewares/validation";
 import { safeLogger } from "../../../utils/logger";
 import { SponsorshipPackService } from "../../../services/sponsorshipPackService";
 import type { AuthenticatedAdminRequest } from "../types/adminWorkspace.types";
@@ -62,10 +63,12 @@ router.put("/api/v1/admin/notifications/:id/read", ...adminGuards, async (req: A
 
 router.put("/api/v1/admin/notifications/read-all", ...adminGuards, async (_req: AuthenticatedAdminRequest, res: Response) => {
   try {
-    const snap = await db.collection("internal_notifications").where("read", "==", false).get();
-    const batch = db.batch();
-    snap.docs.forEach((doc) => batch.update(doc.ref, { read: true }));
-    await batch.commit();
+    const snap = await db.collection("internal_notifications").where("read", "==", false).limit(300).get();
+    if (!snap.empty) {
+      const batch = db.batch();
+      snap.docs.forEach((doc) => batch.update(doc.ref, { read: true }));
+      await batch.commit();
+    }
     return res.json({ success: true });
   } catch (error: unknown) {
     safeLogger.error("Admin notifications read-all error", { err: error instanceof Error ? error.message : String(error) });
@@ -145,29 +148,52 @@ router.get("/api/v1/admin/sponsorship-requests", ...adminGuards, async (_req: Au
 router.post("/api/v1/admin/sponsorship-requests/:id/status", ...adminGuards, async (req: AuthenticatedAdminRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { status, productId, durationDays = 7 } = req.body;
-    if (!["approved", "rejected", "expired"].includes(status)) {
+    if (!id || !SAFE_RESOURCE_ID_REGEX.test(id)) {
+      return res.status(400).json({ error: "Identifiant de requête invalide." });
+    }
+    const { status, productId, durationDays = 7 } = req.body as {
+      status?: string;
+      productId?: unknown;
+      durationDays?: unknown;
+    };
+    if (!status || !["approved", "rejected", "expired"].includes(status)) {
       return res.status(400).json({ error: "Statut invalide. Doit être 'approved', 'rejected' ou 'expired'." });
+    }
+    const parsedDays = Number(durationDays);
+    if (!Number.isInteger(parsedDays) || parsedDays < 1 || parsedDays > 365) {
+      return res.status(400).json({ error: "Durée invalide (1 à 365 jours requis)." });
+    }
+    if (productId !== undefined && productId !== null && (typeof productId !== "string" || !SAFE_RESOURCE_ID_REGEX.test(productId))) {
+      return res.status(400).json({ error: "Identifiant de produit invalide." });
     }
 
     const now = new Date();
-    const endDate = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
+    const endDate = new Date(now.getTime() + parsedDays * 24 * 60 * 60 * 1000);
 
     await db.runTransaction(async (transaction) => {
       const reqRef = db.collection("sponsorship_requests").doc(id);
-      transaction.update(reqRef, {
-        status,
-        updatedAt: now,
-        ...(status === "approved" ? { approvedAt: now, startDate: now, endDate } : {}),
-      });
+      const reqSnap = await transaction.get(reqRef);
+      if (!reqSnap.exists) {
+        throw new Error("REQUEST_NOT_FOUND");
+      }
 
-      if (productId) {
+      if (typeof productId === "string") {
         const prodRef = db.collection("products").doc(productId);
+        const prodSnap = await transaction.get(prodRef);
+        if (!prodSnap.exists) {
+          throw new Error("PRODUCT_NOT_FOUND");
+        }
         transaction.update(prodRef, {
           isSponsored: status === "approved",
           ...(status === "approved" ? { sponsoredSince: now, sponsorshipEndDate: endDate } : { sponsorshipEndDate: null }),
         });
       }
+
+      transaction.update(reqRef, {
+        status,
+        updatedAt: now,
+        ...(status === "approved" ? { approvedAt: now, startDate: now, endDate } : {}),
+      });
     });
 
     safeLogger.info("Admin updated sponsorship request status", { requestId: id, status });
@@ -176,38 +202,39 @@ router.post("/api/v1/admin/sponsorship-requests/:id/status", ...adminGuards, asy
       message: `Requête de sponsoring ${status === "approved" ? "approuvée" : status === "rejected" ? "rejetée" : "expirée"} avec succès.`,
     });
   } catch (error: unknown) {
-    safeLogger.error("Sponsorship request status update error", { err: error instanceof Error ? error.message : String(error) });
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg === "REQUEST_NOT_FOUND") return res.status(404).json({ error: "Requête de sponsoring introuvable." });
+    if (msg === "PRODUCT_NOT_FOUND") return res.status(404).json({ error: "Produit introuvable." });
+    safeLogger.error("Sponsorship request status update error", { err: msg });
     return res.status(500).json({ error: "Une erreur interne est survenue." });
   }
 });
 
-// --- Admin Overview Stats (M-9 lowercase status support) ---
+// --- Admin Overview Stats (real Firestore count aggregations, zero mock values) ---
 router.get("/api/v1/admin/overview", ...adminGuards, async (_req: AuthenticatedAdminRequest, res: Response) => {
   try {
-    const [disputesSnap, pendingSponsorshipsSnap] = await Promise.all([
-      db.collection("orders").where("status", "in", ["return_requested", "dispute_open", "RETURN_REQUESTED", "DISPUTE_OPEN"]).get(),
-      db.collection("sponsorship_requests").where("status", "==", "pending").get(),
+    const [
+      disputesCountSnap,
+      pendingSponsorshipsCountSnap,
+      totalOrdersCountSnap,
+      activeVendorsCountSnap,
+      pendingVendorsCountSnap,
+    ] = await Promise.all([
+      db.collection("orders").where("status", "in", ["return_requested", "dispute_open", "RETURN_REQUESTED", "DISPUTE_OPEN"]).count().get(),
+      db.collection("sponsorship_requests").where("status", "==", "pending").count().get(),
+      db.collection("orders").count().get(),
+      db.collection("users").where("role", "==", "seller").where("status", "==", "active").count().get(),
+      db.collection("users").where("role", "==", "seller").where("status", "==", "pending").count().get(),
     ]);
 
     return res.json({
-      disputeCount: disputesSnap.size,
-      pendingSponsorshipCount: pendingSponsorshipsSnap.size,
+      disputeCount: disputesCountSnap.data().count,
+      pendingSponsorshipCount: pendingSponsorshipsCountSnap.data().count,
       stats: {
-        totalSales: 15000,
-        activeVendors: 42,
-        totalOrders: 150,
-        netRevenue: 1500,
-        pendingVendors: 5,
-        revenueChange: 12,
-        ordersChange: 8,
+        activeVendors: activeVendorsCountSnap.data().count,
+        totalOrders: totalOrdersCountSnap.data().count,
+        pendingVendors: pendingVendorsCountSnap.data().count,
       },
-      topProducts: [],
-      topSellers: [],
-      realTimeTraffic: [],
-      adminAlerts: [],
-      recentActivities: [],
-      recentOrders: [],
-      wilayaStats: [],
     });
   } catch (error: unknown) {
     safeLogger.error("Admin overview error", { err: error instanceof Error ? error.message : String(error) });

@@ -57,6 +57,12 @@ vi.mock("../config/firebase-admin", () => {
       const docs = Object.entries(mockStore[colName] || {}).map(([id, d]) => ({ id, data: () => d }));
       return { empty: docs.length === 0, docs };
     }),
+    limit: vi.fn((n: number) => ({
+      get: vi.fn(async () => {
+        const docs = Object.entries(mockStore[colName] || {}).slice(0, n).map(([id, d]) => ({ id, data: () => d }));
+        return { empty: docs.length === 0, docs };
+      })
+    })),
     where: vi.fn(function () {
       return {
         where: vi.fn(() => ({ limit: vi.fn(() => ({ get: vi.fn(async () => ({ empty: true, docs: [] })) })) })),

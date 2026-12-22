@@ -27,6 +27,17 @@ export interface PublicStorefrontResponse {
 
 const publicStorefrontCache = new Map<string, { timestamp: number; data: PublicStorefrontResponse }>();
 const CACHE_TTL_MS = 30 * 1000;
+const MAX_STOREFRONT_CACHE_ENTRIES = 500;
+
+function setBoundedStorefrontCache(key: string, data: PublicStorefrontResponse): void {
+  if (publicStorefrontCache.has(key)) publicStorefrontCache.delete(key);
+  while (publicStorefrontCache.size >= MAX_STOREFRONT_CACHE_ENTRIES) {
+    const oldestKey = publicStorefrontCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    publicStorefrontCache.delete(oldestKey);
+  }
+  publicStorefrontCache.set(key, { timestamp: Date.now(), data });
+}
 
 export function invalidatePublicStorefrontCache(sellerId?: string, slug?: string) {
   if (!sellerId && !slug) { publicStorefrontCache.clear(); return; }
@@ -139,15 +150,21 @@ export class StorePublicService {
   static async resolveAndGetStorefront(
     slugOrId: string,
     vipAccessToken?: string,
-    options?: { previewDraft?: boolean }
+    options?: { previewDraft?: boolean; caller?: { uid: string; role?: string } }
   ): Promise<PublicStorefrontResponse> {
-    const isPreviewDraft = Boolean(options?.previewDraft);
-    if (process.env.NODE_ENV !== "test" && !vipAccessToken && !isPreviewDraft) {
+    const requestedPreviewDraft = Boolean(options?.previewDraft);
+    if (process.env.NODE_ENV !== "test" && !vipAccessToken && !requestedPreviewDraft) {
       const cached = publicStorefrontCache.get(slugOrId);
       if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) return cached.data;
     }
 
     const { targetSellerId, canonicalSlug: initialSlug, shouldRedirectSlug } = await this.resolveSellerIdentity(slugOrId);
+    const callerRole = options?.caller?.role;
+    const isAuthorizedForDraft = Boolean(
+      options?.caller?.uid &&
+      (options.caller.uid === targetSellerId || callerRole === "admin" || callerRole === "superadmin")
+    );
+    const isPreviewDraft = requestedPreviewDraft && isAuthorizedForDraft;
     const couponsBase = db.collection("coupons").where("sellerId", "==", targetSellerId);
     const couponsQuery = typeof (couponsBase as { where?: unknown }).where === "function" ? couponsBase.where("isActive", "==", true) : couponsBase;
     const paidReqBase = db.collection("subscription_requests").where("sellerId", "==", targetSellerId);
@@ -239,9 +256,9 @@ export class StorePublicService {
     };
 
     if (process.env.NODE_ENV !== "test" && !isStorePasswordLocked(rawStoreConfig) && !isPreviewDraft) {
-      publicStorefrontCache.set(slugOrId, { timestamp: Date.now(), data: responseData });
-      publicStorefrontCache.set(canonicalSlug, { timestamp: Date.now(), data: responseData });
-      publicStorefrontCache.set(targetSellerId, { timestamp: Date.now(), data: responseData });
+      setBoundedStorefrontCache(slugOrId, responseData);
+      setBoundedStorefrontCache(canonicalSlug, responseData);
+      setBoundedStorefrontCache(targetSellerId, responseData);
     }
     return responseData;
   }

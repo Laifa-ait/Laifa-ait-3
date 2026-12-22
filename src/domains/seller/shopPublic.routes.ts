@@ -1,12 +1,16 @@
 import { Router, Request, Response } from "express";
 import { admin, db } from "../../config/firebase-admin";
 import { safeLogger } from "../../utils/logger";
-import { buildWhitelistedShopDTO } from "./shopPublic.projection";
+import { buildPublicStorefrontProductDTO, buildWhitelistedShopDTO } from "./shopPublic.projection";
 import { StorePublicService } from "./services/storePublic.service";
 import { fetchRankedActiveSellerDirectory } from "./services/shopDirectory.service";
 import { redactStoreConfigForPublic, verifyStorePrelaunchPassword, sanitizeTrackEventPayload } from "../../security/studioCyberSecurity";
-import { checkAndRecordVipAttempt, isPubliclyVisibleProductStatus, issueStoreVipAccessToken, resetVipAttempts } from "../../security/storeVipAccessGuard";
-import { publicCouponsLimiter } from "../../middlewares/rateLimiters";
+import {
+  checkAndRecordVipAttempt, isPubliclyVisibleProductStatus, issueStoreVipAccessToken,
+  resetVipAttempts, resolveProductImagesList, resolveProductPrimaryImage,
+} from "../../security/storeVipAccessGuard";
+import { serializeTimestampIso } from "./studioCatalogResolver";
+import { publicCouponsLimiter, pinLimiter, strictLimiter, sponsorshipTrackLimiter } from "../../middlewares/rateLimiters";
 import type { StoreConfig } from "./customPage.types";
 
 export { buildWhitelistedShopDTO };
@@ -49,7 +53,9 @@ router.get(["/api/v1/public/stores/:slugOrId", "/api/v1/public/shops/:slugOrId"]
     }
     const vipToken = extractRequestVipToken(req);
     const previewDraft = req.query?.preview === "draft";
-    const storefrontData = await StorePublicService.resolveAndGetStorefront(slugOrId, vipToken, { previewDraft });
+    const reqUser = (req as unknown as { user?: { uid?: string; role?: string } }).user;
+    const caller = reqUser?.uid ? { uid: reqUser.uid, role: reqUser.role } : undefined;
+    const storefrontData = await StorePublicService.resolveAndGetStorefront(slugOrId, vipToken, { previewDraft, caller });
     const cfg = redactStoreConfigForPublic(storefrontData.storeConfig);
     const dto = storefrontData.whitelistedShopDto;
     return res.json({
@@ -149,7 +155,18 @@ router.get("/api/v1/explore/products", async (_req: Request, res: Response) => {
     const snap = await db.collection("products").where("status", "==", "active").limit(120).get();
     const products = snap.docs
       .filter((doc) => isPubliclyVisibleProductStatus(doc.data()?.status))
-      .map((doc) => ({ id: doc.id, ...doc.data() }));
+      .map((doc) => {
+        const d = (doc.data() || {}) as Record<string, unknown>;
+        return buildPublicStorefrontProductDTO(
+          doc.id,
+          d,
+          typeof d.sellerId === "string" ? d.sellerId : "",
+          resolveProductImagesList(d),
+          resolveProductPrimaryImage(d, ""),
+          serializeTimestampIso(d.createdAt),
+          serializeTimestampIso(d.updatedAt)
+        );
+      });
     return res.json({ products });
   } catch (error: unknown) {
     safeLogger.error("Error fetching explore products", { err: error instanceof Error ? error.message : String(error) });
@@ -159,6 +176,7 @@ router.get("/api/v1/explore/products", async (_req: Request, res: Response) => {
 
 router.post(
   ["/api/v1/public/stores/:slugOrId/verify-access", "/api/v1/public/shops/:slugOrId/verify-access"],
+  pinLimiter,
   async (req: Request, res: Response) => {
     const { slugOrId } = req.params;
     const candidatePassword = typeof req.body?.password === "string" ? req.body.password : "";
@@ -186,7 +204,7 @@ router.post(
   }
 );
 
-router.post(["/api/v1/public/stores/:sellerId/follow", "/api/v1/public/shops/:sellerId/follow"], async (req: Request, res: Response) => {
+router.post(["/api/v1/public/stores/:sellerId/follow", "/api/v1/public/shops/:sellerId/follow"], strictLimiter, async (req: Request, res: Response) => {
   const { sellerId } = req.params;
   try {
     let followerUid = (req as unknown as { user?: { uid: string } }).user?.uid;
@@ -209,7 +227,7 @@ router.post(["/api/v1/public/stores/:sellerId/follow", "/api/v1/public/shops/:se
   }
 });
 
-router.post(["/api/v1/public/stores/:sellerId/track", "/api/v1/public/shops/:sellerId/track"], async (req: Request, res: Response) => {
+router.post(["/api/v1/public/stores/:sellerId/track", "/api/v1/public/shops/:sellerId/track"], sponsorshipTrackLimiter, async (req: Request, res: Response) => {
   const { sellerId } = req.params;
   try {
     const validated = sanitizeTrackEventPayload((req.body || {}) as Record<string, unknown>);

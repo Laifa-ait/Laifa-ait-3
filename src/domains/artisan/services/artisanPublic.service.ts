@@ -194,7 +194,7 @@ export class ArtisanPublicService {
     }
 
     try {
-      const snapshot = await db.collection(ARTISAN_TRADES_COLLECTION).get();
+      const snapshot = await db.collection(ARTISAN_TRADES_COLLECTION).limit(100).get();
       if (snapshot.empty) {
         this.tradesCache = { data: DEFAULT_ARTISAN_TRADES, expiresAt: now + 10 * 60 * 1000 };
         return DEFAULT_ARTISAN_TRADES;

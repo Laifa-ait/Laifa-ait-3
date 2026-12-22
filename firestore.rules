@@ -768,6 +768,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn() && (
         isAdmin() || (
+          isSeller() &&
           sellerId == request.auth.uid &&
           !incoming().keys().hasAny([
             'isVerified', 'verified', 'status', 'trustScore', 'sellerTrustScore',
@@ -781,7 +782,8 @@ service cloud.firestore {
             'category', 'categories', 'slogan', 'avgPreparationTime', 'returnPolicy',
             'legalStatus', 'deliverySettings', 'openingHours', 'slug', 'shopSlug',
             'theme', 'createdAt', 'updatedAt'
-          ])
+          ]) &&
+          isValidPublicProfileData(incoming())
         )
       );
       allow update: if isSignedIn() && (

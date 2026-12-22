@@ -1,5 +1,5 @@
 import { db } from "../../../config/firebase-admin";
-import { listAllPlans } from "./adminSubscriptionPlans.service";
+import { PLANS_COLLECTION } from "./adminSubscriptionPlans.service";
 import { safeLogger } from "../../../utils/logger";
 import {
   SubscriptionRequest,
@@ -130,9 +130,11 @@ export async function grantSubscriptionTx(
     if (reqData.status === "granted") {
       throw new Error("L'abonnement a déjà été accordé pour cette demande (double attribution strictement interdite).");
     }
-    const plans = await listAllPlans();
-    const currentPlan = plans.find((plan) => plan.id === reqData.planId);
-    if (Number(currentPlan?.price ?? reqData.planSnapshot?.price) === 0) {
+    const planDoc = reqData.planId
+      ? await tx.get(db.collection(PLANS_COLLECTION).doc(reqData.planId))
+      : null;
+    const currentPlanPrice = planDoc?.exists ? planDoc.data()?.price : reqData.planSnapshot?.price;
+    if (Number(currentPlanPrice) === 0) {
       throw new Error("Cette offre est gratuite et ne peut pas être validée comme un abonnement payant.");
     }
     if (reqData.status !== "payment_confirmed") {
@@ -216,6 +218,10 @@ export async function rejectSubscriptionRequest(
 ): Promise<SubscriptionRequest> {
   const now = new Date().toISOString();
   const reqRef = db.collection(REQUESTS_COLLECTION).doc(requestId);
+  const existingSnap = await reqRef.get();
+  if (!existingSnap.exists) {
+    throw new Error("Demande d'abonnement introuvable.");
+  }
   await reqRef.update({
     status: "rejected",
     rejectionReason: reason,
