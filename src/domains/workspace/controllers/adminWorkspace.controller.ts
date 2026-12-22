@@ -210,36 +210,4 @@ router.post("/api/v1/admin/sponsorship-requests/:id/status", ...adminGuards, asy
   }
 });
 
-// --- Admin Overview Stats (real Firestore count aggregations, zero mock values) ---
-router.get("/api/v1/admin/overview", ...adminGuards, async (_req: AuthenticatedAdminRequest, res: Response) => {
-  try {
-    const [
-      disputesCountSnap,
-      pendingSponsorshipsCountSnap,
-      totalOrdersCountSnap,
-      activeVendorsCountSnap,
-      pendingVendorsCountSnap,
-    ] = await Promise.all([
-      db.collection("orders").where("status", "in", ["return_requested", "dispute_open", "RETURN_REQUESTED", "DISPUTE_OPEN"]).count().get(),
-      db.collection("sponsorship_requests").where("status", "==", "pending").count().get(),
-      db.collection("orders").count().get(),
-      db.collection("users").where("role", "==", "seller").where("status", "==", "active").count().get(),
-      db.collection("users").where("role", "==", "seller").where("status", "==", "pending").count().get(),
-    ]);
-
-    return res.json({
-      disputeCount: disputesCountSnap.data().count,
-      pendingSponsorshipCount: pendingSponsorshipsCountSnap.data().count,
-      stats: {
-        activeVendors: activeVendorsCountSnap.data().count,
-        totalOrders: totalOrdersCountSnap.data().count,
-        pendingVendors: pendingVendorsCountSnap.data().count,
-      },
-    });
-  } catch (error: unknown) {
-    safeLogger.error("Admin overview error", { err: error instanceof Error ? error.message : String(error) });
-    return res.status(500).json({ error: "Une erreur interne est survenue." });
-  }
-});
-
 export default router;

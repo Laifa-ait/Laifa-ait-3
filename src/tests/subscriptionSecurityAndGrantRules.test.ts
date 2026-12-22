@@ -127,7 +127,7 @@ import adminSubscriptionRouter from "../domains/admin/routes/adminSubscription.r
 const app = express();
 app.use(express.json());
 app.use(sellerSubscriptionRouter);
-app.use(adminSubscriptionRouter);
+app.use("/api/v1", adminSubscriptionRouter);
 
 describe("Olmart Commerce Studio - Security, Grant Restrictions & IDOR Verification", () => {
   beforeEach(() => {

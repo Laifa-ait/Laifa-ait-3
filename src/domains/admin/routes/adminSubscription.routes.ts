@@ -14,7 +14,7 @@ import {
 } from "../services/adminSubscription.service";
 
 const router = Router();
-router.use(["/admin", "/api/v1/admin"], authenticateToken, authorizeAdmin);
+router.use("/admin", authenticateToken, authorizeAdmin);
 
 const PlanLimitsSchema = z.object({
   maxPages: z.number().int().min(1).max(1000),
@@ -63,7 +63,7 @@ function isValidId(id: string | undefined): id is string {
   return typeof id === "string" && SAFE_RESOURCE_ID_REGEX.test(id.trim());
 }
 
-router.get(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"], async (_req: AuthenticatedRequest, res: Response) => {
+router.get("/admin/subscriptions/plans", async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const plans = await listAllPlans();
     return res.json({ success: true, data: plans });
@@ -73,7 +73,7 @@ router.get(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"], 
   }
 });
 
-router.post(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/subscriptions/plans", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const parsed = UpsertPlanSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -89,7 +89,7 @@ router.post(["/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans"],
   }
 });
 
-router.put(["/admin/subscriptions/plans/:id", "/api/v1/admin/subscriptions/plans/:id"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/admin/subscriptions/plans/:id", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) return res.status(400).json({ error: "Identifiant de forfait invalide." });
@@ -106,7 +106,7 @@ router.put(["/admin/subscriptions/plans/:id", "/api/v1/admin/subscriptions/plans
   }
 });
 
-router.get(["/admin/subscriptions/requests", "/api/v1/admin/subscriptions/requests"], async (req: AuthenticatedRequest, res: Response) => {
+router.get("/admin/subscriptions/requests", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const status = typeof req.query.status === "string" ? req.query.status.trim() : undefined;
     const requests = await listSubscriptionRequests(status);
@@ -117,7 +117,7 @@ router.get(["/admin/subscriptions/requests", "/api/v1/admin/subscriptions/reques
   }
 });
 
-router.post(["/admin/subscriptions/requests/:id/request-payment", "/api/v1/admin/subscriptions/requests/:id/request-payment"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/subscriptions/requests/:id/request-payment", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) return res.status(400).json({ error: "Identifiant de demande invalide." });
@@ -149,7 +149,7 @@ router.post(["/admin/subscriptions/requests/:id/request-payment", "/api/v1/admin
   }
 });
 
-router.post(["/admin/subscriptions/requests/:id/confirm-payment", "/api/v1/admin/subscriptions/requests/:id/confirm-payment"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/subscriptions/requests/:id/confirm-payment", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) return res.status(400).json({ error: "Identifiant de demande invalide." });
@@ -168,7 +168,7 @@ router.post(["/admin/subscriptions/requests/:id/confirm-payment", "/api/v1/admin
   }
 });
 
-router.post(["/admin/subscriptions/requests/:id/grant", "/api/v1/admin/subscriptions/requests/:id/grant"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/subscriptions/requests/:id/grant", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) return res.status(400).json({ error: "Identifiant de demande invalide." });
@@ -190,7 +190,7 @@ router.post(["/admin/subscriptions/requests/:id/grant", "/api/v1/admin/subscript
   }
 });
 
-router.post(["/admin/subscriptions/requests/:id/reject", "/api/v1/admin/subscriptions/requests/:id/reject"], require2FA, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/admin/subscriptions/requests/:id/reject", require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) return res.status(400).json({ error: "Identifiant de demande invalide." });

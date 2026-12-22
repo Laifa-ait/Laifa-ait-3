@@ -6871,5 +6871,7 @@
   "Supprimer la prestation": "Delete service",
   "Ajoutez vos interventions courantes et tarifs indicatifs pour guider vos clients.": "Add your standard interventions and indicative rates to guide clients.",
   "Prix indicatif (DZD)": "Indicative price (DZD)",
-  "Prix indicatif (DA)": "Indicative price (DZD)"
+  "Prix indicatif (DA)": "Indicative price (DZD)",
+  "Nom du template": "Template name",
+  "Ex: T-Shirt Coton": "e.g. Cotton T-Shirt"
 }
