@@ -115,8 +115,8 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
 
     expect(container.querySelector('[data-testid="hero-step-panel-1"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="hero-step-panel-2"]')).toBeNull();
-    expect(container.querySelector('[data-testid="hero-goto-design-tab-btn"]')).not.toBeNull();
-    await act(async () => { (container.querySelector('[data-testid="hero-width-full-btn"]') as HTMLButtonElement).click(); });
+    expect(container.querySelector('[data-testid="hero-locked-variants-group"]')).not.toBeNull();
+    await act(async () => { (container.querySelector('[data-testid="hero-variant-full-bleed"]') as HTMLButtonElement).click(); });
     expect(settings.containerMode).toBe("full");
 
     await act(async () => { (container.querySelector('[data-testid="hero-save-step-btn"]') as HTMLButtonElement).click(); });
@@ -183,7 +183,8 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
     expect(cleaned[0].styles?.cardBgColor).toBeUndefined();
 
     await act(async () => { root.render(<ThemeColorPaletteTab theme={DEFAULT_STUDIO_THEME} onUpdateTheme={() => undefined} onErrorChange={() => undefined} />); });
-    expect(container.querySelector('[data-testid="global-color-canvasColor"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="locked-theme-presets-grid"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="global-color-canvasColor"]')).toBeNull();
   });
 
   it("5. Onglet Style (accès direct Arrondi des coins & Ombre Lumineuse) sur Hero Rose Poudré met à jour la bannière en 1 clic", async () => {

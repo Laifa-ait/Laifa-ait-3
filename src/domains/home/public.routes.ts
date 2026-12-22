@@ -179,12 +179,9 @@ router.post("/api/v1/public-profiles", async (req: Request, res: Response) => {
         let dto: PublicShopDTO | null = null;
         if (userDoc.exists) {
           const userData = userDoc.data() || {};
-          const pubData = pubDocsMap.get(id) || {};
-          dto = buildWhitelistedShopDTO(id, userData, pubData);
-        } else {
-          const pubData = pubDocsMap.get(id);
-          if (pubData) {
-            dto = buildWhitelistedShopDTO(id, {}, pubData);
+          if (userData.role === "seller" && userData.status === USER_STATUSES.ACTIVE) {
+            const pubData = pubDocsMap.get(id) || {};
+            dto = buildWhitelistedShopDTO(id, userData, pubData);
           }
         }
         if (dto) profilesMap[id] = dto;

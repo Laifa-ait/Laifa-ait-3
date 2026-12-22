@@ -42,13 +42,10 @@ describe("Cloud Run Deployment & Production Boot Resilience", () => {
     }
   });
 
-  it("validates dist/server.cjs and dist-server/server.cjs export full ServerCore contract", async () => {
-    const bundlePaths = [
-      path.join(originalCwd, "dist", "server.cjs"),
-      path.join(originalCwd, "dist-server", "server.cjs"),
-    ];
-    for (const bundlePath of bundlePaths) {
-      expect(fs.existsSync(bundlePath)).toBe(true);
-    }
+  it("validates dist-server/server.cjs exists and dist/server.cjs is not exposed", async () => {
+    const isolatedPath = path.join(originalCwd, "dist-server", "server.cjs");
+    const exposedLegacyPath = path.join(originalCwd, "dist", "server.cjs");
+    expect(fs.existsSync(isolatedPath)).toBe(true);
+    expect(fs.existsSync(exposedLegacyPath)).toBe(false);
   });
 });

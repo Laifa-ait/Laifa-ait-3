@@ -246,9 +246,11 @@ export class ArtisanAdminService {
     }
 
     try {
-      const artisansSnapshot = await db.collection(ARTISANS_COLLECTION).get();
-      const quotesSnapshot = await db.collection(QUOTE_REQUESTS_COLLECTION).get();
-      const tradesSnapshot = await db.collection(ARTISAN_TRADES_COLLECTION).get();
+      const [artisansSnapshot, quotesCountSnap, tradesCountSnap] = await Promise.all([
+        db.collection(ARTISANS_COLLECTION).select("status").limit(2000).get(),
+        db.collection(QUOTE_REQUESTS_COLLECTION).count().get(),
+        db.collection(ARTISAN_TRADES_COLLECTION).count().get(),
+      ]);
 
       let approvedCount = 0;
       let pendingCount = 0;
@@ -265,6 +267,7 @@ export class ArtisanAdminService {
         else if (status === "suspended" || status === "blocked") suspendedCount++;
       });
 
+      const tradesCount = tradesCountSnap.data().count;
       return {
         totalArtisans: artisansSnapshot.size,
         approvedCount,
@@ -272,8 +275,8 @@ export class ArtisanAdminService {
         underReviewCount,
         rejectedCount,
         suspendedCount,
-        totalQuoteRequests: quotesSnapshot.size,
-        totalTrades: tradesSnapshot.size > 0 ? tradesSnapshot.size : DEFAULT_ARTISAN_TRADES.length,
+        totalQuoteRequests: quotesCountSnap.data().count,
+        totalTrades: tradesCount > 0 ? tradesCount : DEFAULT_ARTISAN_TRADES.length,
       };
     } catch (error) {
       safeLogger.error("[ArtisanAdminService] adminGetStats error", {

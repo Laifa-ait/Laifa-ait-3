@@ -34,8 +34,14 @@ export function resolveCardMaterialClasses(
   return "";
 }
 
-const FILM_GRAIN_TILE_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%230f172a' fill-opacity='0.18'%3E%3Crect x='3' y='5' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='41' y='7' width='1' height='1'/%3E%3Crect x='57' y='19' width='1' height='1'/%3E%3Crect x='11' y='27' width='1' height='1'/%3E%3Crect x='31' y='23' width='1' height='1'/%3E%3Crect x='49' y='35' width='1' height='1'/%3E%3Crect x='7' y='47' width='1' height='1'/%3E%3Crect x='25' y='53' width='1' height='1'/%3E%3Crect x='45' y='59' width='1' height='1'/%3E%3Crect x='61' y='43' width='1' height='1'/%3E%3Crect x='15' y='61' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E\")";
+const FILM_GRAIN_PRIMARY_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='113' height='113' viewBox='0 0 113 113'%3E%3Cg fill='%23141414' fill-opacity='0.09'%3E%3Ccircle cx='7' cy='11' r='0.7'/%3E%3Ccircle cx='29' cy='5' r='0.5'/%3E%3Ccircle cx='53' cy='19' r='0.6'/%3E%3Ccircle cx='79' cy='9' r='0.7'/%3E%3Ccircle cx='103' cy='23' r='0.5'/%3E%3Ccircle cx='17' cy='37' r='0.6'/%3E%3Ccircle cx='43' cy='41' r='0.5'/%3E%3Ccircle cx='67' cy='33' r='0.7'/%3E%3Ccircle cx='91' cy='47' r='0.6'/%3E%3Ccircle cx='13' cy='61' r='0.5'/%3E%3Ccircle cx='37' cy='67' r='0.7'/%3E%3Ccircle cx='61' cy='59' r='0.5'/%3E%3Ccircle cx='83' cy='73' r='0.6'/%3E%3Ccircle cx='107' cy='63' r='0.7'/%3E%3Ccircle cx='23' cy='89' r='0.5'/%3E%3Ccircle cx='49' cy='83' r='0.6'/%3E%3Ccircle cx='73' cy='97' r='0.7'/%3E%3Ccircle cx='97' cy='87' r='0.5'/%3E%3Ccircle cx='9' cy='107' r='0.6'/%3E%3Ccircle cx='39' cy='109' r='0.5'/%3E%3Ccircle cx='65' cy='103' r='0.6'/%3E%3Ccircle cx='89' cy='111' r='0.7'/%3E%3C/g%3E%3C/svg%3E\")";
+
+const FILM_GRAIN_SECONDARY_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='167' height='167' viewBox='0 0 167 167'%3E%3Cg fill='%2357534E' fill-opacity='0.07'%3E%3Crect x='14' y='19' width='1.2' height='1.2'/%3E%3Crect x='61' y='11' width='1' height='1'/%3E%3Crect x='118' y='27' width='1.2' height='1.2'/%3E%3Crect x='151' y='43' width='1' height='1'/%3E%3Crect x='33' y='58' width='1.1' height='1.1'/%3E%3Crect x='89' y='52' width='1' height='1'/%3E%3Crect x='139' y='79' width='1.2' height='1.2'/%3E%3Crect x='19' y='96' width='1' height='1'/%3E%3Crect x='74' y='108' width='1.1' height='1.1'/%3E%3Crect x='127' y='119' width='1' height='1'/%3E%3Crect x='47' y='138' width='1.2' height='1.2'/%3E%3Crect x='101' y='149' width='1' height='1'/%3E%3Crect x='158' y='142' width='1.1' height='1.1'/%3E%3C/g%3E%3C/svg%3E\")";
+
+const COTTON_PAPER_WEAVE_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='97' height='97' viewBox='0 0 97 97'%3E%3Cg stroke='%2378716C' stroke-opacity='0.06' stroke-width='0.6' fill='none'%3E%3Cpath d='M0 17h31M43 17h54M12 41h42M68 41h29M0 67h53M64 67h33M21 89h49'/%3E%3Cpath d='M19 0v28M19 42v55M57 0v49M57 62v35M83 11v39M83 61v36'/%3E%3C/g%3E%3C/svg%3E\")";
 
 export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = React.memo(({
   theme,
@@ -68,10 +74,10 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = R
     >
       {ambientLighting === "golden-hour" && (
         <div
-          className="absolute -top-24 inset-x-0 h-[420px] opacity-25 transition-opacity duration-700"
+          className="absolute -top-24 inset-x-0 h-[460px] opacity-30 transition-opacity duration-700"
           style={{
             background:
-              "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(251, 191, 36, 0.22) 0%, transparent 100%)",
+              "radial-gradient(ellipse 85% 65% at 50% 0%, rgba(217, 119, 6, 0.16) 0%, rgba(251, 191, 36, 0.08) 45%, transparent 100%)",
           }}
         />
       )}
@@ -81,8 +87,8 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = R
           className="absolute inset-0"
           style={{
             background: isDarkMode
-              ? "radial-gradient(circle at 50% 34%, rgba(255,255,255,0.07) 0%, transparent 58%, rgba(2,6,23,0.35) 100%)"
-              : "radial-gradient(circle at 50% 34%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 58%, rgba(15,23,42,0.04) 100%)",
+              ? "radial-gradient(circle at 50% 30%, rgba(255,255,255,0.08) 0%, transparent 56%, rgba(2,6,23,0.42) 100%)"
+              : "radial-gradient(circle at 50% 30%, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0) 58%, rgba(20,20,20,0.045) 100%)",
           }}
         />
       )}
@@ -90,11 +96,11 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = R
       {ambientLighting === "neon-aura" && (
         <>
           <div
-            className="absolute top-12 start-1/4 w-80 h-80 rounded-full blur-3xl opacity-15"
+            className="absolute top-10 start-1/5 w-96 h-96 rounded-full blur-3xl opacity-[0.14]"
             style={{ backgroundColor: accentColor }}
           />
           <div
-            className="absolute bottom-16 end-1/4 w-96 h-96 rounded-full blur-3xl opacity-10"
+            className="absolute bottom-14 end-1/5 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-[0.09]"
             style={{ backgroundColor: primaryColor }}
           />
         </>
@@ -102,32 +108,34 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = R
 
       {surfaceTexture === "film-grain" && (
         <div
-          className="absolute inset-0 opacity-35"
+          className={`absolute inset-0 ${isDarkMode ? "opacity-55 mix-blend-screen invert" : "opacity-60"}`}
           style={{
-            backgroundImage: FILM_GRAIN_TILE_URI,
-            backgroundSize: "64px 64px",
+            backgroundImage: `${FILM_GRAIN_PRIMARY_URI}, ${FILM_GRAIN_SECONDARY_URI}`,
+            backgroundSize: "113px 113px, 167px 167px",
+            backgroundPosition: "0 0, 29px 43px",
           }}
         />
       )}
 
       {surfaceTexture === "cotton-paper" && (
         <div
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-75"
           style={{
-            backgroundImage:
-              "radial-gradient(rgba(100, 116, 139, 0.08) 1px, transparent 0)",
-            backgroundSize: "24px 24px",
+            backgroundImage: `${COTTON_PAPER_WEAVE_URI}, ${FILM_GRAIN_PRIMARY_URI}`,
+            backgroundSize: "97px 97px, 113px 113px",
+            backgroundPosition: "0 0, 17px 23px",
           }}
         />
       )}
 
       {surfaceTexture === "silk-mesh" && (
         <div
-          className="absolute inset-0 opacity-18"
+          className="absolute inset-0 opacity-35"
           style={{
             backgroundImage: `
-              radial-gradient(at 15% 15%, ${accentColor}1A 0px, transparent 50%),
-              radial-gradient(at 85% 25%, ${primaryColor}12 0px, transparent 55%)
+              radial-gradient(ellipse 60% 50% at 12% 12%, ${accentColor}22 0px, transparent 60%),
+              radial-gradient(ellipse 55% 45% at 88% 22%, ${primaryColor}18 0px, transparent 60%),
+              radial-gradient(ellipse 70% 45% at 50% 95%, ${accentColor}12 0px, transparent 65%)
             `,
           }}
         />

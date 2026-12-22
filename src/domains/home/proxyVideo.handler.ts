@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { Request, Response } from "express";
 import { validateExternalUrl } from "../../utils/security";
 import { corsOptions } from "../../middlewares/security";
@@ -29,9 +30,7 @@ export async function handleProxyVideo(req: Request, res: Response): Promise<Res
     }
 
     const hostname = parsedUrl.hostname.toLowerCase();
-    const isAllowedHost = ALLOWED_VIDEO_HOSTS.some(
-      (allowed) => hostname === allowed || hostname.endsWith(`.${allowed}`)
-    );
+    const isAllowedHost = ALLOWED_VIDEO_HOSTS.includes(hostname);
 
     if (!isAllowedHost) {
       return res.status(403).json({ error: "Video host not in allowed proxy list" });
@@ -107,17 +106,33 @@ export async function handleProxyVideo(req: Request, res: Response): Promise<Res
     }
 
     const reader = response.body.getReader();
+    let streamedBytes = 0;
+    let clientClosed = false;
+    req.on("close", () => {
+      clientClosed = true;
+      void reader.cancel().catch(() => {});
+    });
+
     const pump = async (): Promise<void> => {
       try {
-        const { done, value } = await reader.read();
-        if (done) {
-          res.end();
-          return;
+        while (!clientClosed) {
+          const { done, value } = await reader.read();
+          if (done) {
+            if (!res.writableEnded) res.end();
+            return;
+          }
+          streamedBytes += value.byteLength;
+          if (streamedBytes > MAX_VIDEO_BYTES) {
+            await reader.cancel().catch(() => {});
+            res.destroy();
+            return;
+          }
+          if (!res.write(Buffer.from(value))) {
+            await once(res, "drain");
+          }
         }
-        res.write(Buffer.from(value));
-        return pump();
       } catch {
-        res.end();
+        if (!res.writableEnded) res.end();
       }
     };
     return pump();

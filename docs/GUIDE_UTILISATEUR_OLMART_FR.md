@@ -447,7 +447,7 @@ Pour guider les ingénieurs d'exploitation, les développeurs, et le personnel d
 2.  **Pour toute recherche sur la conception, les paramètres ou les exemples de réponses d'API v1 :**  
     👉 Consultez le document de référence : `/docs/api/API_REFERENCE.md`
 3.  **Pour l'architecture et l'utilisation complète du Studio Vendeur 3.2 (Puck, sections, sauvegarde/publication) :**  
-    👉 Consultez le document de référence : `/DOCUMENTATION_STUDIO_VENDEUR_OLMART.md`
+    👉 Consultez le document de référence : `/docs/DOCUMENTATION_STUDIO_VENDEUR_OLMART.md`
 4.  **Pour le Design System officiel multi-verticaux (`@google/design.md`) :**  
     👉 Consultez : `/DESIGN.md` et `/design-system/{marketplace,auto,artisan,immo}/DESIGN.md`
 5.  **Pour l'intervention en cas d'incident de production, le PRA, les runbooks Cloud Run / WIF / Trivy ou l'audit RGPD algérien (Loi 18-07) :**  
@@ -455,4 +455,4 @@ Pour guider les ingénieurs d'exploitation, les développeurs, et le personnel d
 6.  **Pour comprendre ou justifier l'usage d'une brique technologique d'infrastructure (React, Firebase, etc.) :**  
     👉 Consultez le registre de décision : `/docs/adr/ADR_INDEX.md`
 7.  **Pour l'aide à l'utilisation courante des comptes (Acheteurs, Vendeurs, Administrateurs) :**  
-    👉 Utilisez le présent document comme Manuel Maître : `/GUIDE_UTILISATEUR_OLMART_FR.md`
+    👉 Utilisez le présent document comme Manuel Maître : `/docs/GUIDE_UTILISATEUR_OLMART_FR.md`

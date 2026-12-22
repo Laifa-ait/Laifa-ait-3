@@ -1,6 +1,7 @@
 import { StoreThemeSector } from "../../../../domains/seller/customPage.types";
 import { CategoryPreset } from "./categoryPresetTypes";
 import { STUDIO_MEDIA_ASSETS } from "./studioThemeDefaults";
+import { FASHION_STARTER_ASSETS } from "./fashionStarterAssets";
 
 export const SECTOR_HERO_DEFAULTS: Record<
   StoreThemeSector,
@@ -8,55 +9,55 @@ export const SECTOR_HERO_DEFAULTS: Record<
 > = {
   mode: {
     badgeText: "NOUVELLE COLLECTION",
-    title: "Silhouettes *Contemporaines* & {Édition Studio}",
-    subtitle: "Sélection prête à expédier avec livraison rapide sur tout le territoire.",
-    imageUrl: STUDIO_MEDIA_ASSETS.fashion,
+    title: "Silhouettes *architecturées* & essentiels",
+    subtitle: "Prêt-à-porter structuré, livré sous 24h à 72h dans 69 wilayas.",
+    imageUrl: FASHION_STARTER_ASSETS.hero,
   },
   tech: {
     badgeText: "STUDIO HIGH-TECH",
-    title: "Équipements *Connectés* & {Précision}",
+    title: "Équipements Connectés & Précision",
     subtitle: "Matériel certifié neuf avec garantie constructeur et paiement à la livraison.",
     imageUrl: STUDIO_MEDIA_ASSETS.tech,
   },
   beaute: {
     badgeText: "SOINS & FORMULATION",
-    title: "Rituels *Botaniques* & {Beauté Pure}",
+    title: "Rituels Botaniques & Beauté Pure",
     subtitle: "Formules authentiques et fragrances d'exception expédiées sous 48h.",
     imageUrl: STUDIO_MEDIA_ASSETS.beauty,
   },
   artisanat: {
     badgeText: "OBJETS & DESIGN",
-    title: "Pièces *Sculptées* & {Architecture Intérieure}",
+    title: "Pièces Sculptées & Architecture Intérieure",
     subtitle: "Objets d'art contemporains et matières brutes façonnées en séries limitées.",
     imageUrl: STUDIO_MEDIA_ASSETS.interior,
   },
   maison: {
     badgeText: "MAISON & INTÉRIEUR",
-    title: "Mobilier, *Luminaires* & {Lignes Épurées}",
+    title: "Mobilier, Luminaires & Lignes Épurées",
     subtitle: "Des pièces architecturales conçues pour structurer votre espace de vie.",
     imageUrl: STUDIO_MEDIA_ASSETS.interior,
   },
   alimentation: {
     badgeText: "ÉPICERIE FINE",
-    title: "Sélection *Gourmet* & {Saveurs Pures}",
+    title: "Sélection Gourmet & Saveurs Pures",
     subtitle: "Récoltes tracées et préparations raffinées livrées avec soin.",
     imageUrl: STUDIO_MEDIA_ASSETS.interior,
   },
   sport: {
     badgeText: "SPORT & PERFORMANCE",
-    title: "Équipements *Techniques* & {Training Pro}",
+    title: "Équipements Techniques & Training Pro",
     subtitle: "Textiles techniques et matériel haute résistance pour votre progression.",
     imageUrl: STUDIO_MEDIA_ASSETS.sport,
   },
   accessoires: {
     badgeText: "HORLOGERIE & MAROQUINERIE",
-    title: "Pièces *Signature* & {Accessoires Minimalistes}",
+    title: "Pièces Signature & Accessoires Minimalistes",
     subtitle: "Finition contrôlée et présentation en coffret sécurisé.",
     imageUrl: STUDIO_MEDIA_ASSETS.fashion,
   },
   enfants: {
     badgeText: "UNIVERS ENFANTS",
-    title: "Lignes *Douces* & {Éveil Design}",
+    title: "Lignes Douces & Éveil Design",
     subtitle: "Matières certifiées et essentiels contemporains pour le confort quotidien.",
     imageUrl: STUDIO_MEDIA_ASSETS.fashion,
   },
@@ -74,7 +75,7 @@ export const SECTOR_EXTRA_CATEGORY_PRESETS: Record<
     tag: "Maison & Design",
     sector: "maison",
     settings: {
-      title: "Rayons *Maison* & {Architecture}",
+      title: "Rayons maison & architecture",
       subtitle: "Aménagez chaque pièce avec des matières minérales et durables",
       layout: "bento",
       aspectRatio: "4/5",
@@ -104,7 +105,7 @@ export const SECTOR_EXTRA_CATEGORY_PRESETS: Record<
     tag: "Sport & Training",
     sector: "sport",
     settings: {
-      title: "Rayons *Sport* & {Performance}",
+      title: "Rayons sport & performance",
       subtitle: "Équipements techniques et accessoires haute résistance",
       layout: "bento",
       aspectRatio: "4/5",
@@ -134,7 +135,7 @@ export const SECTOR_EXTRA_CATEGORY_PRESETS: Record<
     tag: "Accessoires",
     sector: "accessoires",
     settings: {
-      title: "Collections *Maroquinerie* & {Horlogerie}",
+      title: "Collections maroquinerie & horlogerie",
       subtitle: "Les pièces architecturales qui signent votre allure",
       layout: "bento",
       aspectRatio: "4/5",
@@ -164,7 +165,7 @@ export const SECTOR_EXTRA_CATEGORY_PRESETS: Record<
     tag: "Enfants",
     sector: "enfants",
     settings: {
-      title: "Rayons *Enfants* & {Éveil}",
+      title: "Rayons enfants & éveil",
       subtitle: "Matières biologiques et lignes épurées pour chaque âge",
       layout: "grid",
       aspectRatio: "1/1",

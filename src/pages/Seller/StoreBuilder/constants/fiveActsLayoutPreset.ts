@@ -7,7 +7,11 @@ import {
   buildSectorAwareSectionDefaults,
   getSectorCategoriesForArchetype,
 } from "./sectorCoherenceDefaults";
-import { getSectorMediaAsset } from "./studioThemeDefaults";
+import {
+  STUDIO_MEDIA_ASSETS,
+  getSectorMediaAsset,
+  getSectorStoryMediaAsset,
+} from "./studioThemeDefaults";
 
 export {
   ARTISTIC_STUDIO_PRESETS,
@@ -29,6 +33,12 @@ export function buildFiveActsHomeLayout(
     bannerUrl && bannerUrl.trim()
       ? bannerUrl
       : (sectorHero.imageUrl as string) || getSectorMediaAsset(sector);
+
+  const rawStoryImage = getSectorStoryMediaAsset(sector);
+  const storyImage =
+    rawStoryImage === cleanBanner
+      ? Object.values(STUDIO_MEDIA_ASSETS).find((url) => url !== cleanBanner) || rawStoryImage
+      : rawStoryImage;
 
   const modernHeadingStyle = {
     headingAccentStyle: "accent-color" as const,
@@ -57,7 +67,7 @@ export function buildFiveActsHomeLayout(
         showSocialProofBadge: false,
         overlayOpacity: 0,
         ctaStyle: "solid",
-        showBadge: true,
+        showBadge: false,
         showSubtitle: true,
         showCta: true,
       },
@@ -97,7 +107,7 @@ export function buildFiveActsHomeLayout(
       type: "featured_categories",
       title: "Rayons & Collections",
       settings: {
-        title: "Nos *Rayons* & {Collections}",
+        title: "Nos rayons & collections",
         subtitle: "Parcourez nos sélections structurées par univers.",
         layout: sector === "tech" || sector === "sport" ? "bento" : "grid",
         categories: sectorCategories,
@@ -115,7 +125,7 @@ export function buildFiveActsHomeLayout(
       type: "featured_products",
       title: "Sélection Vedette",
       settings: {
-        title: "Pièces *Phares* & {Nouveautés}",
+        title: "Pièces phares & nouveautés",
         subtitle: "Nos articles les plus demandés, disponibles immédiatement.",
         productIds: activeProductIds.slice(0, 4),
         layout: "grid",
@@ -137,7 +147,7 @@ export function buildFiveActsHomeLayout(
       type: "product_grid",
       title: "Catalogue Complet",
       settings: {
-        title: "Tout le *Catalogue*",
+        title: "Tout le catalogue",
         subtitle: "Commandez en ligne avec expédition suivie dans votre wilaya.",
         maxItems: 12,
         layout: "grid",
@@ -159,11 +169,11 @@ export function buildFiveActsHomeLayout(
       type: "brand_story",
       title: "Manifeste de Marque",
       settings: {
-        heading: `L'Approche *${shopName}* — Design & {Qualité}`,
+        heading: `L'approche *${shopName}* — design & qualité`,
         bodyText:
           shopDescription ||
           "Chaque référence est contrôlée selon nos standards d'exigence afin de garantir durabilité, justesse des matériaux et expérience client irréprochable.",
-        imageUrl: cleanBanner,
+        imageUrl: storyImage,
         signature: shopName,
         yearsOfExperience: 5,
         dropCap: true,

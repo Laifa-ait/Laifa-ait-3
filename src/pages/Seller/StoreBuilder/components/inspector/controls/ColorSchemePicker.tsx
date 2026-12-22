@@ -32,51 +32,56 @@ export interface ComputedColorScheme {
 
 export function buildHarmoniousColorSchemes(theme?: CustomPageTheme): ComputedColorScheme[] {
   const primary = theme?.primaryColor || DEFAULT_MODERN_THEME.primaryColor;
-  const canvas = theme?.canvasColor || DEFAULT_MODERN_THEME.canvasColor || "#FFFFFF";
-  const surface =
-    theme?.surfaceColor && theme.surfaceColor.toUpperCase() !== "#FFFFFF"
-      ? theme.surfaceColor
-      : "#F8FAFC";
-  const accent = theme?.accentColor || primary || DEFAULT_MODERN_THEME.accentColor;
-  const isPrimaryDark = isDarkColor(primary);
-  const scheme3BtnBg = isPrimaryDark ? "#FFFFFF" : "#0F172A";
+  const canvas = theme?.canvasColor || DEFAULT_MODERN_THEME.canvasColor || "#FAF9F6";
+  const isNeutralBrandDark = ["#0f172a", "#141414", "#111827", "#000000"].includes(primary.trim().toLowerCase());
+  const brandBg = isNeutralBrandDark ? "#8C5A3C" : primary;
+  const isBrandDark = isDarkColor(brandBg);
 
   return [
     {
       id: "scheme_1",
       name: "1 • Fond Clair",
-      subtitle: "Fond blanc & bouton coloré",
+      subtitle: "Ivoire pur & bouton noir encre",
       backgroundColor: canvas,
       textColor: readableTextColor(canvas),
-      buttonBgColor: primary,
-      buttonTextColor: readableTextColor(primary),
+      buttonBgColor: "#141414",
+      buttonTextColor: "#FFFFFF",
     },
     {
       id: "scheme_2",
       name: "2 • Fond Doux",
-      subtitle: "Gris léger & bouton coloré",
-      backgroundColor: surface,
-      textColor: readableTextColor(surface),
-      buttonBgColor: primary,
-      buttonTextColor: readableTextColor(primary),
+      subtitle: "Lin chaud & bouton vert sauge",
+      backgroundColor: "#F3EFEA",
+      textColor: "#23201C",
+      buttonBgColor: "#2F5D50",
+      buttonTextColor: "#FFFFFF",
     },
     {
       id: "scheme_3",
       name: "3 • Couleur Marque",
-      subtitle: "Fond coloré & bouton contrasté",
-      backgroundColor: primary,
-      textColor: isPrimaryDark ? "#FFFFFF" : "#0F172A",
-      buttonBgColor: scheme3BtnBg,
-      buttonTextColor: isPrimaryDark ? "#0F172A" : "#FFFFFF",
+      subtitle: isNeutralBrandDark ? "Bronze chaud & bouton ivoire" : "Fond marque & bouton contrasté",
+      backgroundColor: brandBg,
+      textColor: readableTextColor(brandBg),
+      buttonBgColor: isBrandDark ? "#FAF9F6" : "#1C1917",
+      buttonTextColor: isBrandDark ? "#141414" : "#FAF9F6",
     },
     {
       id: "scheme_4",
       name: "4 • Fond Sombre",
-      subtitle: "Fond nuit & texte blanc",
+      subtitle: "Nuit profonde & or champagne",
       backgroundColor: "#0F172A",
       textColor: "#FFFFFF",
-      buttonBgColor: accent,
-      buttonTextColor: readableTextColor(accent),
+      buttonBgColor: "#D4AF37",
+      buttonTextColor: "#0F172A",
+    },
+    {
+      id: "scheme_5",
+      name: "5 • Féminin",
+      subtitle: "Ivoire rosé, prune & bois de rose",
+      backgroundColor: "#FDF2F5",
+      textColor: "#3D1D2C",
+      buttonBgColor: "#9D3B5B",
+      buttonTextColor: "#FFFFFF",
     },
   ];
 }
@@ -143,6 +148,8 @@ export const ColorSchemePicker: React.FC<ColorSchemePickerProps> = ({
                 })
               }
               className={`rounded-xl border p-2.5 text-start transition-all cursor-pointer ${
+                scheme.id === "scheme_5" ? "col-span-2 " : ""
+              }${
                 isSelected
                   ? "border-[var(--studio-primary)] ring-2 ring-[var(--studio-focus)]/25 shadow-xs bg-[var(--studio-highlight-soft)]"
                   : "border-[var(--studio-border)] bg-[var(--studio-white)] hover:border-[var(--studio-border-strong)]"

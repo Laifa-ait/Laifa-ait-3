@@ -10,6 +10,8 @@ export const SECTION_TYPE_LABELS: Record<string, string> = {
   product_grid: "Catalogue produits",
   brand_story: "Notre histoire",
   showcase_video: "Vidéo de présentation",
+  lookbook_hotspots: "Lookbook interactif",
+  editorial_mosaic: "Mosaïque éditoriale",
   verified_reviews: "Avis clients",
   delivery_info: "Livraison",
   return_policy: "Retours",
@@ -44,6 +46,8 @@ export function formatSubElementLabel(sub: string): string {
   }
   if (sub.startsWith("faq-")) return `Question #${parseInt(sub.replace("faq-", ""), 10) + 1}`;
   if (sub.startsWith("review-")) return `Avis #${parseInt(sub.replace("review-", ""), 10) + 1}`;
+  if (sub.startsWith("hotspot-")) return `Repère #${parseInt(sub.replace("hotspot-", ""), 10) + 1}`;
+  if (sub.startsWith("tile-")) return `Cadre #${parseInt(sub.replace("tile-", ""), 10) + 1}`;
   return sub;
 }
 

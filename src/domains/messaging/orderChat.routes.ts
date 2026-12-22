@@ -1,11 +1,26 @@
 import { Router, Response } from "express";
 import { db, admin } from "../../config/firebase-admin";
 import { authenticateToken, AuthenticatedRequest } from "../../middlewares/auth";
-import { chatLimiter } from "../../middlewares/rateLimiters";
+import { chatLimiter, strictLimiter } from "../../middlewares/rateLimiters";
 import { SAFE_RESOURCE_ID_REGEX } from "../../middlewares/validation";
 import { safeLogger } from "../../utils/logger";
+import { MessageModerationService } from "./services/MessageModerationService";
 
 const router = Router();
+const MAX_DATA_IMAGE_CHARS = 1_400_000; // ~1 MB base64 cap
+const RASTER_DATA_IMAGE_REGEX = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+function isOrderSeller(orderData: Record<string, unknown>, uid: string): boolean {
+  if (!uid) return false;
+  if (orderData.sellerId === uid) return true;
+  return Array.isArray(orderData.sellerIds) && orderData.sellerIds.includes(uid);
+}
+
+function getPrimarySellerId(orderData: Record<string, unknown>): string {
+  if (typeof orderData.sellerId === "string" && orderData.sellerId) return orderData.sellerId;
+  if (Array.isArray(orderData.sellerIds) && typeof orderData.sellerIds[0] === "string") return orderData.sellerIds[0];
+  return "";
+}
 
 router.post("/api/v1/messages/send", authenticateToken, chatLimiter, async (req: AuthenticatedRequest, res: Response) => {
   const { orderId, text, imageUrl } = req.body;
@@ -24,19 +39,20 @@ router.post("/api/v1/messages/send", authenticateToken, chatLimiter, async (req:
     const orderSnap = await orderRef.get();
     if (!orderSnap.exists) return res.status(404).json({ error: "Order not found" });
 
-    const orderData = orderSnap.data() || {};
-    const buyerId = orderData.userId || orderData.buyerId;
-    const sellerId = orderData.sellerId || (orderData.sellerIds && orderData.sellerIds[0]);
-    if (senderId !== buyerId && senderId !== sellerId) {
+    const orderData = (orderSnap.data() || {}) as Record<string, unknown>;
+    const buyerId = (orderData.userId || orderData.buyerId) as string | undefined;
+    const senderIsSeller = isOrderSeller(orderData, senderId);
+    if (senderId !== buyerId && !senderIsSeller) {
       return res.status(403).json({ error: "Not a participant" });
     }
 
-    const recipientId = senderId === buyerId ? sellerId : buyerId;
-    const secureText =
+    const recipientId = senderId === buyerId ? getPrimarySellerId(orderData) : buyerId;
+    const moderation =
       typeof text === "string"
-        ? text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<\/?[^>]+(>|$)/g, "").trim()
-        : "";
-    const violationDetected = false;
+        ? MessageModerationService.moderateText(text)
+        : { cleanText: "", violationDetected: false, violationReasons: [] as string[] };
+    const secureText = moderation.cleanText.trim();
+    const violationDetected = moderation.violationDetected;
 
     const messageObj: Record<string, unknown> = {
       orderId: cleanOrderId,
@@ -50,17 +66,30 @@ router.post("/api/v1/messages/send", authenticateToken, chatLimiter, async (req:
 
     if (imageUrl) {
       if (typeof imageUrl !== "string") return res.status(400).json({ error: "Format d'image invalide" });
-      const isAllowedStorageHost =
-        imageUrl.startsWith("https://firebasestorage.googleapis.com/") ||
-        imageUrl.startsWith("https://storage.googleapis.com/") ||
-        imageUrl.startsWith("data:image/");
-      if (!isAllowedStorageHost) {
-        return res.status(400).json({ error: "Image non autorisée : les images doivent être hébergées sur le stockage sécurisé Olmart" });
+      const trimmedUrl = imageUrl.trim();
+      const isStorageUrl =
+        trimmedUrl.startsWith("https://firebasestorage.googleapis.com/") ||
+        trimmedUrl.startsWith("https://storage.googleapis.com/");
+      const isSafeRasterDataUrl =
+        trimmedUrl.length <= MAX_DATA_IMAGE_CHARS && RASTER_DATA_IMAGE_REGEX.test(trimmedUrl);
+      if (!isStorageUrl && !isSafeRasterDataUrl) {
+        return res.status(400).json({
+          error: "Image non autorisée : utilisez un format raster (JPEG/PNG/WEBP <= 1 Mo) ou le stockage sécurisé Olmart",
+        });
       }
-      messageObj.imageUrl = imageUrl;
+      messageObj.imageUrl = trimmedUrl;
     }
 
     await orderRef.collection("messages").add(messageObj);
+    if (violationDetected) {
+      void MessageModerationService.recordDlpAlert(
+        senderId,
+        cleanOrderId,
+        typeof text === "string" ? text.slice(0, 2000) : "",
+        moderation.violationReasons
+      );
+    }
+
     const isSenderBuyer = senderId === buyerId;
     await orderRef.update({
       lastMessageText: imageUrl ? "[Image]" : secureText,
@@ -102,10 +131,11 @@ router.post("/api/v1/messages/mark-read", authenticateToken, async (req: Authent
     const orderSnap = await orderRef.get();
     if (!orderSnap.exists) return res.status(404).json({ error: "Order not found" });
 
-    const orderData = orderSnap.data() || {};
+    const orderData = (orderSnap.data() || {}) as Record<string, unknown>;
     const buyerId = orderData.userId || orderData.buyerId;
-    const sellerId = orderData.sellerId || (orderData.sellerIds && orderData.sellerIds[0]);
-    if (userId !== buyerId && userId !== sellerId) return res.status(403).json({ error: "Not an order participant" });
+    if (userId !== buyerId && !isOrderSeller(orderData, userId)) {
+      return res.status(403).json({ error: "Not an order participant" });
+    }
 
     await orderRef.update({ [userId === buyerId ? "unreadBuyerMessages" : "unreadSellerMessages"]: false });
     const unreadSnap = await orderRef.collection("messages").where("senderId", "!=", userId).where("read", "==", false).limit(200).get();
@@ -121,7 +151,7 @@ router.post("/api/v1/messages/mark-read", authenticateToken, async (req: Authent
   }
 });
 
-router.post("/api/v1/messages/report", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/api/v1/messages/report", authenticateToken, strictLimiter, async (req: AuthenticatedRequest, res: Response) => {
   const { orderId, messageId, reason } = req.body;
   const reporterId = req.user?.uid || "";
   const isAdmin = req.user?.role === "admin" || req.user?.role === "superadmin";
@@ -134,10 +164,9 @@ router.post("/api/v1/messages/report", authenticateToken, async (req: Authentica
     const orderSnap = await db.collection("orders").doc(cleanOrderId).get();
     if (!orderSnap.exists) return res.status(404).json({ error: "Order not found" });
 
-    const orderData = orderSnap.data() || {};
+    const orderData = (orderSnap.data() || {}) as Record<string, unknown>;
     const buyerId = orderData.userId || orderData.buyerId;
-    const sellerId = orderData.sellerId || (orderData.sellerIds && orderData.sellerIds[0]);
-    if (!isAdmin && reporterId !== buyerId && reporterId !== sellerId) {
+    if (!isAdmin && reporterId !== buyerId && !isOrderSeller(orderData, reporterId)) {
       return res.status(403).json({ error: "Accès refusé : vous n'êtes pas participant de cette commande." });
     }
 
@@ -145,15 +174,26 @@ router.post("/api/v1/messages/report", authenticateToken, async (req: Authentica
     const messageSnap = await messageRef.get();
     if (!messageSnap.exists) return res.status(404).json({ error: "Message not found" });
 
+    const msgData = messageSnap.data() || {};
+    if (Array.isArray(msgData.reportedBy) && msgData.reportedBy.includes(reporterId)) {
+      return res.status(409).json({ error: "Vous avez déjà signalé ce message." });
+    }
+
     const safeReason = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : "Inapproprié / Signalé par l'utilisateur";
-    await messageRef.update({ flagged: true, flaggedBy: reporterId, flaggedReason: safeReason, flaggedAt: admin.firestore.FieldValue.serverTimestamp() });
+    await messageRef.update({
+      flagged: true,
+      flaggedBy: reporterId,
+      reportedBy: admin.firestore.FieldValue.arrayUnion(reporterId),
+      flaggedReason: safeReason,
+      flaggedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
     await db.collection("admin_alerts").add({
       type: "INAPPROPRIATE_MESSAGE",
       userId: reporterId,
       orderId: cleanOrderId,
       messageId: cleanMessageId,
       reason: safeReason,
-      originalText: messageSnap.data()?.text || "",
+      originalText: msgData.text || "",
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       resolved: false,
     });
@@ -173,14 +213,15 @@ router.get("/api/v1/orders/:orderId/chat", authenticateToken, async (req: Authen
     const docSnap = await db.collection("orders").doc(orderId.trim()).get();
     if (!docSnap.exists) return res.status(404).json({ error: "Order not found" });
 
-    const orderData = docSnap.data();
-    const buyerId = orderData?.userId || orderData?.buyerId;
-    const sellerId = orderData?.sellerId || (orderData?.sellerIds && orderData?.sellerIds[0]);
-    if (!isAdmin && callerUid !== buyerId && callerUid !== sellerId) {
+    const orderData = (docSnap.data() || {}) as Record<string, unknown>;
+    const buyerId = orderData.userId || orderData.buyerId;
+    if (!isAdmin && callerUid !== buyerId && !isOrderSeller(orderData, callerUid)) {
       return res.status(403).json({ error: "Accès refusé : vous n'êtes pas participant de cette commande." });
     }
 
-    const buyerName = orderData?.shippingAddress?.fullName || orderData?.shippingAddress?.name || "Acheteur Olmart";
+    const shipping = orderData.shippingAddress as { fullName?: string; name?: string } | undefined;
+    const buyerName = shipping?.fullName || shipping?.name || "Acheteur Olmart";
+    const sellerId = getPrimarySellerId(orderData);
     let shopName = "Boutique Olmart";
     if (sellerId) {
       const shopSnap = await db.collection("publicProfiles").doc(sellerId).get();

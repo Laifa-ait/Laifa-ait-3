@@ -41,7 +41,7 @@ describe("Studio Vendeur Fluide : Accès Libre par Défaut, Arbre Toujours Visib
   const isDisabled = (testId: string) =>
     (container.querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement).disabled;
 
-  it("1. Accès Libre par défaut avec arbre toujours visible, et Check-list Guidée sans aucun verrouillage d'étape", async () => {
+  it("1. Arbre de structure toujours visible et épuré (sans check-list dupliquée ni verrouillage)", async () => {
     const saveDraftMock = vi.fn().mockResolvedValue(true);
     let currentNav: StudioNavMode = "sections";
     const sampleSections: CustomPageSection[] = [
@@ -55,50 +55,28 @@ describe("Studio Vendeur Fluide : Accès Libre par Défaut, Arbre Toujours Visib
       },
     ];
 
-    const renderTree = async () => {
-      await act(async () => {
-        root.render(
-          <SectionTreePanel
-            sections={sampleSections}
-            selectedSectionId="sec_hero_1"
-            navMode={currentNav}
-            onSelectNavMode={(mode) => { currentNav = mode as StudioNavMode; }}
-            onSelectSection={() => undefined}
-            onReorder={() => undefined}
-            onToggleVisibility={() => undefined}
-            onDeleteSection={() => undefined}
-            onAddSection={() => undefined}
-            onSaveDraft={saveDraftMock}
-          />
-        );
-      });
-    };
+    await act(async () => {
+      root.render(
+        <SectionTreePanel
+          sections={sampleSections}
+          selectedSectionId="sec_hero_1"
+          navMode={currentNav}
+          onSelectNavMode={(mode) => { currentNav = mode as StudioNavMode; }}
+          onSelectSection={() => undefined}
+          onReorder={() => undefined}
+          onToggleVisibility={() => undefined}
+          onDeleteSection={() => undefined}
+          onAddSection={() => undefined}
+          onSaveDraft={saveDraftMock}
+        />
+      );
+    });
 
-    await renderTree();
-    // Par défaut : Accès Libre + liste des sections immédiatement visible
-    expect(container.textContent).toContain("Accès Libre");
-    expect(container.textContent).toContain("Vitrine (2)");
-
-    // Bascule vers la Check-list guidée : aucune étape verrouillée et l'arbre reste visible
-    await clickByTestId("studio-experience-mode-toggle");
-    await renderTree();
-    expect(container.querySelector('[data-testid="studio-guided-sidebar"]')).not.toBeNull();
-    expect(isDisabled("studio-journey-step-2")).toBe(false);
-    expect(isDisabled("studio-journey-step-3")).toBe(false);
-    expect(isDisabled("studio-journey-step-4")).toBe(false);
-    expect(container.textContent).toContain("Vitrine (2)");
-
-    // Saut direct possible vers l'étape 4 sans passer par 1->2->3
-    await clickByTestId("studio-journey-step-4");
-    expect(currentNav).toBe("settings");
-    expect(useStudioStore.getState().activeStudioStep).toBe(4);
-
-    // Retour à l'étape 1 puis Enregistrer & Étape 2 fonctionne toujours
-    await clickByTestId("studio-journey-step-1");
-    await renderTree();
-    await clickByTestId("studio-save-and-advance-btn");
-    expect(saveDraftMock).toHaveBeenCalledTimes(1);
-    expect(currentNav).toBe("theme");
+    expect(container.textContent).toContain("Structure (2)");
+    expect(container.textContent).toContain("Bannière Principale");
+    expect(container.textContent).toContain("Catégories");
+    expect(container.querySelector('[data-testid="studio-experience-mode-toggle"]')).toBeNull();
+    expect(container.querySelector('[data-testid="studio-guided-sidebar"]')).toBeNull();
   });
 
   it("2. Inspecteur Bannière (Hero) & Rayons (Catégories) : tous les onglets sont accessibles directement et Enregistrer avance", async () => {

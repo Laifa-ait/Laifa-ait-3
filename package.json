@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "NODE_ENV=development node --max-old-space-size=1024 server.ts",
     "build:client": "vite build",
-    "build:server": "esbuild server.core.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist-server/server.cjs && esbuild server.core.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist/server.cjs",
+    "build:server": "esbuild server.core.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist-server/server.cjs",
     "build": "vite build && npm run build:server",
     "start": "node server.ts",
     "test": "vitest run",
@@ -100,7 +100,7 @@
     "motion": "^12.23.24",
     "node-cache": "^5.1.2",
     "nodemailer": "^10.2.1",
-    "papaparse": "^5.5.4",
+    "papaparse": "^5.7.2",
     "pino": "^10.3.1",
     "qrcode.react": "^4.2.0",
     "rate-limit-redis": "^6.0.1",
@@ -167,7 +167,9 @@
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.5",
+    "protobufjs": "^7.6.6",
     "qs": "^6.16.1",
+    "semver": "^7.8.6",
     "tar": "^8.1.2",
     "zod": "^4.6.7"
   }

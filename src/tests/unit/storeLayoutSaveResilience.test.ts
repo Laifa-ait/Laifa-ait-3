@@ -1,0 +1,126 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { CustomPageSection } from "../../domains/seller/customPage.types";
+
+const runTransactionMock = vi.fn();
+const invalidateCacheMock = vi.fn();
+const getMock = vi.fn();
+const whereMock = vi.fn();
+
+vi.mock("../../config/firebase-admin", () => ({
+  db: {
+    collection: (name: string) => {
+      if (name === "products") {
+        return { where: (...args: unknown[]) => whereMock(...args) };
+      }
+      return {
+        doc: (id: string) => ({
+          path: `${name}/${id}`,
+          get: () => getMock(name, id),
+        }),
+      };
+    },
+    runTransaction: (...args: unknown[]) => runTransactionMock(...args),
+  },
+  admin: {
+    firestore: {
+      FieldPath: { documentId: () => "__name__" },
+      FieldValue: { serverTimestamp: () => "SERVER_TS" },
+    },
+  },
+}));
+
+vi.mock("../../domains/seller/services/storePublic.service", () => ({
+  StorePublicService: { fetchSellerPublicProductsPaginated: vi.fn() },
+  invalidatePublicStorefrontCache: (...args: unknown[]) => invalidateCacheMock(...args),
+}));
+
+vi.mock("../../utils/logger", () => ({
+  safeLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+}));
+
+import { StoreLayoutService } from "../../domains/seller/services/storeLayout.service";
+import { STUDIO_DRAFT_MERGE_FIELDS, STUDIO_TX_MAX_ATTEMPTS } from "../../domains/seller/services/storeLayout.tx";
+import { FirestoreTimeoutError } from "../../utils/firestoreDeadline";
+
+const SAMPLE_SECTION: CustomPageSection = {
+  id: "hero_1",
+  type: "hero_banner",
+  isVisible: true,
+  order: 0,
+  settings: { title: "Atelier Alger", subtitle: "Mode" },
+  styles: {},
+};
+
+describe("StoreLayoutService saveDraftLayout resilience", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    whereMock.mockReturnValue({ get: async () => ({ docs: [] }) });
+  });
+
+  it("caps runTransaction maxAttempts, uses mergeFields, and invalidates cache only after commit", async () => {
+    const events: string[] = [];
+    const setMock = vi.fn(() => { events.push("tx.set"); });
+    invalidateCacheMock.mockImplementation(() => { events.push("cache.invalidate"); });
+
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>, opts?: { maxAttempts?: number }) => {
+      expect(opts?.maxAttempts).toBe(STUDIO_TX_MAX_ATTEMPTS);
+      const tx = {
+        get: async () => ({ exists: true, data: () => ({ currentVersion: 2, draft: { draftRevision: 5, sections: [] } }) }),
+        set: setMock,
+      };
+      const res = await cb(tx);
+      events.push("tx.committed");
+      return res;
+    });
+
+    const saved = await StoreLayoutService.saveDraftLayout("seller_1", [SAMPLE_SECTION], { expectedRevision: 5 });
+
+    expect(saved.draftRevision).toBe(6);
+    expect(setMock).toHaveBeenCalledTimes(1);
+    const setCalls = setMock.mock.calls as unknown[][];
+    expect(setCalls[0]?.[2]).toEqual({ mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
+    expect(events).toEqual(["tx.set", "tx.committed", "cache.invalidate"]);
+  });
+
+  it("skips cache invalidation when draft content is unchanged (no-op save)", async () => {
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      const tx = {
+        get: async () => ({
+          exists: true,
+          data: () => ({ currentVersion: 1, draft: { draftRevision: 3, sections: [SAMPLE_SECTION], status: "draft", updatedAt: "2026-12-21T00:00:00.000Z" } }),
+        }),
+        set: vi.fn(),
+      };
+      return await cb(tx);
+    });
+
+    const res = await StoreLayoutService.saveDraftLayout("seller_1", [SAMPLE_SECTION], { expectedRevision: 3 });
+    expect(res.draftRevision).toBe(3);
+    expect(invalidateCacheMock).not.toHaveBeenCalled();
+  });
+
+  it("does not invalidate cache when transaction fails", async () => {
+    runTransactionMock.mockRejectedValue(new FirestoreTimeoutError("studio.saveDraft", 15_000));
+
+    await expect(StoreLayoutService.saveDraftLayout("seller_1", [SAMPLE_SECTION])).rejects.toBeInstanceOf(
+      FirestoreTimeoutError
+    );
+    expect(invalidateCacheMock).not.toHaveBeenCalled();
+  });
+
+  it("bounds product ownership check with a deadline", async () => {
+    whereMock.mockReturnValue({ get: () => new Promise(() => undefined) });
+    const sectionWithProduct: CustomPageSection = {
+      ...SAMPLE_SECTION,
+      type: "featured_products",
+      settings: { title: "Sélection", productIds: ["prod_hung"] },
+    };
+
+    await expect(StoreLayoutService.saveDraftLayout("seller_1", [sectionWithProduct])).rejects.toMatchObject({
+      name: "FirestoreTimeoutError",
+      code: "FIRESTORE_TIMEOUT",
+      statusCode: 504,
+    });
+    expect(runTransactionMock).not.toHaveBeenCalled();
+  }, 8_000);
+});

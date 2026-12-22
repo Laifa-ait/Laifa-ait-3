@@ -19,14 +19,18 @@ service firebase.storage {
     function isActiveSeller() {
       return isLoggedIn() && (
         isAdmin() ||
-        (request.auth.token != null && 'role' in request.auth.token && (request.auth.token.role == 'seller' || request.auth.token.role == 'artisan')) ||
         (
           firestore.exists(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)) &&
-          ('role' in firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data) &&
-          (firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data.role == 'seller' ||
-           firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data.role == 'artisan') &&
-          (!('status' in firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data) ||
-           firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data.status == 'active')
+          ('status' in firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data) &&
+          firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data.status == 'active' &&
+          (
+            (request.auth.token != null && 'role' in request.auth.token && (request.auth.token.role == 'seller' || request.auth.token.role == 'artisan')) ||
+            (
+              ('role' in firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data) &&
+              (firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data.role == 'seller' ||
+               firestore.get(/databases/__FIRESTORE_DATABASE_ID__/documents/users/$(request.auth.uid)).data.role == 'artisan')
+            )
+          )
         )
       );
     }

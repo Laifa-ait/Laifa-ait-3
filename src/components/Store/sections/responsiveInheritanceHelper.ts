@@ -20,6 +20,8 @@ export const KNOWN_STUDIO_SECTION_TYPES: ReadonlySet<CustomPageSectionType> = ne
   "product_grid",
   "brand_story",
   "showcase_video",
+  "lookbook_hotspots",
+  "editorial_mosaic",
   "verified_reviews",
   "delivery_info",
   "return_policy",

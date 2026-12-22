@@ -2,16 +2,31 @@ import React, { useEffect } from "react";
 import type { CustomPageTheme } from "../../domains/seller/customPage.types";
 import { readableTextColor } from "./sections/themeColorUtils";
 import { DEFAULT_MODERN_THEME } from "../../pages/Seller/StoreBuilder/constants/studioThemeDefaults";
+import {
+  type LockedThemePresetId,
+  type ThemeColorSchemeId,
+  resolveActiveLockedThemePreset,
+} from "../../pages/Seller/StoreBuilder/constants/lockedThemePresets";
 
 const GOOGLE_FONT_SPEC_MAP: Record<string, string> = {
+  "Instrument Serif": "Instrument+Serif:ital@0;1",
+  Manrope: "Manrope:wght@400;500;600;700;800",
+  Montserrat: "Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400",
+  "DM Serif Display": "DM+Serif+Display:ital@0;1",
+  Inter: "Inter:wght@400;500;600;700",
+  Almarai: "Almarai:wght@400;700;800",
   "Plus Jakarta Sans": "Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400",
   Archivo: "Archivo:wght@400;500;600;700;800",
   "Playfair Display": "Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600",
-  "Cormorant Garamond": "Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600",
+  "Cormorant Garamond": "Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600",
   Outfit: "Outfit:wght@400;500;600;700;800",
   "DM Sans": "DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400",
   Cairo: "Cairo:wght@400;500;600;700;800",
   Amiri: "Amiri:ital,wght@0,400;0,700;1,400",
+  "IBM Plex Sans Arabic": "IBM+Plex+Sans+Arabic:wght@400;500;600;700",
+  Tajawal: "Tajawal:wght@400;500;700;800",
+  "Reem Kufi": "Reem+Kufi:wght@500;600;700",
+  "Aref Ruqaa": "Aref+Ruqaa:wght@400;700",
   Lora: "Lora:ital,wght@0,400;0,600;0,700;1,400",
   "Space Grotesk": "Space+Grotesk:wght@400;500;600;700",
   Fraunces: "Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400",
@@ -123,6 +138,7 @@ export function buildStoreThemeCssVariables(
   const buttonHeightPx = typeof theme.buttonHeightPx === "number" ? `${theme.buttonHeightPx}px` : "44px";
   const buttonStyle = theme.buttonStyle || "solid";
   const cardShadow = theme.cardShadow || "sm";
+  const lockedPreset = resolveActiveLockedThemePreset(theme);
 
   return {
     backgroundColor: canvas,
@@ -132,6 +148,12 @@ export function buildStoreThemeCssVariables(
     "--store-bg-60": canvas,
     "--store-surface-30": surface,
     "--store-accent-10": accent,
+    "--store-scheme-light-bg": lockedPreset.schemes.light.bg,
+    "--store-scheme-light-ink": lockedPreset.schemes.light.ink,
+    "--store-scheme-sand-bg": lockedPreset.schemes.sand.bg,
+    "--store-scheme-sand-ink": lockedPreset.schemes.sand.ink,
+    "--store-scheme-dark-bg": lockedPreset.schemes.dark.bg,
+    "--store-scheme-dark-ink": lockedPreset.schemes.dark.ink,
     "--store-primary": primary,
     "--store-secondary": secondary,
     "--store-accent": accent,
@@ -157,5 +179,16 @@ export function buildStoreThemeCssVariables(
     "--store-font": bodyFont,
     "--store-font-heading": headingFont,
     "--store-font-body": bodyFont,
+  };
+}
+
+export function resolveThemeDataAttributes(
+  theme?: CustomPageTheme | null,
+  isDarkMode = false
+): { "data-theme": LockedThemePresetId; "data-scheme": ThemeColorSchemeId } {
+  const preset = resolveActiveLockedThemePreset(theme);
+  return {
+    "data-theme": preset.id,
+    "data-scheme": isDarkMode ? "dark" : "light",
   };
 }

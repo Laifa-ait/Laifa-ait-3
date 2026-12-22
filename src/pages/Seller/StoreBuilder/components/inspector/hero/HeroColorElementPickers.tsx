@@ -57,7 +57,13 @@ export const HeroColorElementPickers: React.FC<HeroColorElementPickersProps> = (
 
   const handleInvertColors = (): void => {
     if (activeModel === "cinema-full") {
-      const isLightTitle = resolvedTitle.toUpperCase() === "#FFFFFF" || resolvedTitle.toUpperCase() === "#FAF8F5" || resolvedTitle.toUpperCase() === "#F8FAFC";
+      const normalized = resolvedTitle.toUpperCase();
+      const isLightTitle =
+        normalized === "#FFFFFF" ||
+        normalized === "#FAF8F5" ||
+        normalized === "#FAF9F6" ||
+        normalized === "#F5F2ED" ||
+        normalized === "#F8FAFC";
       onSettingsChange({
         paletteId: "custom",
         titleColor: isLightTitle ? "#0F172A" : "#FFFFFF",

@@ -31,16 +31,22 @@ describe("Studio Step 2 — Visual Controllers & Hierarchical Tree", () => {
     };
 
     const schemes = buildHarmoniousColorSchemes(theme);
-    expect(schemes).toHaveLength(4);
+    expect(schemes).toHaveLength(5);
     expect(schemes.map((s) => s.id)).toEqual([
       "scheme_1",
       "scheme_2",
       "scheme_3",
       "scheme_4",
+      "scheme_5",
     ]);
+    expect(new Set(schemes.map((s) => s.backgroundColor.toLowerCase())).size).toBe(5);
+    expect(new Set(schemes.map((s) => s.buttonBgColor.toLowerCase())).size).toBe(5);
     expect(schemes[2].backgroundColor).toBe("#B85B35");
     expect(schemes[3].backgroundColor).toBe("#0F172A");
     expect(schemes[3].textColor).toBe("#FFFFFF");
+    expect(schemes[4].name).toContain("Féminin");
+    expect(schemes[4].backgroundColor).toBe("#FDF2F5");
+    expect(schemes[4].buttonBgColor).toBe("#9D3B5B");
   });
 
   it("identifies expandable 2-level sections for the Shopify OS 2.0 tree", () => {

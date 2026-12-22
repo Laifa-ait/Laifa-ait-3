@@ -3,6 +3,7 @@ import { ShieldCheck, Truck, RotateCcw, HelpCircle, MapPin, Clock, Star, CheckCi
 import { CustomPageSection, CustomPageTheme } from "../../../domains/seller/customPage.types";
 import { EditorialHeading } from "../EditorialHeading";
 import { useStudioStore, SectionSubElement } from "../../../pages/Seller/StoreBuilder/store/useStudioStore";
+import { usePuckOverlayPortal } from "./usePuckOverlayPortal";
 
 interface SectionTrustAndContactProps {
   section: CustomPageSection;
@@ -20,6 +21,7 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
   const activeSubElement = useStudioStore((s) =>
     isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
   );
+  const faqPortalRef = usePuckOverlayPortal<HTMLDivElement>(Boolean(isEditable && section.type === "faq_accordion"), true);
   const rawSettings = (section.settings || {}) as Record<string, unknown>;
   const primaryColor = section.styles?.headingColor || theme.primaryColor || "#0F172A";
   const textColor = section.styles?.textColor || theme.secondaryColor || "#0F172A";
@@ -188,7 +190,7 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
               className={`text-2xl font-black tracking-tight px-1 break-words ${subRing("title")}`}
             />
           </div>
-          <div className="space-y-3">
+          <div ref={faqPortalRef} data-puck-overlay-portal="faq" className="space-y-3">
             {items.map((item, idx) => (
               <details key={idx} onClick={(e) => handleSubClick(e, `faq-${idx}`)} open={idx === 0} style={{ borderRadius: `${Math.min(radiusPx, 16)}px` }} className={`group bg-black/[0.02] border border-black/5 px-5 py-4 ${subRing(`faq-${idx}`)}`}>
                 <summary className="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-2">

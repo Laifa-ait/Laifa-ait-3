@@ -61,25 +61,27 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
       : "balanced";
 
   const isMobile = previewViewport === "mobile";
-  const isDarkSkin = cardSkin === "dark-glass" || d.isDarkSurface;
+  const isBorderless = cardSkin === "borderless";
+  const isDarkSkin = !isBorderless && (cardSkin === "dark-glass" || (cardSkin !== "editorial" && cardSkin !== "framed" && cardSkin !== "soft-tint" && d.isDarkSurface));
   const circleMaxWidthClass = isMobile
     ? effectiveScale === "compact" ? "max-w-[84px]" : effectiveScale === "large" ? "max-w-[120px]" : "max-w-[100px]"
     : effectiveScale === "compact" ? "max-w-[96px]" : effectiveScale === "large" ? "max-w-[156px]" : "max-w-[124px]";
 
+  const effectiveRing = isBorderless ? "none" : bubbleRing;
   const ringWrapperStyle: React.CSSProperties | undefined =
-    bubbleRing === "none"
+    effectiveRing === "none"
       ? undefined
-      : bubbleRing === "solid"
+      : effectiveRing === "solid"
       ? { padding: "2px", border: `2px solid ${resolvedAccent}` }
       : {
           padding: "3px",
           backgroundImage: `linear-gradient(135deg, ${d.accentColor}, ${d.badgeBgColor})`,
         };
 
-  const hasBoxedSurface = isDarkSkin || cardSkin === "framed" || cardSkin === "soft-tint" || d.hasCustomCardBg || Boolean(d.cardMaterial);
-  const cardSurfaceStyle = resolveCategoryCardSurfaceStyle(d, {
-    respectTransparentEditorial: cardSkin === "editorial",
-  });
+  const hasBoxedSurface = !isBorderless && (isDarkSkin || cardSkin === "framed" || cardSkin === "soft-tint");
+  const cardSurfaceStyle = hasBoxedSurface
+    ? resolveCategoryCardSurfaceStyle(d)
+    : undefined;
 
   const responsiveCols = resolveCategoryGridCols(
     columnsDesktop, columnsMobile, cardSize, previewViewport, columnsTablet, "bubbles", categories.length
@@ -97,19 +99,20 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
           <article
             key={cat.id || idx}
             onClick={(e) => onCardClick(cat, idx, e)}
-            style={hasBoxedSurface ? cardSurfaceStyle : undefined}
+            data-card-skin={cardSkin}
+            style={cardSurfaceStyle}
             className={`group relative col-span-1 flex flex-col items-center text-center cursor-pointer select-none transition-all duration-200 ease-out rounded-2xl ${
-              hasBoxedSurface ? "border p-3 @[768px]:p-4" : "bg-transparent p-1.5 @[768px]:p-2"
+              hasBoxedSurface ? `${cardSkin === "framed" ? "border-2" : "border"} p-3 @[768px]:p-4` : "bg-transparent border-0 p-1.5 @[768px]:p-2"
             } ${hoverCardClass} ${isCardSelected ? "ring-2 ring-[#2563EB] ring-offset-1" : ""}`}
           >
             <div className={`relative w-full ${circleMaxWidthClass} aspect-square mx-auto shrink-0`}>
               <div
                 data-testid="category-bubble-ring"
-                data-ring-mode={bubbleRing}
+                data-ring-mode={effectiveRing}
                 style={ringWrapperStyle}
                 className="w-full h-full rounded-full transition-all duration-200 ease-out"
               >
-                <div className={`w-full h-full rounded-full overflow-hidden bg-slate-100 ${bubbleRing === "gradient" ? "ring-2 ring-white" : ""}`}>
+                <div className={`w-full h-full rounded-full overflow-hidden bg-slate-100 ${effectiveRing === "gradient" ? "ring-2 ring-white" : ""}`}>
                   <img
                     src={photoUrl} alt={cat.name} referrerPolicy="no-referrer"
                     onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }}

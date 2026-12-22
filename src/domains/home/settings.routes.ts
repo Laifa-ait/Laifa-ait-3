@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { authenticateToken, authorizeAdmin } from "../../middlewares/auth";
 import { validateIdParam } from "../../middlewares/validation";
+import { newsletterLimiter } from "../../middlewares/rateLimiters";
 import type { AuthenticatedSettingsRequest, NewsletterSubscribeDTO } from "./types/settings.types";
 import { SettingsService } from "./services/settings.service";
 import { safeLogger } from "../../utils/logger";
@@ -85,7 +86,7 @@ router.post("/api/v1/settings/:id", authenticateToken, authorizeAdmin, validateI
 });
 
 // POST subscribe to newsletter
-router.post("/api/v1/newsletter/subscribe", async (req: Request, res: Response) => {
+router.post("/api/v1/newsletter/subscribe", newsletterLimiter, async (req: Request, res: Response) => {
   try {
     const { email } = req.body as NewsletterSubscribeDTO;
     if (!email || typeof email !== "string" || email.trim().length > 254) {

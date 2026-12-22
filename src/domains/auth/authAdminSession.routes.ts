@@ -8,13 +8,24 @@ const authAdminSessionRouter = Router();
 
 authAdminSessionRouter.post("/admin-session", loginLimiter, authenticateToken, authorizeAdmin, async (req: AuthenticatedRequest, res: Response) => {
   const authHeader = req.headers.authorization;
-  const idToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.split("Bearer ")[1] : (req.body?.idToken as string | undefined);
+  const bearerToken =
+    typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : "";
+  const bodyToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
+  const idToken = bearerToken || bodyToken;
 
-  if (!idToken || typeof idToken !== "string") {
+  if (!idToken) {
     return res.status(400).json({ error: "Jeton ID manquant." });
   }
 
   try {
+    if (!bearerToken && bodyToken) {
+      const verified = await admin.auth().verifyIdToken(bodyToken, true);
+      if (!req.user?.uid || verified.uid !== req.user.uid) {
+        return res.status(403).json({ error: "Le jeton ID fourni ne correspond pas à l'utilisateur authentifié." });
+      }
+    }
     const expiresIn = 60 * 60 * 1000; // 1 heure
     const sessionCookie = await admin.auth().createSessionCookie(idToken, { expiresIn });
 

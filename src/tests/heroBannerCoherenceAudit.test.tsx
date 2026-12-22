@@ -89,10 +89,9 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
     await act(async () => {
       root.render(<StoreSectionRenderer section={floatingHero} theme={DEFAULT_STUDIO_THEME} isEditable={false} />);
     });
-    const floatWrapper = container.querySelector('[data-banner-presentation="floating"]') as HTMLElement;
-    expect(floatWrapper).not.toBeNull();
-    const splitCard = container.querySelector('[data-testid="hero-model-editorial-split"]') as HTMLElement;
-    expect(splitCard.style.boxShadow).toContain("37, 99, 235");
+    // Lot 1 : le mode flottant (boîte dans boîte) est désactivé ; rendu toujours contenu proprement
+    expect(container.querySelector('[data-banner-presentation="floating"]')).toBeNull();
+    expect(container.querySelector('[data-banner-presentation="contained"]')).not.toBeNull();
   });
 
   it("2. Couleur d'ombre personnalisée + désactivation ON/OFF + bordure désactivable + filtres photo après Rétablir", () => {
@@ -164,30 +163,50 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
     };
 
     await renderEditor();
-    // Bascule Plein bord -> Largeur site (doit désactiver fullTopWidth !)
+    // Vérifie les 3 variantes verrouillées (plus de mode flottant ni curseur px libre)
+    expect(container.querySelector('[data-testid="hero-width-floating-btn"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-height-slider"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-inner-padding-slider"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-shadow-color-input"]')).toBeNull();
+
+    // Bascule vers Split 50/50 -> force non-flottant et containerMode contained
     await act(async () => {
-      (container.querySelector('[data-testid="hero-width-contained-btn"]') as HTMLButtonElement).click();
+      (container.querySelector('[data-testid="hero-variant-split"]') as HTMLButtonElement).click();
     });
     expect(settings.containerMode).toBe("contained");
     expect(settings.fullTopWidth).toBe(false);
     expect(settings.bannerFloating).toBe(false);
 
-    // Bascule Flottante
+    // Sélectionne la hauteur sémantique L
     await renderEditor();
     await act(async () => {
-      (container.querySelector('[data-testid="hero-width-floating-btn"]') as HTMLButtonElement).click();
+      (container.querySelector('[data-testid="hero-height-semantic-lg"]') as HTMLButtonElement).click();
     });
-    expect(settings.bannerFloating).toBe(true);
-    expect(settings.bannerShadow).toBe("floating");
+    expect(settings.bannerHeight).toBe("lg");
 
-    // Désactivation ombre via le bouton ON/OFF
+    // Sélectionne le schéma colorimétrique Sombre dérivé du thème
     await renderEditor();
     await act(async () => {
-      (container.querySelector('[data-testid="hero-shadow-enabled-toggle"]') as HTMLButtonElement).click();
+      (container.querySelector('[data-testid="hero-scheme-dark"]') as HTMLButtonElement).click();
     });
+    expect((settings as Record<string, unknown>).colorScheme).toBe("dark");
     expect(settings.bannerShadowEnabled).toBe(false);
 
+    // Puis revient sur Clair avant d'inverser vers sombre à l'étape 2
+    await renderEditor();
+    await act(async () => {
+      (container.querySelector('[data-testid="hero-scheme-light"]') as HTMLButtonElement).click();
+    });
+    expect((settings as Record<string, unknown>).colorScheme).toBe("light");
+
+    // Repasser sur Plein bord (cinema-full) avant d'ajuster le voile directionnel à l'étape 2
+    await renderEditor();
+    await act(async () => {
+      (container.querySelector('[data-testid="hero-variant-full-bleed"]') as HTMLButtonElement).click();
+    });
+
     // Passer à l'étape 2 (Couleurs & Voile)
+    await renderEditor();
     await act(async () => {
       (container.querySelector('[data-testid="hero-save-step-btn"]') as HTMLButtonElement).click();
     });
@@ -203,7 +222,15 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
     expect(cfg.overlay.direction).toBe("left-right");
     expect(cfg.overlay.zone).toBe("directional-edge");
 
-    // Inverser contraste sur cinema-full -> passe en voile clair givré + texte foncé
+    // Inverser contraste sur cinema-full (titre foncé -> voile sombre + texte blanc)
+    await renderEditor();
+    await act(async () => {
+      (container.querySelector('[data-testid="hero-invert-colors-btn"]') as HTMLButtonElement).click();
+    });
+    expect(settings.overlayColor).toBe("#0A0C10");
+    expect(settings.titleColor).toBe("#FFFFFF");
+
+    // Seconde inversion (texte blanc -> voile clair givré + texte foncé)
     await renderEditor();
     await act(async () => {
       (container.querySelector('[data-testid="hero-invert-colors-btn"]') as HTMLButtonElement).click();

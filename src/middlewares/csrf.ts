@@ -162,8 +162,10 @@ function isTrustedOrigin(originString: string, requestHost?: string): boolean {
   }
 }
 
-// Liste des routes webhook externes exemptées de CSRF (vérifiant leur propre signature HMAC).
-const WEBHOOK_EXEMPT_PATHS = new Set<string>();
+// Liste des routes webhook/cron externes exemptées de CSRF (vérifiant leur propre signature HMAC ou X-Cron-Secret).
+const WEBHOOK_EXEMPT_PATHS = new Set<string>([
+  "/api/v1/cron/sync-tracking",
+]);
 
 /**
  * Express Middleware for CSRF Protection across state-changing API routes (POST, PUT, DELETE, PATCH)

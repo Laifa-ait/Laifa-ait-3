@@ -15,6 +15,7 @@ import { ArtisticAtmosphereLayer } from "../../components/Store/ArtisticAtmosphe
 import {
   useStoreFontLoader,
   buildStoreThemeCssVariables,
+  resolveThemeDataAttributes,
 } from "../../components/Store/useStoreFontLoader";
 import { buildFiveActsHomeLayout } from "../Seller/StoreBuilder/constants/fiveActsLayoutPreset";
 import { DEFAULT_MODERN_THEME } from "../Seller/StoreBuilder/constants/studioThemeDefaults";
@@ -138,6 +139,7 @@ export const StoreProfile: React.FC = () => {
   }, [storeInfo?.sellerId, sp.isVipLocked]);
 
   const storeThemeStyles = React.useMemo(() => buildStoreThemeCssVariables(theme), [theme]);
+  const themeDataAttrs = React.useMemo(() => resolveThemeDataAttributes(theme), [theme]);
   const primary = theme.primaryColor || DEFAULT_MODERN_THEME.primaryColor;
   const textColor = theme.secondaryColor || DEFAULT_MODERN_THEME.secondaryColor;
   const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
@@ -171,8 +173,23 @@ export const StoreProfile: React.FC = () => {
     ? "collection"
     : activeTab;
 
+  const firstVisibleSection = displayedSections.find((s) => s.isVisible !== false);
+  const firstHeroLayout =
+    firstVisibleSection?.type === "hero_banner"
+      ? ((firstVisibleSection.settings as { heroLayout?: string } | undefined)?.heroLayout || "")
+      : "";
+  const isFullBleedHomeHero =
+    !isCollectionViewOpen &&
+    activeTab !== "products" &&
+    activeTab !== "about" &&
+    firstVisibleSection?.type === "hero_banner" &&
+    firstHeroLayout === "cinema-full";
+  const hasMarqueeBelow = displayedSections
+    .slice(0, 3)
+    .some((s) => s.isVisible !== false && s.type === "kinetic_marquee");
+
   return (
-    <div id="storefront-root" style={storeThemeStyles} className="@container/store @container relative min-h-screen pb-16 transition-colors overflow-x-clip">
+    <div id="storefront-root" {...themeDataAttrs} style={storeThemeStyles} className="@container/store @container relative min-h-screen pb-16 transition-colors overflow-x-clip">
       <ArtisticAtmosphereLayer theme={theme} />
       <Helmet>
         <title>{seoTitle}</title>
@@ -194,6 +211,7 @@ export const StoreProfile: React.FC = () => {
       <div className="relative z-40">
         <StoreBoutiqueNavbar
           storeInfo={storeInfo}
+          theme={theme}
           isOwner={sp.isOwner}
           isDraftPreview={isDraftPreview}
           isFollowing={sp.isFollowing}
@@ -202,24 +220,27 @@ export const StoreProfile: React.FC = () => {
         />
       </div>
 
-      <StoreCustomHeaderBar
-        storeConfig={storeInfo as unknown as StoreConfig}
-        theme={theme}
-        shopName={storeInfo.shopName}
-        isEditable={false}
-        disableSticky={false}
-        activeView={activeHeaderView}
-        onNavigateView={(mode) => {
-          setActiveCustomPage(null);
-          if (mode === "collection") {
-            setActiveRayonView(null);
-            setIsCollectionViewOpen(true);
-          } else {
-            setIsCollectionViewOpen(false);
-            setActiveTab("home");
-          }
-        }}
-      />
+      <div className={isFullBleedHomeHero ? "relative" : undefined}>
+        <StoreCustomHeaderBar
+          storeConfig={storeInfo as unknown as StoreConfig}
+          theme={theme}
+          shopName={storeInfo.shopName}
+          isEditable={false}
+          disableSticky={false}
+          transparentOverHero={isFullBleedHomeHero}
+          hasMarqueeBelow={hasMarqueeBelow}
+          activeView={activeHeaderView}
+          onNavigateView={(mode) => {
+            setActiveCustomPage(null);
+            if (mode === "collection") {
+              setActiveRayonView(null);
+              setIsCollectionViewOpen(true);
+            } else {
+              setIsCollectionViewOpen(false);
+              setActiveTab("home");
+            }
+          }}
+        />
 
       <main className="relative z-10">
         {sp.productsError && (
@@ -315,6 +336,7 @@ export const StoreProfile: React.FC = () => {
           </div>
         )}
       </main>
+      </div>
 
       <StoreProfileModals
         adjustingImage={sp.adjustingImage} setAdjustingImage={sp.setAdjustingImage}

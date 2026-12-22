@@ -12,6 +12,7 @@ import { useStudioStore } from "../../../pages/Seller/StoreBuilder/store/useStud
 import { PromoCarouselSlideRenderer } from "./PromoCarouselSlideRenderer";
 import type { StudioViewportDevice } from "./responsiveInheritanceHelper";
 import { resolvePromoCarouselColors, resolvePromoEffectivePosition } from "./promoCarouselStyleUtils";
+import { usePuckOverlayPortal } from "./usePuckOverlayPortal";
 
 interface SectionPromoCarouselProps {
   section: CustomPageSection<"promo_carousel">;
@@ -44,6 +45,8 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
   );
   const selectSection = useStudioStore((s) => s.selectSection);
   const isStudioSlideFocused = Boolean(isEditable && activeSubElement?.startsWith("slide-"));
+  const slideSwitcherRef = usePuckOverlayPortal<HTMLDivElement>(Boolean(isEditable && isSelected), true);
+  const controlsOverlayRef = usePuckOverlayPortal<HTMLDivElement>(Boolean(isEditable), true);
 
   useEffect(() => {
     if (!settings.autoplay || slides.length <= 1 || isStudioSlideFocused || isPaused || prefersReducedMotion) return;
@@ -116,7 +119,7 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
             className={`relative w-full overflow-hidden ${resolveBorderRadiusClass(styles.borderRadius)}`}
           >
             {isEditable && isSelected && (
-              <div onClick={(e) => e.stopPropagation()} className="absolute top-3 start-3 z-20 flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/20 shadow-lg max-w-[calc(100%-5rem)]">
+              <div ref={slideSwitcherRef} onClick={(e) => e.stopPropagation()} className="absolute top-3 start-3 z-20 flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/20 shadow-lg max-w-[calc(100%-5rem)]">
                 {slides.map((_, idx) => (
                   <button
                     key={idx} type="button" onClick={(e) => handleGoToSlide(idx, e)}
@@ -140,7 +143,7 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
             />
 
             {slides.length > 1 && (showLeftControls || showArrows) && (
-              <div onClick={(e) => e.stopPropagation()} className="absolute bottom-3.5 start-4 end-4 z-20 flex items-center justify-between gap-3 pointer-events-none">
+              <div ref={controlsOverlayRef} onClick={(e) => e.stopPropagation()} className="absolute bottom-3.5 start-4 end-4 z-20 flex items-center justify-between gap-3 pointer-events-none">
                 {showLeftControls ? (
                   <div data-testid="promo-carousel-indicator-pill" className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/15">
                     {showPause && (

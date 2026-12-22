@@ -7,10 +7,10 @@
 vulnerabilities:
   - id: CVE-2026-38753
     expired_at: 2027-01-14
-    statement: "BusyBox awk_sub() use-after-free in base image busybox 1.38.0-r9 (editors/awk.c). Not reachable: BusyBox awk is never invoked in runtime container (CMD is node dist/server.cjs under non-root USER node). Awaiting upstream library/node:22-alpine rootfs rebuild via Dependabot. Owner: @Laifa-ait"
+    statement: "BusyBox awk_sub() use-after-free in base image busybox 1.38.0-r9 (editors/awk.c). Not reachable: BusyBox awk is never invoked in runtime container (CMD is node dist-server/server.cjs under non-root USER node). Awaiting upstream library/node:22-alpine rootfs rebuild via Dependabot. Owner: @Laifa-ait"
   - id: CVE-2026-124747
     expired_at: 2027-01-14
-    statement: "BusyBox wget FTP resume flaw in base image busybox 1.38.0-r9. Not reachable: BusyBox wget is never invoked in runtime container (CMD is node dist/server.cjs; outbound HTTP uses Node.js undici/TLS). Awaiting upstream library/node:22-alpine rootfs rebuild via Dependabot. Owner: @Laifa-ait"
+    statement: "BusyBox wget FTP resume flaw in base image busybox 1.38.0-r9. Not reachable: BusyBox wget is never invoked in runtime container (CMD is node dist-server/server.cjs; outbound HTTP uses Node.js undici/TLS). Awaiting upstream library/node:22-alpine rootfs rebuild via Dependabot. Owner: @Laifa-ait"
   - id: CVE-2026-38755
     expired_at: 2027-01-14
-    statement: "BusyBox ash evalcommand() heap overflow in base image busybox 1.38.0-r9 (shell/ash.c). Not reachable at runtime: exec-form CMD [\"node\", \"dist/server.cjs\"] runs directly under USER node without shell execution of untrusted input. Awaiting upstream library/node:22-alpine rootfs rebuild via Dependabot. Owner: @Laifa-ait"
+    statement: "BusyBox ash evalcommand() heap overflow in base image busybox 1.38.0-r9 (shell/ash.c). Not reachable at runtime: exec-form CMD [\"node\", \"dist-server/server.cjs\"] runs directly under USER node without shell execution of untrusted input. Awaiting upstream library/node:22-alpine rootfs rebuild via Dependabot. Owner: @Laifa-ait"

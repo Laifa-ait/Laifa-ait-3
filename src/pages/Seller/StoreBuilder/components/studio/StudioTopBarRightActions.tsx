@@ -94,9 +94,12 @@ export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> =
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-500 whitespace-nowrap shrink-0">
+      <span
+        data-testid="topbar-save-status-saved"
+        className="inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-500 whitespace-nowrap shrink-0"
+      >
         <Check className="w-3.5 h-3.5 text-emerald-600" />
-        <span className="hidden lg:inline">Sauvegardé</span>
+        <span className="hidden lg:inline">Brouillon enregistré</span>
       </span>
     );
   };

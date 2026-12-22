@@ -1,16 +1,16 @@
 {
-  "name": "Olma Marketplace",
-  "short_name": "Olmart",
+  "name": "OLMART — Marketplace Premium d'Algérie",
+  "short_name": "OLMART",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF8F5",
-  "theme_color": "#1E4356",
-  "description": "La marketplace premium d'Algérie.",
+  "theme_color": "#1E242B",
+  "description": "La marketplace premium d'Algérie desservant les 69 wilayas.",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/olmart_logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     },
     {
       "src": "/icon-192x192.png",

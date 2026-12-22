@@ -102,7 +102,7 @@ export function preventDirectCloudRunAccess(req: Request, res: Response, next: N
     ) {
       return next();
     }
-    const host = (req.headers.host || "").toLowerCase();
+    const host = (req.hostname || "").toLowerCase();
     const cleanCanonical = canonicalDomain.replace(/^https?:\/\//, "").trim().toLowerCase();
     const isCanonicalHost = host === cleanCanonical || host === `www.${cleanCanonical}`;
 

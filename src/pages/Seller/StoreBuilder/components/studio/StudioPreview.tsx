@@ -17,6 +17,7 @@ interface StudioPreviewProps {
   storeConfig?: SellerStoreConfig | null;
   viewport: "mobile" | "tablet" | "desktop";
   onViewportChange?: (vp: "mobile" | "tablet" | "desktop") => void;
+  isFullWidthCanvas?: boolean;
   selectedSectionId: string | null;
   shopSlug?: string;
   shopName?: string;
@@ -37,6 +38,7 @@ export const StudioPreview: React.FC<StudioPreviewProps> = ({
   storeConfig,
   viewport,
   onViewportChange,
+  isFullWidthCanvas = false,
   selectedSectionId,
   shopSlug,
   shopName,
@@ -58,6 +60,7 @@ export const StudioPreview: React.FC<StudioPreviewProps> = ({
         storeConfig={storeConfig}
         viewport={viewport}
         onViewportChange={onViewportChange}
+        isFullWidthCanvas={isFullWidthCanvas}
         selectedSectionId={selectedSectionId}
         shopSlug={shopSlug}
         shopName={shopName}

@@ -34,6 +34,7 @@ const SCHEME_SHORT_LABELS: Record<string, string> = {
   scheme_2: "Doux",
   scheme_3: "Marque",
   scheme_4: "Sombre",
+  scheme_5: "Féminin",
   custom: "Perso",
 };
 

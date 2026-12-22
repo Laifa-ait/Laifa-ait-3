@@ -79,6 +79,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const [mobileColumn, setMobileColumn] = useState<MobileStudioColumn>("canvas");
   const [showLeftSidebar, setShowLeftSidebar] = useState<boolean>(true);
   const [showRightSidebar, setShowRightSidebar] = useState<boolean>(true);
+  const [isFullWidthCanvas, setIsFullWidthCanvas] = useState<boolean>(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   const handleSelectSection = React.useCallback((id: string | null) => { selectSectionInStore(id); setSelectedSectionId(id); }, [selectSectionInStore, setSelectedSectionId]);
@@ -140,7 +141,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
       <div className="flex flex-col flex-1 h-full bg-[var(--studio-background)] text-[var(--studio-black)] overflow-hidden select-none min-w-0 min-h-0">
         <div className="hidden md:block shrink-0">
           <StudioTopBar
-            viewport={viewport} setViewport={setViewport} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
+            viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
             shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
             versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} sectionCount={sections.length} productCount={products.length} sections={sections}
             products={products} catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSelectNavMode={handleSelectNavMode}
@@ -178,7 +179,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
             toggleVisibility={toggleVisibility} deleteSection={deleteSection} duplicateSection={duplicateSection} addSection={addSection}
             currentTheme={currentTheme} products={products} catalogStatus={catalogStatus} catalogError={catalogError}
             catalogTruncated={props.catalogTruncated} onReloadCatalog={onReloadCatalog}
-            storeConfig={effectiveStoreConfig} viewport={viewport} setViewport={setViewport} setShowLeftSidebar={setShowLeftSidebar}
+            storeConfig={effectiveStoreConfig} viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} setShowLeftSidebar={setShowLeftSidebar}
             selectedSection={selectedSection} mediaGallery={mediaGallery} handleSelectMediaUrl={handleSelectMediaUrl}
             onReplaceMediaUrl={handleReplaceMediaInSections} onUploadMedia={onUploadMedia} onDeleteMedia={onDeleteMedia}
             isMediaUploading={isMediaUploading} mediaUploadProgress={mediaUploadProgress} mediaUploadError={mediaUploadError}

@@ -10,6 +10,7 @@ import { Product } from "../../product/product.types";
 import { withFirestoreDeadline } from "../../../utils/firestoreTimeout";
 
 const deduplicationCache = new Map<string, number>();
+const MAX_DEDUPLICATION_ENTRIES = 5_000;
 
 function cleanOldDeduplicationEntries() {
   const now = Date.now();
@@ -17,6 +18,11 @@ function cleanOldDeduplicationEntries() {
     if (now - timestamp > 60_000) {
       deduplicationCache.delete(key);
     }
+  }
+  while (deduplicationCache.size >= MAX_DEDUPLICATION_ENTRIES) {
+    const oldestKey = deduplicationCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    deduplicationCache.delete(oldestKey);
   }
 }
 

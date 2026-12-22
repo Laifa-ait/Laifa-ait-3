@@ -35,10 +35,12 @@ service cloud.firestore {
     }
 
     function isSeller() {
-      return isSignedIn() && (
-        (request.auth.token != null && 'role' in request.auth.token && (request.auth.token.role == 'seller' || request.auth.token.role == 'artisan')) ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['seller', 'artisan'])
-      );
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active' && (
+          (request.auth.token != null && 'role' in request.auth.token && (request.auth.token.role == 'seller' || request.auth.token.role == 'artisan')) ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['seller', 'artisan']
+        );
     }
 
     function isArtisan() {
@@ -86,24 +88,26 @@ service cloud.firestore {
       // Lecture : strictement réservée au propriétaire du profil ou à un administrateur
       allow read: if isOwner(userId) || isAdmin();
 
-      // Création : autorisée pour l'utilisateur sur son propre document (sans élévation de rôle/privilèges/MFA)
-      allow create: if isOwner(userId) && (
-        !('role' in incoming()) || incoming().role in ['buyer', 'client']
-      ) && (
-        !('status' in incoming()) || incoming().status == 'pending'
-      ) && (
-        !('capabilities' in incoming())
-      ) && (
-        !('verification' in incoming())
-      ) && (
-        !('is2FAEnabled' in incoming())
-      ) && (
-        !('twoFactorSecret' in incoming())
-      ) && (
-        !('mfa' in incoming())
-      ) && (
-        !('soldes' in incoming())
-      );
+      // Création : autorisée pour l'utilisateur sur son propre document (liste blanche stricte, sans élévation ni champs sensibles)
+      allow create: if isOwner(userId) &&
+        !incoming().keys().hasAny([
+          'capabilities', 'verification', 'is2FAEnabled', 'twoFactorSecret', 'mfa',
+          'soldes', 'balance', 'customClaims', 'permissions', 'commissionRate',
+          'isVerified', 'verified', 'kycStatus', 'rib', 'nis', 'nif', 'nifNumber',
+          'nifTaxId', 'commercialRegister', 'rcNumber', 'artisanCardNumber', 'documents'
+        ]) &&
+        incoming().keys().hasOnly([
+          'uid', 'email', 'displayName', 'name', 'firstName', 'lastName',
+          'photoURL', 'avatar', 'avatarUrl', 'phone', 'phoneNumber',
+          'address', 'wilaya', 'commune', 'city', 'postalCode',
+          'bio', 'description', 'theme', 'language', 'preferences',
+          'role', 'status', 'createdAt', 'updatedAt', 'lastLogin', 'lastLoginAt',
+          'fcmToken', 'fcmTokens', 'notificationsEnabled', 'provider', 'providers'
+        ]) && (
+          !('role' in incoming()) || incoming().role in ['buyer', 'client']
+        ) && (
+          !('status' in incoming()) || incoming().status == 'pending'
+        );
 
       // Mise à jour : autorisée pour l'utilisateur sur son propre profil (champs sûrs uniquement) ou pour un administrateur
       allow update: if isAdmin() || (
@@ -122,7 +126,7 @@ service cloud.firestore {
           'shopPhone', 'shopWilaya', 'shopCommune', 'fcmToken', 'fcmTokens',
           'notificationsEnabled', 'socialLinks', 'website',
           'specialties', 'experienceYears', 'portfolio', 'workingHours',
-          'services', 'categories', 'avatarUrl', 'coverUrl', 'metadata', 'cart', 'wishlist', 'searchHistory'
+          'services', 'categories', 'avatarUrl', 'coverUrl', 'cart', 'wishlist', 'searchHistory'
         ])
       );
 
@@ -723,17 +727,23 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn() && (
         isAdmin() || (
-          (
-            ('ownerId' in incoming() && incoming().ownerId == request.auth.uid) ||
-            ('sellerId' in incoming() && incoming().sellerId == request.auth.uid) ||
-            shopId == request.auth.uid
-          ) &&
+          isSeller() &&
+          shopId == request.auth.uid &&
           !incoming().keys().hasAny([
             'isVerified', 'verified', 'status', 'trustScore', 'sellerTrustScore',
             'commissionRate', 'followersCount', 'rating', 'reviewsCount', 'salesCount',
             'badge', 'kycStatus', 'kyc', 'verification', 'balance', 'soldes',
             'role', 'roles', 'isAdmin', 'customClaims', 'permissions'
-          ])
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'sellerId', 'shopName', 'storeName', 'displayName',
+            'shopDescription', 'description', 'logoUrl', 'photoURL', 'avatarUrl',
+            'bannerUrl', 'coverUrl', 'coverImage', 'wilaya', 'wilayaCode', 'commune',
+            'category', 'categories', 'slogan', 'avgPreparationTime', 'returnPolicy',
+            'legalStatus', 'deliverySettings', 'openingHours', 'slug', 'shopSlug',
+            'theme', 'socialLinks', 'contacts', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidPublicProfileData(incoming())
         )
       );
       allow update: if isSignedIn() && (

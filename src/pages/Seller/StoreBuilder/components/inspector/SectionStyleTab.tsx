@@ -30,7 +30,7 @@ interface SectionStyleTabProps {
 
 const IMAGE_SECTIONS = new Set<string>([
   "hero_banner", "promo_carousel", "featured_categories", "curated_collections",
-  "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video",
+  "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video", "lookbook_hotspots", "editorial_mosaic",
 ]);
 
 interface QuickStylePreset {

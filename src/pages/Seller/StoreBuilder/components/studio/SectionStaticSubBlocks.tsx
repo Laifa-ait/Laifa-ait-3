@@ -65,6 +65,15 @@ const STATIC_SUB_BLOCKS_BY_TYPE: Record<string, SubBlockItemDef[]> = {
     { key: "title", label: "Titre de la vidéo", icon: Type },
     { key: "background", label: "Vidéo MP4 & Miniature Poster", icon: Play },
   ],
+  lookbook_hotspots: [
+    { key: "title", label: "Titre du lookbook", icon: Type },
+    { key: "background", label: "Photo & cadrage", icon: ImageIcon },
+    { key: "hotspot-0", label: "Repères produit", icon: MousePointerClick },
+  ],
+  editorial_mosaic: [
+    { key: "title", label: "Titre de la mosaïque", icon: Type },
+    { key: "tile-0", label: "Cadres visuels", icon: Grid },
+  ],
   verified_reviews: [
     { key: "title", label: "Titre des avis", icon: Type },
     { key: "review-0", label: "Avis client #1", icon: Star },

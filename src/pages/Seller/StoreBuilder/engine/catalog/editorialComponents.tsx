@@ -18,7 +18,7 @@ import { SafeRichHtmlRenderer } from "./safeRichHtmlRenderer";
 import type { RichEditorialTextProps, SpacerBlockProps } from "../puck.types";
 
 const SpacerBlockView: React.FC<WithPuckProps<SpacerBlockProps> & { id?: string }> = ({
-  id, heightPx = 32, showDivider = false, dividerColor, visibility,
+  id, heightPx = 32, showDivider = false, dividerColor, visibility, puck,
 }) => {
   const { isEditable, previewViewport, theme } = usePuckStoreRuntime();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
@@ -27,6 +27,7 @@ const SpacerBlockView: React.FC<WithPuckProps<SpacerBlockProps> & { id?: string 
 
   return (
     <div
+      ref={puck?.dragRef}
       id={`studio-section-${id || "spacer"}`}
       data-puck-structural="SpacerBlock"
       className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 flex items-center ${vis.className}`.trim()}
@@ -43,7 +44,7 @@ const SpacerBlockView: React.FC<WithPuckProps<SpacerBlockProps> & { id?: string 
 };
 
 const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { id?: string }> = ({
-  id, kicker, heading, body, ctaLabel, ctaUrl, accentColor, featuredProductIds, mediaUrl, visibility,
+  id, kicker, heading, body, ctaLabel, ctaUrl, accentColor, featuredProductIds, mediaUrl, visibility, puck,
 }) => {
   const { isEditable, previewViewport, theme, products } = usePuckStoreRuntime();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
@@ -60,6 +61,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
 
   return (
     <article
+      ref={puck?.dragRef}
       id={`studio-section-${id || "editorial"}`}
       data-puck-structural="RichEditorialText"
       className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 py-6 ${vis.className}`.trim()}
@@ -119,6 +121,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
 
 export const SpacerBlockConfig: ComponentConfig<SpacerBlockProps> = {
   label: "Espacement & Séparateur",
+  inline: true,
   defaultProps: { heightPx: 36, showDivider: true, dividerColor: "", visibility: {} },
   fields: {
     heightPx: { type: "number", label: "Hauteur (px)", min: 8, max: 200 },
@@ -144,14 +147,20 @@ export const SpacerBlockConfig: ComponentConfig<SpacerBlockProps> = {
   },
   renderFields: ({ fields }) => (
     <div className="space-y-3">
-      <FieldGroup label="Rythme & Filet" defaultExpanded>
-        <FieldGroup.Item>{fields.heightPx}</FieldGroup.Item>
-        <FieldGroup.Item>{fields.showDivider}</FieldGroup.Item>
-        {fields.dividerColor && <FieldGroup.Item>{fields.dividerColor}</FieldGroup.Item>}
-      </FieldGroup>
-      <FieldGroup label="Appareils" defaultExpanded={false}>
-        <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
-      </FieldGroup>
+      <FieldTab label="Contenu">
+        <FieldGroup label="Ligne de séparation" defaultExpanded>
+          <FieldGroup.Item>{fields.showDivider}</FieldGroup.Item>
+        </FieldGroup>
+      </FieldTab>
+      <FieldTab label="Style">
+        <FieldGroup label="Hauteur & Couleur" defaultExpanded>
+          <FieldGroup.Item>{fields.heightPx}</FieldGroup.Item>
+          {fields.dividerColor && <FieldGroup.Item>{fields.dividerColor}</FieldGroup.Item>}
+        </FieldGroup>
+        <FieldGroup label="Affichage par écran" defaultExpanded={false}>
+          <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
+        </FieldGroup>
+      </FieldTab>
     </div>
   ),
   render: (props) => <SpacerBlockView {...props} />,
@@ -159,6 +168,7 @@ export const SpacerBlockConfig: ComponentConfig<SpacerBlockProps> = {
 
 export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = {
   label: "Bloc Éditorial & Produits",
+  inline: true,
   defaultProps: {
     kicker: "Savoir-faire & Engagement",
     heading: "L'exigence du détail, livrée chez vous",
@@ -185,7 +195,7 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
         codeBlock: false,
       },
     },
-    ctaLabel: { type: "text", label: "Texte du bouton" },
+    ctaLabel: { type: "text", label: "Texte du bouton", contentEditable: true },
     ctaUrl: { type: "text", label: "Lien du bouton" },
     accentColor: {
       type: "custom", label: "Couleur d'accent",
@@ -222,20 +232,18 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
           <FieldGroup.Item>{fields.heading}</FieldGroup.Item>
           <FieldGroup.Item>{fields.body}</FieldGroup.Item>
         </FieldGroup>
-        <FieldGroup label="Bouton d'action" defaultExpanded={false}>
-          <FieldGroup.Item>{fields.ctaLabel}</FieldGroup.Item>
-          {fields.ctaUrl && <FieldGroup.Item>{fields.ctaUrl}</FieldGroup.Item>}
-          <FieldGroup.Item>{fields.accentColor}</FieldGroup.Item>
-        </FieldGroup>
-      </FieldTab>
-      <FieldTab label="Médias & Produits">
-        <FieldGroup label="Visuel & Catalogue live" defaultExpanded>
+        <FieldGroup label="Visuel & Produits liés" defaultExpanded>
           <FieldGroup.Item>{fields.mediaUrl}</FieldGroup.Item>
           <FieldGroup.Item>{fields.featuredProductIds}</FieldGroup.Item>
         </FieldGroup>
+        <FieldGroup label="Bouton d'action" defaultExpanded={false}>
+          <FieldGroup.Item>{fields.ctaLabel}</FieldGroup.Item>
+          {fields.ctaUrl && <FieldGroup.Item>{fields.ctaUrl}</FieldGroup.Item>}
+        </FieldGroup>
       </FieldTab>
-      <FieldTab label="Appareils">
-        <FieldGroup label="Visibilité responsive" defaultExpanded>
+      <FieldTab label="Style">
+        <FieldGroup label="Couleur & Alignement" defaultExpanded>
+          <FieldGroup.Item>{fields.accentColor}</FieldGroup.Item>
           <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
         </FieldGroup>
       </FieldTab>

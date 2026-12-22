@@ -1,19 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import { SectionTreePanel } from "./SectionTreePanel";
 import { StudioPreview } from "./StudioPreview";
 import { PropertiesInspector } from "./PropertiesInspector";
+import { StudioPluginRail, StudioRailPanel } from "./StudioPluginRail";
+import { StudioResizeHandle } from "./StudioResizeHandle";
 import { StudioNavMode } from "./studio.types";
 import { MobileStudioColumn } from "./MobileStudioNavigation";
 import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
 import {
-  CustomPageSection,
-  CustomPageSectionType,
-  CustomPageTheme,
-  SellerStoreConfig,
-  MediaFolderCategory,
-  MediaGalleryItem,
+  CustomPageSection, CustomPageSectionType, CustomPageTheme,
+  SellerStoreConfig, MediaFolderCategory, MediaGalleryItem,
 } from "../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../domains/product/product.types";
+
+const LEFT_DEFAULT_PX = 228;
+const RIGHT_DEFAULT_PX = 296;
 
 interface StudioColumnsLayoutProps {
   mobileColumn: MobileStudioColumn;
@@ -42,6 +43,8 @@ interface StudioColumnsLayoutProps {
   storeConfig?: SellerStoreConfig | null;
   viewport: "mobile" | "tablet" | "desktop";
   setViewport: (vp: "mobile" | "tablet" | "desktop") => void;
+  isFullWidthCanvas?: boolean;
+  onSetFullWidthCanvas?: (next: boolean) => void;
   setShowLeftSidebar: React.Dispatch<React.SetStateAction<boolean>>;
   selectedSection: CustomPageSection | null;
   mediaGallery: MediaGalleryItem[];
@@ -64,95 +67,88 @@ interface StudioColumnsLayoutProps {
 }
 
 export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
-  mobileColumn,
-  showLeftSidebar,
-  showRightSidebar,
-  sections,
-  puckData,
-  selectedSectionId,
-  navMode,
-  onSelectNavMode,
-  setSelectedSectionId,
-  setNavMode,
-  setShowRightSidebar,
-  setMobileColumn,
-  reorderSections,
-  toggleVisibility,
-  deleteSection,
-  duplicateSection,
-  addSection,
-  currentTheme,
-  products,
-  catalogStatus,
-  catalogError,
-  catalogTruncated,
-  onReloadCatalog,
-  storeConfig,
-  viewport,
-  setViewport,
-  setShowLeftSidebar,
-  selectedSection,
-  mediaGallery,
-  handleSelectMediaUrl,
-  onReplaceMediaUrl,
-  onUploadMedia,
-  onDeleteMedia,
-  isMediaUploading,
-  mediaUploadProgress,
-  mediaUploadError,
-  updateSection,
-  handleSaveTheme,
-  setLiveThemeOverride,
-  onLiveStorePatch,
-  saveStoreConfig,
-  handleApplyFullArchetype,
-  onReplaceSections,
-  onSaveDraft,
-  lastSaveError,
+  mobileColumn, showLeftSidebar, showRightSidebar, sections, puckData, selectedSectionId,
+  navMode, onSelectNavMode, setSelectedSectionId, setNavMode, setShowRightSidebar, setMobileColumn,
+  reorderSections, toggleVisibility, deleteSection, duplicateSection, addSection, currentTheme,
+  products, catalogStatus, catalogError, catalogTruncated, onReloadCatalog, storeConfig,
+  viewport, setViewport, isFullWidthCanvas, onSetFullWidthCanvas, setShowLeftSidebar,
+  selectedSection, mediaGallery, handleSelectMediaUrl, onReplaceMediaUrl, onUploadMedia,
+  onDeleteMedia, isMediaUploading, mediaUploadProgress, mediaUploadError, updateSection,
+  handleSaveTheme, setLiveThemeOverride, onLiveStorePatch, saveStoreConfig,
+  handleApplyFullArchetype, onReplaceSections, onSaveDraft, lastSaveError,
 }) => {
-  const [mobileSplitPreviewOpen, setMobileSplitPreviewOpen] = React.useState<boolean>(true);
-  const isMobileSplitActive = mobileColumn === "inspector" && mobileSplitPreviewOpen;
+  const [mobileSplitPreviewOpen, setMobileSplitPreviewOpen] = useState(true);
+  const [leftTab, setLeftTab] = useState<"structure" | "blocks">("structure");
+  const [leftWidth, setLeftWidth] = useState<number>(LEFT_DEFAULT_PX);
+  const [rightWidth, setRightWidth] = useState<number>(RIGHT_DEFAULT_PX);
 
+  const isMobileSplitActive = mobileColumn === "inspector" && mobileSplitPreviewOpen;
   const shouldRenderLeft = showLeftSidebar || mobileColumn === "tree";
   const shouldRenderRight = showRightSidebar || mobileColumn === "inspector";
 
+  const activeRailPanel: StudioRailPanel =
+    navMode === "theme" || navMode === "atelier"
+      ? "theme"
+      : navMode === "media" || navMode === "catalog"
+      ? "media"
+      : leftTab;
+
+  const handleSelectRailPanel = (panel: StudioRailPanel) => {
+    if (panel === "structure" || panel === "blocks") {
+      setLeftTab(panel);
+      setNavMode("sections");
+      setShowLeftSidebar(true);
+      setShowRightSidebar(true);
+      setMobileColumn("tree");
+      return;
+    }
+    if (panel === "theme") {
+      onSelectNavMode("theme");
+      setShowRightSidebar(true);
+      return;
+    }
+    onSelectNavMode(navMode === "media" ? "catalog" : "media");
+    setShowRightSidebar(true);
+  };
+
   return (
     <div className="flex-1 h-full flex flex-col md:flex-row overflow-hidden min-w-0 min-h-0">
+      <StudioPluginRail
+        activePanel={activeRailPanel}
+        isLeftOpen={showLeftSidebar}
+        onSelectPanel={handleSelectRailPanel}
+      />
+
       {shouldRenderLeft && (
         <div
+          data-testid="studio-left-sidebar"
+          style={{ "--studio-left-w": `${leftWidth}px` } as React.CSSProperties}
           className={`h-full min-w-0 min-h-0 overflow-hidden ${
             mobileColumn === "tree" ? "flex flex-col w-full flex-1 md:flex-none" : "hidden"
-          } ${showLeftSidebar ? "md:block md:w-[272px] lg:w-[280px] md:shrink-0" : "md:hidden"}`}
+          } ${showLeftSidebar ? "md:block md:w-[var(--studio-left-w)] md:shrink-0" : "md:hidden"}`}
         >
           <SectionTreePanel
-            sections={sections}
-            selectedSectionId={selectedSectionId}
-            products={products}
-            activeSector={currentTheme.sector}
-            storeConfig={storeConfig}
-            navMode={navMode}
-            onSelectNavMode={onSelectNavMode}
+            sections={sections} selectedSectionId={selectedSectionId} products={products}
+            activeSector={currentTheme.sector} storeConfig={storeConfig} navMode={navMode}
+            leftTab={leftTab} onLeftTabChange={setLeftTab} onSelectNavMode={onSelectNavMode}
             onSelectSection={(id) => {
-              setSelectedSectionId(id);
-              setNavMode("sections");
-              setShowRightSidebar(true);
-              setMobileColumn("inspector");
+              setSelectedSectionId(id); setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector");
             }}
-            onUpdateSection={updateSection}
-            onReorder={reorderSections}
-            onToggleVisibility={toggleVisibility}
-            onDeleteSection={deleteSection}
-            onDuplicateSection={duplicateSection}
-            onAddSection={addSection}
-            onSaveDraft={onSaveDraft}
-            lastSaveError={lastSaveError}
+            onUpdateSection={updateSection} onReorder={reorderSections} onToggleVisibility={toggleVisibility}
+            onDeleteSection={deleteSection} onDuplicateSection={duplicateSection} onAddSection={addSection}
+            onSaveDraft={onSaveDraft} lastSaveError={lastSaveError}
           />
         </div>
+      )}
+      {showLeftSidebar && (
+        <StudioResizeHandle side="left" width={leftWidth} minWidth={200} maxWidth={340} onResize={setLeftWidth} testId="studio-resize-left" />
       )}
 
       <div
         data-testid="studio-canvas-column"
         data-mobile-split-active={isMobileSplitActive ? "true" : "false"}
+        data-left-width={showLeftSidebar ? String(leftWidth) : "0"}
+        data-right-width={showRightSidebar ? String(rightWidth) : "0"}
         className={`min-w-0 min-h-0 overflow-hidden transition-[height] duration-200 ${
           mobileColumn === "canvas"
             ? "flex flex-col w-full flex-1 h-full"
@@ -162,36 +158,29 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
         }`}
       >
         <StudioPreview
-          sections={sections}
-          puckData={puckData}
-          theme={currentTheme}
-          products={products}
-          catalogStatus={catalogStatus}
-          storeConfig={storeConfig}
-          viewport={viewport}
-          onViewportChange={setViewport}
-          selectedSectionId={selectedSectionId}
-          shopSlug={storeConfig?.shopSlug}
-          shopName={storeConfig?.shopName}
-          isMobileSplitCompact={isMobileSplitActive}
+          sections={sections} puckData={puckData} theme={currentTheme} products={products}
+          catalogStatus={catalogStatus} storeConfig={storeConfig} viewport={viewport}
+          onViewportChange={(vp) => { onSetFullWidthCanvas?.(false); setViewport(vp); }}
+          isFullWidthCanvas={isFullWidthCanvas} selectedSectionId={selectedSectionId}
+          shopSlug={storeConfig?.shopSlug} shopName={storeConfig?.shopName} isMobileSplitCompact={isMobileSplitActive}
           onSelectSection={(id) => {
-            setSelectedSectionId(id);
-            setNavMode("sections");
-            setShowRightSidebar(true);
-            setMobileColumn("inspector");
+            setSelectedSectionId(id); setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector");
           }}
-          showLeftSidebar={showLeftSidebar}
-          onToggleLeftSidebar={() => setShowLeftSidebar((prev) => !prev)}
-          showRightSidebar={showRightSidebar}
-          onToggleRightSidebar={() => setShowRightSidebar((prev) => !prev)}
+          showLeftSidebar={showLeftSidebar} onToggleLeftSidebar={() => setShowLeftSidebar((prev) => !prev)}
+          showRightSidebar={showRightSidebar} onToggleRightSidebar={() => setShowRightSidebar((prev) => !prev)}
         />
       </div>
+      {showRightSidebar && (
+        <StudioResizeHandle side="right" width={rightWidth} minWidth={268} maxWidth={420} onResize={setRightWidth} testId="studio-resize-right" />
+      )}
 
       {shouldRenderRight && (
         <div
+          data-testid="studio-right-inspector"
+          style={{ "--studio-right-w": `${rightWidth}px` } as React.CSSProperties}
           className={`min-w-0 min-h-0 ${
             mobileColumn === "inspector" ? "flex flex-col w-full flex-1 md:h-full md:flex-none" : "hidden"
-          } ${showRightSidebar ? "md:block md:h-full md:w-[356px] lg:w-[372px] md:shrink-0" : "md:hidden"}`}
+          } ${showRightSidebar ? "md:block md:h-full md:w-[var(--studio-right-w)] md:shrink-0" : "md:hidden"}`}
         >
           <PropertiesInspector
             navMode={navMode}
@@ -199,10 +188,7 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
             onReturnToCanvas={() => setMobileColumn("canvas")}
             mobileSplitPreviewOpen={mobileSplitPreviewOpen}
             onToggleMobileSplitPreview={() => setMobileSplitPreviewOpen((prev) => !prev)}
-            onSelectSection={(id) => {
-              setSelectedSectionId(id);
-              setNavMode("sections");
-            }}
+            onSelectSection={(id) => { setSelectedSectionId(id); setNavMode("sections"); }}
             selectedSection={selectedSection}
             sections={sections}
             products={products}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AlertTriangle, History, RefreshCw, ShieldAlert, UploadCloud, X } from "lucide-react";
+import { AlertTriangle, RefreshCw, ShieldAlert, UploadCloud } from "lucide-react";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
 import { StudioLocalBackupData } from "../../hooks/studioBackupStorage";
 
@@ -19,11 +19,8 @@ interface StudioRecoveryAndConflictBarProps {
 export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBarProps> = ({
   saveStatus,
   lastSaveError,
-  recoverableBackup,
   localSectionCount,
   serverRevision,
-  onRestoreBackup,
-  onDismissBackup,
   onReloadServerVersion,
   onForceOverwriteDraft,
   onRetrySave,
@@ -165,44 +162,6 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
             <span>Réessayer</span>
           </button>
         )}
-      </div>
-    );
-  }
-
-  if (recoverableBackup) {
-    return (
-      <div
-        role="status"
-        data-testid="studio-recovery-banner"
-        className="shrink-0 bg-sky-50 border-b border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950"
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <History className="w-4 h-4 text-sky-600 shrink-0" />
-          <span className="font-medium">
-            Sauvegarde locale détectée ({recoverableBackup.sections.length} section
-            {recoverableBackup.sections.length > 1 ? "s" : ""}
-            {recoverableBackup.theme ? " + thème" : ""}) plus récente que le serveur.
-          </span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            data-testid="studio-restore-backup-btn"
-            onClick={() => onRestoreBackup?.()}
-            className="h-7 px-2.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <span>Restaurer mes modifications</span>
-          </button>
-          <button
-            type="button"
-            data-testid="studio-dismiss-backup-btn"
-            onClick={() => onDismissBackup?.()}
-            className="h-7 px-2 rounded-lg border border-sky-200 bg-white hover:bg-sky-100/60 text-sky-700 font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-            <span>Ignorer</span>
-          </button>
-        </div>
       </div>
     );
   }

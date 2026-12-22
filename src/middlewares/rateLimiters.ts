@@ -63,6 +63,7 @@ export const apiLimiter = rateLimit({
   max: 100, // General rate limit for API routes
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("api"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -75,6 +76,7 @@ export const loginLimiter = rateLimit({
   max: 10, // Max 10 auth attempts per 15 min (anti-brute force)
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("login"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -87,6 +89,7 @@ export const pinLimiter = rateLimit({
   max: 15, // Max 15 2FA/PIN attempts per 5 min
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("pin"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -99,6 +102,7 @@ export const strictLimiter = rateLimit({
   max: 60, // Strict limit for sensitive endpoints (payments, exports, KYC, danger zone, sensitive real estate)
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("strict"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -111,6 +115,7 @@ export const adminLimiter = rateLimit({
   max: 300, // Rate limit for authenticated back-office admin operations, section management & dashboard polling
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("admin"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -121,6 +126,7 @@ export const adminLimiter = rateLimit({
 export const debugLimiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 20,
+  passOnStoreError: true,
   store: createStore("debug"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -133,6 +139,7 @@ export const chatLimiter = rateLimit({
   max: 60, // Max 60 chat messages per minute
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("chat"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -146,6 +153,7 @@ export const autoContactLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   validate: { keyGeneratorIpFallback: false },
+  passOnStoreError: true,
   store: createStore("auto_contact"),
   keyGenerator: (req) => {
     const userUid = (req as { user?: { uid?: string } }).user?.uid;
@@ -162,6 +170,7 @@ export const webhookLimiter = rateLimit({
   max: 1200, // High capacity limit to prevent payment gateway IP throttling during promotional bursts
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("webhook"),
   handler: (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -174,6 +183,7 @@ export const sponsorshipTrackLimiter = rateLimit({
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("sponsorship_track"),
   handler: (_req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -186,10 +196,24 @@ export const publicCouponsLimiter = rateLimit({
   max: 20, // Anti-enumeration cap per IP
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
   store: createStore("public_coupons"),
   handler: (_req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.status(429).json({ success: false, error: "Trop de requêtes sur les coupons publics, veuillez réessayer dans quelques minutes." });
+  },
+});
+
+export const newsletterLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // Anti-spam cap per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  passOnStoreError: true,
+  store: createStore("newsletter"),
+  handler: (_req, res) => {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(429).json({ success: false, error: "Trop de tentatives d'inscription à la newsletter, veuillez réessayer dans 15 minutes." });
   },
 });
 

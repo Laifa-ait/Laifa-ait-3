@@ -165,7 +165,9 @@ router.post(
 
       const BATCH_SIZE = 30;
       let totalTranslated = 0;
-      let mockedCount = 0;
+      let arModified = false;
+      let enModified = false;
+      const failedKeys: string[] = [];
       let lastError: string | null = null;
       const MAX_KEYS_PER_CALL = 300;
 
@@ -194,18 +196,32 @@ router.post(
             const parsed: Record<string, { ar?: string; en?: string }> = JSON.parse(jsonStr);
 
             batchKeys.forEach((key) => {
-              if (parsed[key]) {
-                arContent[key] = parsed[key].ar || frContent[key] + " (AR)";
-                enContent[key] = parsed[key].en || frContent[key] + " (EN)";
+              const entry = parsed[key];
+              const arCandidate = typeof entry?.ar === "string" ? entry.ar.trim() : "";
+              const enCandidate = typeof entry?.en === "string" ? entry.en.trim() : "";
+              let keySucceeded = true;
+
+              if (arCandidate && !arCandidate.endsWith(" (AR)")) {
+                arContent[key] = arCandidate;
+                arModified = true;
               } else {
-                arContent[key] = frContent[key] + " (AR)";
-                enContent[key] = frContent[key] + " (EN)";
-                mockedCount++;
+                keySucceeded = false;
+              }
+
+              if (enCandidate && !enCandidate.endsWith(" (EN)")) {
+                enContent[key] = enCandidate;
+                enModified = true;
+              } else {
+                keySucceeded = false;
+              }
+
+              if (keySucceeded) {
+                totalTranslated += 1;
+              } else {
+                failedKeys.push(key);
               }
             });
           }
-
-          totalTranslated += batchKeys.length;
 
           if (
             i + BATCH_SIZE <
@@ -217,24 +233,21 @@ router.post(
           safeLogger.error("Gemini Translate batch error", { err: err instanceof Error ? err.message : String(err) });
           const errObj = err instanceof Error ? err : new Error(String(err));
           lastError = errObj.message || errObj.toString();
-          batchKeys.forEach((k) => {
-            arContent[k] = frContent[k] + " (AR)";
-            enContent[k] = frContent[k] + " (EN)";
-            mockedCount++;
-          });
+          failedKeys.push(...batchKeys);
         }
       }
 
-      await AiService.dualWrite("ar", arContent, req.user?.uid);
-      await AiService.dualWrite("en", enContent, req.user?.uid);
+      if (arModified) await AiService.dualWrite("ar", arContent, req.user?.uid);
+      if (enModified) await AiService.dualWrite("en", enContent, req.user?.uid);
 
       res.json({
         message:
-          mockedCount > 0
-            ? `L'extraction a été faite, mais ${mockedCount} clés ont été suffixées par (AR)/(EN) car l'API Gemini a échoué (Limite de quota ou clé invalide).`
+          failedKeys.length > 0
+            ? `${totalTranslated} clés traduites. ${failedKeys.length} clés n'ont pas été écrites afin d'éviter de corrompre les fichiers de langue.`
             : "Extraction et traduction réussies",
         count: totalTranslated,
-        mockedCount,
+        mockedCount: 0,
+        failedKeys,
         lastError,
         remaining: Math.max(0, keysToTranslate.length - MAX_KEYS_PER_CALL),
       });

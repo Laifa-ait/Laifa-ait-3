@@ -54,10 +54,9 @@ describe("Phase 2 — Espace de travail, Navigation et Expérience Guidée", () 
     container.remove();
   });
 
-  it("1-3. Bascule Accès Libre/Check-list sans perte, sauvegarde honnête sur échec et progression sur succès", async () => {
-    let shouldSucceed = false;
-    const saveDraftMock = vi.fn(async () => shouldSucceed);
-    let currentNav: StudioNavMode = "identity";
+  it("1-3. Panneau Structure épuré sans back-office ni check-list dupliquée et bascule Structure/Blocs", async () => {
+    const saveDraftMock = vi.fn(async () => true);
+    let currentNav: StudioNavMode = "sections";
     useStudioStore.getState().setStudioExperienceMode("guided");
 
     const renderPanel = async () => {
@@ -80,39 +79,13 @@ describe("Phase 2 — Espace de travail, Navigation et Expérience Guidée", () 
     };
 
     await renderPanel();
-    // Les étapes restent librement navigables (non verrouillées)
-    expect((container.querySelector('[data-testid="studio-journey-step-2"]') as HTMLButtonElement).disabled).toBe(false);
-
-    // 3. Si la sauvegarde échoue (retourne false), l'auto-avance ne se déclenche pas et l'erreur est affichée
-    await act(async () => {
-      (container.querySelector('[data-testid="studio-save-and-advance-btn"]') as HTMLButtonElement).click();
-    });
-    expect(saveDraftMock).toHaveBeenCalledTimes(1);
-    expect(currentNav).toBe("identity");
-    expect(useStudioStore.getState().activeStudioStep).toBe(1);
-
-    // 2. Progression d'étape après sauvegarde réelle (retourne true)
-    shouldSucceed = true;
-    await act(async () => {
-      (container.querySelector('[data-testid="studio-save-and-advance-btn"]') as HTMLButtonElement).click();
-    });
-    expect(saveDraftMock).toHaveBeenCalledTimes(2);
-    expect(currentNav).toBe("theme");
-    expect(useStudioStore.getState().activeStudioStep).toBe(2);
-
-    // 1. Bascule Check-list / Accès Libre sans perte de sections ni de progression
-    await act(async () => {
-      (container.querySelector('[data-testid="studio-experience-mode-toggle"]') as HTMLButtonElement).click();
-    });
-    expect(useStudioStore.getState().studioExperienceMode).toBe("expert");
+    // Plus de check-list guidée dupliquée ni de liens admin dans le panneau d'édition
+    expect(container.querySelector('[data-testid="studio-experience-mode-toggle"]')).toBeNull();
+    expect(container.querySelector('[data-testid="studio-guided-sidebar"]')).toBeNull();
+    expect(container.textContent).not.toContain("Livraison & SEO");
+    expect(container.textContent).not.toContain("Commandes");
     expect(container.textContent).toContain("Bannière Maison");
     expect(container.textContent).toContain("Sélection Prestige");
-
-    await act(async () => {
-      (container.querySelector('[data-testid="studio-experience-mode-toggle"]') as HTMLButtonElement).click();
-    });
-    expect(useStudioStore.getState().studioExperienceMode).toBe("guided");
-    expect(useStudioStore.getState().completedStudioSteps).toContain(1);
   });
 
   it("4-5. Navigation inter-panneaux, sélection de section et confirmation obligatoire à la suppression depuis le Canvas", async () => {

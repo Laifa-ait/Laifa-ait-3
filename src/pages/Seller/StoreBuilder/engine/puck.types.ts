@@ -29,6 +29,8 @@ export type OlmartDomainComponentType =
   | "ProductGridBlock"
   | "BrandStoryBlock"
   | "ShowcaseVideoBlock"
+  | "LookbookHotspotsBlock"
+  | "EditorialMosaicBlock"
   | "VerifiedReviewsBlock"
   | "DeliveryInfoBlock"
   | "ReturnPolicyBlock"
@@ -123,6 +125,8 @@ export type OlmartPuckComponentPropsMap = {
   ProductGridBlock: DomainSectionPuckProps;
   BrandStoryBlock: DomainSectionPuckProps;
   ShowcaseVideoBlock: DomainSectionPuckProps;
+  LookbookHotspotsBlock: DomainSectionPuckProps;
+  EditorialMosaicBlock: DomainSectionPuckProps;
   VerifiedReviewsBlock: DomainSectionPuckProps;
   DeliveryInfoBlock: DomainSectionPuckProps;
   ReturnPolicyBlock: DomainSectionPuckProps;

@@ -14,6 +14,7 @@ import {
 import { CustomPageSectionType } from "../../../../domains/seller/customPage.types";
 import { CATEGORY_PRESETS } from "./categoryPresets";
 import { STUDIO_MEDIA_ASSETS } from "./studioThemeDefaults";
+import { EDITORIAL_SECTION_OPTIONS } from "./editorialSectionCatalog";
 
 export interface SectionOption {
   type: CustomPageSectionType;
@@ -35,9 +36,9 @@ export const SECTION_CATALOG: SectionOption[] = [
       heroLayout: "editorial-split",
       heroVariant: "minimalist",
       badgeText: "NOUVELLE ÉDITION",
-      showBadge: true,
+      showBadge: false,
       badgeStyle: "soft",
-      title: "Collection *Contemporaine* & {Essentiels}",
+      title: "Collection Contemporaine & Essentiels",
       titleSizeDesktop: "lg",
       titleSizeMobile: "md",
       subtitle: "Des pièces sélectionnées avec rigueur, expédiées sous 24h à 72h.",
@@ -78,7 +79,7 @@ export const SECTION_CATALOG: SectionOption[] = [
           id: "s1",
           imageUrl: STUDIO_MEDIA_ASSETS.fashion,
           badge: "ÉDITION LIMITÉE",
-          title: "Sélection *Phare* de la {Saison}",
+          title: "Sélection phare de la saison",
           subtitle: "Profitez de nos pièces disponibles avec livraison rapide dans les 69 wilayas.",
           highlightPrice: "Nouvelle Ligne",
           ctaText: "Explorer l'offre",
@@ -88,7 +89,7 @@ export const SECTION_CATALOG: SectionOption[] = [
           id: "s2",
           imageUrl: STUDIO_MEDIA_ASSETS.interior,
           badge: "NOUVEAUTÉS STUDIO",
-          title: "Formes *Épurées* & {Matières}",
+          title: "Formes épurées & matières",
           subtitle: "Commandez en ligne avec règlement sécurisé à la réception.",
           highlightPrice: "Disponible",
           ctaText: "Voir le catalogue",
@@ -124,7 +125,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     icon: ShoppingBag,
     description: "Grille uniforme mettant en avant vos articles clés avec prix DZD alignés.",
     defaultSettings: {
-      title: "Nos *Pièces* {Phares}",
+      title: "Nos pièces phares",
       productIds: [],
       layout: "grid",
     },
@@ -145,7 +146,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Catalogue Produits",
     icon: Layers,
     description: "Regroupez vos produits autour d'un univers ou d'une capsule dédiée.",
-    defaultSettings: { title: "Nos *Collections* {Signature}", collections: [] },
+    defaultSettings: { title: "Nos collections", collections: [] },
   },
   {
     type: "new_arrivals",
@@ -153,7 +154,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Catalogue Produits",
     icon: ShoppingBag,
     description: "Affichez automatiquement vos derniers articles publiés.",
-    defaultSettings: { title: "Les *Nouveautés* du {Studio}", subtitle: "Derniers arrivages en stock", maxItems: 8, layout: "grid" },
+    defaultSettings: { title: "Les nouveautés du studio", subtitle: "Derniers arrivages en stock", maxItems: 8, layout: "grid" },
   },
   {
     type: "best_sellers",
@@ -161,7 +162,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Catalogue Produits",
     icon: ShoppingBag,
     description: "Mettez en avant vos articles les plus commandés.",
-    defaultSettings: { title: "Les plus *appréciés*", maxItems: 8, layout: "grid" },
+    defaultSettings: { title: "Les plus appréciés", maxItems: 8, layout: "grid" },
   },
   {
     type: "product_grid",
@@ -170,7 +171,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     icon: Grid,
     description: "Grille produit filtrable pour parcourir l'ensemble de la boutique.",
     defaultSettings: {
-      title: "Tout le *Catalogue*",
+      title: "Tout le catalogue",
       subtitle: "Explorez l'ensemble des références disponibles",
       maxItems: 12,
       layout: "grid",
@@ -183,7 +184,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     icon: BookOpen,
     description: "Présentez la vision de votre enseigne avec mise en page éditoriale et lettrine.",
     defaultSettings: {
-      heading: "Notre *Vision* & {Exigence}",
+      heading: "Notre *vision* & exigence",
       bodyText: "Chaque pièce sélectionnée répond à un cahier des charges strict : matières durables, proportions justes et finition irréprochable.",
       imageUrl: STUDIO_MEDIA_ASSETS.interior,
       dropCap: true,
@@ -195,7 +196,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Marque & Histoire",
     icon: ImageIcon,
     description: "Intégrez une séquence vidéo présentant vos produits en situation réelle.",
-    defaultSettings: { title: "Découvrir en *Mouvement*", autoplay: false, loop: false, muted: true },
+    defaultSettings: { title: "Découvrir en mouvement", autoplay: false, loop: false, muted: true },
   },
   {
     type: "verified_reviews",
@@ -203,7 +204,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Confiance & Contact",
     icon: ShieldCheck,
     description: "Espace dédié aux retours vérifiés de vos acheteurs.",
-    defaultSettings: { title: "Retours *Clients*", maxReviews: 6, filterMinRating: 4 },
+    defaultSettings: { title: "Retours clients", maxReviews: 6, filterMinRating: 4 },
   },
   {
     type: "delivery_info",
@@ -211,7 +212,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Confiance & Contact",
     icon: Phone,
     description: "Détaillez vos zones couvertes, tarifs et délais d'expédition.",
-    defaultSettings: { title: "Expédition & {Délais}", defaultTimeframe: "24h à 72h", freeShippingAbove: 15000 },
+    defaultSettings: { title: "Expédition & délais", defaultTimeframe: "24h à 72h", freeShippingAbove: 15000 },
   },
   {
     type: "return_policy",
@@ -219,7 +220,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     category: "Confiance & Contact",
     icon: ShieldCheck,
     description: "Affichez vos conditions de retour avec transparence.",
-    defaultSettings: { title: "Retours & *Échanges*", delayDays: 14, conditions: "Échange ou retour sous 14 jours dans l'emballage d'origine.", returnShippingFeeBy: "buyer" },
+    defaultSettings: { title: "Retours & échanges", delayDays: 14, conditions: "Échange ou retour sous 14 jours dans l'emballage d'origine.", returnShippingFeeBy: "buyer" },
   },
   {
     type: "faq_accordion",
@@ -228,7 +229,7 @@ export const SECTION_CATALOG: SectionOption[] = [
     icon: HelpCircle,
     description: "Répondez clairement aux questions sur les tailles, délais et garanties.",
     defaultSettings: {
-      title: "Questions *Fréquentes*",
+      title: "Questions fréquentes",
       items: [
         { question: "Quels sont vos délais de livraison ?", answer: "Entre 24h et 72h selon votre wilaya." },
         { question: "Comment suivre ma commande ?", answer: "Toutes les mises à jour passent directement par vos notifications Olmart." },
@@ -243,4 +244,5 @@ export const SECTION_CATALOG: SectionOption[] = [
     description: "Affichez vos horaires d'ouverture et canaux de contact officiels.",
     defaultSettings: { workingHours: "Samedi au Jeudi de 09h00 à 18h00" },
   },
+  ...EDITORIAL_SECTION_OPTIONS,
 ];

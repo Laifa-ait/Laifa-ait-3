@@ -9,7 +9,7 @@ const router = Router();
 // GET /admin/homepage/sections
 router.get("/admin/homepage/sections", authenticateToken, authorizeAdmin, async (_req: AuthenticatedRequest, res: Response) => {
   try {
-    const snap = await db.collection("homepage_sections").get();
+    const snap = await db.collection("homepage_sections").limit(100).get();
     const sections: Array<{ id: string; orderIndex?: number; [key: string]: unknown }> = snap.docs.map((doc) => ({
       id: doc.id,
       ...doc.data(),
@@ -28,8 +28,8 @@ router.get("/admin/homepage/sections", authenticateToken, authorizeAdmin, async 
 router.post("/admin/homepage/sections", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const data = req.body || {};
-    const existingSnap = await db.collection("homepage_sections").get();
-    const orderIndex = typeof data.orderIndex === "number" ? data.orderIndex : existingSnap.size + 1;
+    const existingCount = await db.collection("homepage_sections").count().get();
+    const orderIndex = typeof data.orderIndex === "number" ? data.orderIndex : existingCount.data().count + 1;
 
     const payload = {
       ...data,
@@ -118,7 +118,7 @@ router.delete("/admin/homepage/sections/:id", authenticateToken, authorizeAdmin,
 // GET /admin/homepage/categories
 router.get("/admin/homepage/categories", async (_req: Request, res: Response) => {
   try {
-    const snap = await db.collection("homepage_categories_v2").get();
+    const snap = await db.collection("homepage_categories_v2").limit(100).get();
     const categories = snap.docs.map((doc) => ({
       id: doc.id,
       ...doc.data(),

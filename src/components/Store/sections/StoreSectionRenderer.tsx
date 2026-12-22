@@ -8,6 +8,8 @@ import { KineticMarqueeSection } from "./KineticMarqueeSection";
 import { SectionFeaturedCategories } from "./SectionFeaturedCategories";
 import { SectionProductFeeds } from "./SectionProductFeeds";
 import { SectionContentAndTrust } from "./SectionContentAndTrust";
+import { SectionLookbookHotspots } from "./SectionLookbookHotspots";
+import { SectionEditorialMosaic } from "./SectionEditorialMosaic";
 import { CanvasSectionFloatingDock } from "./CanvasSectionFloatingDock";
 import { ArtisticAtmosphereLayer } from "../ArtisticAtmosphereLayer";
 import {
@@ -36,6 +38,8 @@ const SECTION_BADGE_LABELS: Record<string, string> = {
   product_grid: "Catalogue Complet",
   brand_story: "Notre Histoire",
   showcase_video: "Vidéo Vitrine",
+  lookbook_hotspots: "Lookbook Interactif",
+  editorial_mosaic: "Mosaïque Éditoriale",
   verified_reviews: "Avis Vérifiés",
   delivery_info: "Livraison 69 Wilayas",
   return_policy: "Retours & Échanges",
@@ -64,6 +68,7 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
   const activeViewport = useStorefrontViewport(previewViewport);
   const isHovered = useStudioStore((s) => Boolean(isEditable && s.hoveredSectionId === section.id));
   const isStoreSelected = useStudioStore((s) => Boolean(isEditable && s.selectedSectionId === section.id));
+  const activeSubElement = useStudioStore((s) => (isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null));
 
   const isKnownType = KNOWN_STUDIO_SECTION_TYPES.has(section.type);
   const isExplicitlyHidden = section.isVisible === false || (section as { visible?: boolean }).visible === false;
@@ -123,6 +128,15 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
     window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: { sectionId: section.id, tab: inspectorTab } }));
   }, [section.id, onSelectSection]);
 
+  const handleSubElementClick = React.useCallback((subElement: string, e: React.MouseEvent) => {
+    if (!isEditable) return;
+    e.stopPropagation();
+    onSelectSection?.(section.id);
+    const store = useStudioStore.getState();
+    store.setActiveInspectorTab("content");
+    store.selectSection(section.id, subElement);
+  }, [isEditable, section.id, onSelectSection]);
+
   if ((!isKnownType || isExplicitlyHidden || isViewportHidden) && !isEditable) {
     return null;
   }
@@ -152,7 +166,7 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
       {anchorId && <span id={anchorId} className="absolute -top-16 pointer-events-none" aria-hidden="true" />}
 
       {(section.styles?.surfaceTexture || section.styles?.ambientLighting) && (
-        <ArtisticAtmosphereLayer theme={effectiveTheme} sectionStyles={effectiveSection.styles} className="z-10" />
+        <ArtisticAtmosphereLayer theme={effectiveTheme} sectionStyles={effectiveSection.styles} className="z-0" />
       )}
 
       {isEditable && !suppressFloatingDock && (isHovered || isSelected) && (
@@ -201,6 +215,10 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
         <SectionFeaturedCategories section={effectiveSection as CustomPageSection<"featured_categories">} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} previewViewport={activeViewport} />
       ) : section.type === "featured_products" || section.type === "new_arrivals" || section.type === "best_sellers" || section.type === "product_grid" ? (
         <SectionProductFeeds section={effectiveSection as CustomPageSection<"featured_products" | "new_arrivals" | "best_sellers" | "product_grid">} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} previewViewport={activeViewport} />
+      ) : section.type === "lookbook_hotspots" ? (
+        <SectionLookbookHotspots section={effectiveSection as CustomPageSection<"lookbook_hotspots">} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} onSubElementClick={handleSubElementClick} activeSubElement={activeSubElement} />
+      ) : section.type === "editorial_mosaic" ? (
+        <SectionEditorialMosaic section={effectiveSection as CustomPageSection<"editorial_mosaic">} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} onSubElementClick={handleSubElementClick} activeSubElement={activeSubElement} />
       ) : (
         <SectionContentAndTrust section={effectiveSection} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} />
       )}

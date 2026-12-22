@@ -18,7 +18,6 @@ interface ServerCoreModule {
 const requireModule = createRequire(import.meta.url);
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const isolatedServerPath = path.join(currentDir, "dist-server", "server.cjs");
-const legacyServerPath = path.join(currentDir, "dist", "server.cjs");
 const builtClientHtmlPath = path.join(currentDir, "dist", "index.html");
 const builtClientAssetsDir = path.join(currentDir, "dist", "assets");
 
@@ -32,7 +31,6 @@ const isProductionRuntime = (): boolean =>
 
 function resolveActiveServerBundlePath(): string | null {
   if (fs.existsSync(isolatedServerPath)) return isolatedServerPath;
-  if (fs.existsSync(legacyServerPath)) return legacyServerPath;
   return null;
 }
 
@@ -126,7 +124,7 @@ async function loadServerCore(): Promise<ServerCoreModule> {
     return (await import("./server.core.ts")) as ServerCoreModule;
   }
 
-  // En production, privilégier le bundle précompilé immuable (dist-server/server.cjs ou dist/server.cjs).
+  // En production, privilégier le bundle précompilé immuable (dist-server/server.cjs).
   if (isProductionRuntime()) {
     const bundleToLoad = resolveActiveServerBundlePath();
     if (bundleToLoad) {

@@ -38,8 +38,8 @@ const PAGE_TEMPLATES: Array<{ id: StorePageTemplateId; label: string }> = [
 const COHERENT_SECTIONS_BY_PAGE_CATEGORY: Record<string, CustomPageSectionType[]> = {
   collections: ["featured_categories", "curated_collections", "featured_products", "new_arrivals", "best_sellers", "product_grid"],
   collection: ["featured_categories", "curated_collections", "featured_products", "new_arrivals", "best_sellers", "product_grid"],
-  about: ["brand_story", "showcase_video", "verified_reviews"],
-  editorial: ["brand_story", "showcase_video", "hero_banner"],
+  about: ["brand_story", "editorial_mosaic", "showcase_video", "verified_reviews"],
+  editorial: ["brand_story", "lookbook_hotspots", "editorial_mosaic", "showcase_video", "hero_banner"],
   contact: ["contact_footer", "faq_accordion"],
   faq: ["faq_accordion", "contact_footer"],
   delivery: ["delivery_info", "faq_accordion", "contact_footer"],

@@ -90,3 +90,24 @@ export function assertAdminCanMutateTargetRole(
   }
   return { allowed: true };
 }
+
+export function areValidUserIds(ids: unknown[]): ids is string[] {
+  return ids.every((id) => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id));
+}
+
+export function pickHighestRole(firestoreRole: string | undefined, claims: Record<string, unknown> | undefined): string {
+  const candidates: string[] = [];
+  if (typeof firestoreRole === "string" && firestoreRole.trim()) candidates.push(firestoreRole.trim());
+  if (claims && typeof claims.role === "string" && claims.role.trim()) candidates.push(claims.role.trim());
+  if (claims && (claims.admin === true || claims.isAdmin === true)) candidates.push("admin");
+  let highest = "buyer";
+  let highestWeight = 1;
+  for (const role of candidates) {
+    const weight = ADMIN_ROLE_WEIGHT[role] || 1;
+    if (weight >= highestWeight) {
+      highest = role;
+      highestWeight = weight;
+    }
+  }
+  return highest;
+}

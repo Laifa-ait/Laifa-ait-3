@@ -192,8 +192,11 @@ router.post(["/api/v1/public/stores/:sellerId/follow", "/api/v1/public/shops/:se
     let followerUid = (req as unknown as { user?: { uid: string } }).user?.uid;
     if (!followerUid && req.headers.authorization?.startsWith("Bearer ")) {
       try {
-        followerUid = (await admin.auth().verifyIdToken(req.headers.authorization.split("Bearer ")[1])).uid;
-      } catch { /* Invalid token */ }
+        const bearerToken = req.headers.authorization.slice(7).trim();
+        if (bearerToken) {
+          followerUid = (await admin.auth().verifyIdToken(bearerToken, true)).uid;
+        }
+      } catch { /* Invalid or revoked token */ }
     }
     if (!followerUid) return res.status(401).json({ success: false, error: "Veuillez vous connecter pour vous abonner à cette boutique." });
     if (followerUid === sellerId) return res.status(400).json({ success: false, error: "Vous ne pouvez pas vous abonner à votre propre boutique." });

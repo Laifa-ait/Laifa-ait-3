@@ -8,6 +8,8 @@ import { ListContentEditor } from "./content/ListContentEditor";
 import { InfoContentEditor } from "./content/InfoContentEditor";
 import { CategoryContentEditor } from "./content/CategoryContentEditor";
 import { KineticMarqueeContentEditor } from "./content/KineticMarqueeContentEditor";
+import { LookbookHotspotsEditor } from "./content/LookbookHotspotsEditor";
+import { EditorialMosaicEditor } from "./content/EditorialMosaicEditor";
 
 interface SectionContentTabProps {
   sectionId?: string;
@@ -43,6 +45,31 @@ export const SectionContentTab: React.FC<SectionContentTabProps> = ({
     return (
       <KineticMarqueeContentEditor
         settings={settings}
+        onSettingsChange={onSettingsChange}
+        inputClass={inputClass}
+        labelClass={labelClass}
+      />
+    );
+  }
+
+  if (sectionType === "lookbook_hotspots") {
+    return (
+      <LookbookHotspotsEditor
+        sectionId={sectionId}
+        settings={settings}
+        products={products}
+        onSettingsChange={onSettingsChange}
+        inputClass={inputClass}
+        labelClass={labelClass}
+      />
+    );
+  }
+
+  if (sectionType === "editorial_mosaic") {
+    return (
+      <EditorialMosaicEditor
+        settings={settings}
+        products={products}
         onSettingsChange={onSettingsChange}
         inputClass={inputClass}
         labelClass={labelClass}

@@ -37,22 +37,22 @@ export interface ColorSlotGroup {
 
 const CARD_SECTIONS = new Set<string>([
   "promo_carousel", "featured_categories", "curated_collections", "new_arrivals", "featured_products",
-  "best_sellers", "product_grid", "brand_story", "showcase_video",
+  "best_sellers", "product_grid", "brand_story", "showcase_video", "lookbook_hotspots", "editorial_mosaic",
   "verified_reviews", "delivery_info", "return_policy", "faq_accordion", "contact_footer",
 ]);
 
 export const PRICE_SECTIONS = new Set<string>([
   "hero_banner", "promo_carousel", "curated_collections", "new_arrivals",
-  "featured_products", "best_sellers", "product_grid", "delivery_info",
+  "featured_products", "best_sellers", "product_grid", "lookbook_hotspots", "delivery_info",
 ]);
 
 const OVERLAY_SECTIONS = new Set<string>([
-  "hero_banner", "promo_carousel", "featured_categories", "showcase_video",
+  "hero_banner", "promo_carousel", "featured_categories", "showcase_video", "editorial_mosaic",
 ]);
 
 const BUTTON_SECTIONS = new Set<string>([
   "hero_banner", "promo_carousel", "curated_collections", "new_arrivals",
-  "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video",
+  "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video", "lookbook_hotspots",
 ]);
 
 export function buildSectionColorGroups(

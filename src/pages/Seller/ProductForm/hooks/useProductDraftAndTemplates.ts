@@ -83,14 +83,16 @@ export function useProductDraftAndTemplates(
     }
   }, [editingProduct, setActiveStep, setFormData, showConfirmModal]);
 
-  const handleSaveTemplate = () => {
-    const name = prompt("Nom du template ?");
-    if (name) {
-      const newTemplates = [...savedTemplates, { name, data: formData }];
-      setSavedTemplates(newTemplates);
-      localStorage.setItem("olmart_product_templates", JSON.stringify(newTemplates));
-      toast.success("Template sauvegardé avec succès !");
+  const handleSaveTemplate = (customName?: string) => {
+    const name = typeof customName === "string" ? customName.trim() : "";
+    if (!name) {
+      toast.error("Veuillez saisir un nom pour le modèle.");
+      return;
     }
+    const newTemplates = [...savedTemplates, { name: name.slice(0, 80), data: formData }];
+    setSavedTemplates(newTemplates);
+    localStorage.setItem("olmart_product_templates", JSON.stringify(newTemplates));
+    toast.success("Template sauvegardé avec succès !");
   };
 
   return {

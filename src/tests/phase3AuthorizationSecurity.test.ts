@@ -21,6 +21,10 @@ vi.mock("../config/firebase-admin", () => {
         deleteUser: mockAuthDeleteUser,
         revokeRefreshTokens: mockAuthRevokeRefreshTokens,
         updateUser: mockAuthUpdateUser,
+        getUser: vi.fn().mockImplementation(async (uid: string) => {
+          const data = testUsersStore.get(uid);
+          return { uid, customClaims: data?.role ? { role: data.role } : {} };
+        }),
       }),
       firestore: {
         FieldValue: {
@@ -106,12 +110,14 @@ describe("Phase 3: Authorization, Rules & RBAC Security Verification", () => {
     mockAuthDeleteUser.mockClear();
     mockAuthRevokeRefreshTokens.mockClear();
 
+    const verifiedAtMs = Date.now();
     // Populate test users
     testUsersStore.set("test_admin", {
       role: "admin",
       status: "active",
       displayName: "Admin Test",
       email: "admin@olmart.dz",
+      verification: { verified: true, verifiedAt: verifiedAtMs },
     });
 
     testUsersStore.set("test_superadmin", {
@@ -119,6 +125,7 @@ describe("Phase 3: Authorization, Rules & RBAC Security Verification", () => {
       status: "active",
       displayName: "Super Admin Test",
       email: "superadmin@olmart.dz",
+      verification: { verified: true, verifiedAt: verifiedAtMs },
     });
 
     testUsersStore.set("test_buyer", {
@@ -169,6 +176,7 @@ describe("Phase 3: Authorization, Rules & RBAC Security Verification", () => {
           uid: testUid,
           role: testRole,
           status: "active",
+          auth_time: Math.floor(Date.now() / 1000) - 60,
           adminValidated: testRole === "admin" || testRole === "superadmin",
         };
       }

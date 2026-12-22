@@ -40,7 +40,7 @@ export const HeroModelGridAndDeviceBar: React.FC<HeroModelGridAndDeviceBarProps>
     <>
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-semibold text-slate-900">Écran modifié</span>
+          <span className="text-[12px] font-semibold text-slate-900">Format d&apos;aperçu</span>
           {!isDesktop && (
             <span data-testid="hero-device-inheritance-badge" className="text-[11px] font-medium text-slate-500">
               {hasCustomDeviceProfile ? `Réglage propre à ${deviceLabel}` : "Identique à l'ordinateur"}

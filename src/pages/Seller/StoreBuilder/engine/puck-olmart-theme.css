@@ -1,21 +1,25 @@
 /* Olmart Studio 3.0 — Harmonized visual overrides for Puck embedded primitives */
 
 .olmart-puck-studio-root {
-  --puck-color-azure-04: #005bd3;
-  --puck-color-azure-05: #004bb0;
-  --puck-color-azure-06: #2563eb;
+  --puck-color-azure-04: #111827;
+  --puck-color-azure-05: #1f2937;
+  --puck-color-azure-06: #005bd3;
   --puck-color-azure-09: #dbeafe;
-  --puck-color-azure-11: #eef4ff;
-  --puck-color-azure-12: #f5f9ff;
+  --puck-color-azure-11: #f1f5f9;
+  --puck-color-azure-12: #f8fafc;
   --puck-color-grey-01: #0f172a;
   --puck-color-grey-02: #1e293b;
   --puck-color-grey-04: #475569;
   --puck-color-grey-06: #64748b;
-  --puck-color-grey-09: #e2e8f0;
-  --puck-color-grey-10: #f1f5f9;
+  --puck-color-grey-08: #cbd5e1;
+  --puck-color-grey-09: #e3e5e8;
+  --puck-color-grey-10: #f1f2f4;
   --puck-color-grey-11: #f8fafc;
   --puck-color-white: #ffffff;
+  --puck-color-rose-06: #dc2626;
+  --puck-color-bg: #f1f2f4;
   --puck-font-family: inherit;
+  --puck-space-px: 12px;
   --puck-slot-component-color-overlay: transparent;
 }
 

@@ -71,7 +71,7 @@ export function buildSectorAwareSectionDefaults(
     const sampleIds = products.slice(0, 3).map((p) => p.id);
     return {
       ...baseSettings,
-      title: preset.settings.title || "Nos *Collections* {Signature}",
+      title: preset.settings.title || "Nos collections",
       collections: preset.settings.categories.slice(0, 3).map((cat, idx) => ({
         id: `col_${sector}_${idx + 1}`,
         title: cat.name,
@@ -93,7 +93,7 @@ export function buildSectorAwareSectionDefaults(
   if (type === "delivery_info") {
     return {
       ...baseSettings,
-      title: "Livraison Rapide sur les {69 Wilayas}",
+      title: "Livraison sur les 69 wilayas",
       defaultTimeframe: "24h à 72h selon la Wilaya",
       stopDeskPrice: 400,
       homeDeliveryPrice: 600,

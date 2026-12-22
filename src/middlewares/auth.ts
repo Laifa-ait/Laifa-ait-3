@@ -87,25 +87,10 @@ export async function resolveAuthentication(req: AuthenticatedRequest): Promise<
     let decodedToken: admin.auth.DecodedIdToken;
     if (authCred.isCookie) {
       const authClient = admin.auth();
-      if (typeof authClient.verifySessionCookie === "function") {
-        try {
-          decodedToken = await authClient.verifySessionCookie(idToken, true);
-        } catch (cookieErr: unknown) {
-          const errCode = (cookieErr as { code?: string })?.code || "";
-          const errMsg = cookieErr instanceof Error ? cookieErr.message : String(cookieErr);
-          const isRevokedOrDisabled =
-            errCode === "auth/session-cookie-revoked" ||
-            errCode === "auth/session-cookie-expired" ||
-            errCode === "auth/id-token-revoked" ||
-            errCode === "auth/user-disabled" ||
-            errMsg.includes("revoked") ||
-            errMsg.includes("disabled");
-          if (isRevokedOrDisabled) throw cookieErr;
-          decodedToken = await authClient.verifyIdToken(idToken, true);
-        }
-      } else {
-        decodedToken = await authClient.verifyIdToken(idToken, true);
+      if (typeof authClient.verifySessionCookie !== "function") {
+        throw new Error("Session cookie verification is unavailable");
       }
+      decodedToken = await authClient.verifySessionCookie(idToken, true);
     } else {
       decodedToken = await admin.auth().verifyIdToken(idToken, true);
     }
@@ -127,7 +112,8 @@ export async function resolveAuthentication(req: AuthenticatedRequest): Promise<
       } else if (userDocExists && dbRole) {
         effectiveRole = dbRole;
       } else {
-        effectiveRole = tokenRole;
+        safeLogger.warn("Auth middleware: admin claim without Firestore user document, failing closed", { uid: decodedToken.uid, tokenRole });
+        effectiveRole = "suspended";
       }
     } else if (isSuspendedInDb) {
       effectiveRole = "suspended";
@@ -216,13 +202,11 @@ export const require2FA = async (req: AuthenticatedRequest, res: Response, next:
   if (!req.user) return res.status(401).json({ error: "Authentification requise." });
   try {
     if (!db) return res.status(503).json({ error: "Service de base de données indisponible pour la vérification 2FA." });
-    let userData: Record<string, unknown> | null = getUserProfileFromCache(req.user.uid);
-    if (!userData) {
-      const userDoc = await db.collection("users").doc(req.user.uid).get();
-      if (userDoc.exists) {
-        userData = (userDoc.data() as Record<string, unknown>) || null;
-        if (userData) setUserProfileInCache(req.user.uid, { uid: req.user.uid, ...userData });
-      }
+    let userData: Record<string, unknown> | null = null;
+    const userDoc = await db.collection("users").doc(req.user.uid).get();
+    if (userDoc.exists) {
+      userData = (userDoc.data() as Record<string, unknown>) || null;
+      if (userData) setUserProfileInCache(req.user.uid, { uid: req.user.uid, ...userData });
     }
     if (!userData) {
       return res.status(403).json({

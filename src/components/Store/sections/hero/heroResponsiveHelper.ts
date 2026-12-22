@@ -32,13 +32,24 @@ export interface ResolvedHeroDeviceProfile {
   diptychGapPx: number; overlayOpacity: number;
 }
 
-const VALID_MODELS: HeroLayoutModelId[] = ["cinema-full", "editorial-split", "arch-palace", "atelier-collage", "bento-hero"];
+const VALID_MODELS: HeroLayoutModelId[] = [
+  "cinema-full",
+  "editorial-split",
+  "arch-palace",
+  "atelier-collage",
+  "bento-hero",
+  "full-bleed",
+  "split",
+  "minimal",
+];
 
 function isValidHeroModel(val: unknown): val is HeroLayoutModelId {
   return typeof val === "string" && VALID_MODELS.includes(val as HeroLayoutModelId);
 }
 
 export function normalizeHeroLayoutModelId(val?: unknown): HeroLayoutModelId {
+  if (val === "full-bleed") return "cinema-full";
+  if (val === "split") return "editorial-split";
   return isValidHeroModel(val) ? val : "editorial-split";
 }
 export function clampFocalCoord(val: unknown, fallback = 50): number {

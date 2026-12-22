@@ -7,9 +7,14 @@ import { sanitizeStudioPayloadDeep, sanitizePixelId } from "../../../security/st
 import { extractAllReferencedProductIds } from "../../../security/storeVipAccessGuard";
 import { validateAndSanitizePuckLayout, validateCustomPagesPuckLayouts } from "../../../security/puckLayoutValidator";
 import { withFirestoreDeadline } from "../../../utils/firestoreDeadline";
+import {
+  runStudioTransaction,
+  STUDIO_DRAFT_MERGE_FIELDS,
+  STUDIO_OWNERSHIP_DEADLINE_MS,
+  STUDIO_TX_DEADLINE_MS,
+} from "./storeLayout.tx";
 
 const MAX_HISTORY_RETENTION = 10;
-const STUDIO_TX_DEADLINE_MS = 15_000;
 
 export class StoreLayoutService {
   static async getOrInitStudioData(sellerId: string): Promise<StudioDataResponse> {
@@ -67,17 +72,18 @@ export class StoreLayoutService {
   static async verifyProductOwnership(sellerId: string, sections: CustomPageSection[], customPages?: StoreCustomPageItem[], extraProductIds?: string[]): Promise<void> {
     const idList = Array.from(new Set([...extractAllReferencedProductIds(sections, customPages), ...(extraProductIds || [])]));
     if (idList.length === 0) return;
-    for (let i = 0; i < idList.length; i += 30) {
-      const chunk = idList.slice(i, i + 30);
-      const snap = await db.collection("products").where(admin.firestore.FieldPath.documentId(), "in", chunk).get();
+    const chunks: string[][] = [];
+    for (let i = 0; i < idList.length; i += 30) chunks.push(idList.slice(i, i + 30));
+    const snaps = await Promise.all(chunks.map((chunk) => db.collection("products").where(admin.firestore.FieldPath.documentId(), "in", chunk).get()));
+    snaps.forEach((snap, idx) => {
       const docMap = new Map<string, Record<string, unknown>>(snap.docs.map((doc) => [doc.id, doc.data() || {}]));
-      for (const reqId of chunk) {
+      for (const reqId of chunks[idx]) {
         const prod = docMap.get(reqId);
-        if (!prod) { safeLogger.warn(`[StoreStudio] Skipping ownership check for deleted/missing product '${reqId}' in store '${sellerId}'`); continue; }
+        if (!prod) { safeLogger.warn(`[StoreStudio] Skipping ownership check for missing product '${reqId}' in '${sellerId}'`); continue; }
         const ownerId = [prod.sellerId, prod.sellerUid, prod.userId, prod.storeId, prod.shopId].find((v): v is string => typeof v === "string" && v.trim().length > 0)?.trim() || "";
         if (ownerId && ownerId !== sellerId) throw new Error(`Violation d'accès : Le produit '${reqId}' n'appartient pas à votre boutique.`);
       }
-    }
+    });
   }
 
   static async updateStoreConfig(sellerId: string, rawPayload: Partial<StoreConfig>): Promise<StoreConfig> {
@@ -85,41 +91,28 @@ export class StoreLayoutService {
     if (Array.isArray(payload.customPages) && payload.customPages.length > 0) {
       const checkedPages = validateCustomPagesPuckLayouts(payload.customPages);
       payload.customPages = checkedPages.pages;
-      await this.verifyProductOwnership(sellerId, [], payload.customPages, checkedPages.referencedProductIds);
+      await withFirestoreDeadline(this.verifyProductOwnership(sellerId, [], payload.customPages, checkedPages.referencedProductIds), STUDIO_OWNERSHIP_DEADLINE_MS, "studio.configOwnership");
     }
-    return await withFirestoreDeadline(db.runTransaction(async (t) => {
+    const mergedConfig = await runStudioTransaction("studio.updateConfig", sellerId, async (t) => {
       const configRef = db.collection("store_configs").doc(sellerId);
       const existingConfigDoc = await t.get(configRef);
       const existingConfig = existingConfigDoc.exists ? (existingConfigDoc.data() as StoreConfig) : null;
       const targetSlug = payload.shopSlug || existingConfig?.shopSlug;
-
       if (targetSlug && targetSlug !== existingConfig?.shopSlug) {
         const newSlugRef = db.collection("store_slugs").doc(targetSlug);
         const newSlugDoc = await t.get(newSlugRef);
-        if (newSlugDoc.exists && newSlugDoc.data()?.sellerId !== sellerId) {
-          throw new Error(`Le lien personnalisé '${targetSlug}' est déjà utilisé par une autre boutique.`);
-        }
+        if (newSlugDoc.exists && newSlugDoc.data()?.sellerId !== sellerId) throw new Error(`Le lien personnalisé '${targetSlug}' est déjà utilisé par une autre boutique.`);
         t.set(newSlugRef, { sellerId, slug: targetSlug, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         if (existingConfig?.shopSlug) t.delete(db.collection("store_slugs").doc(existingConfig.shopSlug));
       }
-
       const baseConfig = existingConfig || LegacyStoreAdapter.buildStoreConfig(sellerId, {});
       const rawPixels = { ...(baseConfig.pixelsConfig || {}), ...(payload.pixelsConfig || {}) };
-      const sanitizedPixels = {
-        metaPixelId: sanitizePixelId(rawPixels.metaPixelId),
-        tiktokPixelId: sanitizePixelId(rawPixels.tiktokPixelId),
-        ga4MeasurementId: sanitizePixelId(rawPixels.ga4MeasurementId),
-      };
-
+      const sanitizedPixels = { metaPixelId: sanitizePixelId(rawPixels.metaPixelId), tiktokPixelId: sanitizePixelId(rawPixels.tiktokPixelId), ga4MeasurementId: sanitizePixelId(rawPixels.ga4MeasurementId) };
       const resolvedOgImage = payload.seo?.ogImage !== undefined ? payload.seo.ogImage.trim() : (baseConfig.seo?.ogImage || "");
-      const mergedConfig = stripUndefinedDeep<StoreConfig>({
+      const nextConfig = stripUndefinedDeep<StoreConfig>({
         ...baseConfig, ...payload,
         theme: { ...baseConfig.theme, ...(payload.theme || {}) },
-        seo: {
-          metaTitle: payload.seo?.metaTitle ?? baseConfig.seo?.metaTitle ?? "",
-          metaDescription: payload.seo?.metaDescription ?? baseConfig.seo?.metaDescription ?? "",
-          ...(resolvedOgImage ? { ogImage: resolvedOgImage } : {}),
-        },
+        seo: { metaTitle: payload.seo?.metaTitle ?? baseConfig.seo?.metaTitle ?? "", metaDescription: payload.seo?.metaDescription ?? baseConfig.seo?.metaDescription ?? "", ...(resolvedOgImage ? { ogImage: resolvedOgImage } : {}) },
         ...(payload.announcementBar || baseConfig.announcementBar ? { announcementBar: { ...(baseConfig.announcementBar || { enabled: false, text: "" }), ...(payload.announcementBar || {}) } } : {}),
         ...(payload.headerConfig || baseConfig.headerConfig ? { headerConfig: { ...(baseConfig.headerConfig || { layout: "left", sticky: true, showSearch: true, showTrustBar: true, navLinks: [] }), ...(payload.headerConfig || {}) } } : {}),
         ...(payload.commerceConfig || baseConfig.commerceConfig ? { commerceConfig: { ...(baseConfig.commerceConfig || { codEnabled: true, whatsappOrderEnabled: false }), ...(payload.commerceConfig || {}) } } : {}),
@@ -129,23 +122,22 @@ export class StoreLayoutService {
         contacts: { ...(baseConfig.contacts || {}), ...(payload.contacts || {}) },
         sellerId, updatedAt: new Date().toISOString(),
       });
-
-      t.set(configRef, mergedConfig);
+      t.set(configRef, nextConfig);
       const syncFields: Record<string, unknown> = {
-        shopName: mergedConfig.shopName, storeName: mergedConfig.shopName, displayName: mergedConfig.shopName,
-        shopSlug: mergedConfig.shopSlug, slug: mergedConfig.shopSlug,
-        shopDescription: mergedConfig.shopDescription || "", description: mergedConfig.shopDescription || "",
-        wilaya: mergedConfig.wilaya || "", commune: mergedConfig.commune || "",
+        shopName: nextConfig.shopName, storeName: nextConfig.shopName, displayName: nextConfig.shopName,
+        shopSlug: nextConfig.shopSlug, slug: nextConfig.shopSlug,
+        shopDescription: nextConfig.shopDescription || "", description: nextConfig.shopDescription || "",
+        wilaya: nextConfig.wilaya || "", commune: nextConfig.commune || "",
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        ...(payload.logoUrl !== undefined || mergedConfig.logoUrl ? { logoUrl: mergedConfig.logoUrl || "", photoURL: mergedConfig.logoUrl || "", avatarUrl: mergedConfig.logoUrl || "" } : {}),
-        ...(payload.bannerUrl !== undefined || mergedConfig.bannerUrl ? { bannerUrl: mergedConfig.bannerUrl || "", coverUrl: mergedConfig.bannerUrl || "" } : {}),
+        ...(payload.logoUrl !== undefined || nextConfig.logoUrl ? { logoUrl: nextConfig.logoUrl || "", photoURL: nextConfig.logoUrl || "", avatarUrl: nextConfig.logoUrl || "" } : {}),
+        ...(payload.bannerUrl !== undefined || nextConfig.bannerUrl ? { bannerUrl: nextConfig.bannerUrl || "", coverUrl: nextConfig.bannerUrl || "" } : {}),
       };
-
       t.set(db.collection("users").doc(sellerId), syncFields, { merge: true });
       t.set(db.collection("publicProfiles").doc(sellerId), syncFields, { merge: true });
-      invalidatePublicStorefrontCache(sellerId, mergedConfig.shopSlug);
-      return mergedConfig;
-    }), STUDIO_TX_DEADLINE_MS, "studio.updateConfig");
+      return nextConfig;
+    });
+    invalidatePublicStorefrontCache(sellerId, mergedConfig.shopSlug);
+    return mergedConfig;
   }
 
   static async saveDraftLayout(
@@ -154,15 +146,18 @@ export class StoreLayoutService {
   ): Promise<StoreLayoutVersion> {
     const cleanSections = stripUndefinedDeep(sanitizeStudioPayloadDeep(sections));
     const validatedPuck = options?.puckData ? validateAndSanitizePuckLayout(options.puckData) : null;
-    await this.verifyProductOwnership(sellerId, cleanSections, undefined, validatedPuck?.referencedProductIds);
+    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, cleanSections, undefined, validatedPuck?.referencedProductIds), STUDIO_OWNERSHIP_DEADLINE_MS, "studio.draftOwnership");
+    const incomingPuck = validatedPuck ? (validatedPuck.puckData as unknown as Record<string, unknown>) : undefined;
+    const incomingSectionsJson = JSON.stringify(cleanSections);
+    const incomingPuckJson = JSON.stringify(incomingPuck ?? null);
     const layoutRef = db.collection("store_layouts").doc(sellerId);
-    return await withFirestoreDeadline(db.runTransaction(async (t) => {
+
+    const outcome = await runStudioTransaction("studio.saveDraft", sellerId, async (t) => {
       const layoutDoc = await t.get(layoutRef);
       const currentData = layoutDoc.data() as StoreLayoutDocument | undefined;
       const currentDraftRev = currentData?.draft?.draftRevision ?? 0;
-      const incomingPuck = validatedPuck ? (validatedPuck.puckData as unknown as Record<string, unknown>) : undefined;
-      if (!options?.forceOverwrite && currentData?.draft && JSON.stringify(currentData.draft.sections ?? []) === JSON.stringify(cleanSections) && JSON.stringify(currentData.draft.puckData ?? null) === JSON.stringify(incomingPuck ?? null)) {
-        return currentData.draft;
+      if (!options?.forceOverwrite && currentData?.draft && JSON.stringify(currentData.draft.sections ?? []) === incomingSectionsJson && JSON.stringify(currentData.draft.puckData ?? null) === incomingPuckJson) {
+        return { draft: currentData.draft, changed: false };
       }
       if (!options?.forceOverwrite) {
         if (typeof options?.expectedRevision === "number" && currentDraftRev > 0 && options.expectedRevision !== currentDraftRev) {
@@ -177,10 +172,11 @@ export class StoreLayoutService {
         sections: cleanSections, status: "draft" as const, updatedAt: new Date().toISOString(),
         ...(incomingPuck ? { puckData: incomingPuck, puckSchemaVersion: options?.puckSchemaVersion ?? validatedPuck?.puckData.root.props.schemaVersion } : {}),
       });
-      t.set(layoutRef, { sellerId, draft: draftVersion, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
-      invalidatePublicStorefrontCache(sellerId);
-      return draftVersion;
-    }), STUDIO_TX_DEADLINE_MS, "studio.saveDraft");
+      t.set(layoutRef, { sellerId, draft: draftVersion, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
+      return { draft: draftVersion, changed: true };
+    });
+    if (outcome.changed) invalidatePublicStorefrontCache(sellerId);
+    return outcome.draft;
   }
 
   static async publishLayout(sellerId: string, changeSummary?: string, expectedRevision?: number): Promise<StoreLayoutVersion> {
@@ -192,7 +188,7 @@ export class StoreLayoutService {
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, preData.draft.sections), 8_000, "studio.publishOwnership");
     const shopSlug = configSnap?.exists ? (configSnap.data() as StoreConfig | undefined)?.shopSlug : undefined;
 
-    return await withFirestoreDeadline(db.runTransaction(async (t) => {
+    const publishedVersion = await runStudioTransaction("studio.publishCommit", sellerId, async (t) => {
       const doc = await t.get(layoutRef);
       if (!doc.exists) throw new Error("Aucun agencement trouvé pour cette boutique.");
       const data = doc.data() as StoreLayoutDocument;
@@ -201,21 +197,22 @@ export class StoreLayoutService {
         throw new Error(`Conflit de révision (CONFLICT_NEWER_VERSION) lors de la publication : rév. serveur #${data.draft.draftRevision} vs soumise #${expectedRevision}.`);
       }
       const newVersionNumber = (data.currentVersion || 1) + 1;
-      const publishedVersion: StoreLayoutVersion = stripUndefinedDeep({
+      const nextPublished: StoreLayoutVersion = stripUndefinedDeep({
         versionNumber: newVersionNumber, sections: data.draft.sections, status: "published" as const,
         ...(data.draft.puckData ? { puckData: data.draft.puckData, puckSchemaVersion: data.draft.puckSchemaVersion ?? 3 } : {}),
         publishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         changeSummary: changeSummary || "Mise en ligne de l'agencement",
       });
-      t.update(layoutRef, { published: publishedVersion, currentVersion: newVersionNumber, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      t.update(layoutRef, { published: nextPublished, currentVersion: newVersionNumber, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
       t.set(layoutRef.collection("history").doc(String(newVersionNumber)), {
-        versionNumber: newVersionNumber, sellerId, snapshot: publishedVersion,
-        publishedAt: publishedVersion.publishedAt, changeSummary: publishedVersion.changeSummary,
+        versionNumber: newVersionNumber, sellerId, snapshot: nextPublished,
+        publishedAt: nextPublished.publishedAt, changeSummary: nextPublished.changeSummary,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
-      invalidatePublicStorefrontCache(sellerId, shopSlug);
-      return publishedVersion;
-    }), STUDIO_TX_DEADLINE_MS, "studio.publishCommit");
+      return nextPublished;
+    });
+    invalidatePublicStorefrontCache(sellerId, shopSlug);
+    return publishedVersion;
   }
 
   static async rollbackLayout(sellerId: string, versionNumber: number, expectedRevision?: number): Promise<StoreLayoutVersion> {
@@ -225,7 +222,7 @@ export class StoreLayoutService {
     if (!historyPreSnap.exists) throw new Error(`La version historique #${versionNumber} est introuvable.`);
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, (historyPreSnap.data()?.snapshot as StoreLayoutVersion)?.sections || []), 8_000, "studio.rollbackOwnership");
 
-    return await withFirestoreDeadline(db.runTransaction(async (t) => {
+    const restoredDraft = await runStudioTransaction("studio.rollbackCommit", sellerId, async (t) => {
       const [layoutDoc, historyDoc] = await Promise.all([t.get(layoutRef), t.get(historyRef)]);
       if (!historyDoc.exists) throw new Error(`La version historique #${versionNumber} est introuvable.`);
       const currentData = layoutDoc.data() as StoreLayoutDocument | undefined;
@@ -234,15 +231,16 @@ export class StoreLayoutService {
         throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) lors de la restauration : rév. serveur #${currentDraftRev} vs attendue #${expectedRevision}.`);
       }
       const snapshot = historyDoc.data()?.snapshot as StoreLayoutVersion;
-      const restoredDraft: StoreLayoutVersion = stripUndefinedDeep({
+      const nextDraft: StoreLayoutVersion = stripUndefinedDeep({
         versionNumber: snapshot.versionNumber, draftRevision: currentDraftRev + 1,
         sections: snapshot.sections, status: "draft" as const, updatedAt: new Date().toISOString(),
         ...(snapshot.puckData ? { puckData: snapshot.puckData, puckSchemaVersion: snapshot.puckSchemaVersion ?? 3 } : {}),
         changeSummary: `Restauration depuis la version #${versionNumber} par ${sellerId}`,
       });
-      t.set(layoutRef, { sellerId, draft: restoredDraft, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
-      invalidatePublicStorefrontCache(sellerId);
-      return restoredDraft;
-    }), STUDIO_TX_DEADLINE_MS, "studio.rollbackCommit");
+      t.set(layoutRef, { sellerId, draft: nextDraft, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
+      return nextDraft;
+    });
+    invalidatePublicStorefrontCache(sellerId);
+    return restoredDraft;
   }
 }

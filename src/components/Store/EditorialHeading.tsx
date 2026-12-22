@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import type {
   CustomPageSectionStyles,
   CustomPageTheme,
-  EditorialHeadingAccentStyle,
-  EditorialUnderlineStyle,
 } from "../../domains/seller/customPage.types";
 import {
   CanvasInlineText,
@@ -21,7 +19,7 @@ interface ParsedHeadingToken {
 const ARABIC_CHAR_REGEX = /[\u0600-\u06FF]/;
 
 export function parseEditorialHeadingTokens(rawText: string): ParsedHeadingToken[] {
-  if (!rawText) return [];
+  if (typeof rawText !== "string" || !rawText) return [];
   const pattern = /(\*\{[^{}*]+\}\*|\{\*[^{}*]+\*\}|\*[^*]+\*|\{[^{}]+\})/g;
   return rawText
     .split(pattern)
@@ -40,29 +38,6 @@ export function parseEditorialHeadingTokens(rawText: string): ParsedHeadingToken
     });
 }
 
-function EditorialUnderlineSvg({ styleVariant, strokeColor }: { styleVariant: EditorialUnderlineStyle; strokeColor: string }) {
-  if (styleVariant === "hairline") {
-    return (
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1 start-0 w-full h-[1.5px] opacity-85"
-        style={{ backgroundColor: strokeColor }}
-      />
-    );
-  }
-  if (styleVariant === "golden-wave") {
-    return (
-      <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute -bottom-1.5 start-0 w-full h-2.5 overflow-visible">
-        <path d="M2 7 C 22 2, 42 10, 62 6 C 82 2, 100 10, 118 5" fill="none" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute -bottom-1 start-0 w-full h-2 overflow-visible">
-      <path d="M2 7 Q 60 3 118 6.5" fill="none" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 interface EditorialHeadingProps {
   text: string;
@@ -82,39 +57,63 @@ interface EditorialHeadingProps {
 
 function resolveHeadingDynamicFontSize(tag: "h1" | "h2" | "h3" | "h4" | "span", titleFontSizePx?: number): string | undefined {
   if (typeof titleFontSizePx !== "number" || titleFontSizePx <= 0) return undefined;
-  const scale = tag === "h1" ? 1.15 : tag === "h2" ? 0.92 : tag === "h3" ? 0.78 : tag === "h4" ? 0.65 : 0.9;
+  if (tag === "h1") {
+    const heroMax = Math.max(48, Math.min(82, Math.round(titleFontSizePx * 1.65)));
+    const heroMin = Math.max(30, Math.round(heroMax * 0.56));
+    return `clamp(${heroMin}px, 5vw, ${heroMax}px)`;
+  }
+  const scale = tag === "h2" ? 0.96 : tag === "h3" ? 0.78 : tag === "h4" ? 0.65 : 0.9;
   const targetPx = Math.round(titleFontSizePx * scale);
-  return `clamp(${Math.max(16, Math.round(targetPx * 0.68))}px, 3.2vw, ${targetPx}px)`;
+  return `clamp(${Math.max(17, Math.round(targetPx * 0.72))}px, 3vw, ${targetPx}px)`;
+}
+
+function resolveCohesiveHeadingFont(theme: CustomPageTheme | undefined, isArabicText: boolean): string {
+  const configured = theme?.headingFontFamily || theme?.fontFamily || "";
+  if (!isArabicText) return configured || "var(--store-font-heading, inherit)";
+  const hasArabicFont = /cairo|amiri|tajawal|reem kufi|aref ruqaa|ibm plex sans arabic/i.test(configured);
+  if (hasArabicFont) return configured;
+  const isSerif = /playfair|cormorant|bodoni|fraunces|lora|serif/i.test(configured);
+  return isSerif
+    ? `'Amiri', 'Cairo', serif`
+    : `'Cairo', 'IBM Plex Sans Arabic', sans-serif`;
 }
 
 export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
-  text, as: Tag = "h2", theme, sectionStyles, accentColorOverride, className = "", style,
+  text, as: Tag = "h2", theme, sectionStyles, accentColorOverride: _accentColorOverride, className = "", style,
   onClick, onMouseEnter, onMouseLeave, title, isEditable = false, editConfig,
 }) => {
+  const safeText = typeof text === "string" ? text : "";
   const [isEditing, setIsEditing] = useState(false);
-  const [draftText, setDraftText] = useState(text);
+  const [draftText, setDraftText] = useState(safeText);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => { if (!isEditing) setDraftText(text); }, [text, isEditing]);
+  useEffect(() => { if (!isEditing) setDraftText(safeText); }, [safeText, isEditing]);
   useEffect(() => { if (isEditing && inputRef.current) { inputRef.current.focus(); inputRef.current.select(); } }, [isEditing]);
 
-  const tokens = parseEditorialHeadingTokens(text);
-  const isArabicText = ARABIC_CHAR_REGEX.test(text);
+  const tokens = parseEditorialHeadingTokens(safeText);
+  const isArabicText = ARABIC_CHAR_REGEX.test(safeText);
   const letterSpacingEm = typeof sectionStyles?.letterSpacing === "number" ? sectionStyles.letterSpacing : theme?.letterSpacing;
   const lineHeightVal = typeof sectionStyles?.lineHeight === "number" ? sectionStyles.lineHeight : theme?.lineHeight;
-  const accentStyle: EditorialHeadingAccentStyle = sectionStyles?.headingAccentStyle || theme?.headingAccentStyle || "accent-color";
-  const underlineStyle: EditorialUnderlineStyle = sectionStyles?.headingUnderlineStyle || theme?.headingUnderlineStyle || "hairline";
-  const accentHex = accentColorOverride || theme?.accentColor || theme?.primaryColor || DEFAULT_MODERN_THEME.accentColor || "#2563EB";
-  const headingFont = theme?.headingFontFamily || theme?.fontFamily || "var(--store-font-heading, inherit)";
+  const headingFont = resolveCohesiveHeadingFont(theme, isArabicText);
   const dynamicFontSize = resolveHeadingDynamicFontSize(Tag, theme?.titleFontSizePx);
+  const defaultHeroLineHeight = Tag === "h1" ? (isArabicText ? 1.18 : 0.98) : undefined;
+  const defaultHeroTracking = Tag === "h1" && !isArabicText ? "-0.03em" : undefined;
 
   const combinedStyle: React.CSSProperties = {
     fontFamily: headingFont,
     ...(typeof theme?.headingFontWeight === "number" ? { fontWeight: theme.headingFontWeight } : {}),
     ...(dynamicFontSize ? { fontSize: dynamicFontSize } : {}),
     ...style,
-    ...(typeof letterSpacingEm === "number" && !isArabicText ? { letterSpacing: `${letterSpacingEm}em` } : {}),
-    ...(typeof lineHeightVal === "number" ? { lineHeight: lineHeightVal } : {}),
+    ...(typeof letterSpacingEm === "number" && !isArabicText
+      ? { letterSpacing: `${letterSpacingEm}em` }
+      : defaultHeroTracking && !style?.letterSpacing
+      ? { letterSpacing: defaultHeroTracking }
+      : {}),
+    ...(typeof lineHeightVal === "number"
+      ? { lineHeight: Tag === "h1" && !isArabicText ? Math.min(lineHeightVal, 1.05) : lineHeightVal }
+      : defaultHeroLineHeight && !style?.lineHeight
+      ? { lineHeight: defaultHeroLineHeight }
+      : {}),
   };
 
   if (isEditable && editConfig && isEditing) {
@@ -138,7 +137,7 @@ export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === "Enter") { e.preventDefault(); setIsEditing(false); }
-          else if (e.key === "Escape") { e.preventDefault(); setDraftText(text); setIsEditing(false); emitSectionSettingPatch(editConfig, text); }
+          else if (e.key === "Escape") { e.preventDefault(); setDraftText(safeText); setIsEditing(false); emitSectionSettingPatch(editConfig, safeText); }
         }}
         style={combinedStyle}
         className={`${className} bg-white/95 text-slate-900 ring-2 ring-[var(--studio-focus,#2563EB)] rounded-lg px-2 py-0.5 outline-none shadow-sm w-full max-w-2xl`}
@@ -163,26 +162,21 @@ export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
       {tokens.map((tok, index) => {
         if (!tok.isItalicAccent && !tok.isUnderlined) return <React.Fragment key={index}>{tok.text}</React.Fragment>;
         const isTokenArabic = ARABIC_CHAR_REGEX.test(tok.text);
-        const tokenFont = tok.isItalicAccent
-          ? isTokenArabic ? "'Amiri', 'Reem Kufi', Georgia, serif" : theme?.headingFontFamily || "'Playfair Display', Georgia, serif"
-          : undefined;
-        const gradientClass =
-          tok.isItalicAccent && accentStyle === "metallic-gold"
-            ? "bg-clip-text text-transparent bg-gradient-to-r from-[#C5A059] via-[#E6C77B] to-[#9A7115]"
-            : tok.isItalicAccent && accentStyle === "copper-bronze"
-            ? "bg-clip-text text-transparent bg-gradient-to-r from-[#64748B] via-[#94A3B8] to-[#334155]"
-            : "";
-        const underlineStroke = accentStyle === "metallic-gold" ? "#D4AF37" : accentStyle === "copper-bronze" ? "#64748B" : accentHex;
+        const serifFallback = isTokenArabic
+          ? "'IBM Plex Sans Arabic', 'Amiri', Georgia, serif"
+          : theme?.headingFontFamily && /serif|cormorant|playfair|instrument|bodoni|fraunces|lora/i.test(theme.headingFontFamily)
+            ? theme.headingFontFamily
+            : "'Instrument Serif', 'Cormorant Garamond', Georgia, serif";
 
         return (
-          <span
+          <em
             key={index}
-            className={`relative inline-block px-0.5 ${tok.isItalicAccent && !isTokenArabic ? "italic font-semibold" : ""} ${gradientClass}`}
-            style={{ fontFamily: tokenFont, color: tok.isItalicAccent && accentStyle === "accent-color" ? accentHex : undefined }}
+            data-editorial-emphasis="serif-italic"
+            className={`${isTokenArabic ? "not-italic font-medium" : "italic font-normal"}`}
+            style={{ fontFamily: serifFallback, color: "inherit" }}
           >
             {tok.text}
-            {tok.isUnderlined && <EditorialUnderlineSvg styleVariant={underlineStyle} strokeColor={underlineStroke} />}
-          </span>
+          </em>
         );
       })}
     </Tag>

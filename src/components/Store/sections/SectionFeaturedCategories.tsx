@@ -25,6 +25,7 @@ import { handleSmartLinkClick, safeNavigationHref } from "./safeNavigationHref";
 import type { SectionResponsiveConfig } from "./responsiveInheritanceHelper";
 import { useStudioStore } from "../../../pages/Seller/StoreBuilder/store/useStudioStore";
 import { EditorialHeading } from "../EditorialHeading";
+import { usePuckOverlayPortal } from "./usePuckOverlayPortal";
 
 interface SectionFeaturedCategoriesProps {
   section: CustomPageSection<"featured_categories">;
@@ -49,6 +50,7 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const interactivePortalRef = usePuckOverlayPortal<HTMLDivElement>(Boolean(isEditable), true);
   const rawSettings = (section.settings || {}) as unknown as Record<string, unknown>;
   const styles = section.styles || {};
 
@@ -219,7 +221,9 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
         ) : layout === "pills" ? (
           <CategoryShopifyPills {...sharedProps} pillShowImage={pillShowImage} />
         ) : layout === "accordion" || layout === "arch" || layout === "polaroid" || layout === "magazine" ? (
-          <CategoryEditorialModels {...sharedProps} layout={layout} containerGridColsClass={containerGridColsClass} />
+          <div ref={interactivePortalRef} data-puck-overlay-portal="category-editorial">
+            <CategoryEditorialModels {...sharedProps} layout={layout} containerGridColsClass={containerGridColsClass} />
+          </div>
         ) : (
           <CategoryShopifyCards
             {...sharedProps} layout={layout} carouselRef={carouselRef} containerGridColsClass={containerGridColsClass}

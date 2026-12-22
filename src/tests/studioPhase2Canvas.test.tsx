@@ -13,11 +13,12 @@ import { PreviewControlToolbar } from "../pages/Seller/StoreBuilder/components/p
 import { useStudioStore } from "../pages/Seller/StoreBuilder/store/useStudioStore";
 import type { CustomPageSection, CustomPageSectionType } from "../domains/seller/customPage.types";
 
-const ALL_16_SECTION_TYPES: CustomPageSectionType[] = [
+const ALL_18_SECTION_TYPES: CustomPageSectionType[] = [
   "hero_banner", "promo_carousel", "featured_categories", "curated_collections",
   "featured_products", "new_arrivals", "best_sellers", "product_grid",
-  "brand_story", "showcase_video", "verified_reviews", "delivery_info",
-  "return_policy", "faq_accordion", "contact_footer", "kinetic_marquee",
+  "brand_story", "showcase_video", "lookbook_hotspots", "editorial_mosaic",
+  "verified_reviews", "delivery_info", "return_policy", "faq_accordion",
+  "contact_footer", "kinetic_marquee",
 ];
 
 function createSampleSection(
@@ -141,8 +142,8 @@ describe("Phase 2 — Canvas Professionnel & Architecture des Blocs", () => {
     window.removeEventListener("studio:patch-section-settings", handler);
   });
 
-  it("3. Sub-Blocks hierarchy supports all 16 section types and renders interactive sub-elements", () => {
-    for (const type of ALL_16_SECTION_TYPES) {
+  it("3. Sub-Blocks hierarchy supports all 18 section types and renders interactive sub-elements", () => {
+    for (const type of ALL_18_SECTION_TYPES) {
       expect(hasExpandableSubBlocks(type)).toBe(true);
     }
 

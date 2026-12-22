@@ -43,7 +43,7 @@ export function useSellerStudio() {
 
   const backupKey = currentUser?.uid ? `olmart_studio_backup_${currentUser.uid}` : "olmart_studio_unsaved_backup";
   const handleDraftSaved = useCallback((saved: StoreLayoutVersion) => { setDraftLayout(saved); }, []);
-  const saveManager = useStudioSaveManager({ debounceMs: 2500, maxRetries: 2, backupKey, onDraftSaved: handleDraftSaved });
+  const saveManager = useStudioSaveManager({ debounceMs: 1000, maxRetries: 2, backupKey, onDraftSaved: handleDraftSaved });
   const {
     saveStatus, setSaveStatus, hasUnsavedChanges, setHasUnsavedChanges,
     saveDraft, triggerAutoSave, syncServerDraftRevision, setLatestPuckData, markSyncedFromServer, retryCount, lastSaveError, setLastSaveError,

@@ -12,6 +12,7 @@ import { hexToRgba } from "../promoCarouselStyleUtils";
 
 export interface ResolvedCategoryDesign {
   isDarkSurface: boolean;
+  isBorderless: boolean;
   hasCustomCardBg: boolean;
   cardBgColor: string;
   cardSubtleBgColor: string;
@@ -30,6 +31,7 @@ export interface ResolvedCategoryDesign {
 
 export const DEFAULT_CATEGORY_DESIGN: ResolvedCategoryDesign = {
   isDarkSurface: false,
+  isBorderless: false,
   hasCustomCardBg: false,
   cardBgColor: "#FFFFFF",
   cardSubtleBgColor: "#F8FAFC",
@@ -57,32 +59,46 @@ export function resolveCategoryDesign(
     theme.primaryColor ||
     "#0F172A";
 
-  const hasCustomCardBg = Boolean(styles.cardBgColor && isValidThemeColor(styles.cardBgColor));
+  const isBorderless = cardSkin === "borderless";
+  const rawHasCustomCardBg = Boolean(styles.cardBgColor && isValidThemeColor(styles.cardBgColor));
   const sectionBgIsDark = Boolean(
     (styles.backgroundColor && isValidThemeColor(styles.backgroundColor) && isDarkColor(styles.backgroundColor)) ||
       styles.colorScheme === "scheme_4"
   );
+  const explicitCardSkinOverridesBg = isBorderless || cardSkin === "dark-glass" || cardSkin === "soft-tint" || cardSkin === "framed";
+  const hasCustomCardBg = rawHasCustomCardBg && !explicitCardSkinOverridesBg;
 
-  const isDarkSurface = hasCustomCardBg
+  const isDarkSurface = isBorderless
+    ? sectionBgIsDark
+    : cardSkin === "dark-glass"
+    ? true
+    : cardSkin === "soft-tint" || cardSkin === "framed"
+    ? sectionBgIsDark
+    : hasCustomCardBg
     ? isDarkColor(styles.cardBgColor as string)
-    : cardSkin === "dark-glass" || sectionBgIsDark;
+    : sectionBgIsDark;
 
-  const defaultBg = isDarkSurface
+  const defaultBg = isBorderless
+    ? "transparent"
+    : isDarkSurface
     ? "#0F172A"
     : cardSkin === "soft-tint"
-    ? "#F8FAFC"
+    ? "#F3EFEA"
     : "#FFFFFF";
-  const cardBgColor = hasCustomCardBg ? (styles.cardBgColor as string) : defaultBg;
+  const cardBgColor = isBorderless ? "transparent" : hasCustomCardBg ? (styles.cardBgColor as string) : defaultBg;
   const cardSubtleBgColor = isDarkSurface ? "#111827" : "#F8FAFC";
-  const cardBorderColor =
-    styles.cardBorderColor ||
-    (isDarkSurface ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)");
+  const cardBorderColor = isBorderless
+    ? "transparent"
+    : cardSkin === "framed"
+    ? isDarkSurface ? "rgba(255,255,255,0.28)" : "rgba(15,23,42,0.24)"
+    : styles.cardBorderColor || (isDarkSurface ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)");
 
-  const autoCardInk = isValidThemeColor(cardBgColor)
-    ? readableTextColor(cardBgColor)
-    : isDarkSurface
-    ? "#FFFFFF"
-    : "#0F172A";
+  const autoCardInk =
+    !isBorderless && isValidThemeColor(cardBgColor)
+      ? readableTextColor(cardBgColor)
+      : isDarkSurface
+      ? "#FFFFFF"
+      : "#0F172A";
 
   const cardTextColor =
     styles.cardTextColor ||
@@ -104,6 +120,7 @@ export function resolveCategoryDesign(
 
   return {
     isDarkSurface,
+    isBorderless,
     hasCustomCardBg,
     cardBgColor,
     cardSubtleBgColor,
@@ -115,7 +132,7 @@ export function resolveCategoryDesign(
     badgeTextColor,
     overlayHex,
     imageFilter,
-    cardMaterial: styles.cardMaterial,
+    cardMaterial: isBorderless ? undefined : styles.cardMaterial,
     titlePx: Math.max(16, Math.min(48, Math.round(rawTitle * scale))),
     subtitlePx: Math.max(11, Math.min(20, Math.round(rawBody))),
   };
@@ -125,6 +142,7 @@ export function resolveCategoryCardSurfaceStyle(
   design: ResolvedCategoryDesign,
   options?: { bgOverride?: string; borderOverride?: string; respectTransparentEditorial?: boolean }
 ): React.CSSProperties {
+  if (design.isBorderless) return { backgroundColor: "transparent", borderColor: "transparent" };
   const material = design.cardMaterial;
   const baseBg = options?.bgOverride ?? design.cardBgColor;
   const useTransparent = Boolean(options?.respectTransparentEditorial && !design.hasCustomCardBg && !design.isDarkSurface && !material);

@@ -146,7 +146,9 @@ router.post("/cron/sync-tracking", async (req: Request, res: Response) => {
       return res.status(401).json({ error: "Unauthorized cron access" });
     }
 
-    res.json({ success: true, syncedCount: 0, message: "Tracking sync complete" });
+    // Endpoint réservé à un scheduler externe authentifié via X-Cron-Secret (exempté de CSRF).
+    // Stub intentionnel tant qu'aucun connecteur transporteur temps réel n'est activé côté backend.
+    return res.json({ success: true, syncedCount: 0, message: "Tracking sync complete (no carrier connector configured)" });
   } catch (error: unknown) {
     safeLogger.error("Cron sync tracking error", { err: error instanceof Error ? error.message : String(error) });
     res.status(500).json({ error: "Internal server error during sync" });

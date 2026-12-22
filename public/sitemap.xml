@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Static core routes; dynamic /product/:id and /boutique/:slug URLs should be served via a scheduled generator or backend endpoint. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://olmart.dz/</loc>

@@ -1,4 +1,5 @@
 import React from "react";
+import { EDITORIAL_PUCK_MINIATURES } from "./editorialPuckMeta";
 
 export interface PuckBlockVisualMeta {
   title: string;
@@ -245,4 +246,5 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
       </svg>
     ),
   },
+  ...EDITORIAL_PUCK_MINIATURES,
 };

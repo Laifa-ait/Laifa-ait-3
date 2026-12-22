@@ -1,6 +1,6 @@
 import express, { Express, Response } from "express";
 import path from "path";
-import { promises as fsPromises, existsSync, statSync, readdirSync } from "fs";
+import { promises as fsPromises, existsSync, statSync } from "fs";
 import { getProductSeoData, injectProductSeo } from "./ProductSeoService";
 import { injectNonceToHtml } from "../middlewares/security";
 import { safeLogger } from "../utils/logger";
@@ -109,31 +109,50 @@ export async function setupViteAndStaticServing(app: Express): Promise<void> {
     return res.send(REGISTER_SW_CLEANUP_SCRIPT);
   });
 
+  // Defense-in-depth: never serve compiled server CommonJS bundles over HTTP
+  app.use((req, res, next) => {
+    const cleanPath = req.path.toLowerCase();
+    if (cleanPath.endsWith(".cjs") || path.basename(cleanPath) === "server.cjs") {
+      return res.status(404).end();
+    }
+    return next();
+  });
+
+  app.get("/firebase-messaging-sw.js", async (_req, res) => {
+    const publicConfig = {
+      apiKey: process.env.VITE_FIREBASE_API_KEY || "",
+      authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || "",
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || "",
+      storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || "",
+      messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
+      appId: process.env.VITE_FIREBASE_APP_ID || "",
+    };
+    const swDiskPath = path.join(process.cwd(), "public", "firebase-messaging-sw.js");
+    res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    if (!existsSync(swDiskPath)) return res.status(404).end();
+    try {
+      const tpl = await fsPromises.readFile(swDiskPath, "utf-8");
+      const injected = publicConfig.apiKey && publicConfig.projectId
+        ? `self.__OLMART_FIREBASE_CONFIG__ = ${JSON.stringify(publicConfig)};\n${tpl}`
+        : tpl;
+      return res.send(injected);
+    } catch {
+      return res.status(404).end();
+    }
+  });
+
   app.use(express.static(path.join(process.cwd(), "public")));
   const assetsDir = path.join(distPath, "assets");
   app.use("/assets", express.static(assetsDir, { maxAge: "1y", immutable: true }));
 
-  app.get("/assets/:filename", (req, res, next) => {
-    try {
-      const requested = path.basename(req.params.filename || "");
-      const exactPath = path.join(assetsDir, requested);
-      if (existsSync(exactPath)) return res.sendFile(exactPath);
-
-      const match = requested.match(/^(.+)-[A-Za-z0-9_-]{6,12}\.(js|css)$/);
-      if (match && existsSync(assetsDir)) {
-        const [, prefix, ext] = match;
-        const replacement = readdirSync(assetsDir).find(
-          (f) => f.startsWith(`${prefix}-`) && f.endsWith(`.${ext}`) && !f.endsWith(".map")
-        );
-        if (replacement) {
-          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-          return res.sendFile(path.join(assetsDir, replacement));
-        }
-      }
-    } catch {
-      // fall through
+  app.get("/assets/:filename", (req, res) => {
+    const requested = path.basename(req.params.filename || "");
+    const exactPath = path.join(assetsDir, requested);
+    if (requested && !requested.endsWith(".map") && !requested.endsWith(".cjs") && existsSync(exactPath)) {
+      return res.sendFile(exactPath);
     }
-    return next();
+    return res.status(404).end();
   });
 
   if (await attachDevViteMiddleware(app)) return;
@@ -219,7 +238,6 @@ export async function setupViteAndStaticServing(app: Express): Promise<void> {
       let html = await getFreshHtmlTemplate(distPath);
       if (product && html) {
         html = injectProductSeo(html, product);
-        res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600");
       }
       await sendOptimizedHtml(res, html);
     } catch (err: unknown) {

@@ -1,5 +1,5 @@
 import { createUsePuck } from "@puckeditor/core";
-import type { Config, Dictionary, Viewports } from "@puckeditor/core";
+import type { Config, Viewports } from "@puckeditor/core";
 import {
   ColumnsGridConfig,
   SectionContainerConfig,
@@ -66,6 +66,8 @@ export const olmartPuckConfig: OlmartPuckConfig = {
         "KineticMarqueeBlock",
         "BrandStoryBlock",
         "ShowcaseVideoBlock",
+        "LookbookHotspotsBlock",
+        "EditorialMosaicBlock",
       ],
     },
     trust: {
@@ -91,16 +93,14 @@ export const olmartPuckConfig: OlmartPuckConfig = {
 
 export const useOlmartPuck = createUsePuck<OlmartPuckConfig>();
 
-export const OLMART_PUCK_VIEWPORTS: Viewports = [
-  { width: 390, height: "auto", label: "Mobile (390px)", icon: "Smartphone" },
-  { width: 768, height: "auto", label: "Tablette (768px)", icon: "Tablet" },
-  { width: 1220, height: "auto", label: "Desktop (1220px)", icon: "Monitor" },
-];
+export {
+  OLMART_PUCK_DICTIONARY_FR as OLMART_PUCK_DICTIONARY,
+  OLMART_PUCK_DICTIONARY_AR,
+  resolveOlmartPuckDictionary,
+} from "./puckDictionaries";
 
-export const OLMART_PUCK_DICTIONARY: Partial<Dictionary> = {
-  searchComponents: "Rechercher un bloc...",
-  noComponentsFound: "Aucun bloc trouvé",
-  add: "Ajouter",
-  delete: "Supprimer",
-  duplicate: "Dupliquer",
-};
+export const OLMART_PUCK_VIEWPORTS: Viewports = [
+  { width: 360, height: "auto", label: "Mobile (360px)", icon: "Smartphone" },
+  { width: 768, height: "auto", label: "Tablette (768px)", icon: "Tablet" },
+  { width: 1280, height: "auto", label: "Bureau (1280px)", icon: "Monitor" },
+];

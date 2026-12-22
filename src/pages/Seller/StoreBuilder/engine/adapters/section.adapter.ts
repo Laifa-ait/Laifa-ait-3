@@ -4,6 +4,7 @@ import type {
   OlmartPuckComponentType,
   OlmartStructuralComponentType,
 } from "../puck.types";
+import { EDITORIAL_PUCK_DOMAIN_REGISTRY } from "../editorialPuckMeta";
 
 export const OLMART_SECTION_TO_PUCK_TYPE: Record<
   CustomPageSectionType,
@@ -20,6 +21,8 @@ export const OLMART_SECTION_TO_PUCK_TYPE: Record<
   product_grid: "ProductGridBlock",
   brand_story: "BrandStoryBlock",
   showcase_video: "ShowcaseVideoBlock",
+  lookbook_hotspots: "LookbookHotspotsBlock",
+  editorial_mosaic: "EditorialMosaicBlock",
   verified_reviews: "VerifiedReviewsBlock",
   delivery_info: "DeliveryInfoBlock",
   return_policy: "ReturnPolicyBlock",
@@ -42,6 +45,8 @@ export const PUCK_TYPE_TO_OLMART_SECTION: Record<
   ProductGridBlock: "product_grid",
   BrandStoryBlock: "brand_story",
   ShowcaseVideoBlock: "showcase_video",
+  LookbookHotspotsBlock: "lookbook_hotspots",
+  EditorialMosaicBlock: "editorial_mosaic",
   VerifiedReviewsBlock: "verified_reviews",
   DeliveryInfoBlock: "delivery_info",
   ReturnPolicyBlock: "return_policy",
@@ -219,6 +224,7 @@ export const OLMART_DOMAIN_COMPONENT_REGISTRY: readonly DomainComponentMetadata[
     category: "trust",
     defaultSettings: { workingHours: "Sam - Jeu : 09h00 - 18h00" },
   },
+  ...EDITORIAL_PUCK_DOMAIN_REGISTRY,
 ];
 
 export function isDomainPuckComponentType(

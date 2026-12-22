@@ -21,7 +21,7 @@ const PUCK_DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const PUCK_UNSAFE_STRING_REGEX =
   /javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|data\s*:\s*image\/svg\+xml|<\s*script\b|\bon[a-z]+\s*=/i;
 const PUCK_URL_KEY_REGEX =
-  /^(?=.*(?:url|href|src|image|video|poster|banner|logo))(?!.*(?:Alt|Text|Title|Label|Caption|Width|Height|Size|Fit|Position|Opacity|Radius|Mode|Style|Type|Count|Enabled|Visible)$).+$/i;
+  /^(?:url|href|src|link|website|image|video|poster|banner|logo|ogImage|backgroundImage(?:Mobile|Tablet|Desktop)?|bentoTopCardImage|bentoBottomCardImage|spotlightProductImage)$|(?:Url|Href|Src|Link|Uri|(?:image|video|poster|media|banner|logo)Source)$/i;
 
 function isUnsafePuckNode(node: unknown, depth: number): string | null {
   if (depth > MAX_PUCK_DATA_DEPTH) {
@@ -816,6 +816,76 @@ const contactFooterSchema = z.object({
   order: z.number().int().nonnegative().default(0),
 });
 
+// 16. Lookbook Hotspots
+const lookbookHotspotItemSchema = z
+  .object({
+    id: z.string().min(1).max(80),
+    x: z.number().min(0).max(100),
+    y: z.number().min(0).max(100),
+    label: optStr(120),
+    price: optStr(60),
+    link: optionalSafeMediaUrl,
+    productId: optStr(120),
+  })
+  .passthrough();
+
+const lookbookHotspotsSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal("lookbook_hotspots"),
+  title: optStr(160),
+  settings: z
+    .object({
+      ...commonSectionSettings,
+      kicker: optStr(80),
+      title: optStr(180),
+      subtitle: optStr(400),
+      imageUrl: optionalSafeMediaUrl,
+      imageAlt: optStr(180),
+      layout: z.enum(["split-side", "overlay-card"]).nullable().optional().transform((v) => v || "split-side"),
+      aspectRatio: z.enum(["4/5", "16/10", "16/9", "1/1"]).nullable().optional().transform((v) => v || "16/10"),
+      imageSide: z.enum(["start", "end"]).nullable().optional().transform((v) => v || "start"),
+      hotspots: z.array(lookbookHotspotItemSchema).max(12).default([]),
+    })
+    .passthrough(),
+  styles: sectionStylesSchema,
+  isVisible: z.boolean().default(true),
+  order: z.number().int().nonnegative().default(0),
+});
+
+// 17. Editorial Mosaic
+const editorialMosaicTileSchema = z
+  .object({
+    id: z.string().min(1).max(80),
+    kicker: optStr(80),
+    title: z.string().max(160).default(""),
+    subtitle: optStr(300),
+    imageUrl: optionalSafeMediaUrl,
+    ctaText: optStr(60),
+    link: optionalSafeMediaUrl,
+    productId: optStr(120),
+  })
+  .passthrough();
+
+const editorialMosaicSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal("editorial_mosaic"),
+  title: optStr(160),
+  settings: z
+    .object({
+      ...commonSectionSettings,
+      kicker: optStr(80),
+      title: optStr(180),
+      subtitle: optStr(400),
+      layout: z.enum(["hero-left", "hero-right", "staggered-3"]).nullable().optional().transform((v) => v || "hero-left"),
+      textPlacement: z.enum(["overlay", "below"]).nullable().optional().transform((v) => v || "overlay"),
+      tiles: z.array(editorialMosaicTileSchema).max(6).default([]),
+    })
+    .passthrough(),
+  styles: sectionStylesSchema,
+  isVisible: z.boolean().default(true),
+  order: z.number().int().nonnegative().default(0),
+});
+
 export const customPageSectionSchema = z.discriminatedUnion("type", [
   heroBannerSchema,
   promoCarouselSchema,
@@ -828,6 +898,8 @@ export const customPageSectionSchema = z.discriminatedUnion("type", [
   productFeedSchema("product_grid"),
   brandStorySchema,
   showcaseVideoSchema,
+  lookbookHotspotsSchema,
+  editorialMosaicSchema,
   verifiedReviewsSchema,
   deliveryInfoSchema,
   returnPolicySchema,

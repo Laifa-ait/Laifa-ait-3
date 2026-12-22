@@ -23,9 +23,9 @@ interface SectionVisualEffectsSubPanelProps {
   ) => void;
 }
 
-const IMAGE_SECTIONS = new Set<string>(["hero_banner", "promo_carousel", "featured_categories", "curated_collections", "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video"]);
-const CARD_SECTIONS = new Set<string>(["featured_categories", "curated_collections", "new_arrivals", "featured_products", "best_sellers", "product_grid", "verified_reviews", "delivery_info", "return_policy", "faq_accordion"]);
-const BUTTON_SECTIONS = new Set<string>(["hero_banner", "promo_carousel", "curated_collections", "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video"]);
+const IMAGE_SECTIONS = new Set<string>(["hero_banner", "promo_carousel", "featured_categories", "curated_collections", "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video", "lookbook_hotspots", "editorial_mosaic"]);
+const CARD_SECTIONS = new Set<string>(["featured_categories", "curated_collections", "new_arrivals", "featured_products", "best_sellers", "product_grid", "lookbook_hotspots", "editorial_mosaic", "verified_reviews", "delivery_info", "return_policy", "faq_accordion"]);
+const BUTTON_SECTIONS = new Set<string>(["hero_banner", "promo_carousel", "curated_collections", "new_arrivals", "featured_products", "best_sellers", "product_grid", "brand_story", "showcase_video", "lookbook_hotspots"]);
 const RADIUS_TO_PX: Record<"none" | "sm" | "md" | "lg", number> = { none: 0, sm: 12, md: 24, lg: 40 };
 
 export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanelProps> = ({

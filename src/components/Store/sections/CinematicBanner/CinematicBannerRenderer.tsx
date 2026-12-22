@@ -127,9 +127,16 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
           />
         </div>
 
-        {overlayCss.bannerOverlayBackground && (
-          <div data-testid="cinematic-directional-veil" aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] transition-all duration-300" style={{ background: overlayCss.bannerOverlayBackground }} />
-        )}
+        <div
+          data-testid="cinematic-directional-veil"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[5] transition-all duration-300"
+          style={{
+            background:
+              overlayCss.bannerOverlayBackground ||
+              "linear-gradient(180deg, rgba(14,14,14,0.12) 0%, rgba(14,14,14,0.42) 65%, rgba(14,14,14,0.68) 100%)",
+          }}
+        />
 
         <HeroCompositionGuides isEditable={isEditable} showGuides={config.layout.showCompositionGuides} safePaddingPx={deviceState.innerPaddingPx} />
 

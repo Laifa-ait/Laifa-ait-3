@@ -73,7 +73,7 @@ router.get(
   authorizeAdmin,
   async (_req: AuthenticatedRequest, res: Response) => {
     try {
-      const snap = await db.collection("banners").get();
+      const snap = await db.collection("banners").limit(100).get();
       const banners = snap.docs
         .map((doc) => ({ id: doc.id, ...doc.data() }) as Record<string, unknown> & { id: string })
         .sort((a, b) => {

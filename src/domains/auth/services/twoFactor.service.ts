@@ -12,17 +12,39 @@ export interface TwoFactorVerifyResult {
   backupCodes?: string[];
 }
 
+const isAiStudioSharedPreview = (): boolean =>
+  !process.env.VITEST && /^ais-pre-/i.test(String(process.env.K_SERVICE || ""));
+
+export function getOtpPepper(): string {
+  const secret = (process.env.OTP_SECRET || "").trim();
+  if (secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === "production" && !isAiStudioSharedPreview()) {
+    throw new Error("OTP_SECRET is required and must be at least 32 characters in production");
+  }
+  return secret;
+}
+
+export function validateOtpConfiguration(): void {
+  getOtpPepper();
+}
+
 export function computeOtpHash(userId: string, code: string, salt?: string): string {
+  const pepper = getOtpPepper();
   if (salt && typeof salt === "string" && salt.length > 0) {
-    const pepper = process.env.OTP_SECRET || "";
     return crypto.createHash("sha256").update(`${userId}:${salt}:${code}:${pepper}`).digest("hex");
   }
-  return crypto.createHash("sha256").update(`${userId}:${code}`).digest("hex");
+  if (process.env.NODE_ENV === "production" && !isAiStudioSharedPreview()) {
+    throw new Error("OTP salt is required in production");
+  }
+  return crypto.createHash("sha256").update(`${userId}:${code}:${pepper}`).digest("hex");
 }
 
 export function computeBackupCodeHash(userId: string, backupCode: string, salt: string): string {
+  if (!salt || typeof salt !== "string") {
+    throw new Error("Backup code salt is required");
+  }
   const normalized = backupCode.trim().toUpperCase();
-  const pepper = process.env.OTP_SECRET || "";
+  const pepper = getOtpPepper();
   return crypto.createHash("sha256").update(`backup:${userId}:${salt}:${normalized}:${pepper}`).digest("hex");
 }
 

@@ -9,10 +9,10 @@ import type {
 } from "../../../../domains/seller/customPage.types";
 import type { Product } from "../../../../domains/product/product.types";
 import {
-  OLMART_PUCK_DICTIONARY,
   OLMART_PUCK_VIEWPORTS,
   olmartPuckConfig,
   OlmartPuckConfig,
+  resolveOlmartPuckDictionary,
   useOlmartPuck,
 } from "./puck.config";
 import { PuckStoreRuntimeProvider } from "./puck.runtimeContext";
@@ -182,6 +182,13 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
     []
   );
 
+  const editorLang =
+    typeof document !== "undefined" ? document.documentElement.lang : "fr";
+  const resolvedDictionary = useMemo(
+    () => resolveOlmartPuckDictionary(editorLang),
+    [editorLang]
+  );
+
   return (
     <PuckEditorPresenceContext.Provider value={presenceValue}>
       <PuckStoreRuntimeProvider
@@ -201,8 +208,9 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
             onChange={handlePuckChange}
             height="100%"
             iframe={{ enabled: false }}
+            dnd={{ enableDragHandle: true, behavior: "auto" }}
             viewports={OLMART_PUCK_VIEWPORTS}
-            dictionary={OLMART_PUCK_DICTIONARY}
+            dictionary={resolvedDictionary}
             overrides={olmartPuckOverrides}
           >
             <PuckSyncBridge

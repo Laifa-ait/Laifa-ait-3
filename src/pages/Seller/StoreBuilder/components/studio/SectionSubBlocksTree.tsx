@@ -19,7 +19,7 @@ interface SectionSubBlocksTreeProps {
 const EXPANDABLE_SECTION_TYPES = new Set([
   "hero_banner", "promo_carousel", "featured_categories", "curated_collections",
   "featured_products", "new_arrivals", "best_sellers", "product_grid",
-  "brand_story", "showcase_video", "verified_reviews", "delivery_info",
+  "brand_story", "showcase_video", "lookbook_hotspots", "editorial_mosaic", "verified_reviews", "delivery_info",
   "return_policy", "faq_accordion", "contact_footer", "kinetic_marquee",
 ]);
 

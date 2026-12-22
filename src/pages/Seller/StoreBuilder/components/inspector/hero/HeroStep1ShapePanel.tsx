@@ -1,14 +1,8 @@
 import React from "react";
-import {
-  HeroArchShapeId,
-  HeroBannerSettings,
-  HeroDeviceMeasureConfig,
-  HeroLayoutModelId,
-} from "../../../../../../domains/seller/customPage.types";
-import { ResolvedHeroDeviceProfile } from "../../../../../../components/Store/sections/hero/heroResponsiveHelper";
-import { HeroModelGridAndDeviceBar } from "./HeroModelGridAndDeviceBar";
-import { HeroShadowControlsBox } from "./HeroShadowControlsBox";
-import { useStudioStore } from "../../../store/useStudioStore";
+import { Check, Monitor, Smartphone, Tablet } from "lucide-react";
+import type { HeroBannerSettings, HeroDeviceMeasureConfig, HeroLayoutModelId } from "../../../../../../domains/seller/customPage.types";
+import type { ResolvedHeroDeviceProfile } from "../../../../../../components/Store/sections/hero/heroResponsiveHelper";
+import { LOCKED_THEME_PRESETS, type ThemeColorSchemeId, resolveActiveLockedThemePreset } from "../../../constants/lockedThemePresets";
 
 interface HeroStep1ShapePanelProps {
   deviceTab: "desktop" | "tablet" | "mobile";
@@ -27,218 +21,183 @@ interface HeroStep1ShapePanelProps {
   onDeviceConfigChange: (patch: Partial<HeroDeviceMeasureConfig>, rootSettingsPatch?: Record<string, unknown>) => void;
 }
 
-const HEIGHT_PRESETS = [
-  { label: "Petite", px: 320 },
-  { label: "Moyenne", px: 420 },
-  { label: "Grande", px: 520 },
-  { label: "Très grande", px: 640 },
+type LockedHeroVariantId = "full-bleed" | "split" | "minimal";
+
+const LOCKED_VARIANTS: Array<{ id: LockedHeroVariantId; layoutId: HeroLayoutModelId; label: string; description: string; testId: string }> = [
+  { id: "full-bleed", layoutId: "cinema-full", label: "Plein bord", description: "Image bord à bord avec voile AA/AAA automatique et CTA unique.", testId: "hero-variant-full-bleed" },
+  { id: "split", layoutId: "editorial-split", label: "Split 50/50", description: "Photo éditoriale nette d'un côté, typographie épurée de l'autre.", testId: "hero-variant-split" },
+  { id: "minimal", layoutId: "minimal", label: "Minimal typographique", description: "Fond de thème, titre Serif centré et respiration maximale.", testId: "hero-variant-minimal" },
 ];
 
+const SEMANTIC_HEIGHTS: Array<{ id: "sm" | "md" | "lg"; label: string; hint: string }> = [
+  { id: "sm", label: "S", hint: "Compacte" },
+  { id: "md", label: "M", hint: "Équilibrée" },
+  { id: "lg", label: "L", hint: "Éditoriale" },
+];
+
+const SCHEME_CHOICES: Array<{ id: ThemeColorSchemeId; label: string }> = [
+  { id: "light", label: "Clair" },
+  { id: "sand", label: "Sable" },
+  { id: "dark", label: "Sombre" },
+];
+
+function resolveActiveVariant(layout: HeroLayoutModelId): LockedHeroVariantId {
+  if (layout === "cinema-full" || layout === "full-bleed") return "full-bleed";
+  if (layout === "minimal") return "minimal";
+  return "split";
+}
+
 export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
-  deviceTab, profile, typedSettings, pendingAdaptation, hasCustomDeviceProfile = false, inputClass,
-  onChangeDeviceTab, onRequestAdaptation, onConfirmAdaptation, onCancelAdaptation, onResetDeviceProfile,
-  onSelectModel, onSettingsChange, onDeviceConfigChange,
+  deviceTab, profile, typedSettings, inputClass, onChangeDeviceTab, onSelectModel, onSettingsChange, onDeviceConfigChange,
 }) => {
-  const activeModel = profile.heroLayout;
-  const isDesktop = deviceTab === "desktop";
-  const deviceLabel = isDesktop ? "Ordinateur" : deviceTab === "tablet" ? "Tablette" : "Mobile";
+  const activeVariant = resolveActiveVariant(profile.heroLayout);
+  const currentHeight: "sm" | "md" | "lg" =
+    typedSettings.bannerHeight === "sm" || typedSettings.bannerHeight === "lg" ? typedSettings.bannerHeight : "md";
+  const rawScheme = (typedSettings as unknown as Record<string, unknown>).colorScheme;
+  const activeScheme: ThemeColorSchemeId =
+    rawScheme === "dark" || rawScheme === "sand" || rawScheme === "light" ? rawScheme : "light";
+  const activePreset = resolveActiveLockedThemePreset(LOCKED_THEME_PRESETS[0].theme);
 
-  const isFloating = Boolean(typedSettings.bannerFloating);
-  const isFullEdge =
-    !isFloating &&
-    (typedSettings.containerMode === "full" ||
-      (Boolean(typedSettings.fullTopWidth) && typedSettings.containerMode !== "contained") ||
-      (activeModel === "cinema-full" && typedSettings.containerMode !== "contained"));
-  const presentationMode: "full" | "contained" | "floating" = isFloating ? "floating" : isFullEdge ? "full" : "contained";
+  const handleVariantPick = (variant: (typeof LOCKED_VARIANTS)[number]) => {
+    const isFull = variant.id === "full-bleed";
+    onSettingsChange({
+      heroLayout: variant.layoutId,
+      containerMode: isFull ? "full" : "contained",
+      fullTopWidth: isFull,
+      bannerFloating: false,
+      bannerShadow: "none",
+      bannerShadowEnabled: false,
+      borderRadiusPx: 0,
+      ...(isFull ? { overlayEnabled: true, overlayOpacity: Math.max(35, Number(typedSettings.overlayOpacity || 0)) } : {}),
+    });
+    if (variant.id !== "minimal") onSelectModel(variant.layoutId);
+  };
 
-  const handlePresentationPick = (mode: "full" | "contained" | "floating"): void => {
-    if (mode === "full") {
-      onSettingsChange({ containerMode: "full", fullTopWidth: true, bannerFloating: false });
-    } else if (mode === "floating") {
-      const nextShadow = typedSettings.bannerShadow && typedSettings.bannerShadow !== "none" ? typedSettings.bannerShadow : "floating";
-      const rootPatch: Record<string, unknown> = {
-        containerMode: "contained", fullTopWidth: false, bannerFloating: true,
-        bannerShadow: nextShadow, bannerShadowEnabled: typedSettings.bannerShadowEnabled !== false,
-        ...(profile.borderRadiusPx === 0 ? { borderRadiusPx: 24 } : {}),
-      };
-      if (profile.borderRadiusPx === 0) {
-        onDeviceConfigChange({ borderRadiusPx: 24 }, rootPatch);
-      } else {
-        onSettingsChange(rootPatch);
-      }
-    } else {
-      onSettingsChange({ containerMode: "contained", fullTopWidth: false, bannerFloating: false });
-    }
+  const handleHeightPick = (size: "sm" | "md" | "lg") => {
+    const px = size === "sm" ? 300 : size === "lg" ? 520 : 400;
+    onDeviceConfigChange({ heightPx: px }, { bannerHeight: size, heightPx: px });
+  };
+
+  const handleSchemePick = (schemeId: ThemeColorSchemeId) => {
+    const tokens = activePreset.schemes[schemeId];
+    onSettingsChange({
+      colorScheme: schemeId,
+      bannerBgColor: tokens.bg,
+      titleColor: tokens.ink,
+      subtitleColor: tokens.muted,
+      ctaBgColor: schemeId === "dark" ? tokens.ink : activePreset.theme.buttonColor,
+      ctaTextColor: schemeId === "dark" ? tokens.bg : activePreset.theme.buttonTextColor,
+      bannerFloating: false,
+      bannerShadow: "none",
+      bannerShadowEnabled: false,
+    });
   };
 
   return (
     <div className="space-y-4 select-none" data-testid="hero-step-panel-1">
-      <HeroModelGridAndDeviceBar
-        deviceTab={deviceTab} activeModel={activeModel} pendingAdaptation={pendingAdaptation}
-        hasCustomDeviceProfile={hasCustomDeviceProfile} onChangeDeviceTab={onChangeDeviceTab}
-        onRequestAdaptation={onRequestAdaptation} onConfirmAdaptation={onConfirmAdaptation}
-        onCancelAdaptation={onCancelAdaptation} onResetDeviceProfile={onResetDeviceProfile} onSelectModel={onSelectModel}
-      />
-
-      <div className="space-y-3 pt-3 border-t border-slate-200 tabular-nums">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="font-semibold text-slate-900">Hauteur ({deviceLabel})</span>
-            <span className="font-mono text-[11.5px] font-semibold text-slate-900">{profile.heightPx}px</span>
-          </div>
-          <input
-            type="range" data-testid="hero-height-slider" min={260} max={680} step={10} value={profile.heightPx}
-            onChange={(e) => onDeviceConfigChange({ heightPx: Number(e.target.value) }, isDesktop ? { heightPx: Number(e.target.value) } : undefined)}
-            className="w-full accent-slate-900 cursor-pointer"
-          />
-          <div className="grid grid-cols-4 gap-1">
-            {HEIGHT_PRESETS.map((preset) => (
-              <button
-                key={preset.px} type="button" data-testid={`hero-height-preset-${preset.px}`}
-                onClick={() => onDeviceConfigChange({ heightPx: preset.px }, isDesktop ? { heightPx: preset.px } : undefined)}
-                className={`h-7 rounded-md text-[11px] font-medium border cursor-pointer ${
-                  profile.heightPx === preset.px ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="block text-[12px] font-semibold text-slate-900">Largeur &amp; style de pose</span>
-          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg">
-            {([
-              { id: "full", testId: "hero-width-full-btn", label: "Plein bord" },
-              { id: "contained", testId: "hero-width-contained-btn", label: "Largeur site" },
-              { id: "floating", testId: "hero-width-floating-btn", label: "Flottante" },
-            ] as const).map((opt) => (
-              <button
-                key={opt.id} type="button" data-testid={opt.testId}
-                onClick={() => handlePresentationPick(opt.id)}
-                className={`h-8 rounded-md text-[11px] cursor-pointer transition-colors ${
-                  presentationMode === opt.id ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 font-medium"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-[10.5px] text-slate-500">
-            {presentationMode === "full"
-              ? "Couvre 100 % de la largeur de gauche à droite, sans marge."
-              : presentationMode === "floating"
-                ? "Carte détachée avec relief flottant et marges tout autour."
-                : "Alignée sur la largeur standard de votre boutique."}
-          </p>
+      <div className="space-y-2">
+        <span className="block text-[12px] font-semibold text-slate-900">Aperçu par écran</span>
+        <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg">
+          {([
+            { id: "desktop" as const, label: "Ordinateur", icon: Monitor },
+            { id: "tablet" as const, label: "Tablette", icon: Tablet },
+            { id: "mobile" as const, label: "Mobile", icon: Smartphone },
+          ]).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id} type="button" data-testid={`hero-device-tab-${id}`} onClick={() => onChangeDeviceTab(id)}
+              className={`h-8 px-2 rounded-md text-[11.5px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                deviceTab === id ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 font-medium"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" /><span>{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="space-y-3 pt-3 border-t border-slate-200 tabular-nums">
-        <HeroShadowControlsBox
-          typedSettings={typedSettings} isFloating={isFloating}
-          inputClass={inputClass} onSettingsChange={onSettingsChange}
-        />
-
-        <button
-          type="button"
-          data-testid="hero-goto-design-tab-btn"
-          onClick={() => useStudioStore.getState().setActiveInspectorTab("style")}
-          className="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center justify-between cursor-pointer transition-colors"
-        >
-          <span>Coins arrondis, bordures &amp; marges</span>
-          <span className="text-[10.5px] text-slate-900">Onglet Design →</span>
-        </button>
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11.5px] font-medium text-slate-700">
-            <span>{activeModel === "atelier-collage" ? "Marge du cadre autour de l'image" : "Espace intérieur"}</span>
-            <span className="font-mono font-semibold text-slate-900">{profile.innerPaddingPx}px</span>
-          </div>
-          <input
-            type="range" data-testid="hero-inner-padding-slider" min={16} max={48} step={4} value={profile.innerPaddingPx}
-            onChange={(e) => {
-              const val = Number(e.target.value);
-              onDeviceConfigChange({ innerPaddingPx: val }, isDesktop ? { innerPaddingPx: val } : undefined);
-            }}
-            className="w-full accent-slate-900"
-          />
+      <div className="space-y-2 pt-3 border-t border-slate-200">
+        <span className="block text-[12px] font-semibold text-slate-900">Variante de mise en page (3 choix verrouillés)</span>
+        <div className="grid grid-cols-1 gap-1.5" data-testid="hero-locked-variants-group">
+          {LOCKED_VARIANTS.map((variant) => {
+            const isSelected = activeVariant === variant.id;
+            return (
+              <button
+                key={variant.id} type="button" data-testid={variant.testId} aria-pressed={isSelected}
+                onClick={() => handleVariantPick(variant)}
+                className={`p-2.5 rounded-lg border text-start transition-colors cursor-pointer ${
+                  isSelected ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-900 hover:border-slate-400"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-[12px] font-semibold">
+                  <span>{variant.label}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                </div>
+                <p className={`text-[11px] mt-0.5 leading-snug ${isSelected ? "text-slate-200" : "text-slate-500"}`}>{variant.description}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {(activeModel === "editorial-split" || activeModel === "arch-palace" || activeModel === "bento-hero") && (
+      <div className="space-y-2 pt-3 border-t border-slate-200">
+        <span className="block text-[12px] font-semibold text-slate-900">Hauteur sémantique</span>
+        <div className="grid grid-cols-3 gap-1.5" data-testid="hero-semantic-height-group">
+          {SEMANTIC_HEIGHTS.map((h) => (
+            <button
+              key={h.id} type="button" data-testid={`hero-height-semantic-${h.id}`} aria-pressed={currentHeight === h.id}
+              onClick={() => handleHeightPick(h.id)}
+              className={`py-2 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
+                currentHeight === h.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+              }`}
+            >
+              <span className="block text-[13px] font-semibold leading-none">{h.label}</span>
+              <span className={`block text-[10px] mt-1 ${currentHeight === h.id ? "text-slate-200" : "text-slate-500"}`}>{h.hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2 pt-3 border-t border-slate-200">
+        <span className="block text-[12px] font-semibold text-slate-900">Schéma colorimétrique (dérivé du thème)</span>
+        <div className="grid grid-cols-3 gap-1.5" data-testid="hero-scheme-group">
+          {SCHEME_CHOICES.map((s) => {
+            const tokens = activePreset.schemes[s.id];
+            const active = activeScheme === s.id;
+            return (
+              <button
+                key={s.id} type="button" data-testid={`hero-scheme-${s.id}`} aria-pressed={active}
+                onClick={() => handleSchemePick(s.id)}
+                className={`py-2 px-2 rounded-lg border flex flex-col items-center gap-1.5 cursor-pointer transition-colors ${
+                  active ? "border-slate-900 ring-1 ring-slate-900/20 bg-white" : "border-slate-200 bg-white hover:border-slate-400"
+                }`}
+              >
+                <span className="w-6 h-3 rounded-sm border border-black/15" style={{ backgroundColor: tokens.bg }} aria-hidden="true" />
+                <span className="text-[11px] font-medium text-slate-900">{s.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeVariant === "split" && (
         <div className="space-y-2 pt-3 border-t border-slate-200">
-          <span className="block text-[12px] font-semibold text-slate-900">
-            {activeModel === "bento-hero" ? "Disposition des photos & mobile" : "Disposition texte & photo"}
-          </span>
-          {activeModel === "bento-hero" && !profile.hasSecondaryImage ? (
-            <div className="space-y-1.5">
-              <p className="text-[11px] text-slate-500">
-                Ajoutez une 2e photo à l&apos;étape 3 pour répartir les deux visuels côte à côte.
-              </p>
-              <select data-testid="hero-mobile-stack-select" value={typedSettings.mobileStackOrder || "image-first"} onChange={(e) => onSettingsChange("mobileStackOrder", e.target.value)} className={inputClass}>
-                <option value="image-first">Mobile : photo en haut</option>
-                <option value="text-first">Mobile : texte en haut</option>
-              </select>
-            </div>
-          ) : (
-            <div className="grid grid-cols-3 gap-1.5">
-              <select data-testid="hero-split-proportion-select" value={profile.splitProportion} onChange={(e) => onSettingsChange("splitProportion", e.target.value)} className={inputClass}>
-                <option value="50-50">50% / 50%</option>
-                <option value="60-40">{activeModel === "bento-hero" ? "Photo 1 : 60%" : "Photo 60%"}</option>
-                <option value="70-30">{activeModel === "bento-hero" ? "Photo 1 : 70%" : "Photo 70%"}</option>
-              </select>
-              <select data-testid="hero-image-side-select" value={typedSettings.imageSide || "right"} onChange={(e) => onSettingsChange("imageSide", e.target.value)} className={inputClass}>
-                <option value="right">{activeModel === "bento-hero" ? "Photo 1 à gauche" : "Photo à droite"}</option>
-                <option value="left">{activeModel === "bento-hero" ? "Photo 2 à gauche" : "Photo à gauche"}</option>
-              </select>
-              <select data-testid="hero-mobile-stack-select" value={typedSettings.mobileStackOrder || "image-first"} onChange={(e) => onSettingsChange("mobileStackOrder", e.target.value)} className={inputClass}>
-                <option value="image-first">Mobile : photo haut</option>
-                <option value="text-first">Mobile : texte haut</option>
-              </select>
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeModel === "arch-palace" && (
-        <div className="space-y-1.5 pt-2">
-          <label className="block text-[12px] font-semibold text-slate-900">Forme de la découpe photo</label>
-          <select data-testid="hero-arch-shape-select" value={profile.archShape} onChange={(e) => onSettingsChange("archShape", e.target.value as HeroArchShapeId)} className={inputClass}>
-            <option value="roman-arch">Arche</option>
-            <option value="capsule">Rond / Ovale</option>
-            <option value="asymmetric-leaf">Feuille arrondie</option>
-            <option value="floating-frame">Cadre simple</option>
-          </select>
-        </div>
-      )}
-
-      {activeModel === "atelier-collage" && (
-        <div className="space-y-1.5 pt-3 border-t border-slate-200">
-          <label className="block text-[12px] font-semibold text-slate-900">Ordre sur téléphone (Mobile)</label>
-          <select
-            data-testid="hero-mobile-stack-select"
-            value={typedSettings.mobileStackOrder || "image-first"}
-            onChange={(e) => onSettingsChange("mobileStackOrder", e.target.value)}
-            className={inputClass}
-          >
-            <option value="image-first">Mobile : photo en haut, texte dessous</option>
-            <option value="text-first">Mobile : texte en haut, photo dessous</option>
-          </select>
-        </div>
-      )}
-
-      {(activeModel === "bento-hero" || activeModel === "atelier-collage") &&
-        Boolean(profile.secondaryImageSrc || profile.tertiaryImageSrc) && (
-        <div className="space-y-1 pt-2 tabular-nums">
-          <div className="flex items-center justify-between text-[11.5px] font-medium text-slate-700">
-            <span>Espace entre les photos</span>
-            <span className="font-mono font-semibold text-slate-900">{profile.diptychGapPx}px</span>
+          <span className="block text-[12px] font-semibold text-slate-900">Position de la photo</span>
+          <div className="grid grid-cols-2 gap-1.5">
+            <select data-testid="hero-image-side-select" value={typedSettings.imageSide || "right"} onChange={(e) => onSettingsChange("imageSide", e.target.value)} className={inputClass}>
+              <option value="right">Photo à droite</option>
+              <option value="left">Photo à gauche</option>
+            </select>
+            <select data-testid="hero-mobile-stack-select" value={typedSettings.mobileStackOrder || "image-first"} onChange={(e) => onSettingsChange("mobileStackOrder", e.target.value)} className={inputClass}>
+              <option value="image-first">Mobile : photo en haut</option>
+              <option value="text-first">Mobile : texte en haut</option>
+            </select>
           </div>
-          <input type="range" data-testid="hero-diptych-gap-slider" min={8} max={40} step={4} value={profile.diptychGapPx} onChange={(e) => onSettingsChange("diptychGapPx", Number(e.target.value))} className="w-full accent-slate-900" />
         </div>
       )}
+
+      <p className="text-[10.5px] text-slate-500 leading-snug pt-2 border-t border-slate-200">
+        Contraste AA/AAA, marges internes et rendu sans cadre flottant sont garantis automatiquement. Limitez le titre à ~48 caractères pour zéro troncature.
+      </p>
     </div>
   );
 };

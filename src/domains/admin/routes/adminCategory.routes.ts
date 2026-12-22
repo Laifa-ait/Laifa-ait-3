@@ -144,8 +144,8 @@ router.post("/admin/categories/harmonize", authenticateToken, authorizeAdmin, re
 
     // Remove duplicate legacy documents from categories & homepage_categories_v2 collections
     const [catSnap, hpSnap] = await Promise.all([
-      db.collection("categories").get().catch(() => ({ docs: [] })),
-      db.collection("homepage_categories_v2").get().catch(() => ({ docs: [] })),
+      db.collection("categories").limit(200).get().catch(() => ({ docs: [] })),
+      db.collection("homepage_categories_v2").limit(200).get().catch(() => ({ docs: [] })),
     ]);
 
     const cleanupBatch = db.batch();

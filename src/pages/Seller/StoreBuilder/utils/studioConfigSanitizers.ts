@@ -119,8 +119,8 @@ export function buildHeaderNavDefaults(storeConfig?: SellerStoreConfig | null) {
     announcement: {
       enabled: storeConfig?.announcementBar?.enabled ?? true,
       text: storeConfig?.announcementBar?.text || "Livraison rapide 69 Wilayas • Paiement à la livraison (COD)",
-      bgColor: storeConfig?.announcementBar?.bgColor || "#0F172A",
-      textColor: storeConfig?.announcementBar?.textColor || "#FFFFFF",
+      bgColor: storeConfig?.announcementBar?.bgColor || "#141414",
+      textColor: storeConfig?.announcementBar?.textColor || "#FAF9F6",
     },
     headerCfg: {
       layout: storeConfig?.headerConfig?.layout || ("left" as const),

@@ -71,4 +71,4 @@ USER node
 EXPOSE 3000 8080
 
 # Start the application directly with node (avoids PID 1 signal forwarding issues and npm overhead)
-CMD ["node", "dist/server.cjs"]
+CMD ["node", "dist-server/server.cjs"]

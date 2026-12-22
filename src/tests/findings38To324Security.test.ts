@@ -20,6 +20,9 @@ const mockDoc = vi.fn().mockImplementation((_docId: string) => ({
   collection: vi.fn().mockReturnValue({
     orderBy: vi.fn().mockReturnValue({
       get: vi.fn().mockResolvedValue({ docs: [] }),
+      limit: vi.fn().mockReturnValue({
+        get: vi.fn().mockResolvedValue({ docs: [] }),
+      }),
     }),
   }),
   set: vi.fn().mockResolvedValue({ writeTime: {} }),

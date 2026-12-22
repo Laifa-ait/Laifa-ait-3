@@ -4,8 +4,10 @@ import { HeroArch } from "./hero/HeroArch";
 import { HeroDiptych } from "./hero/HeroDiptych";
 import { HeroFullBleed } from "./hero/HeroFullBleed";
 import { HeroGallery } from "./hero/HeroGallery";
+import { HeroMinimal } from "./hero/HeroMinimal";
 import { HeroSplit } from "./hero/HeroSplit";
 import { normalizeHeroSettingsAdapter, resolveHeroDeviceProfile } from "./hero/heroResponsiveHelper";
+import { resolveThemeSchemeTokens, type ThemeColorSchemeId } from "../../../pages/Seller/StoreBuilder/constants/lockedThemePresets";
 import { resolveSectionPaddingX, resolveSectionPaddingY, SectionDividerRenderer } from "./sectionStyleHelper";
 import { useStudioStore } from "../../../pages/Seller/StoreBuilder/store/useStudioStore";
 
@@ -63,7 +65,7 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
       typeof rawSettings.bannerBorderWidthPx === "number"
         ? rawSettings.bannerBorderWidthPx
         : styles.sectionBorderWidthPx,
-    bannerFloating: rawSettings.bannerFloating ?? styles.floatingCard ?? false,
+    bannerFloating: false,
     titleColor: styles.headingColor || rawSettings.titleColor || styles.textColor,
     subtitleColor: styles.subtitleColor || rawSettings.subtitleColor || styles.textColor,
     badgeBgColor: styles.badgeBgColor || rawSettings.badgeBgColor,
@@ -154,7 +156,11 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     }
   };
 
-  const isFloatingBanner = Boolean(settings.bannerFloating);
+  const isFloatingBanner = false;
+  const rawHeroScheme = (settings as unknown as Record<string, unknown>).colorScheme;
+  const heroSchemeId: ThemeColorSchemeId =
+    rawHeroScheme === "dark" || rawHeroScheme === "sand" || rawHeroScheme === "light" ? rawHeroScheme : "light";
+  const heroSchemeTokens = resolveThemeSchemeTokens(theme, heroSchemeId);
   const explicitContained =
     settings.containerMode === "contained" ||
     styles.containerWidth === "contained" ||
@@ -164,7 +170,7 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     (settings.containerMode === "full" ||
       (styles.containerWidth === "full" && settings.containerMode !== "contained") ||
       (Boolean(settings.fullTopWidth) && settings.containerMode !== "contained") ||
-      (profile.heroLayout === "cinema-full" && !explicitContained));
+      ((profile.heroLayout === "cinema-full" || profile.heroLayout === "full-bleed") && !explicitContained));
 
   const sharedStyleProps = {
     settings,
@@ -196,17 +202,18 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
   const padY = effectivePaddingY !== undefined ? resolveSectionPaddingY(effectivePaddingY, theme.spacingYPx) : undefined;
   const padX = !isFullWidthContainer && effectivePaddingX !== undefined ? resolveSectionPaddingX(effectivePaddingX) : undefined;
 
-  const wrapperClass = isFloatingBanner
-    ? "max-w-6xl mx-auto px-4 sm:px-8 py-5 sm:py-8"
-    : isFullWidthContainer
-      ? "w-full px-0"
-      : styles.containerWidth === "narrow"
-        ? "max-w-3xl mx-auto px-3 sm:px-6 py-3 sm:py-5"
-        : "max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5";
+  const wrapperClass = isFullWidthContainer
+    ? "w-full px-0"
+    : styles.containerWidth === "narrow"
+      ? "max-w-3xl mx-auto px-3 sm:px-6"
+      : "max-w-7xl mx-auto px-0 sm:px-6";
 
   const renderArchitecturalStyle = (): React.ReactNode => {
-    switch (profile.heroLayout) {
+    switch (profile.heroLayout as string) {
+      case "minimal":
+        return <HeroMinimal {...sharedStyleProps} />;
       case "cinema-full":
+      case "full-bleed":
         return <HeroFullBleed {...sharedStyleProps} />;
       case "arch-palace":
         return <HeroArch {...sharedStyleProps} />;
@@ -215,6 +222,7 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
       case "bento-hero":
         return <HeroDiptych {...sharedStyleProps} />;
       case "editorial-split":
+      case "split":
       default:
         return <HeroSplit {...sharedStyleProps} />;
     }
@@ -224,11 +232,12 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     <section
       onClick={isEditable ? onSelect : undefined}
       data-testid="section-hero-banner-root"
-      data-banner-presentation={isFloatingBanner ? "floating" : isFullWidthContainer ? "full-bleed" : "contained"}
+      data-banner-presentation={isFullWidthContainer ? "full-bleed" : (profile.heroLayout as string) === "minimal" ? "minimal" : "contained"}
+      data-scheme={heroSchemeId}
       className="@container relative w-full overflow-visible transition-colors duration-300 motion-reduce:transition-none"
       style={{
-        backgroundColor: theme.canvasColor || "var(--store-canvas, #F8FAFC)",
-        color: styles.textColor || theme.secondaryColor || "var(--store-text, #0F172A)",
+        backgroundColor: rawHeroScheme ? heroSchemeTokens.bg : (theme.canvasColor || "var(--store-canvas, #FAF9F6)"),
+        color: rawHeroScheme ? heroSchemeTokens.ink : (styles.textColor || theme.secondaryColor || "var(--store-text, #141414)"),
         ...(sectionOpacity < 100 ? { opacity: sectionOpacity / 100 } : {}),
         ...(padY !== undefined ? { paddingTop: `${padY}px`, paddingBottom: `${padY}px` } : {}),
         ...(padX !== undefined ? { paddingLeft: `${padX}px`, paddingRight: `${padX}px` } : {}),

@@ -23,9 +23,9 @@ const userProfileCache = new Map<string, CachedUserProfile>();
 const inFlightProfileLookups = new Map<string, Promise<{ exists: boolean; udata?: Record<string, unknown> }>>();
 
 const MAX_PROFILE_CACHE_SIZE = 5000;
-const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes in-memory TTL
-const STALE_CACHE_MAX_AGE_MS = 60 * 60 * 1000; // 1 hour max age for Stale-While-Revalidate during DB errors
-const ERROR_BACKOFF_MS = 60 * 1000; // 60s backoff after lookup failure to prevent hammering Firestore
+const PROFILE_CACHE_TTL_MS = 60 * 1000; // 60 seconds in-memory TTL for faster revocation propagation
+const STALE_CACHE_MAX_AGE_MS = 5 * 60 * 1000; // 5 minutes max stale fallback during transient DB errors
+const ERROR_BACKOFF_MS = 30 * 1000; // 30s backoff after lookup failure to prevent hammering Firestore
 
 function setBoundedCacheEntry(uid: string, entry: CachedUserProfile): void {
   if (!userProfileCache.has(uid) && userProfileCache.size >= MAX_PROFILE_CACHE_SIZE) {

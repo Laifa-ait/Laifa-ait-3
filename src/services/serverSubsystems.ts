@@ -12,6 +12,7 @@ import {
   stopServiceWatchdog,
 } from "./ServiceAutoHealer";
 import { validateCsrfConfiguration } from "../middlewares/csrf";
+import { validateOtpConfiguration } from "../domains/auth/services/twoFactor.service";
 import { safeLogger } from "../utils/logger";
 import { globalErrorMiddleware } from "../../app";
 
@@ -31,15 +32,25 @@ export async function initializeSubsystems(app: Express): Promise<void> {
     process.env.CSRF_SECRET = crypto.randomBytes(32).toString("hex");
   }
   validateCsrfConfiguration();
+  validateOtpConfiguration();
 
   if (!isStaticPipelineAttached) {
     try {
       await setupViteAndStaticServing(app);
+      // Move existing globalErrorMiddleware to the end so it is registered only once after static routes
+      const stack = (app as unknown as { _router?: { stack?: Array<{ handle?: unknown }> } })._router?.stack;
+      if (Array.isArray(stack)) {
+        const idx = stack.findIndex((layer) => layer.handle === globalErrorMiddleware);
+        if (idx !== -1) stack.splice(idx, 1);
+      }
       app.use(globalErrorMiddleware);
       isStaticPipelineAttached = true;
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : String(err);
       safeLogger.error("[Olmart Gateway] ❌ Failed to initialize Vite/static serving pipeline", { err: errorMsg });
+      if (process.env.NODE_ENV === "production") {
+        throw err;
+      }
     }
   }
 

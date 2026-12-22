@@ -76,8 +76,9 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
       ? cardSize === "compact" ? "h-[165px]" : cardSize === "large" ? "h-[220px]" : "h-[190px]"
       : "h-full";
 
-  const isDarkSkin = cardSkin === "dark-glass" || d.isDarkSurface;
-  const useFramedShell = cardSkin === "framed" || cardSkin === "soft-tint" || d.hasCustomCardBg;
+  const isBorderless = cardSkin === "borderless";
+  const isDarkSkin = !isBorderless && (cardSkin === "dark-glass" || d.isDarkSurface);
+  const useFramedShell = !isBorderless && (cardSkin === "framed" || cardSkin === "soft-tint" || d.hasCustomCardBg);
   const frameSurfaceStyle = resolveCategoryCardSurfaceStyle(d);
   const scrimBg = resolveCategoryOverlayCss(d.overlayHex, overlayOpacity, textPosition === "overlay-center" ? "center" : "bottom");
 
@@ -105,13 +106,15 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
           <article
             key={cat.id || idx}
             onClick={(e) => onCardClick(cat, idx, e)}
-            style={useFramedShell ? frameSurfaceStyle : { borderColor: d.cardBorderColor }}
-            className={`group relative overflow-hidden cursor-pointer select-none transition-all duration-300 ease-out border ${
-              isDarkSkin
-                ? "bg-slate-950 shadow-sm"
+            style={useFramedShell ? frameSurfaceStyle : isBorderless ? undefined : { borderColor: d.cardBorderColor }}
+            className={`group relative overflow-hidden cursor-pointer select-none transition-all duration-300 ease-out ${
+              isBorderless
+                ? "border-0 bg-transparent shadow-none"
+                : isDarkSkin
+                ? "border bg-slate-950 shadow-sm"
                 : useFramedShell
-                ? "p-1.5 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.08)]"
-                : "bg-slate-900 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]"
+                ? "border p-1.5 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.08)]"
+                : "border bg-slate-900 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]"
             } ${outerRadiusClass} ${spanClass} ${hoverCardClass} ${isCardSelected ? "ring-2 ring-[#2563EB] ring-offset-2" : ""}`}
           >
             <div className={`relative w-full h-full overflow-hidden ${useFramedShell ? mediaRadiusClass : ""}`}>

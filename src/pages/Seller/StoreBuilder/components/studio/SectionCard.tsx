@@ -36,6 +36,8 @@ const SECTION_TYPE_MAP: Record<string, { icon: React.ComponentType<{ className?:
   product_grid: { icon: ShoppingBag, label: "Catalogue" },
   brand_story: { icon: BookOpen, label: "Notre Histoire" },
   showcase_video: { icon: ImageIcon, label: "Vidéo vitrine" },
+  lookbook_hotspots: { icon: Layout, label: "Lookbook" },
+  editorial_mosaic: { icon: Grid, label: "Mosaïque" },
   verified_reviews: { icon: ShieldCheck, label: "Avis vérifiés" },
   delivery_info: { icon: Truck, label: "Livraison" },
   return_policy: { icon: RotateCcw, label: "Retours & échanges" },

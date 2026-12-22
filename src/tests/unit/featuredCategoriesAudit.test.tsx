@@ -234,4 +234,19 @@ describe("Featured Categories (Navigation par rayon) full 12-model audit", () =>
     expect(onSettingsChange).toHaveBeenCalledWith(expect.objectContaining({ layout: "arch", cardSkin: "editorial" }));
     swStep.unmount();
   });
+
+  it("applies borderless and distinct cardSkin styles on bubbles even with stale cardBgColor/cardMaterial", () => {
+    const stale = { cardBgColor: "#B3B3B3", cardMaterial: "frosted-crystal" as const };
+    const b0 = mount(<SectionFeaturedCategories section={makeCatSection({ layout: "bubbles", cardSkin: "borderless", bubbleRing: "gradient" }, stale)} theme={THEME} />);
+    expect((b0.container.querySelector("article") as HTMLElement).style.backgroundColor).toBe("");
+    expect((b0.container.querySelector('[data-testid="category-bubble-ring"]') as HTMLElement).getAttribute("data-ring-mode")).toBe("none");
+    b0.unmount();
+    const ed = mount(<SectionFeaturedCategories section={makeCatSection({ layout: "bubbles", cardSkin: "editorial", bubbleRing: "gradient" }, stale)} theme={THEME} />);
+    expect((ed.container.querySelector("article") as HTMLElement).className).toContain("border-0");
+    expect((ed.container.querySelector('[data-testid="category-bubble-ring"]') as HTMLElement).getAttribute("data-ring-mode")).toBe("gradient");
+    ed.unmount();
+    const fr = mount(<SectionFeaturedCategories section={makeCatSection({ layout: "bubbles", cardSkin: "framed" }, stale)} theme={THEME} />);
+    expect((fr.container.querySelector("article") as HTMLElement).className).toContain("border-2");
+    fr.unmount();
+  });
 });

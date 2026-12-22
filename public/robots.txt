@@ -2,5 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /dashboard/
 Disallow: /api/
+Disallow: /api-docs
+Disallow: /admin
+Disallow: /seller
+Disallow: /checkout
+Disallow: /account
+Disallow: /cart
 
 Sitemap: https://olmart.dz/sitemap.xml

@@ -34,13 +34,15 @@ export type CustomPageSectionType =
   | "product_grid"
   | "brand_story"
   | "showcase_video"
+  | "lookbook_hotspots"
+  | "editorial_mosaic"
   | "verified_reviews"
   | "delivery_info"
   | "return_policy"
   | "faq_accordion"
   | "contact_footer";
 
-export type StudioColorSchemeId = "scheme_1" | "scheme_2" | "scheme_3" | "scheme_4" | "custom";
+export type StudioColorSchemeId = "scheme_1" | "scheme_2" | "scheme_3" | "scheme_4" | "scheme_5" | "custom";
 
 export type BannerContentPosition =
   | "top-left"
@@ -138,6 +140,7 @@ export type HeroLayoutModelId =
   | "bento-hero"
   | "full-bleed"
   | "split"
+  | "minimal"
   | "arch"
   | "gallery"
   | "diptych"
@@ -683,6 +686,48 @@ export interface ContactFooterSettings {
   socialTiktok?: string;
 }
 
+export interface LookbookHotspotItem {
+  id: string;
+  x: number;
+  y: number;
+  label?: string;
+  price?: string;
+  link?: string;
+  productId?: string;
+}
+
+export interface LookbookHotspotsSettings {
+  kicker?: string;
+  title?: string;
+  subtitle?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  layout?: "split-side" | "overlay-card";
+  aspectRatio?: "4/5" | "16/10" | "16/9" | "1/1";
+  imageSide?: "start" | "end";
+  hotspots: LookbookHotspotItem[];
+}
+
+export interface EditorialMosaicTile {
+  id: string;
+  kicker?: string;
+  title: string;
+  subtitle?: string;
+  imageUrl?: string;
+  ctaText?: string;
+  link?: string;
+  productId?: string;
+}
+
+export interface EditorialMosaicSettings {
+  kicker?: string;
+  title?: string;
+  subtitle?: string;
+  layout?: "hero-left" | "hero-right" | "staggered-3";
+  textPlacement?: "overlay" | "below";
+  tiles: EditorialMosaicTile[];
+}
+
 export type SectionSettingsMap = {
   hero_banner: HeroBannerSettings;
   promo_carousel: PromoCarouselSettings;
@@ -695,6 +740,8 @@ export type SectionSettingsMap = {
   product_grid: ProductFeedSettings;
   brand_story: BrandStorySettings;
   showcase_video: ShowcaseVideoSettings;
+  lookbook_hotspots: LookbookHotspotsSettings;
+  editorial_mosaic: EditorialMosaicSettings;
   verified_reviews: VerifiedReviewsSettings;
   delivery_info: DeliveryInfoSettings;
   return_policy: ReturnPolicySettings;

@@ -63,9 +63,9 @@ describe("Phase 8 — Aperçu, Rendu Public et Responsive Final", () => {
     container.remove();
   });
 
-  it("1. Vérifie que les 16 types de CustomPageSectionType se rendent sans divergence en mode Studio et Public sur Desktop, Tablet et Mobile", async () => {
-    expect(SECTION_CATALOG).toHaveLength(16);
-    expect(KNOWN_STUDIO_SECTION_TYPES.size).toBe(16);
+  it("1. Vérifie que les 18 types de CustomPageSectionType se rendent sans divergence en mode Studio et Public sur Desktop, Tablet et Mobile", async () => {
+    expect(SECTION_CATALOG).toHaveLength(18);
+    expect(KNOWN_STUDIO_SECTION_TYPES.size).toBe(18);
 
     for (const def of SECTION_CATALOG) {
       const section = createSectionFromDefinition(def, 0);

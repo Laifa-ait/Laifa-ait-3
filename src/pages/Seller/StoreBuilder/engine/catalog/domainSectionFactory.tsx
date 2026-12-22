@@ -1,5 +1,5 @@
 import React from "react";
-import { FieldGroup, type ComponentConfig, type WithPuckProps } from "@puckeditor/core";
+import { FieldGroup, FieldTab, type ComponentConfig, type WithPuckProps } from "@puckeditor/core";
 import { StoreSectionRenderer } from "../../../../../components/Store/sections/StoreSectionRenderer";
 import type { CustomPageSection } from "../../../../../domains/seller/customPage.types";
 import { usePuckStoreRuntime } from "../puck.runtimeContext";
@@ -42,6 +42,7 @@ const DomainSectionPuckView: React.FC<DomainSectionPuckViewProps> = ({
   styles,
   schemaVersion,
   meta,
+  puck,
 }) => {
   const isInsidePuck = useIsInsidePuckEditor();
   const {
@@ -79,7 +80,7 @@ const DomainSectionPuckView: React.FC<DomainSectionPuckViewProps> = ({
   const sectionIndex = sectionOrderIndexMap.get(sectionModel.id) ?? sectionModel.order;
 
   return (
-    <div data-puck-domain-component={meta.puckType} data-section-type={sectionModel.type}>
+    <div ref={puck?.dragRef} data-puck-domain-component={meta.puckType} data-section-type={sectionModel.type}>
       <StoreSectionRenderer
         section={sectionModel}
         theme={theme}
@@ -104,6 +105,7 @@ function createDomainComponentConfig(
 
   return {
     label: meta.label,
+    inline: true,
     defaultProps: {
       sectionType: meta.sectionType,
       title: meta.defaultTitle,
@@ -145,19 +147,23 @@ function createDomainComponentConfig(
     },
     renderFields: ({ fields }) => (
       <div className="space-y-3">
-        <FieldGroup label="Identité & Titres" defaultExpanded>
-          <FieldGroup.Item>{fields.title}</FieldGroup.Item>
-          <FieldGroup.Item>{fields.subtitle}</FieldGroup.Item>
-        </FieldGroup>
-        {fields.settings && (
-          <FieldGroup label={isProductFeed ? "Catalogue live" : "Média principal"} defaultExpanded>
-            <FieldGroup.Item>{fields.settings}</FieldGroup.Item>
+        <FieldTab label="Contenu">
+          <FieldGroup label="Textes" defaultExpanded>
+            <FieldGroup.Item>{fields.title}</FieldGroup.Item>
+            <FieldGroup.Item>{fields.subtitle}</FieldGroup.Item>
           </FieldGroup>
-        )}
-        <FieldGroup label="Visibilité & Protection" defaultExpanded={false}>
-          <FieldGroup.Item>{fields.isVisible}</FieldGroup.Item>
-          <FieldGroup.Item>{fields.isLocked}</FieldGroup.Item>
-        </FieldGroup>
+          {fields.settings && (
+            <FieldGroup label={isProductFeed ? "Produits" : "Média principal"} defaultExpanded>
+              <FieldGroup.Item>{fields.settings}</FieldGroup.Item>
+            </FieldGroup>
+          )}
+        </FieldTab>
+        <FieldTab label="Style">
+          <FieldGroup label="Visibilité & Protection" defaultExpanded={false}>
+            <FieldGroup.Item>{fields.isVisible}</FieldGroup.Item>
+            <FieldGroup.Item>{fields.isLocked}</FieldGroup.Item>
+          </FieldGroup>
+        </FieldTab>
       </div>
     ),
     fields: {

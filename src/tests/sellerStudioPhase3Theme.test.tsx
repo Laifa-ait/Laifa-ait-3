@@ -218,7 +218,9 @@ describe("Olmart Studio — Phase 3 : Design System, Thèmes & Cohérence Visuel
         </MemoryRouter>
       );
     });
-    expect((container.querySelector('[data-testid="header-announcement-bar"]') as HTMLElement).style.color).toBe("rgb(15, 23, 42)");
+    const annBar = container.querySelector('[data-testid="header-announcement-bar"]') as HTMLElement;
+    expect(annBar.style.backgroundColor).toBe("rgb(20, 20, 20)");
+    expect(annBar.style.color).toBe("rgb(248, 250, 252)");
     expect((container.querySelector("h1") as HTMLElement).style.fontWeight).toBe("800");
     expect((container.querySelector('[data-testid="contact-footer-section"]') as HTMLElement).style.backgroundColor).toBe("rgb(20, 24, 32)");
   });

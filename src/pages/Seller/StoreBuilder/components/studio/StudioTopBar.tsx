@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeft, Undo2, Redo2, Monitor, Tablet, Smartphone, Eye, Pencil } from "lucide-react";
+import { ArrowLeft, Undo2, Redo2, Monitor, Tablet, Smartphone, Maximize2, Eye, Pencil } from "lucide-react";
 import { StudioViewport } from "../../store/useStudioStore";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
 import type { CustomPageSection, SellerStoreConfig, StoreHistoryEntry } from "../../../../../domains/seller/customPage.types";
@@ -36,6 +36,8 @@ interface StudioTopBarProps {
   viewport: StudioViewport;
   setViewport?: (vp: StudioViewport) => void;
   onViewportChange?: (vp: StudioViewport) => void;
+  isFullWidthCanvas?: boolean;
+  onSetFullWidthCanvas?: (next: boolean) => void;
   previewMode?: "edit" | "preview";
   onPreviewModeChange?: (mode: "edit" | "preview") => void;
   onOpenAudit?: () => void;
@@ -48,16 +50,16 @@ interface StudioTopBarProps {
 }
 
 const VIEWPORT_OPTIONS = [
-  { id: "desktop", label: "Bureau", icon: Monitor },
-  { id: "tablet", label: "Tablette", icon: Tablet },
-  { id: "mobile", label: "Mobile", icon: Smartphone },
+  { id: "mobile", label: "360px", title: "Mobile (360px)", icon: Smartphone },
+  { id: "tablet", label: "768px", title: "Tablette (768px)", icon: Tablet },
+  { id: "desktop", label: "1280px", title: "Bureau (1280px)", icon: Monitor },
 ] as const;
 
 export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   shopName, shopSlug, sellerId, isPublished = false, isPublishing = false, versionNumber = 1, draftRevision,
-  sectionCount, productCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
+  sectionCount, productCount: _productCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
   historyList = [], saveStatus, lastSaveError, canUndo = false, canRedo = false, onUndo, onRedo,
-  viewport, setViewport, onViewportChange, previewMode = "edit", onPreviewModeChange,
+  viewport, setViewport, onViewportChange, isFullWidthCanvas = false, onSetFullWidthCanvas, previewMode = "edit", onPreviewModeChange,
   onOpenAudit, onOpenCommandPalette, onSaveDraft, onPublish, onRollback,
   onExitStudio, onOpenSponsorships,
 }) => {
@@ -109,33 +111,33 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   };
 
   const handleViewport = (vp: StudioViewport) => {
+    onSetFullWidthCanvas?.(false);
     setViewport?.(vp);
     onViewportChange?.(vp);
   };
 
   return (
     <>
-      <header className="h-[54px] bg-white border-b border-[#E3E5E8] px-3 sm:px-4 flex items-center justify-between gap-4 sticky top-0 z-30 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="h-[54px] bg-white border-b border-[#E3E5E8] px-3 sm:px-4 flex items-center justify-between gap-3 sticky top-0 z-30 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           {onExitStudio && (
             <button
-              type="button" onClick={onExitStudio} aria-label="Retour au tableau de bord" title="Retour au tableau de bord vendeur"
-              className="w-8 h-8 rounded-lg border border-[#E3E5E8] hover:bg-[#F6F7F9] text-slate-600 hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              type="button" data-testid="topbar-exit-dashboard-btn" onClick={onExitStudio} aria-label="Retour au tableau de bord" title="Retour au tableau de bord marchand"
+              className="h-8 px-2 rounded-lg border border-[#E3E5E8] hover:bg-[#F6F7F9] text-slate-600 hover:text-[#111827] flex items-center gap-1.5 text-[11.5px] font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden xl:inline">Tableau de bord</span>
             </button>
           )}
           <div className="min-w-0 flex items-baseline gap-2">
-            <h1 className="text-[13.5px] font-semibold tracking-tight text-slate-900 truncate max-w-[180px] lg:max-w-[240px]">
+            <h1 className="text-[13.5px] font-semibold tracking-tight text-slate-900 truncate max-w-[160px] lg:max-w-[220px]">
               {shopName || "Ma Boutique"}
             </h1>
             <span className="hidden xl:inline-flex items-center gap-1.5 text-[11.5px] text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
               <span aria-hidden="true">·</span>
               <span className={isPublished ? "text-emerald-700 font-medium" : "text-slate-600 font-medium"}>
-                {isPublished ? `En ligne v${versionNumber}` : "Brouillon"}
+                {isPublished ? `Publié v${versionNumber}` : "Brouillon"}
               </span>
-              {typeof sectionCount === "number" && (<><span aria-hidden="true">·</span><span>{sectionCount} sections</span></>)}
-              {typeof productCount === "number" && productCount > 0 && (<><span aria-hidden="true">·</span><span>{productCount} produits</span></>)}
             </span>
           </div>
         </div>
@@ -156,14 +158,14 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
             </button>
           </div>
 
-          <div className="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg">
+          <div className="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg" data-testid="topbar-viewport-switcher">
             {VIEWPORT_OPTIONS.map((vp) => {
               const Icon = vp.icon;
-              const active = viewport === vp.id;
+              const active = !isFullWidthCanvas && viewport === vp.id;
               return (
                 <button
-                  key={vp.id} type="button" onClick={() => handleViewport(vp.id)}
-                  className={`h-7 px-2.5 rounded-md text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  key={vp.id} type="button" data-testid={`topbar-vp-${vp.id}`} title={vp.title} onClick={() => handleViewport(vp.id)}
+                  className={`h-7 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                     active ? "bg-white text-slate-900 shadow-2xs font-semibold" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -171,6 +173,16 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
                 </button>
               );
             })}
+            {onSetFullWidthCanvas && (
+              <button
+                type="button" data-testid="topbar-vp-full" title="Pleine largeur" onClick={() => { setViewport?.("desktop"); onViewportChange?.("desktop"); onSetFullWidthCanvas(true); }}
+                className={`h-7 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  isFullWidthCanvas ? "bg-white text-slate-900 shadow-2xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Maximize2 className="w-3.5 h-3.5" /><span className="hidden xl:inline">Plein</span>
+              </button>
+            )}
           </div>
 
           {onPreviewModeChange && (

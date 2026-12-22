@@ -8,36 +8,30 @@ import {
   clearUserProfileCache,
 } from "../../../middlewares/auth";
 import { safeLogger } from "../../../utils/logger";
-import { assertAdminCanMutateTargetRole, sendInternalServerError } from "./adminSystem.helpers";
+import { areValidUserIds, assertAdminCanMutateTargetRole, pickHighestRole, sendInternalServerError } from "./adminSystem.helpers";
 
 const router = Router();
 
 router.post("/admin/users/bulk-status", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { userIds, status, reason } = req.body;
-    if (!Array.isArray(userIds) || userIds.length === 0) {
-      return res.status(400).json({ error: "Liste d'utilisateurs requise" });
+    if (!Array.isArray(userIds) || userIds.length === 0 || !areValidUserIds(userIds)) {
+      return res.status(400).json({ error: "Liste d'identifiants utilisateurs invalide" });
     }
-    if (userIds.length > 100) {
-      return res.status(400).json({ error: "Maximum 100 utilisateurs par opération groupée." });
-    }
-    if (!["active", "suspended", "blocked"].includes(status)) {
-      return res.status(400).json({ error: "Statut invalide" });
-    }
+    if (userIds.length > 100) return res.status(400).json({ error: "Maximum 100 utilisateurs par opération groupée." });
+    if (!["active", "suspended", "blocked"].includes(status)) return res.status(400).json({ error: "Statut invalide" });
 
     const callerId = req.user?.uid;
     const callerRole = req.user?.role || "admin";
-    const targetSnaps = await Promise.all(
-      userIds.map((uid: string) => db.collection("users").doc(uid).get())
-    );
+    const [targetSnaps, targetAuthRecords] = await Promise.all([
+      Promise.all(userIds.map((uid) => db.collection("users").doc(uid).get())),
+      Promise.all(userIds.map((uid) => admin.auth().getUser(uid).catch(() => null))),
+    ]);
     for (let idx = 0; idx < userIds.length; idx += 1) {
       const uid = userIds[idx];
-      const snap = targetSnaps[idx];
-      const targetRole = (snap?.exists ? snap.data()?.role : undefined) || "buyer";
+      const targetRole = pickHighestRole(targetSnaps[idx]?.exists ? targetSnaps[idx].data()?.role : undefined, targetAuthRecords[idx]?.customClaims);
       const check = assertAdminCanMutateTargetRole(callerId, callerRole, uid, targetRole);
-      if (!check.allowed) {
-        return res.status(check.status).json({ error: check.error, targetUserId: uid });
-      }
+      if (!check.allowed) return res.status(check.status).json({ error: check.error, targetUserId: uid });
     }
 
     const auditRef = await db.collection("audit_logs").add({
@@ -97,28 +91,22 @@ router.post("/admin/users/bulk-status", authenticateToken, authorizeAdmin, requi
 router.post("/admin/users/bulk-delete", authenticateToken, authorizeAdmin, require2FA, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { userIds } = req.body;
-    if (!Array.isArray(userIds) || userIds.length === 0) {
-      return res.status(400).json({ error: "Liste d'utilisateurs requise" });
+    if (!Array.isArray(userIds) || userIds.length === 0 || !areValidUserIds(userIds)) {
+      return res.status(400).json({ error: "Liste d'identifiants utilisateurs invalide" });
     }
-    if (userIds.length > 20) {
-      return res.status(400).json({
-        error: "La suppression en masse est limitée à 20 utilisateurs maximum par opération.",
-      });
-    }
+    if (userIds.length > 20) return res.status(400).json({ error: "La suppression en masse est limitée à 20 utilisateurs maximum par opération." });
 
     const callerId = req.user?.uid;
     const callerRole = req.user?.role || "admin";
-    const targetSnaps = await Promise.all(
-      userIds.map((uid: string) => db.collection("users").doc(uid).get())
-    );
+    const [targetSnaps, targetAuthRecords] = await Promise.all([
+      Promise.all(userIds.map((uid) => db.collection("users").doc(uid).get())),
+      Promise.all(userIds.map((uid) => admin.auth().getUser(uid).catch(() => null))),
+    ]);
     for (let idx = 0; idx < userIds.length; idx += 1) {
       const uid = userIds[idx];
-      const snap = targetSnaps[idx];
-      const targetRole = (snap?.exists ? snap.data()?.role : undefined) || "buyer";
+      const targetRole = pickHighestRole(targetSnaps[idx]?.exists ? targetSnaps[idx].data()?.role : undefined, targetAuthRecords[idx]?.customClaims);
       const check = assertAdminCanMutateTargetRole(callerId, callerRole, uid, targetRole);
-      if (!check.allowed) {
-        return res.status(check.status).json({ error: check.error, targetUserId: uid });
-      }
+      if (!check.allowed) return res.status(check.status).json({ error: check.error, targetUserId: uid });
     }
 
     const auditRef = await db.collection("audit_logs").add({
@@ -175,23 +163,18 @@ router.delete("/admin/users/:id", authenticateToken, authorizeAdmin, require2FA,
     const callerId = req.user?.uid;
     const callerRole = req.user?.role || "admin";
 
-    if (callerId && callerId === targetUserId) {
-      return res.status(400).json({
-        error: "Action interdite : vous ne pouvez pas supprimer votre propre compte.",
-      });
-    }
+    if (!areValidUserIds([targetUserId])) return res.status(400).json({ error: "Identifiant utilisateur invalide." });
+    if (callerId && callerId === targetUserId) return res.status(400).json({ error: "Action interdite : vous ne pouvez pas supprimer votre propre compte." });
 
-    const targetDoc = await db.collection("users").doc(targetUserId).get();
-    if (!targetDoc.exists) {
-      return res.status(404).json({ error: "Utilisateur introuvable." });
-    }
+    const [targetDoc, targetAuthRecord] = await Promise.all([
+      db.collection("users").doc(targetUserId).get(),
+      admin.auth().getUser(targetUserId).catch(() => null),
+    ]);
+    if (!targetDoc.exists) return res.status(404).json({ error: "Utilisateur introuvable." });
 
-    const targetData = targetDoc.data();
-    const targetRole = targetData?.role || "buyer";
+    const targetRole = pickHighestRole(targetDoc.data()?.role, targetAuthRecord?.customClaims);
     const check = assertAdminCanMutateTargetRole(callerId, callerRole, targetUserId, targetRole);
-    if (!check.allowed) {
-      return res.status(check.status).json({ error: check.error });
-    }
+    if (!check.allowed) return res.status(check.status).json({ error: check.error });
 
     // 3. Supprimer le compte Auth (ou désactiver + révoquer en fallback)
     try {

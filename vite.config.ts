@@ -26,7 +26,7 @@ export default defineConfig(({mode, command}) => {
     build: {
       target: 'es2022',
       outDir: 'dist',
-      emptyOutDir: false,
+      emptyOutDir: true,
       sourcemap: false,
       chunkSizeWarningLimit: 600,
       rollupOptions: {

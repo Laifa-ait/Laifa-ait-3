@@ -27,11 +27,11 @@ if (typeof globalThis.IntersectionObserver === "undefined") {
   } as unknown as typeof globalThis.IntersectionObserver;
 }
 
-const ALL_16_TYPES: CustomPageSectionType[] = [
+const ALL_18_TYPES: CustomPageSectionType[] = [
   "hero_banner", "promo_carousel", "kinetic_marquee",
   "featured_categories", "curated_collections", "new_arrivals",
   "featured_products", "best_sellers", "product_grid",
-  "brand_story", "showcase_video",
+  "brand_story", "showcase_video", "lookbook_hotspots", "editorial_mosaic",
   "verified_reviews", "delivery_info", "return_policy",
   "faq_accordion", "contact_footer",
 ];
@@ -71,12 +71,12 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
     });
   });
 
-  it("maintient une cohérence 16/16 entre le catalogue, les labels, le moteur de rendu et l'inspecteur", () => {
-    expect(SECTION_CATALOG).toHaveLength(16);
+  it("maintient une cohérence 18/18 entre le catalogue, les labels, le moteur de rendu et l'inspecteur", () => {
+    expect(SECTION_CATALOG).toHaveLength(18);
     const catalogTypes = SECTION_CATALOG.map((item) => item.type);
-    expect(new Set(catalogTypes).size).toBe(16);
+    expect(new Set(catalogTypes).size).toBe(18);
 
-    for (const type of ALL_16_TYPES) {
+    for (const type of ALL_18_TYPES) {
       expect(catalogTypes).toContain(type);
       expect(SECTION_TYPE_LABELS[type]).toBeTruthy();
 

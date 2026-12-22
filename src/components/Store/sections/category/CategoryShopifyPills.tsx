@@ -73,7 +73,12 @@ export const CategoryShopifyPills: React.FC<CategoryShopifyPillsProps> = ({
     : "w-10 h-10 @[768px]:w-12 @[768px]:h-12";
 
   const cardSurfaceStyle = resolveCategoryCardSurfaceStyle(d);
-  const framedClass = cardSkin === "framed" ? "border-2 ring-1 ring-slate-900/10 shadow-xs" : "border";
+  const framedClass =
+    cardSkin === "borderless"
+      ? "border-0 shadow-none bg-transparent"
+      : cardSkin === "framed"
+      ? "border-2 ring-1 ring-slate-900/10 shadow-xs"
+      : "border";
   const hideChevronOnNarrowMultiCol = !isMobileSim && columnsDesktop >= 3;
 
   return (

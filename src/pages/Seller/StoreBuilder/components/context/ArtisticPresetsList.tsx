@@ -4,6 +4,7 @@ import { CustomPageTheme } from "../../../../../domains/seller/customPage.types"
 import {
   ARTISTIC_STUDIO_PRESETS,
   ATELIER_PREMIUM_REFERENCE_PRESETS,
+  SIGNATURE_DIRECTION_PRESETS,
   ArtisticStudioPreset,
 } from "../../constants/artisticStudioPresets";
 
@@ -14,7 +15,7 @@ interface ArtisticPresetsListProps {
   onPreviewPreset?: (preset: ArtisticStudioPreset) => void;
 }
 
-type PresetCollectionFilter = "all" | "atelier_reference" | "patrimoine_secteur";
+type PresetCollectionFilter = "all" | "directions" | "atelier_reference" | "patrimoine_secteur";
 
 export const ArtisticPresetsList: React.FC<ArtisticPresetsListProps> = ({
   theme,
@@ -24,17 +25,20 @@ export const ArtisticPresetsList: React.FC<ArtisticPresetsListProps> = ({
 }) => {
   const [filter, setFilter] = useState<PresetCollectionFilter>("all");
   const visiblePresets =
-    filter === "atelier_reference"
-      ? ATELIER_PREMIUM_REFERENCE_PRESETS
-      : filter === "patrimoine_secteur"
-        ? ARTISTIC_STUDIO_PRESETS.filter((p) => p.collection !== "atelier_premium")
-        : ARTISTIC_STUDIO_PRESETS;
+    filter === "directions"
+      ? SIGNATURE_DIRECTION_PRESETS
+      : filter === "atelier_reference"
+        ? ATELIER_PREMIUM_REFERENCE_PRESETS
+        : filter === "patrimoine_secteur"
+          ? ARTISTIC_STUDIO_PRESETS.filter((p) => p.collection !== "atelier_premium")
+          : ARTISTIC_STUDIO_PRESETS;
 
   return (
     <div className="space-y-2.5" data-testid="artistic-presets-list">
-      <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
         {([
-          { id: "all", labelFr: `Tous (${ARTISTIC_STUDIO_PRESETS.length})`, labelAr: "الكل" },
+          { id: "all", labelFr: `Tous (${ARTISTIC_STUDIO_PRESETS.length})`, labelAr: `الكل (${ARTISTIC_STUDIO_PRESETS.length})` },
+          { id: "directions", labelFr: `Directions (${SIGNATURE_DIRECTION_PRESETS.length})`, labelAr: `التوجيهات (${SIGNATURE_DIRECTION_PRESETS.length})` },
           { id: "atelier_reference", labelFr: `Studio (${ATELIER_PREMIUM_REFERENCE_PRESETS.length})`, labelAr: "الاستوديو (5)" },
           { id: "patrimoine_secteur", labelFr: "Secteurs (9)", labelAr: "القطاعات (9)" },
         ] as const).map((tab) => (
@@ -43,7 +47,7 @@ export const ArtisticPresetsList: React.FC<ArtisticPresetsListProps> = ({
             type="button"
             data-testid={`preset-filter-${tab.id}`}
             onClick={() => setFilter(tab.id)}
-            className={`flex-1 py-1 px-1.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+            className={`py-1 px-2 rounded-md text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
               filter === tab.id ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900"
             }`}
           >

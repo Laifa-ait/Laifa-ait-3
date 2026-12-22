@@ -48,6 +48,8 @@ if (!process.env.NODE_ENV) {
 }
 
 
+// Note: For full instrumentation of HTTP/Express internals in production, prefer Node `--import ./instrument.mjs`
+// alongside this lazy runtime hook.
 let sentryInstance: typeof import("@sentry/node") | null = null;
 if (process.env.SENTRY_DSN) {
   void import("@sentry/node")
@@ -94,8 +96,7 @@ app.use(requestIdMiddleware);
 
 // Security Guard: Block public HTTP access to sourcemap (.map) files across all static and API routes
 app.use((req, res, next) => {
-  const rawUrl = (req.originalUrl || req.url || req.path || "").toLowerCase();
-  if (rawUrl.includes(".map")) {
+  if ((req.path || "").toLowerCase().endsWith(".map")) {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     return res.status(404).type("text/plain").send("Not Found");
   }

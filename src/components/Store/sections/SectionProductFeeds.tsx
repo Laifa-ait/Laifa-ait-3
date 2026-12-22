@@ -43,7 +43,7 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
   const layoutMode = settings.layout || "grid";
   const isListLayout = layoutMode === "vertical" || layoutMode === "list";
   const cardStyle = settings.cardStyle || "modern";
-  const aspectRatio = settings.cardAspectRatio || "4/5";
+  const aspectRatio = settings.cardAspectRatio || "3/4";
   const imagePosition = settings.cardImagePosition || "center";
   const imageFit = settings.cardImageFit || "cover";
   const columnsDesktop = settings.columnsDesktop || 4;
@@ -60,10 +60,10 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
   const subtitleColor = styles.subtitleColor || settings.subtitleColor || styles.textColor || theme.mutedTextColor;
 
   const overtitleLabel =
-    section.type === "featured_products" ? "SÉLECTION STUDIO"
-    : section.type === "new_arrivals" ? "NOUVEAUTÉS"
-    : section.type === "best_sellers" ? (feedResult.hasRealSalesData ? "MEILLEURES VENTES" : "SÉLECTION DE LA BOUTIQUE")
-    : "CATALOGUE & COLLECTIONS";
+    section.type === "featured_products" ? "Sélection studio"
+    : section.type === "new_arrivals" ? "Nouveautés"
+    : section.type === "best_sellers" ? (feedResult.hasRealSalesData ? "Meilleures ventes" : "Sélection de la boutique")
+    : "Catalogue";
 
   const triggerDesignFocus = (e: React.MouseEvent, focusTarget: string) => {
     if (!isEditable) return;
@@ -85,9 +85,9 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
     : effectiveCols === 3 ? "grid-cols-2 @3xl:grid-cols-3 gap-4 @3xl:gap-6"
     : "grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4 gap-4 @3xl:gap-6";
 
-  const renderCard = (prod: Product) => (
+  const renderCard = (prod: Product, idx: number) => (
     <SectionProductItemCard
-      key={prod.id} product={prod} layoutMode={layoutMode} cardStyle={cardStyle} aspectRatio={aspectRatio}
+      key={prod.id} cardIndex={idx} product={prod} layoutMode={layoutMode} cardStyle={cardStyle} aspectRatio={aspectRatio}
       imagePosition={imagePosition} imageFit={imageFit} accentColor={accentColor}
       cardBgColor={styles.cardBgColor} cardTextColor={styles.cardTextColor} cardBorderColor={styles.cardBorderColor}
       priceColor={styles.priceColor} badgeBgColor={styles.badgeBgColor} badgeTextColor={styles.badgeTextColor}
@@ -140,7 +140,7 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
         {(settings.title || section.title || settings.subtitle) && (
           <div className="mb-7 flex items-end justify-between gap-4 border-b border-black/[0.06] pb-4" style={{ borderColor: styles.sectionBorderColor || undefined }}>
             <div onClick={(e) => isEditable && triggerDesignFocus(e, "title")} className={`min-w-0 flex-1 ${isEditable ? "cursor-pointer rounded px-1 hover:ring-1 hover:ring-[var(--studio-focus,#2563EB)]" : ""}`}>
-              <span data-testid="product-feed-kicker" className="block text-[10px] @md:text-[11px] font-bold uppercase tracking-[0.28em] mb-1.5" style={{ color: kickerColor }}>
+              <span data-testid="product-feed-kicker" className="block text-xs font-medium tracking-normal opacity-70 mb-1" style={{ color: kickerColor }}>
                 {overtitleLabel}
               </span>
               {(settings.title || section.title) && (
@@ -221,13 +221,13 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
           </div>
         ) : layoutMode === "carousel" ? (
           <div ref={carouselRef} className="flex overflow-x-auto snap-x snap-mandatory gap-4 @3xl:gap-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth">
-            {displayProducts.map((prod) => (
-              <div key={prod.id} className="w-[46%] min-w-[160px] @md:w-56 @3xl:w-64 shrink-0 snap-start">{renderCard(prod)}</div>
+            {displayProducts.map((prod, idx) => (
+              <div key={prod.id} className="w-[46%] min-w-[160px] @md:w-56 @3xl:w-64 shrink-0 snap-start">{renderCard(prod, idx)}</div>
             ))}
           </div>
         ) : (
           <div data-testid="product-feed-grid" data-feed-columns={effectiveCols} data-preview-viewport={previewViewport} className={`grid ${gridColsClass}`}>
-            {displayProducts.map((prod) => renderCard(prod))}
+            {displayProducts.map((prod, idx) => renderCard(prod, idx))}
           </div>
         )}
       </div>

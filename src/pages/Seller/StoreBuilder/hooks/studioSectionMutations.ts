@@ -86,6 +86,14 @@ export function getSectionCompletenessStatus(
   if (sec.type === "showcase_video" && !String(s.videoUrl || "").trim()) {
     return { isEmpty: true, reason: "Vidéo manquante" };
   }
+  if (sec.type === "lookbook_hotspots") {
+    const spots = Array.isArray(s.hotspots) ? s.hotspots : [];
+    if (spots.length === 0) return { isEmpty: true, reason: "0 repère" };
+  }
+  if (sec.type === "editorial_mosaic") {
+    const tiles = Array.isArray(s.tiles) ? s.tiles : [];
+    if (tiles.length === 0) return { isEmpty: true, reason: "0 cadre" };
+  }
   if (sec.type === "verified_reviews") {
     const revs = Array.isArray(s.customReviews) ? s.customReviews : [];
     if (revs.length === 0) return { isEmpty: true, reason: "Aucun avis" };

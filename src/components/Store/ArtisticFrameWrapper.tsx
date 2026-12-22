@@ -63,7 +63,7 @@ export function resolveCatalogProductFrameVisuals(
   if (effective === "polaroid-atelier") {
     return {
       outerClassName:
-        "p-3 pb-10 bg-white text-slate-900 border border-slate-200 shadow-xs hover:shadow-md transition-all duration-200 rounded-sm",
+        "p-3 pb-10 bg-white text-slate-900 border border-slate-200/90 shadow-xs hover:shadow-md transition-[transform,box-shadow] duration-200 rounded-sm",
       outerStyle: {},
       mediaClassName: "rounded-none ring-1 ring-black/5",
       mediaStyle: {},
@@ -153,6 +153,7 @@ interface ArtisticFrameWrapperProps {
   shape?: ArtisticFrameShape;
   theme?: CustomPageTheme;
   caption?: string;
+  frameIndex?: number;
   accentColor?: string;
   fallbackRadiusClass?: string;
   className?: string;
@@ -164,6 +165,7 @@ export const ArtisticFrameWrapper: React.FC<ArtisticFrameWrapperProps> = ({
   shape,
   theme,
   caption,
+  frameIndex,
   accentColor,
   fallbackRadiusClass = "rounded-xl",
   className = "",
@@ -179,6 +181,10 @@ export const ArtisticFrameWrapper: React.FC<ArtisticFrameWrapperProps> = ({
   );
   const resolvedAccent =
     accentColor || theme?.accentColor || theme?.primaryColor || DEFAULT_MODERN_THEME.accentColor || "#2563EB";
+  const indexLabel =
+    typeof frameIndex === "number" && Number.isFinite(frameIndex)
+      ? String(frameIndex + 1).padStart(2, "0")
+      : null;
 
   return (
     <div
@@ -197,14 +203,14 @@ export const ArtisticFrameWrapper: React.FC<ArtisticFrameWrapperProps> = ({
         {visuals.showDoubleGalleryBorder && (
           <div
             className="pointer-events-none absolute inset-2 border z-10"
-            style={{ borderColor: `${resolvedAccent}40` }}
+            style={{ borderColor: `${resolvedAccent}28` }}
           />
         )}
 
         {visuals.showArchKeystone && (
           <div
             className="pointer-events-none absolute inset-1.5 rounded-t-[999px] rounded-b-lg border z-10"
-            style={{ borderColor: `${resolvedAccent}30` }}
+            style={{ borderColor: `${resolvedAccent}22` }}
           />
         )}
 
@@ -227,9 +233,11 @@ export const ArtisticFrameWrapper: React.FC<ArtisticFrameWrapperProps> = ({
           <span className="text-xs font-medium tracking-tight truncate">
             {caption || "Collection Studio"}
           </span>
-          <span className="text-[10px] font-mono tabular-nums tracking-wider text-slate-400 shrink-0">
-            01
-          </span>
+          {indexLabel && (
+            <span className="text-[11px] tabular-nums tracking-wider text-slate-400 shrink-0">
+              {indexLabel}
+            </span>
+          )}
         </div>
       )}
     </div>

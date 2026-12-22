@@ -221,7 +221,7 @@ describe("Olmart Studio 3.0 — Puck Visual Editor & Public Renderer Integration
     expect(container.querySelector('[data-testid="puck-structural-inspector"]')).toBeTruthy();
   });
 
-  it("exposes Studio Olmart and Champs Puck modes inside PropertiesInspector and keeps floating dock clickable inside Puck", () => {
+  it("uses a single unified 2-tab inspector (zero Champs Puck toggle) and keeps floating dock clickable inside Puck", () => {
     const updateSection = vi.fn();
     const container = mount(
       <StudioWorkspace
@@ -238,12 +238,10 @@ describe("Olmart Studio 3.0 — Puck Visual Editor & Public Renderer Integration
     act(() => { lockBtn?.click(); });
     expect(updateSection).toHaveBeenCalledWith("sec_hero_home", expect.objectContaining({ settings: expect.objectContaining({ isLocked: true }) }));
 
-    const olmartModeBtn = container.querySelector('[data-testid="inspector-mode-olmart-btn"]');
-    const puckModeBtn = container.querySelector('[data-testid="inspector-mode-puck-btn"]') as HTMLButtonElement | null;
-    expect(olmartModeBtn).toBeTruthy();
-    expect(puckModeBtn).toBeTruthy();
-    act(() => { puckModeBtn?.click(); });
-    expect(container.querySelector('[data-testid="puck-fields-inspector"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="inspector-mode-olmart-btn"]')).toBeNull();
+    expect(container.querySelector('[data-testid="inspector-mode-puck-btn"]')).toBeNull();
+    expect(container.querySelector('[data-testid="puck-fields-inspector"]')).toBeNull();
+    expect(container.querySelector('[data-testid="inspector-unified-2-tabs"]')).toBeTruthy();
 
     const contentDockBtn = container.querySelector('[data-testid="dock-open-content"]') as HTMLButtonElement | null;
     expect(contentDockBtn).toBeTruthy();

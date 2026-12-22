@@ -28,7 +28,7 @@ const COLUMN_SLOT_DISALLOW = ["ContactFooterBlock", "HeroBannerBlock", "ColumnsG
 
 const SectionContainerView: React.FC<SectionContainerRenderProps> = ({
   id, label, maxWidth = "contained", paddingY = "md", paddingX = "md",
-  backgroundColor, backgroundImageUrl, borderRadius = "none", visibility, children: ContentSlot,
+  backgroundColor, backgroundImageUrl, borderRadius = "none", visibility, children: ContentSlot, puck,
 }) => {
   const { isEditable, previewViewport } = usePuckStoreRuntime();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
@@ -39,6 +39,7 @@ const SectionContainerView: React.FC<SectionContainerRenderProps> = ({
 
   return (
     <section
+      ref={puck?.dragRef}
       id={`studio-section-${id}`}
       data-puck-structural="SectionContainer"
       aria-label={label || "Conteneur de section"}
@@ -64,7 +65,7 @@ const SectionContainerView: React.FC<SectionContainerRenderProps> = ({
 
 const ColumnsGridView: React.FC<ColumnsGridRenderProps> = ({
   id, columns = "2", gap = "md", verticalAlign = "stretch", stackOnMobile = true,
-  visibility, columnOne: ColumnOneSlot, columnTwo: ColumnTwoSlot, columnThree: ColumnThreeSlot,
+  visibility, columnOne: ColumnOneSlot, columnTwo: ColumnTwoSlot, columnThree: ColumnThreeSlot, puck,
 }) => {
   const { isEditable, previewViewport } = usePuckStoreRuntime();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
@@ -76,6 +77,7 @@ const ColumnsGridView: React.FC<ColumnsGridRenderProps> = ({
 
   return (
     <div
+      ref={puck?.dragRef}
       id={`studio-section-${id}`}
       data-puck-structural="ColumnsGrid"
       className={`relative w-full max-w-7xl mx-auto px-4 @md/store:px-6 ${vis.className}`.trim()}
@@ -104,6 +106,7 @@ const ColumnsGridView: React.FC<ColumnsGridRenderProps> = ({
 
 export const SectionContainerConfig: ComponentConfig<SectionContainerProps> = {
   label: "Conteneur & Cadre",
+  inline: true,
   defaultProps: {
     label: "Conteneur", maxWidth: "contained", paddingY: "md", paddingX: "md",
     backgroundColor: "", backgroundImageUrl: "", borderRadius: "none", visibility: {}, children: [],
@@ -156,23 +159,23 @@ export const SectionContainerConfig: ComponentConfig<SectionContainerProps> = {
   },
   renderFields: ({ fields }) => (
     <div className="space-y-3">
-      <FieldTab label="Structure">
-        <FieldGroup label="Gabarit & Espacements" defaultExpanded>
+      <FieldTab label="Contenu">
+        <FieldGroup label="Identité & Arrière-plan" defaultExpanded>
           <FieldGroup.Item>{fields.label}</FieldGroup.Item>
+          <FieldGroup.Item>{fields.backgroundImageUrl}</FieldGroup.Item>
+        </FieldGroup>
+      </FieldTab>
+      <FieldTab label="Style">
+        <FieldGroup label="Gabarit & Espacements" defaultExpanded>
           <FieldGroup.Item>{fields.maxWidth}</FieldGroup.Item>
           <FieldGroup.Item>{fields.paddingY}</FieldGroup.Item>
           <FieldGroup.Item>{fields.paddingX}</FieldGroup.Item>
-        </FieldGroup>
-      </FieldTab>
-      <FieldTab label="Apparence">
-        <FieldGroup label="Surface & Arrière-plan" defaultExpanded>
-          <FieldGroup.Item>{fields.backgroundColor}</FieldGroup.Item>
-          <FieldGroup.Item>{fields.backgroundImageUrl}</FieldGroup.Item>
           <FieldGroup.Item>{fields.borderRadius}</FieldGroup.Item>
         </FieldGroup>
-      </FieldTab>
-      <FieldTab label="Appareils">
-        <FieldGroup label="Visibilité responsive" defaultExpanded>
+        <FieldGroup label="Couleur de surface" defaultExpanded={false}>
+          <FieldGroup.Item>{fields.backgroundColor}</FieldGroup.Item>
+        </FieldGroup>
+        <FieldGroup label="Affichage par écran" defaultExpanded={false}>
           <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
         </FieldGroup>
       </FieldTab>
@@ -183,6 +186,7 @@ export const SectionContainerConfig: ComponentConfig<SectionContainerProps> = {
 
 export const ColumnsGridConfig: ComponentConfig<ColumnsGridProps> = {
   label: "Grille Multi-Colonnes",
+  inline: true,
   defaultProps: {
     columns: "2", gap: "md", verticalAlign: "stretch", stackOnMobile: true,
     visibility: {}, columnOne: [], columnTwo: [], columnThree: [],
@@ -226,15 +230,21 @@ export const ColumnsGridConfig: ComponentConfig<ColumnsGridProps> = {
   },
   renderFields: ({ fields }) => (
     <div className="space-y-3">
-      <FieldGroup label="Grille & Colonnes" defaultExpanded>
-        <FieldGroup.Item>{fields.columns}</FieldGroup.Item>
-        <FieldGroup.Item>{fields.gap}</FieldGroup.Item>
-        <FieldGroup.Item>{fields.verticalAlign}</FieldGroup.Item>
-      </FieldGroup>
-      <FieldGroup label="Responsive mobile" defaultExpanded={false}>
-        <FieldGroup.Item>{fields.stackOnMobile}</FieldGroup.Item>
-        <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
-      </FieldGroup>
+      <FieldTab label="Contenu">
+        <FieldGroup label="Grille & Colonnes" defaultExpanded>
+          <FieldGroup.Item>{fields.columns}</FieldGroup.Item>
+        </FieldGroup>
+      </FieldTab>
+      <FieldTab label="Style">
+        <FieldGroup label="Rythme & Alignement" defaultExpanded>
+          <FieldGroup.Item>{fields.gap}</FieldGroup.Item>
+          <FieldGroup.Item>{fields.verticalAlign}</FieldGroup.Item>
+        </FieldGroup>
+        <FieldGroup label="Affichage mobile" defaultExpanded={false}>
+          <FieldGroup.Item>{fields.stackOnMobile}</FieldGroup.Item>
+          <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
+        </FieldGroup>
+      </FieldTab>
     </div>
   ),
   render: (props) => <ColumnsGridView {...props} />,

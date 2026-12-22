@@ -19,7 +19,8 @@ interface CategoryCanvaStyleControlsProps {
 }
 
 const SHOPIFY_CARD_SKINS = [
-  { id: "editorial", label: "Standard Épuré", desc: "Sans cadre" },
+  { id: "borderless", label: "Sans bordure", desc: "Photo pure, zéro cadre" },
+  { id: "editorial", label: "Standard Épuré", desc: "Sans cadre externe" },
   { id: "framed", label: "Carte Encadrée", desc: "Bordure fine" },
   { id: "soft-tint", label: "Pastel Doux", desc: "Fond poudré" },
   { id: "dark-glass", label: "Mode Sombre", desc: "Fond anthracite" },
@@ -146,7 +147,7 @@ export const CategoryCanvaStyleControls: React.FC<CategoryCanvaStyleControlsProp
             ) : (
               <div className="grid grid-cols-2 gap-1.5">
                 {SHOPIFY_CARD_SKINS.map((skin) => (
-                  <button key={skin.id} type="button" onClick={() => onSettingsChange("cardSkin", skin.id)} className={`p-2 rounded-lg border text-start transition-colors cursor-pointer ${cardSkin === skin.id ? "border-slate-900 bg-slate-50 text-slate-900" : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"}`}>
+                  <button key={skin.id} type="button" data-testid={`category-card-skin-${skin.id}`} onClick={() => onSettingsChange("cardSkin", skin.id)} className={`p-2 rounded-lg border text-start transition-colors cursor-pointer ${skin.id === "borderless" ? "col-span-2 " : ""}${cardSkin === skin.id ? "border-slate-900 bg-slate-50 text-slate-900" : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"}`}>
                     <span className="block text-[10.5px] font-semibold">{skin.label}</span>
                     <span className="block text-[9.5px] text-slate-400">{skin.desc}</span>
                   </button>

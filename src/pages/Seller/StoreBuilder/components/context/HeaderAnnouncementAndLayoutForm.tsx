@@ -48,25 +48,26 @@ export const HeaderAnnouncementAndLayoutForm: React.FC<HeaderAnnouncementAndLayo
             placeholder="Message promotionnel..."
             className="w-full h-8.5 px-2.5 bg-white border border-slate-200 rounded-lg text-[12px] text-slate-900 focus:border-slate-900 focus:outline-none"
           />
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex items-center gap-2 bg-slate-50/70 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
-              <input
-                type="color"
-                value={announcement.bgColor || "#0F172A"}
-                onChange={(e) => setAnnouncement((p) => ({ ...p, bgColor: e.target.value }))}
-                className="w-5 h-5 rounded border-0 cursor-pointer bg-transparent"
-              />
-              <span className="text-[11px] font-medium text-slate-700">Fond</span>
-            </label>
-            <label className="flex items-center gap-2 bg-slate-50/70 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
-              <input
-                type="color"
-                value={announcement.textColor || "#FFFFFF"}
-                onChange={(e) => setAnnouncement((p) => ({ ...p, textColor: e.target.value }))}
-                className="w-5 h-5 rounded border-0 cursor-pointer bg-transparent"
-              />
-              <span className="text-[11px] font-medium text-slate-700">Texte</span>
-            </label>
+          <div className="grid grid-cols-2 gap-1.5" data-testid="announcement-scheme-picker">
+            {([
+              { id: "dark", label: "Fond Sombre (Thème)", bg: "#141414", text: "#FAF9F6" },
+              { id: "sand", label: "Fond Sable (Thème)", bg: "#EFEAE1", text: "#141414" },
+            ] as const).map((opt) => {
+              const active = (announcement.bgColor || "").toLowerCase() === opt.bg.toLowerCase();
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAnnouncement((p) => ({ ...p, bgColor: opt.bg, textColor: opt.text }))}
+                  className={`h-8 px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="w-3 h-3 rounded-full border border-black/15 shrink-0" style={{ backgroundColor: opt.bg }} />
+                  <span className="truncate">{opt.id === "dark" ? "Sombre" : "Sable"}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

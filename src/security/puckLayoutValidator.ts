@@ -21,6 +21,8 @@ export const SERVER_ALLOWED_PUCK_COMPONENT_TYPES: ReadonlySet<string> = new Set(
   "ProductGridBlock",
   "BrandStoryBlock",
   "ShowcaseVideoBlock",
+  "LookbookHotspotsBlock",
+  "EditorialMosaicBlock",
   "VerifiedReviewsBlock",
   "DeliveryInfoBlock",
   "ReturnPolicyBlock",
