@@ -25,13 +25,16 @@ vi.mock("../middlewares/auth", () => ({
   },
 }));
 
-// Create mock database references for non-destructive security testing
-vi.mock("../config/firebase-admin", () => {
-  const auditLogsAddMock = vi.fn().mockResolvedValue({ id: "mock_audit_log_id" });
-  const dangerZoneGetMock = vi.fn().mockResolvedValue({
+const { dangerZoneGetMock, auditLogsAddMock } = vi.hoisted(() => ({
+  auditLogsAddMock: vi.fn().mockResolvedValue({ id: "mock_audit_log_id" }),
+  dangerZoneGetMock: vi.fn().mockResolvedValue({
     exists: false,
     data: () => null,
-  });
+  }),
+}));
+
+// Create mock database references for non-destructive security testing
+vi.mock("../config/firebase-admin", () => {
 
   return {
     admin: {
@@ -76,6 +79,7 @@ describe("DANGER_ZONE_WIPE Security Suite (P1-02 Verification)", () => {
     mockAuthUser = null;
     process.env.NODE_ENV = "test";
     process.env.DANGER_ZONE_SECRET = "TEST_SECRET_KEY_DZ_SECURE_987";
+    dangerZoneGetMock.mockResolvedValue({ exists: false, data: () => null });
   });
 
   afterEach(() => {
@@ -151,8 +155,37 @@ describe("DANGER_ZONE_WIPE Security Suite (P1-02 Verification)", () => {
     expect(res.body.error).toMatch(/Code de confirmation de sécurité invalide/);
   });
 
+  it("blocks requests with HTTP 403 when system_config/danger_zone or wipeRequestedAt is missing (fail-closed)", async () => {
+    mockAuthUser = { uid: "admin_uid_123", role: "admin" };
+    dangerZoneGetMock.mockResolvedValueOnce({ exists: false, data: () => null });
+
+    const resMissingDoc = await request(app)
+      .post("/api/v1/admin/danger-zone-wipe")
+      .send({ confirmationCode: "TEST_SECRET_KEY_DZ_SECURE_987" });
+
+    expect(resMissingDoc.status).toBe(403);
+    expect(resMissingDoc.body.error).toMatch(/system_config\/danger_zone\.wipeRequestedAt/);
+
+    dangerZoneGetMock.mockResolvedValueOnce({ exists: true, data: () => ({}) });
+
+    const resMissingField = await request(app)
+      .post("/api/v1/admin/danger-zone-wipe")
+      .send({ confirmationCode: "TEST_SECRET_KEY_DZ_SECURE_987" });
+
+    expect(resMissingField.status).toBe(403);
+    expect(resMissingField.body.error).toMatch(/system_config\/danger_zone\.wipeRequestedAt/);
+  });
+
   it("allows safe operation execution in non-production when all criteria are met", async () => {
     mockAuthUser = { uid: "admin_uid_123", role: "admin" };
+    dangerZoneGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        wipeRequestedAt: {
+          toDate: () => new Date(Date.now() - 25 * 60 * 60 * 1000),
+        },
+      }),
+    });
 
     const res = await request(app)
       .post("/api/v1/admin/danger-zone-wipe")

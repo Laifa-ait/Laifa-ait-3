@@ -35,13 +35,33 @@ describe("PHASE 3 — Matrice de Sécurité Adversariale Firestore & Storage", (
     });
 
     it("interdit à User A de créer un compte avec un rôle élevé, statut non-pending ou capacités MFA", () => {
-      expect(firestoreRules).toContain("!('role' in incoming()) || incoming().role in ['buyer', 'client']");
-      expect(firestoreRules).toContain("!('status' in incoming()) || incoming().status == 'pending'");
-      expect(firestoreRules).toContain("!('capabilities' in incoming())");
-      expect(firestoreRules).toContain("!('verification' in incoming())");
-      expect(firestoreRules).toContain("!('is2FAEnabled' in incoming())");
-      expect(firestoreRules).toContain("!('twoFactorSecret' in incoming())");
-      expect(firestoreRules).toContain("!('soldes' in incoming())");
+      const userCreateMatch = firestoreRules.match(/match\s+\/users\/\{userId\}\s*\{[\s\S]*?allow\s+create:\s*if\s+([\s\S]*?);/);
+      expect(userCreateMatch).not.toBeNull();
+      const createRule = userCreateMatch![1];
+
+      expect(createRule).toContain("!incoming().keys().hasAny([");
+      const blockedOnCreate = [
+        "capabilities",
+        "verification",
+        "is2FAEnabled",
+        "twoFactorSecret",
+        "mfa",
+        "soldes",
+        "balance",
+        "customClaims",
+        "permissions",
+        "commissionRate",
+        "isVerified",
+        "verified",
+        "kycStatus",
+      ];
+      for (const field of blockedOnCreate) {
+        expect(createRule).toContain(`'${field}'`);
+      }
+
+      expect(createRule).toContain("incoming().keys().hasOnly([");
+      expect(createRule).toContain("!('role' in incoming()) || incoming().role in ['buyer', 'client']");
+      expect(createRule).toContain("!('status' in incoming()) || incoming().status == 'pending'");
     });
 
     it("interdit formellement à un utilisateur de modifier ses champs sensibles lors d'un update", () => {

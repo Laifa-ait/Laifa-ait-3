@@ -89,7 +89,7 @@ describe("Finding 3 — Cron Secret Fail-Closed Security Tests", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.message).toBe("Tracking sync complete");
+    expect(res.body.message).toBe("Tracking sync complete (no carrier connector configured)");
   });
 
   it("5. Rejects with 401 when secret is only provided via query parameter", async () => {

@@ -25,14 +25,16 @@ describe("Security Audit Remediation Verification Suite (F-1 to F-6)", () => {
   });
 
   describe("F-1: Admin Cookie Authentication (admin_session)", () => {
-    it("successfully authenticates admin when idToken is passed via admin_session httpOnly cookie", async () => {
+    it("successfully authenticates admin when session cookie is passed via admin_session httpOnly cookie", async () => {
       const mockDecodedToken = {
         uid: "admin_user_1",
         email: "admin@olmart.dz",
         role: "admin",
       };
 
-      vi.spyOn(admin.auth(), "verifyIdToken").mockResolvedValue(mockDecodedToken as unknown as admin.auth.DecodedIdToken);
+      const verifySessionCookieSpy = vi
+        .spyOn(admin.auth(), "verifySessionCookie")
+        .mockResolvedValue(mockDecodedToken as unknown as admin.auth.DecodedIdToken);
       vi.spyOn(db, "collection").mockReturnValue({
         doc: vi.fn().mockReturnValue({
           get: vi.fn().mockResolvedValue({
@@ -51,6 +53,7 @@ describe("Security Audit Remediation Verification Suite (F-1 to F-6)", () => {
 
       await authenticateToken(req, mockRes as Response, mockNext);
 
+      expect(verifySessionCookieSpy).toHaveBeenCalledWith("valid_admin_jwt_cookie_token", true);
       expect(mockNext).toHaveBeenCalled();
       expect(req.user?.uid).toBe("admin_user_1");
       expect(req.user?.role).toBe("admin");
