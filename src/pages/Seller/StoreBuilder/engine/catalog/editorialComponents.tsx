@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  FieldGroup,
-  FieldTab,
-  type ComponentConfig,
-  type WithPuckProps,
-} from "@puckeditor/core";
+import { FieldGroup, FieldTab, type ComponentConfig, type WithPuckProps } from "@puckeditor/core";
 import { ArrowRight } from "lucide-react";
 import { usePuckStoreRuntime } from "../puck.runtimeContext";
 import { resolveTextAlignClass, resolveVisibilityClasses } from "../adapters/theme.adapter";
@@ -68,8 +63,8 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
     >
       <div className={`grid gap-6 items-center ${safeMedia ? "grid-cols-1 @md/store:grid-cols-12" : "grid-cols-1"}`}>
         <div className={`flex flex-col gap-3 ${alignClass} ${safeMedia ? "@md/store:col-span-7" : "max-w-3xl"}`}>
-          {(kicker || isEditable) && (
-            <span className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: resolvedAccent }}>{kicker || ""}</span>
+          {Boolean(kicker && kicker.trim()) && (
+            <span className="text-[13px] font-medium" style={{ color: resolvedAccent }}>{kicker}</span>
           )}
           <h2 className="text-2xl @md/store:text-3xl font-bold tracking-tight text-balance" style={{ color: theme.textColor || "#0F172A" }}>
             {heading || "Titre éditorial de votre boutique"}
@@ -170,7 +165,7 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
   label: "Bloc Éditorial & Produits",
   inline: true,
   defaultProps: {
-    kicker: "Savoir-faire & Engagement",
+    kicker: "",
     heading: "L'exigence du détail, livrée chez vous",
     body: "<p>Présentez votre <strong>collection phare</strong>, votre savoir-faire ou vos engagements qualité avec un visuel dédié et vos articles en direct du catalogue.</p>",
     ctaLabel: "Voir la collection",

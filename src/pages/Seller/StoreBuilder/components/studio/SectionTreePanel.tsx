@@ -6,7 +6,7 @@ import { SectionCard } from "./SectionCard";
 import { DeleteSectionModal } from "./DeleteSectionModal";
 import { StudioNavMode } from "./studio.types";
 import { StudioPuckBlocksDrawer } from "../../engine/StudioPuckBlocksDrawer";
-import { StudioPuckLayersSection } from "../../engine/StudioPuckLayersSection";
+import { PuckStructuralStateBridge, StudioPuckLayersSection } from "../../engine/StudioPuckLayersSection";
 import { useIsInsidePuckEditor } from "../../engine/PuckEditorAdapter";
 import { useStudioStore } from "../../store/useStudioStore";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
@@ -44,6 +44,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
   const [deletingSection, setDeletingSection] = useState<CustomPageSection | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [internalTab, setInternalTab] = useState<"structure" | "blocks">("structure");
+  const [hasStructuralBlocks, setHasStructuralBlocks] = useState(false);
   const isInsidePuck = useIsInsidePuckEditor();
   const activeCustomPageId = useStudioStore((s) => s.activeCustomPageId);
   const activeCustomPage = activeCustomPageId ? storeConfig?.customPages?.find((p) => p.id === activeCustomPageId) || null : null;
@@ -51,10 +52,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
   useEffect(() => { sectionsRef.current = sections; }, [sections]);
 
   const activeTab = leftTab ?? internalTab;
-  const setActiveTab = (tab: "structure" | "blocks") => {
-    setInternalTab(tab);
-    onLeftTabChange?.(tab);
-  };
+  const setActiveTab = (tab: "structure" | "blocks") => { setInternalTab(tab); onLeftTabChange?.(tab); };
 
   useEffect(() => {
     if (activeCustomPageId && isInsidePuck && !leftTab) setInternalTab("blocks");
@@ -63,8 +61,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
   useEffect(() => {
     const handleRequestDelete = (e: Event) => {
       const secId = (e as CustomEvent<{ sectionId?: string }>).detail?.sectionId;
-      if (!secId) return;
-      const found = sectionsRef.current.find((s) => s.id === secId);
+      const found = secId ? sectionsRef.current.find((s) => s.id === secId) : undefined;
       if (found) setDeletingSection(found);
     };
     const handleOpenAddModal = (e: Event) => {
@@ -86,6 +83,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
     : bodySections;
   const footerSections = sections.map((sec, idx) => ({ sec, idx })).filter(({ sec }) => sec.type === "contact_footer" || sec.type === "return_policy");
   const resolvedSector: StoreThemeSector = activeSector || storeConfig?.theme?.sector || "mode";
+  const showUnifiedPuckTree = isInsidePuck && hasStructuralBlocks;
 
   const handleAddContactFooter = () => {
     const wilaya = (storeConfig?.wilaya || "").trim();
@@ -98,6 +96,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
 
   return (
     <div data-testid="studio-structure-panel" className="w-full h-full bg-white border-e border-[#E3E5E8] flex flex-col shrink-0 overflow-hidden min-h-0 select-none">
+      <PuckStructuralStateBridge onChange={setHasStructuralBlocks} />
       <div className="px-3 py-2.5 border-b border-[#E3E5E8] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-900 min-w-0">
           {activeTab === "blocks" ? <LayoutGrid className="w-3.5 h-3.5 text-slate-500 shrink-0" /> : <Layers className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
@@ -146,9 +145,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
               <div className="pb-2 border-b border-slate-200 space-y-1">
                 <span className="block text-[10.5px] font-medium text-slate-500 px-1">En-tête</span>
                 <button
-                  type="button"
-                  data-testid="tree-header-quick-btn"
-                  onClick={() => onSelectNavMode("header")}
+                  type="button" data-testid="tree-header-quick-btn" onClick={() => onSelectNavMode("header")}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md border text-[11.5px] font-medium transition-colors cursor-pointer ${
                     navMode === "header" ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
@@ -159,78 +156,77 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
               </div>
             )}
 
-            {bodySections.length > 5 && (
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filtrer..."
-                  className="w-full h-8 ps-8 pe-2.5 rounded-md border border-slate-200 bg-slate-50 text-[11.5px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-            )}
-
-            {filteredBodySections.length === 0 ? (
-              <div className="p-4 text-center rounded-lg border border-dashed border-slate-200 space-y-2">
-                <p className="text-[12px] font-medium text-slate-600">
-                  {bodySections.length === 0 ? "Aucune section sur l'accueil" : "Aucun résultat"}
-                </p>
-                {bodySections.length === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setIsAddModalOpen(true)}
-                    className="w-full h-8 bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-medium rounded-md transition-colors cursor-pointer"
-                  >
-                    + Ajouter une section
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-1">
-                {filteredBodySections.map(({ sec, idx }) => (
-                  <SectionCard
-                    key={sec.id} sec={sec} idx={idx} totalSections={sections.length}
-                    isSelected={sec.id === selectedSectionId} products={products}
-                    onSelectSection={onSelectSection} onUpdateSection={onUpdateSection}
-                    onReorder={onReorder} onToggleVisibility={onToggleVisibility}
-                    onRequestDelete={(targetSec) => setDeletingSection(targetSec)}
-                    onDuplicateSection={onDuplicateSection}
-                  />
-                ))}
+            {showUnifiedPuckTree ? (
+              <>
+                <StudioPuckLayersSection />
                 <button
-                  type="button"
-                  data-testid="tree-bottom-add-section-btn"
+                  type="button" data-testid="tree-bottom-add-section-btn"
                   onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }}
-                  className="w-full h-8 px-2.5 mt-1 rounded-lg text-slate-700 hover:bg-slate-100 text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full h-8 px-2.5 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:bg-slate-50 text-[11.5px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 shrink-0" />
-                  <span>Ajouter une section</span>
+                  <Plus className="w-3.5 h-3.5 shrink-0" /><span>Ajouter une section</span>
                 </button>
-              </div>
-            )}
+              </>
+            ) : (
+              <>
+                {bodySections.length > 5 && (
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Filtrer..."
+                      className="w-full h-8 ps-8 pe-2.5 rounded-md border border-slate-200 bg-slate-50 text-[11.5px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 focus:outline-none"
+                    />
+                  </div>
+                )}
 
-            <div className="pt-2.5 border-t border-[#E3E5E8] space-y-1">
-              <span className="block text-[10.5px] font-medium text-slate-500 px-1">Pied de page</span>
-              {footerSections.map(({ sec, idx }) => (
-                <SectionCard
-                  key={sec.id} sec={sec} idx={idx} totalSections={sections.length} isSelected={sec.id === selectedSectionId}
-                  products={products} onSelectSection={onSelectSection} onUpdateSection={onUpdateSection} onReorder={onReorder}
-                  onToggleVisibility={onToggleVisibility} onRequestDelete={(targetSec) => setDeletingSection(targetSec)} onDuplicateSection={onDuplicateSection}
-                />
-              ))}
-              {footerSections.length === 0 && (
-                <button
-                  type="button" onClick={handleAddContactFooter}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-dashed border-[#CDD2D9] hover:bg-[#F6F7F9] text-[11.5px] font-medium text-slate-700 cursor-pointer"
-                >
-                  <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-slate-500" /><span>Activer le pied de page</span></span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                </button>
-              )}
-            </div>
-            <StudioPuckLayersSection />
+                {filteredBodySections.length === 0 ? (
+                  <div className="p-4 text-center rounded-lg border border-dashed border-slate-200 space-y-2">
+                    <p className="text-[12px] font-medium text-slate-600">{bodySections.length === 0 ? "Aucune section sur l'accueil" : "Aucun résultat"}</p>
+                    {bodySections.length === 0 && (
+                      <button type="button" onClick={() => setIsAddModalOpen(true)} className="w-full h-8 bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-medium rounded-md transition-colors cursor-pointer">
+                        + Ajouter une section
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-1" data-testid="tree-flat-sections-list">
+                    {filteredBodySections.map(({ sec, idx }) => (
+                      <SectionCard
+                        key={sec.id} sec={sec} idx={idx} totalSections={sections.length}
+                        isSelected={sec.id === selectedSectionId} products={products}
+                        onSelectSection={onSelectSection} onUpdateSection={onUpdateSection}
+                        onReorder={onReorder} onToggleVisibility={onToggleVisibility}
+                        onRequestDelete={(targetSec) => setDeletingSection(targetSec)} onDuplicateSection={onDuplicateSection}
+                      />
+                    ))}
+                    <button
+                      type="button" data-testid="tree-bottom-add-section-btn"
+                      onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }}
+                      className="w-full h-8 px-2.5 mt-1 rounded-lg text-slate-700 hover:bg-slate-100 text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 shrink-0" /><span>Ajouter une section</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="pt-2.5 border-t border-[#E3E5E8] space-y-1">
+                  <span className="block text-[10.5px] font-medium text-slate-500 px-1">Pied de page</span>
+                  {footerSections.map(({ sec, idx }) => (
+                    <SectionCard
+                      key={sec.id} sec={sec} idx={idx} totalSections={sections.length} isSelected={sec.id === selectedSectionId}
+                      products={products} onSelectSection={onSelectSection} onUpdateSection={onUpdateSection} onReorder={onReorder}
+                      onToggleVisibility={onToggleVisibility} onRequestDelete={(targetSec) => setDeletingSection(targetSec)} onDuplicateSection={onDuplicateSection}
+                    />
+                  ))}
+                  {footerSections.length === 0 && (
+                    <button type="button" onClick={handleAddContactFooter} className="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-dashed border-[#CDD2D9] hover:bg-[#F6F7F9] text-[11.5px] font-medium text-slate-700 cursor-pointer">
+                      <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-slate-500" /><span>Activer le pied de page</span></span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </>
         )}
       </div>

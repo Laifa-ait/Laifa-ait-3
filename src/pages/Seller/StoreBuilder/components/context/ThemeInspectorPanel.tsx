@@ -1,18 +1,28 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Check, Flame, LayoutTemplate, Palette, RefreshCw, RotateCcw, Sparkles, Type } from "lucide-react";
+import { Check, Flame, LayoutTemplate, Palette, RefreshCw, RotateCcw } from "lucide-react";
 import {
   CustomPageSection, CustomPageTheme, MediaGalleryItem, SellerStoreConfig,
 } from "../../../../../domains/seller/customPage.types";
-import { ThemeAtelierMaterialsTab } from "./ThemeAtelierMaterialsTab";
+import { ThemeStyleUnifiedTab } from "./ThemeStyleUnifiedTab";
 import { extractSaveErrorMessage, validateThemeHexColors } from "../../utils/studioConfigSanitizers";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import {
+  DEFAULT_GLOBAL_DESIGN_SYSTEM,
+  buildUpdatedHeroPhotoPatch,
+  countSectionsWithColorOverrides,
+  stripHardcodedSectionColors,
+} from "./themeInspectorDefaults";
 
 const ThemeArchetypesTab = lazyWithRetry(() => import("./ThemeArchetypesTab"), "ThemeArchetypesTab");
-const ThemeColorPaletteTab = lazyWithRetry(() => import("./ThemeColorPaletteTab"), "ThemeColorPaletteTab");
-const ThemeTypographyTab = lazyWithRetry(() => import("./ThemeTypographyTab"), "ThemeTypographyTab");
 const ThemeEcommerceWidgetsTab = lazyWithRetry(() => import("./ThemeEcommerceWidgetsTab"), "ThemeEcommerceWidgetsTab");
 
-export type ThemeInspectorTabId = "architectures" | "atelier" | "colors" | "typography" | "widgets";
+export type ThemeInspectorTabId = "style" | "architectures" | "widgets" | "atelier" | "colors" | "typography";
+type VisibleThemeTabId = "style" | "architectures" | "widgets";
+
+function normalizeTabId(raw?: ThemeInspectorTabId): VisibleThemeTabId {
+  if (raw === "architectures" || raw === "widgets") return raw;
+  return "style";
+}
 
 interface ThemeInspectorPanelProps {
   storeConfig?: SellerStoreConfig | null;
@@ -28,32 +38,23 @@ interface ThemeInspectorPanelProps {
   onApplyFullArchetype?: (sections: CustomPageSection[], theme: CustomPageTheme) => Promise<void> | void;
 }
 
-import {
-  DEFAULT_GLOBAL_DESIGN_SYSTEM,
-  buildUpdatedHeroPhotoPatch,
-  countSectionsWithColorOverrides,
-  stripHardcodedSectionColors,
-} from "./themeInspectorDefaults";
-
 export { DEFAULT_GLOBAL_DESIGN_SYSTEM, countSectionsWithColorOverrides, stripHardcodedSectionColors };
 
-const THEME_TABS = [
-  { id: "atelier" as const, label: "Thèmes", icon: Sparkles },
-  { id: "architectures" as const, label: "Templates", icon: LayoutTemplate },
-  { id: "colors" as const, label: "Couleurs", icon: Palette },
-  { id: "typography" as const, label: "Typo", icon: Type },
-  { id: "widgets" as const, label: "Vente", icon: Flame },
+const THEME_TABS: ReadonlyArray<{ id: VisibleThemeTabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: "style", label: "Style", icon: Palette },
+  { id: "architectures", label: "Modèles", icon: LayoutTemplate },
+  { id: "widgets", label: "Vente", icon: Flame },
 ];
 
 export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
-  storeConfig, currentTheme, initialTab = "atelier", sections = [],
+  storeConfig, currentTheme, initialTab = "style", sections = [],
   mediaGallery = [], onUploadMedia, onUpdateSection, onReplaceSections,
   onSaveTheme, onThemeChangeLive, onApplyFullArchetype,
 }) => {
   const [theme, setTheme] = useState<CustomPageTheme>(() => ({
     ...DEFAULT_GLOBAL_DESIGN_SYSTEM, ...storeConfig?.theme, ...currentTheme,
   }));
-  const [activeTab, setActiveTab] = useState<ThemeInspectorTabId>(initialTab);
+  const [activeTab, setActiveTab] = useState<VisibleThemeTabId>(() => normalizeTabId(initialTab));
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
     savedTimerRef.current = setTimeout(() => setSavedSuccess(false), 2500);
   }, []);
 
-  useEffect(() => setActiveTab(initialTab), [initialTab]);
+  useEffect(() => setActiveTab(normalizeTabId(initialTab)), [initialTab]);
   useEffect(() => {
     if (currentTheme) setTheme((prev) => ({ ...prev, ...currentTheme }));
     else if (storeConfig?.theme) setTheme((prev) => ({ ...prev, ...storeConfig.theme }));
@@ -114,7 +115,10 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
   };
 
   const handleClearSectionOverrides = () => {
-    if (sections.length > 0 && onReplaceSections) { onReplaceSections(stripHardcodedSectionColors(sections)); flashSavedSuccess(); }
+    if (sections.length > 0 && onReplaceSections) {
+      onReplaceSections(stripHardcodedSectionColors(sections));
+      flashSavedSuccess();
+    }
   };
 
   const handleUpdateActiveHeroPhoto = (imageUrl: string) => {
@@ -128,7 +132,7 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
       <div className="border-b border-slate-200 px-4 py-3 flex items-center justify-between shrink-0">
         <div>
           <h2 className="text-[13px] font-semibold text-slate-900">Design System Global</h2>
-          <p className="text-[11px] text-slate-500">Thèmes, couleurs globales, typographies &amp; matières</p>
+          <p className="text-[11px] text-slate-500">Direction artistique, modèles &amp; vente</p>
         </div>
         <div className="flex items-center gap-1.5">
           {savedSuccess && (
@@ -154,20 +158,20 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
           className="border-b border-amber-200 bg-amber-50/80 px-3.5 py-2 flex items-center justify-between gap-2 shrink-0"
         >
           <span className="text-[10.5px] font-medium text-amber-900 leading-tight">
-            {overrideCount} section{overrideCount > 1 ? "s ont" : " a"} des couleurs locales personnalisées (conservées).
+            {overrideCount} section{overrideCount > 1 ? "s ont" : " a"} des couleurs locales personnalisées.
           </span>
           <button
             type="button"
             data-testid="clear-section-overrides-btn"
             onClick={handleClearSectionOverrides}
-            className="shrink-0 h-6 px-2 rounded-md border border-amber-300 bg-white hover:bg-amber-100 text-[10px] font-bold text-amber-900 cursor-pointer"
+            className="shrink-0 h-6 px-2 rounded-md border border-amber-300 bg-white hover:bg-amber-100 text-[10px] font-bold text-amber-900 cursor-pointer whitespace-nowrap"
           >
             Harmoniser au thème global
           </button>
         </div>
       )}
 
-      <div className="flex border-b border-slate-200 bg-white px-2 shrink-0 gap-1 overflow-x-auto no-scrollbar">
+      <div className="grid grid-cols-3 border-b border-slate-200 bg-white px-2 shrink-0 gap-1">
         {THEME_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -177,10 +181,8 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
               type="button"
               data-testid={`theme-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1 py-2.5 px-1.5 border-b-2 text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
-                isActive
-                  ? "border-slate-900 text-slate-900 font-semibold"
-                  : "border-transparent text-slate-500 hover:text-slate-900 font-medium"
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-2 border-b-2 text-[11.5px] transition-colors cursor-pointer whitespace-nowrap ${
+                isActive ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-500 hover:text-slate-900 font-medium"
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -191,17 +193,17 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {activeTab === "atelier" && (
-          <ThemeAtelierMaterialsTab
+        {activeTab === "style" && (
+          <ThemeStyleUnifiedTab
             theme={theme}
-            storeConfig={storeConfig}
             sections={sections}
             onUpdateTheme={updateTheme}
             onApplyThemeOnly={(newTheme) => void handleApplyThemeOnly(newTheme)}
-            onApplyPresetWithFiveActs={(newSecs, newTheme) => void handleApplyFullArchetype(newSecs, newTheme)}
+            onReplaceSections={onReplaceSections}
+            onErrorChange={setError}
           />
         )}
-        {activeTab !== "atelier" && (
+        {activeTab !== "style" && (
           <Suspense fallback={<div className="p-4 text-center text-xs text-slate-400">Chargement…</div>}>
             {activeTab === "architectures" && (
               <ThemeArchetypesTab
@@ -214,12 +216,20 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
                 onApplyFullArchetype={(newSecs, newTheme) => void handleApplyFullArchetype(newSecs, newTheme)}
               />
             )}
-            {activeTab === "colors" && <ThemeColorPaletteTab theme={theme} onUpdateTheme={(patch) => updateTheme(patch)} onErrorChange={setError} />}
-            {activeTab === "typography" && <ThemeTypographyTab theme={theme} onUpdateTheme={updateTheme} />}
-            {activeTab === "widgets" && <ThemeEcommerceWidgetsTab sections={sections} onUpdateSection={onUpdateSection || (() => undefined)} onReplaceSections={onReplaceSections} />}
+            {activeTab === "widgets" && (
+              <ThemeEcommerceWidgetsTab
+                sections={sections}
+                onUpdateSection={onUpdateSection || (() => undefined)}
+                onReplaceSections={onReplaceSections}
+              />
+            )}
           </Suspense>
         )}
-        {error && <p role="alert" className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-[11px] font-medium text-rose-700">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-[11px] font-medium text-rose-700">
+            {error}
+          </p>
+        )}
       </div>
 
       <div className="shrink-0 border-t border-slate-200 bg-white p-3">

@@ -8,44 +8,49 @@ interface ThemeTypographyTabProps {
 }
 
 const FONT_OPTIONS = [
-  { value: "'DM Sans', sans-serif", label: "DM Sans · Minimal & E-Commerce Nordique" },
-  { value: "'Plus Jakarta Sans', sans-serif", label: "Plus Jakarta Sans · Moderne & Équilibré" },
-  { value: "'Archivo', sans-serif", label: "Archivo · Graphique & Flagship Studio" },
-  { value: "'Space Grotesk', sans-serif", label: "Space Grotesk · Architecture & Tech" },
-  { value: "'Outfit', sans-serif", label: "Outfit · Contemporain & Géométrique" },
-  { value: "'Playfair Display', serif", label: "Playfair Display · Éditorial & Luxe Serif" },
-  { value: "'Cormorant Garamond', serif", label: "Cormorant Garamond · Haute Couture & Galeries" },
-  { value: "'Lora', serif", label: "Lora · Éditorial Classique" },
+  { value: "'Instrument Serif', serif", label: "Instrument Serif · Éditorial Haute Couture" },
+  { value: "'Cormorant Garamond', serif", label: "Cormorant Garamond · Maison Luxe Serif" },
+  { value: "'DM Serif Display', serif", label: "DM Serif Display · Titre Studio Contemporain" },
+  { value: "'Playfair Display', serif", label: "Playfair Display · Classique & Galerie" },
+  { value: "'Manrope', sans-serif", label: "Manrope · Géométrique Moderne & Pro" },
+  { value: "'Montserrat', sans-serif", label: "Montserrat · Structuré & Luxe" },
+  { value: "'DM Sans', sans-serif", label: "DM Sans · Minimal & E-Commerce" },
+  { value: "'Plus Jakarta Sans', sans-serif", label: "Plus Jakarta Sans · Équilibré & Digital" },
+  { value: "'Inter', sans-serif", label: "Inter · Haute Lisibilité Conversion" },
+  { value: "'IBM Plex Sans Arabic', sans-serif", label: "IBM Plex Sans Arabic · Arabe Éditorial" },
   { value: "'Cairo', sans-serif", label: "Cairo · Bilingue Arabe / Français" },
+  { value: "'Tajawal', sans-serif", label: "Tajawal · Arabe Moderne Conversion" },
 ];
 
 const CURATED_FONT_DUOS = [
-  { id: "nordic", label: "Flagship Nordique", subtitle: "Outfit + DM Sans", heading: "'Outfit', sans-serif", body: "'DM Sans', sans-serif" },
-  { id: "couture", label: "Éditorial Luxe", subtitle: "Playfair + Jakarta", heading: "'Playfair Display', serif", body: "'Plus Jakarta Sans', sans-serif" },
-  { id: "architectural", label: "Architecture Studio", subtitle: "Space Grotesk + DM Sans", heading: "'Space Grotesk', sans-serif", body: "'DM Sans', sans-serif" },
-  { id: "bilingual", label: "Franco-Arabe", subtitle: "Cairo Titre & Corps", heading: "'Cairo', sans-serif", body: "'Cairo', sans-serif" },
+  { id: "couture", label: "Atelier Couture", subtitle: "Instrument Serif + Manrope", heading: "'Instrument Serif', 'IBM Plex Sans Arabic', serif", body: "'Manrope', 'IBM Plex Sans Arabic', sans-serif" },
+  { id: "luxe", label: "Maison Luxe", subtitle: "Cormorant + Montserrat", heading: "'Cormorant Garamond', 'IBM Plex Sans Arabic', serif", body: "'Montserrat', 'IBM Plex Sans Arabic', sans-serif" },
+  { id: "studio", label: "Studio Moderne", subtitle: "DM Serif + DM Sans", heading: "'DM Serif Display', 'Cairo', serif", body: "'DM Sans', 'Cairo', sans-serif" },
+  { id: "conversion", label: "Conversion Pro", subtitle: "Manrope + Inter", heading: "'Manrope', 'Tajawal', sans-serif", body: "'Inter', 'Tajawal', sans-serif" },
+  { id: "galerie", label: "Galerie Brute", subtitle: "Plus Jakarta + DM Sans", heading: "'Plus Jakarta Sans', 'Cairo', sans-serif", body: "'DM Sans', 'Cairo', sans-serif" },
+  { id: "onyx", label: "Onyx & Herbier", subtitle: "Playfair + Jakarta", heading: "'Playfair Display', 'IBM Plex Sans Arabic', serif", body: "'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif" },
 ];
 
 const SPACING_SCALE = [4, 8, 12, 16, 24, 32, 48, 64];
 
 export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, onUpdateTheme }) => {
-  const headingFont = theme.headingFontFamily || theme.fontFamily || "'Archivo', sans-serif";
-  const bodyFont = theme.bodyFontFamily || theme.fontFamily || "'DM Sans', sans-serif";
+  const headingFont = theme.headingFontFamily || theme.fontFamily || "'Instrument Serif', serif";
+  const bodyFont = theme.bodyFontFamily || theme.fontFamily || "'Manrope', sans-serif";
   const headingWeight = typeof theme.headingFontWeight === "number" ? theme.headingFontWeight : 700;
   const lineHeight = typeof theme.lineHeight === "number" ? theme.lineHeight : 1.2;
   const buttonStyle = theme.buttonStyle || "solid";
   const buttonHeightPx = typeof theme.buttonHeightPx === "number" ? theme.buttonHeightPx : 44;
   const cardShadow = theme.cardShadow || "sm";
-  const spacingYPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : 28;
-  const borderRadiusPx = typeof theme.borderRadiusPx === "number" ? theme.borderRadiusPx : 8;
+  const spacingYPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : 36;
+  const borderRadiusPx = typeof theme.borderRadiusPx === "number" ? theme.borderRadiusPx : 6;
 
   return (
     <div className="space-y-4" data-testid="theme-typography-tab">
       {/* Duos Typographiques */}
       <div className="space-y-2.5 rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-background)] p-3">
-        <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--studio-muted)]">
+        <h4 className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--studio-muted)]">
           <Sparkles className="h-3.5 w-3.5 text-[var(--studio-primary)]" />
-          <span>Duos Typographiques (Titre + Contenu)</span>
+          <span>Duos typographiques (2 Latin + 1 Arabe)</span>
         </h4>
         <div className="grid grid-cols-2 gap-1.5">
           {CURATED_FONT_DUOS.map((duo) => {
@@ -55,7 +60,7 @@ export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, o
                 key={duo.id}
                 type="button"
                 onClick={() => onUpdateTheme({ headingFontFamily: duo.heading, bodyFontFamily: duo.body, fontFamily: duo.body })}
-                className={`p-2 rounded-xl border text-start transition-all cursor-pointer ${
+                className={`p-2 rounded-xl border text-start transition-[color,background-color,border-color,transform,opacity] cursor-pointer ${
                   isSelected ? "bg-[var(--studio-white)] border-[var(--studio-primary)] ring-1 ring-[var(--studio-focus)]/25 shadow-2xs" : "bg-[var(--studio-white)]/80 border-[var(--studio-border)] hover:border-[var(--studio-border-strong)]"
                 }`}
               >
@@ -130,8 +135,8 @@ export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, o
           <MousePointerClick className="h-3.5 w-3.5 text-[var(--studio-primary)]" />
           <span>Boutons &amp; Cartes Globaux</span>
         </h4>
-        <div className="grid grid-cols-4 gap-1.5">
-          {([{ id: "solid", label: "Plein" }, { id: "outline", label: "Contour" }, { id: "pill", label: "Pilule" }, { id: "sharp", label: "Carré" }] as const).map((st) => (
+        <div className="grid grid-cols-2 gap-1.5">
+          {([{ id: "solid", label: "Plein" }, { id: "outline", label: "Contour" }] as const).map((st) => (
             <button key={st.id} type="button" data-testid={`theme-button-style-${st.id}`} onClick={() => onUpdateTheme({ buttonStyle: st.id })} className={`h-7 rounded-lg border text-[10.5px] font-bold cursor-pointer ${buttonStyle === st.id ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]" : "bg-[var(--studio-white)] text-[var(--studio-text)] border-[var(--studio-border)]"}`}>{st.label}</button>
           ))}
         </div>
@@ -153,8 +158,8 @@ export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, o
         </div>
         <div>
           <span className="text-[11px] font-semibold text-[var(--studio-text)] block mb-1">Ombre des Cartes</span>
-          <div className="grid grid-cols-4 gap-1">
-            {([{ id: "none", label: "Aucune" }, { id: "sm", label: "Douce" }, { id: "floating", label: "Flottante" }, { id: "brutal", label: "Brutale" }] as const).map((sh) => (
+          <div className="grid grid-cols-3 gap-1">
+            {([{ id: "none", label: "Aucune" }, { id: "sm", label: "Douce" }, { id: "floating", label: "Flottante" }] as const).map((sh) => (
               <button key={sh.id} type="button" data-testid={`theme-card-shadow-${sh.id}`} onClick={() => onUpdateTheme({ cardShadow: sh.id })} className={`h-7 rounded border text-[10px] font-bold cursor-pointer ${cardShadow === sh.id ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]" : "bg-[var(--studio-white)] text-[var(--studio-text)] border-[var(--studio-border)]"}`}>{sh.label}</button>
             ))}
           </div>

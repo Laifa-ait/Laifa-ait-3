@@ -138,6 +138,9 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
       root.render(<SectionStyleTab sectionType="featured_products" styles={styles} theme={DEFAULT_STUDIO_THEME} onStylesChange={handleStylesChange} />);
     });
 
+    const advDetails = container.querySelector('[data-testid="section-style-advanced-details"]') as HTMLDetailsElement;
+    expect(advDetails).not.toBeNull();
+    expect(advDetails.open).toBe(false);
     expect(container.querySelector('[data-testid="section-element-color-matrix"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="section-corners-shadows-box"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="section-toggle-corner-colors"]')).toBeNull();

@@ -89,14 +89,6 @@ export const AMBIENT_LIGHTING_OPTIONS: ArtisticOptionMeta<ArtisticAmbientLightin
     sublabelAr: "تركيز ضوئي على القطع الرئيسية",
     badgeFr: "Musée",
   },
-  {
-    id: "neon-aura",
-    labelFr: "Aura Chromatique 10%",
-    labelAr: "هالة لونية متوهجة",
-    sublabelFr: "Lueur diffuse teintée avec votre accent",
-    sublabelAr: "توهج ناعم بلون الهوية البصرية",
-    badgeFr: "Avant-Garde",
-  },
 ];
 
 export const CARD_MATERIAL_OPTIONS: ArtisticOptionMeta<ArtisticCardMaterial>[] = [

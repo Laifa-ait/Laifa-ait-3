@@ -17,9 +17,17 @@ const TOKEN_LABELS: Record<string, string> = {
   "--store-text": "Texte (Thème)",
   "--store-muted-text": "Texte discret (Thème)",
   "--store-border": "Bordure (Thème)",
+  "--store-btn-bg": "Fond bouton (Thème)",
+  "--store-btn-text": "Texte bouton (Thème)",
+  "--store-badge-bg": "Fond badge (Thème)",
+  "--store-badge-text": "Texte badge (Thème)",
+  "--store-price": "Prix (Thème)",
   "--store-scheme-light-bg": "Fond clair (Thème)",
+  "--store-scheme-light-ink": "Encre claire (Thème)",
   "--store-scheme-sand-bg": "Fond sable (Thème)",
+  "--store-scheme-sand-ink": "Encre sable (Thème)",
   "--store-scheme-dark-bg": "Fond sombre (Thème)",
+  "--store-scheme-dark-ink": "Encre sombre (Thème)",
 };
 
 const SWATCH_TO_TOKEN: Record<string, string> = {
@@ -39,6 +47,15 @@ function expandShortHex(hex: string): string {
     return `#${clean[1]}${clean[1]}${clean[2]}${clean[2]}${clean[3]}${clean[3]}`;
   }
   return clean;
+}
+
+function buildSemanticSwatchValue(swatchId: string, fallbackHex: string): string {
+  const token = SWATCH_TO_TOKEN[swatchId];
+  const normalizedHex = expandShortHex(fallbackHex);
+  if (token && /^#[0-9a-fA-F]{6}$/.test(normalizedHex)) {
+    return `var(${token}, ${normalizedHex})`;
+  }
+  return normalizedHex;
 }
 
 function parseColorDisplayInfo(
@@ -102,8 +119,9 @@ export const ThemeColorField: React.FC<ThemeColorFieldProps> = ({
             <button
               key={swatch.id}
               type="button"
-              title={`${swatch.label} (${swatch.value})`}
-              onClick={() => onChange(swatch.value)}
+              data-testid={`theme-swatch-${swatch.id}`}
+              title={`${swatch.label} (${swatchToken || swatch.value})`}
+              onClick={() => onChange(buildSemanticSwatchValue(swatch.id, swatch.value))}
               className={`w-6 h-6 rounded-md border cursor-pointer transition-transform ${
                 isSelected
                   ? "border-slate-900 ring-2 ring-[#005BD3] scale-105"

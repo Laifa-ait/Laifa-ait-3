@@ -1,7 +1,5 @@
 import React, { Suspense, useState, useEffect, useMemo } from "react";
-import {
-  CategoryItem, CollectionPageDesignConfig, CustomPageSection, CustomPageTheme, SellerStoreConfig, StoreCustomPageItem,
-} from "../../../../domains/seller/customPage.types";
+import { CategoryItem, CollectionPageDesignConfig, CustomPageSection, CustomPageTheme, SellerStoreConfig, StoreCustomPageItem } from "../../../../domains/seller/customPage.types";
 import { Product } from "../../../../domains/product/product.types";
 import { StoreSectionRenderer } from "../../../../components/Store/sections/StoreSectionRenderer";
 import { StoreCollectionPageView } from "../../../../components/Store/StoreCollectionPageView";
@@ -79,8 +77,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const [activeCustomPage, setActiveCustomPage] = useState<StoreCustomPageItem | null>(null);
   const [liveCollectionConfig, setLiveCollectionConfig] = useState<CollectionPageDesignConfig | undefined>(storeConfig?.collectionPageConfig);
 
-  useStoreFontLoader(theme, "studio-canvas");
-
+  useStoreFontLoader(theme, "studio-canvas", previewDir);
   useEffect(() => { setActiveCustomPageId(canvasViewMode === "custom-page" && activeCustomPage ? activeCustomPage.id : null); }, [canvasViewMode, activeCustomPage, setActiveCustomPageId]);
   useEffect(() => {
     if (!isFullscreen) return;
@@ -115,7 +112,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
     setLiveCollectionConfig, setIsAuditModalOpen, setIsQrModalOpen, setIsInteractiveMode,
   });
 
-  const canvasStyle = useMemo(() => ({ isolation: "isolate" as const, ...buildStoreThemeCssVariables(theme, isDarkMode) }), [theme, isDarkMode]);
+  const canvasStyle = useMemo(() => ({ isolation: "isolate" as const, ...buildStoreThemeCssVariables(theme, isDarkMode, previewDir) }), [theme, isDarkMode, previewDir]);
   const themeDataAttrs = useMemo(() => resolveThemeDataAttributes(theme, isDarkMode), [theme, isDarkMode]);
   const handleSelectSectionOnCanvas = React.useCallback((id: string) => { selectSectionInStore(id); onSelectSection(id); }, [selectSectionInStore, onSelectSection]);
   const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
@@ -244,7 +241,6 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
           </div>
         </div>
       </div>
-
       {isInteractiveMode && <Suspense fallback={null}><InteractiveCartSimulator isInteractiveMode={isInteractiveMode} cartItems={simulatedCart} onClearCart={() => setSimulatedCart([])} /></Suspense>}
       {isQrModalOpen && <Suspense fallback={null}><PreviewQrModal isOpen={isQrModalOpen} onClose={() => setIsQrModalOpen(false)} shopSlug={shopSlug} shopName={shopName} /></Suspense>}
       {isAuditModalOpen && <Suspense fallback={null}><PreviewAuditModal isOpen={isAuditModalOpen} onClose={() => setIsAuditModalOpen(false)} sections={sections} theme={theme} products={products} catalogStatus={catalogStatus} storeConfig={storeConfig} shopName={shopName} shopSlug={shopSlug} /></Suspense>}

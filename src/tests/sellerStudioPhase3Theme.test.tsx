@@ -108,7 +108,7 @@ describe("Olmart Studio — Phase 3 : Design System, Thèmes & Cohérence Visuel
       );
     });
     await act(async () => {
-      (container.querySelector('[data-testid="artistic-preset-onyx_luxury"]') as HTMLButtonElement).click();
+      (container.querySelector('[data-testid="unified-theme-preset-onyx_luxury"]') as HTMLButtonElement).click();
     });
     expect(onSaveTheme).toHaveBeenCalledTimes(1);
     const appliedTheme = onSaveTheme.mock.calls[0][0] as CustomPageTheme;
@@ -142,35 +142,36 @@ describe("Olmart Studio — Phase 3 : Design System, Thèmes & Cohérence Visuel
     expect((cleaned[1].settings as { productIds: string[] }).productIds).toEqual(["prod-101", "prod-202"]);
   });
 
-  it("demande confirmation avant de régénérer les 5 sections d'accueil et conserve l'image Hero et les productIds", async () => {
-    const onApplyFullArchetype = vi.fn();
+  it("demande confirmation avant d'appliquer le rythme automatique si des surcharges locales existent et conserve les textes, images et productIds", async () => {
+    const onReplaceSections = vi.fn();
     await act(async () => {
       root.render(
         <ThemeInspectorPanel
           currentTheme={ARTISTIC_STUDIO_PRESETS[0].theme}
           sections={SAMPLE_SECTIONS}
           onSaveTheme={vi.fn().mockResolvedValue(undefined)}
-          onApplyFullArchetype={onApplyFullArchetype}
+          onReplaceSections={onReplaceSections}
         />
       );
     });
     await act(async () => {
-      (container.querySelector('[data-testid="regenerate-five-acts-btn"]') as HTMLButtonElement).click();
+      (container.querySelector('[data-testid="auto-rhythm-sections-btn"]') as HTMLButtonElement).click();
     });
-    expect(container.querySelector('[data-testid="confirm-regenerate-five-acts-banner"]')).not.toBeNull();
-    expect(onApplyFullArchetype).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-testid="confirm-auto-rhythm-banner"]')).not.toBeNull();
+    expect(onReplaceSections).not.toHaveBeenCalled();
 
     await act(async () => {
-      (container.querySelector('[data-testid="confirm-regenerate-five-acts-btn"]') as HTMLButtonElement).click();
+      (container.querySelector('[data-testid="confirm-auto-rhythm-btn"]') as HTMLButtonElement).click();
     });
-    expect(onApplyFullArchetype).toHaveBeenCalledTimes(1);
-    const generatedSections = onApplyFullArchetype.mock.calls[0][0] as CustomPageSection[];
-    const hero = generatedSections.find((s) => s.type === "hero_banner");
-    const spotlight = generatedSections.find((s) => s.type === "featured_products");
+    expect(onReplaceSections).toHaveBeenCalledTimes(1);
+    const updatedSections = onReplaceSections.mock.calls[0][0] as CustomPageSection[];
+    const hero = updatedSections.find((s) => s.type === "hero_banner");
+    const grid = updatedSections.find((s) => s.type === "product_grid");
     expect((hero?.settings as { imageUrl?: string })?.imageUrl).toBe(
       "https://images.unsplash.com/photo-1548036328-c9fa89d128fa"
     );
-    expect((spotlight?.settings as { productIds?: string[] })?.productIds).toEqual(["prod-101", "prod-202"]);
+    expect((grid?.settings as { productIds?: string[] })?.productIds).toEqual(["prod-101", "prod-202"]);
+    expect(grid?.styles?.backgroundColor).toContain("var(--store-scheme-");
   });
 
   it("détecte un contraste faible et corrige automatiquement les couleurs illisibles en 1 clic", () => {
@@ -205,14 +206,8 @@ describe("Olmart Studio — Phase 3 : Design System, Thèmes & Cohérence Visuel
             <StoreCustomHeaderBar theme={onyxTheme} shopName="Maison Onyx" />
             <EditorialHeading as="h1" text="Collection Noir & Or" theme={{ ...onyxTheme, headingFontWeight: 800 }} />
             <SectionTrustAndContact
-              section={{
-                id: "sec-footer", type: "contact_footer", title: "Contact", isVisible: true, order: 2,
-                settings: { title: "Conciergerie Privée", shopPhone: "0550 00 00 00" }, styles: {},
-              }}
-              theme={onyxTheme}
-              wrapperClass=""
-              isSubActive={() => false}
-              handleSubElementClick={() => undefined}
+              section={{ id: "sec-footer", type: "contact_footer", title: "Contact", isVisible: true, order: 2, settings: { title: "Conciergerie Privée", shopPhone: "0550 00 00 00" }, styles: {} }}
+              theme={onyxTheme} wrapperClass="" isSubActive={() => false} handleSubElementClick={() => undefined}
             />
           </div>
         </MemoryRouter>
@@ -233,18 +228,10 @@ describe("Olmart Studio — Phase 3 : Design System, Thèmes & Cohérence Visuel
           <StudioWorkspace
             saveStatus="saved"
             storeConfig={{ sellerId: "s1", shopName: "Atelier Test", shopSlug: "atelier-test", wilaya: "Alger", theme: ARTISTIC_STUDIO_PRESETS[0].theme, updatedAt: "2026-03-01T00:00:00Z" }}
-            sections={SAMPLE_SECTIONS}
-            selectedSectionId="sec-hero-1"
-            setSelectedSectionId={vi.fn()}
-            addSection={vi.fn()}
-            updateSection={vi.fn()}
-            reorderSections={vi.fn()}
-            deleteSection={vi.fn()}
-            toggleVisibility={vi.fn()}
-            saveStoreConfig={vi.fn().mockResolvedValue(undefined)}
-            publishStudio={vi.fn()}
-            canUndo={true}
-            undo={undoSpy}
+            sections={SAMPLE_SECTIONS} selectedSectionId="sec-hero-1" setSelectedSectionId={vi.fn()}
+            addSection={vi.fn()} updateSection={vi.fn()} reorderSections={vi.fn()} deleteSection={vi.fn()}
+            toggleVisibility={vi.fn()} saveStoreConfig={vi.fn().mockResolvedValue(undefined)} publishStudio={vi.fn()}
+            canUndo={true} undo={undoSpy}
           />
         </MemoryRouter>
       );

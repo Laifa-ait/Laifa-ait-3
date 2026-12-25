@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { Puck } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import "./puck-olmart-theme.css";
@@ -25,17 +25,13 @@ import { olmartPuckOverrides } from "./puckOverrides";
 import { areStudioValuesEqual } from "../hooks/studioBackupStorage";
 import type { OlmartPuckData } from "./puck.types";
 
-interface PuckEditorPresenceContextValue {
-  isInsidePuckEditor: boolean;
-}
+import {
+  PuckEditorPresenceContext,
+  useIsInsidePuckEditor,
+  type PuckEditorPresenceContextValue,
+} from "./puck.runtimeContext";
 
-const PuckEditorPresenceContext = createContext<PuckEditorPresenceContextValue>({
-  isInsidePuckEditor: false,
-});
-
-export function useIsInsidePuckEditor(): boolean {
-  return useContext(PuckEditorPresenceContext).isInsidePuckEditor;
-}
+export { useIsInsidePuckEditor };
 
 function stripEmptyZones(data: OlmartPuckData): Record<string, unknown> {
   const record = data as unknown as Record<string, unknown>;

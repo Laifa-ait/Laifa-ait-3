@@ -2,8 +2,7 @@ import React from "react";
 import type { ComponentConfig, WithPuckProps } from "@puckeditor/core";
 import { StoreSectionRenderer } from "../../../../../components/Store/sections/StoreSectionRenderer";
 import type { CustomPageSection } from "../../../../../domains/seller/customPage.types";
-import { usePuckStoreRuntime } from "../puck.runtimeContext";
-import { useIsInsidePuckEditor } from "../PuckEditorAdapter";
+import { useIsInsidePuckEditor, usePuckStoreRuntime } from "../puck.runtimeContext";
 import {
   DomainComponentMetadata,
   OLMART_DOMAIN_COMPONENT_REGISTRY,

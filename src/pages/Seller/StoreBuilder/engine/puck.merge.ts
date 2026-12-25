@@ -48,6 +48,25 @@ function withPreservedPageSlug(data: OlmartPuckData, pageSlug?: string): OlmartP
   };
 }
 
+function collectExistingNodeIds(
+  nodes: readonly ComponentData[],
+  usedIds: Set<string>,
+  depth = 0
+): void {
+  if (depth > 6) return;
+  for (const node of nodes) {
+    const rawId = typeof node.props?.id === "string" ? node.props.id.trim() : "";
+    if (rawId) usedIds.add(rawId);
+    const propsRec = (node.props || {}) as Record<string, unknown>;
+    for (const slotKey of SLOT_PROP_KEYS) {
+      const slotVal = propsRec[slotKey];
+      if (Array.isArray(slotVal)) {
+        collectExistingNodeIds(slotVal as ComponentData[], usedIds, depth + 1);
+      }
+    }
+  }
+}
+
 function generateUniqueFallbackId(baseType: string, usedIds: Set<string>): string {
   let idx = 1;
   while (usedIds.has(`${baseType}_${idx}`)) idx += 1;
@@ -135,6 +154,10 @@ export function mergeOlmartSectionsIntoPuckData(
 
   const matchedIds = new Set<string>();
   const usedIds = new Set<string>();
+  collectExistingNodeIds(currentPuckData.content as ComponentData[], usedIds);
+  nextSections.forEach((sec) => {
+    if (sec.id) usedIds.add(sec.id);
+  });
   const updatedContent = updateDomainNodesRecursively(
     currentPuckData.content as ComponentData[],
     sectionMap,

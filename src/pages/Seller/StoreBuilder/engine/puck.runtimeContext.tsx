@@ -101,3 +101,15 @@ export const PuckStoreRuntimeProvider: React.FC<
 export function usePuckStoreRuntime(): PuckStoreRuntimeContextValue {
   return useContext(PuckStoreRuntimeContext);
 }
+
+export interface PuckEditorPresenceContextValue {
+  isInsidePuckEditor: boolean;
+}
+
+export const PuckEditorPresenceContext = createContext<PuckEditorPresenceContextValue>({
+  isInsidePuckEditor: false,
+});
+
+export function useIsInsidePuckEditor(): boolean {
+  return useContext(PuckEditorPresenceContext).isInsidePuckEditor;
+}
