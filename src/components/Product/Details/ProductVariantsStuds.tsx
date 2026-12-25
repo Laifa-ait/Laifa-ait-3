@@ -33,20 +33,19 @@ export const ProductVariantsStuds: React.FC<ProductVariantsStudsProps> = ({
   if (!hasColors && !hasSizes) return null;
 
   return (
-    <div className="space-y-4">
-      {/* Color Selector */}
+    <div className="space-y-2.5 sm:space-y-3">
       {hasColors && (
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold uppercase tracking-wider text-[#63605B]">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5 text-[11px]">
+            <span className="font-semibold text-[#64748B]">
               {t("product.details.nuances", { defaultValue: "Couleur" })} :
             </span>
-            <span className="font-bold text-[#141414] capitalize">
+            <span className="font-bold text-[#1F2937] capitalize">
               {selectedColor || product.colors![0]}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {product.colors!.map((c: string) => {
               const matchingColor = PRODUCT_COLORS.find(
                 (pc) => pc.name.toLowerCase().trim() === c.toLowerCase().trim()
@@ -57,7 +56,7 @@ export const ProductVariantsStuds: React.FC<ProductVariantsStudsProps> = ({
                 ? matchingColor.hex
                 : isHex || isRgb
                 ? c
-                : "#D4CEC3";
+                : "#D1D8E3";
               const isWhiteOrLight = [
                 "#ffffff",
                 "#f5f5f4",
@@ -78,31 +77,31 @@ export const ProductVariantsStuds: React.FC<ProductVariantsStudsProps> = ({
                   disabled={outOfStock && !isSelected}
                   onClick={() => onSelectColor(c)}
                   title={c}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                  className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border transition-colors cursor-pointer active:scale-95 ${
                     isSelected
-                      ? "border-[#141414] bg-[#FAF8F5] shadow-2xs"
-                      : "border-[#E7E3DC] bg-white hover:border-[#141414]/40"
+                      ? "border-[#D91E49] bg-[#FFF1F3]"
+                      : "border-[#E5E9F0] bg-white hover:border-[#D1D8E3]"
                   } ${outOfStock ? "opacity-40 cursor-not-allowed line-through" : ""}`}
                   aria-label={`${t("product.details.nuances", { defaultValue: "Couleur" })} ${c}`}
                 >
                   <span
-                    className="w-5 h-5 rounded-full border border-black/15 flex items-center justify-center relative shrink-0"
+                    className="w-4 h-4 rounded-full border border-[#1F2937]/15 flex items-center justify-center relative shrink-0"
                     style={{ backgroundColor: colorHex }}
                   >
                     {isSelected && (
                       <Check
-                        className={`w-3 h-3 stroke-[3] ${
-                          isWhiteOrLight ? "text-[#141414]" : "text-white"
+                        className={`w-2.5 h-2.5 stroke-[3] ${
+                          isWhiteOrLight ? "text-[#1F2937]" : "text-white"
                         }`}
                       />
                     )}
                     {outOfStock && (
                       <span className="absolute inset-0 flex items-center justify-center">
-                        <span className="w-full h-[1.5px] bg-[#141414] rotate-45" />
+                        <span className="w-full h-[1.5px] bg-[#1F2937] rotate-45" />
                       </span>
                     )}
                   </span>
-                  <span className="text-xs font-semibold text-[#141414] capitalize">
+                  <span className="text-[11px] font-semibold text-[#1F2937] capitalize">
                     {c}
                   </span>
                 </button>
@@ -112,29 +111,28 @@ export const ProductVariantsStuds: React.FC<ProductVariantsStudsProps> = ({
         </div>
       )}
 
-      {/* Size Selector */}
       {hasSizes && (
-        <div className="space-y-2.5 pt-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold uppercase tracking-wider text-[#63605B]">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-semibold text-[#64748B]">
               {t("product.details.sizes", { defaultValue: "Taille" })}
               {selectedSize ? (
-                <span className="ms-1.5 text-[#141414]">: {selectedSize}</span>
+                <span className="ms-1 text-[#1F2937] font-bold">: {selectedSize}</span>
               ) : null}
             </span>
             <button
               type="button"
               onClick={onOpenSizeGuide}
-              className="text-xs font-semibold text-[#63605B] hover:text-[#9F1239] flex items-center gap-1 transition-colors cursor-pointer border-none bg-transparent"
+              className="text-[11px] font-semibold text-[#475569] hover:text-[#D91E49] flex items-center gap-1 transition-colors cursor-pointer border-none bg-transparent"
             >
-              <Ruler className="w-3.5 h-3.5" />
+              <Ruler className="w-3 h-3" />
               <span className="underline underline-offset-2">
                 {t("product.details.size_guide", { defaultValue: "Guide des tailles" })}
               </span>
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {product.sizes!.map((s: string) => {
               const isSelected =
                 selectedSize?.trim().toLowerCase() === s.trim().toLowerCase();
@@ -146,11 +144,11 @@ export const ProductVariantsStuds: React.FC<ProductVariantsStudsProps> = ({
                   type="button"
                   disabled={outOfStock && !isSelected}
                   onClick={() => onSelectSize(s)}
-                  className={`min-w-[48px] h-10 px-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border cursor-pointer active:scale-95 ${
+                  className={`min-w-[38px] h-8 px-2.5 rounded-lg font-semibold text-[11px] transition-colors border cursor-pointer active:scale-95 ${
                     isSelected
-                      ? "bg-[#141414] text-white border-[#141414] shadow-xs"
-                      : "bg-white border-[#E7E3DC] text-[#141414] hover:border-[#141414]/50"
-                  } ${outOfStock ? "opacity-35 cursor-not-allowed bg-[#FAF8F5] line-through" : ""}`}
+                      ? "bg-[#D91E49] text-white border-[#D91E49]"
+                      : "bg-white border-[#E5E9F0] text-[#1F2937] hover:border-[#FECDD3] hover:text-[#D91E49]"
+                  } ${outOfStock ? "opacity-35 cursor-not-allowed bg-[#F0F2F6] line-through" : ""}`}
                 >
                   {s}
                 </button>

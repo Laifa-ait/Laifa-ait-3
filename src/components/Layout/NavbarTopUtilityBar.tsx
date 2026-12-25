@@ -32,32 +32,32 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
   };
 
   const getNavLinkClass = (active: boolean) =>
-    `px-3 py-1 rounded-lg text-xs font-semibold transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+    `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
       active
-        ? "bg-[#9F1239] text-white shadow-xs font-bold border border-[#BE123C]"
-        : "text-[#D6D3D1] hover:text-white hover:bg-white/10 border border-transparent"
+        ? "bg-[#FFF1F3] text-[#D91E49] font-semibold border border-[#FECDD3]"
+        : "text-[#4B5563] hover:text-[#1F2937] hover:bg-white border border-transparent"
     }`;
 
   return (
     <div
       id="olmart-top-utility-bar"
-      className="bg-[#141414] text-[#D6D3D1] text-xs font-medium px-4 sm:px-6 lg:px-12 py-2 gap-4 overflow-x-auto whitespace-nowrap scrollbar-hide justify-between items-center relative hidden lg:flex border-b border-white/10"
+      className="bg-[#F0F2F6] text-[#4B5563] text-xs font-medium px-4 sm:px-6 lg:px-10 py-1.5 gap-4 overflow-x-auto whitespace-nowrap scrollbar-hide justify-between items-center relative hidden lg:flex border-b border-[#E5E9F0]"
     >
       <div className="flex items-center mx-auto w-full max-w-[90rem] justify-between relative z-10">
         {/* Universes Navigation Hub */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onOpenSwitcher}
-            className="px-3 py-1 rounded-lg text-xs font-bold transition-colors duration-200 flex items-center gap-1.5 bg-[#222222] text-white border border-white/15 hover:bg-[#9F1239] hover:border-[#9F1239] cursor-pointer group shadow-xs me-1 whitespace-nowrap shrink-0"
+            className="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors duration-200 flex items-center gap-1.5 bg-white text-[#1F2937] border border-[#D1D8E3] hover:bg-[#FFF1F3] hover:border-[#FECDD3] hover:text-[#D91E49] cursor-pointer group me-1 whitespace-nowrap shrink-0"
             title={t("nav.open_switcher", "Ouvrir le commutateur d'univers Olmart Super-App")}
           >
-            <LayoutGrid className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform text-[#FDA4AF]" />
+            <LayoutGrid className="w-3.5 h-3.5 text-[#D91E49]" />
             <span>{t("nav.universes", "Univers")}</span>
           </button>
 
           <Link to="/" className={getNavLinkClass(isActivePaths(["/shop"], true))}>
-            <ShoppingBag className="w-3.5 h-3.5 text-[#FDA4AF]" />
+            <ShoppingBag className="w-3.5 h-3.5" />
             <span>{t("nav.marketplace", "Marketplace")}</span>
           </Link>
 
@@ -65,22 +65,22 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
             to="/artisans"
             className={getNavLinkClass(isActivePaths(["/artisans", "/bricolage"]))}
           >
-            <Wrench className="w-3.5 h-3.5 text-[#A8A29E]" />
+            <Wrench className="w-3.5 h-3.5" />
             <span>{t("nav.artisans_brand", "Olma Artisans")}</span>
           </Link>
 
           <Link to="/auto" className={getNavLinkClass(isActivePaths(["/auto"]))}>
-            <Car className="w-3.5 h-3.5 text-[#A8A29E]" />
+            <Car className="w-3.5 h-3.5" />
             <span>{t("nav.auto", "Olma Auto")}</span>
           </Link>
 
           <Link to="/immo" className={getNavLinkClass(isActivePaths(["/immo"]))}>
-            <Building2 className="w-3.5 h-3.5 text-[#A8A29E]" />
+            <Building2 className="w-3.5 h-3.5" />
             <span>{t("nav.immo", "Olma Immo")}</span>
           </Link>
 
           <Link to="/shops" className={getNavLinkClass(isActivePaths(["/shops"]))}>
-            <Store className="w-3.5 h-3.5 text-[#A8A29E]" />
+            <Store className="w-3.5 h-3.5" />
             <span>{t("nav.shops", "Boutiques")}</span>
           </Link>
 
@@ -88,32 +88,32 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
             to="/compare"
             className={getNavLinkClass(isActivePaths(["/compare", "/comparator"]))}
           >
-            <Scale className="w-3.5 h-3.5 text-[#A8A29E]" />
+            <Scale className="w-3.5 h-3.5" />
             <span>{t("nav.comparator", "Comparateur")}</span>
           </Link>
         </div>
 
         {/* Quick Tools & Seller CTA */}
-        <div className="flex items-center gap-4 text-xs font-medium shrink-0">
+        <div className="flex items-center gap-3 text-xs font-medium shrink-0">
           <Link
             to="/shipping-calculator"
-            className="text-[#D6D3D1] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="text-[#4B5563] hover:text-[#D91E49] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <Truck className="w-3.5 h-3.5 text-[#FDA4AF]" />
+            <Truck className="w-3.5 h-3.5 text-[#D91E49]" />
             <span>{t("shipping_calc", "Tarifs Livraison 69 Wilayas")}</span>
           </Link>
 
-          <span className="text-white/25" aria-hidden="true">·</span>
+          <span className="text-[#D1D8E3]" aria-hidden="true">·</span>
 
           <Link
             to="/support"
-            className="text-[#D6D3D1] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="text-[#4B5563] hover:text-[#D91E49] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <Headphones className="w-3.5 h-3.5 text-[#D6D3D1]" />
+            <Headphones className="w-3.5 h-3.5 text-[#64748B]" />
             <span>{t("support", "Aide & Support")}</span>
           </Link>
 
-          <span className="text-white/25" aria-hidden="true">·</span>
+          <span className="text-[#D1D8E3]" aria-hidden="true">·</span>
 
           <button
             type="button"
@@ -131,7 +131,7 @@ export const NavbarTopUtilityBar: React.FC<NavbarTopUtilityBarProps> = ({
                 navigate("/auth?role=seller");
               }
             }}
-            className="px-3.5 py-1 rounded-lg bg-[#9F1239] hover:bg-[#BE123C] text-white font-bold transition-colors duration-200 shadow-xs cursor-pointer border-none tracking-wide text-[11px] whitespace-nowrap shrink-0"
+            className="px-3 py-1 rounded-lg bg-[#D91E49] hover:bg-[#B8163B] active:bg-[#9B1232] text-white font-semibold transition-colors duration-200 cursor-pointer border-none text-[11px] whitespace-nowrap shrink-0"
           >
             {t("sell_on_olma", "Vendre sur Olmart")}
           </button>

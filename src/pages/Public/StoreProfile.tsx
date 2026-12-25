@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { safeLogger } from "../../utils/logger";
 import { StoreAboutView } from "../../components/Store/StoreAboutView";
+import { DefaultSellerProfileView } from "../../components/Store/DefaultSellerProfileView";
 import { StoreProfileHeader } from "../../components/Store/StoreProfileHeader";
 import { StoreBoutiqueNavbar } from "../../components/Store/StoreBoutiqueNavbar";
 import { StoreCustomHeaderBar } from "../../components/Store/StoreCustomHeaderBar";
@@ -28,6 +29,16 @@ import type { CategoryItem, CustomPageTheme, StoreConfig, StoreCustomPageItem } 
 
 export type { PublicStoreInfo };
 
+const DEFAULT_PROFILE_THEME: CustomPageTheme = {
+  ...DEFAULT_MODERN_THEME,
+  primaryColor: "#D91E49",
+  secondaryColor: "#1F2937",
+  accentColor: "#D91E49",
+  canvasColor: "#F6F8FB",
+  surfaceColor: "#FFFFFF",
+  borderColor: "#E5E9F0",
+};
+
 export const StoreProfile: React.FC = () => {
   const sp = useStoreProfile();
   const { storeInfo, publishedLayout, products, loading, d, activeTab, setActiveTab } = sp;
@@ -41,14 +52,22 @@ export const StoreProfile: React.FC = () => {
     return new URLSearchParams(window.location.search).get("preview") === "draft" || publishedLayout?.status === "draft";
   }, [publishedLayout?.status]);
 
-  const theme = React.useMemo<CustomPageTheme>(
-    () => (storeInfo?.theme ? { ...DEFAULT_MODERN_THEME, ...storeInfo.theme } : DEFAULT_MODERN_THEME),
-    [storeInfo?.theme]
+  const showStudioStorefront = Boolean(
+    isDraftPreview ||
+      (storeInfo?.hasPaidStudioSubscription &&
+        publishedLayout?.sections &&
+        publishedLayout.sections.length > 0)
   );
+
+  const theme = React.useMemo<CustomPageTheme>(() => {
+    if (!showStudioStorefront) return DEFAULT_PROFILE_THEME;
+    return storeInfo?.theme ? { ...DEFAULT_MODERN_THEME, ...storeInfo.theme } : DEFAULT_MODERN_THEME;
+  }, [showStudioStorefront, storeInfo?.theme]);
 
   useStoreFontLoader(theme, storeInfo?.shopSlug || storeInfo?.sellerId || "public-store");
 
   const effectiveSections = React.useMemo(() => {
+    if (!showStudioStorefront) return [];
     if (publishedLayout?.sections && publishedLayout.sections.length > 0) {
       return publishedLayout.sections;
     }
@@ -60,7 +79,7 @@ export const StoreProfile: React.FC = () => {
       "editorial-split",
       theme.sector || DEFAULT_MODERN_THEME.sector
     );
-  }, [publishedLayout?.sections, storeInfo?.shopName, storeInfo?.shopDescription, storeInfo?.bannerUrl, products, theme.sector]);
+  }, [showStudioStorefront, publishedLayout?.sections, storeInfo?.shopName, storeInfo?.shopDescription, storeInfo?.bannerUrl, products, theme.sector]);
 
   const displayedSections = React.useMemo(() => {
     if (activeCustomPage?.sectionIds && activeCustomPage.sectionIds.length > 0) {
@@ -190,7 +209,7 @@ export const StoreProfile: React.FC = () => {
 
   return (
     <div id="storefront-root" {...themeDataAttrs} style={storeThemeStyles} className="@container/store @container relative min-h-screen pb-16 transition-colors overflow-x-clip">
-      <ArtisticAtmosphereLayer theme={theme} />
+      {showStudioStorefront && <ArtisticAtmosphereLayer theme={theme} />}
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
@@ -220,6 +239,36 @@ export const StoreProfile: React.FC = () => {
         />
       </div>
 
+      {!showStudioStorefront ? (
+        <main className="relative z-10">
+          <DefaultSellerProfileView
+            storeInfo={storeInfo}
+            products={products}
+            totalProductsCount={totalProductsCount}
+            isOwner={sp.isOwner}
+            isRTL={sp.isRTL}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            productsError={sp.productsError}
+            onRetry={sp.reloadStore}
+            uploadingBanner={sp.uploadingBanner}
+            uploadingLogo={sp.uploadingLogo}
+            isFollowing={sp.isFollowing}
+            followLoading={sp.followLoading}
+            isEditingAbout={sp.isEditingAbout}
+            setIsEditingAbout={sp.setIsEditingAbout}
+            savingAbout={sp.savingAbout}
+            editForm={sp.editForm}
+            setEditForm={sp.setEditForm}
+            onBannerSelect={sp.handleBannerFileSelect}
+            onLogoSelect={sp.handleLogoFileSelect}
+            onFollowToggle={sp.handleFollowToggle}
+            onSaveAbout={sp.handleSaveAbout}
+            d={d}
+            t={sp.t}
+          />
+        </main>
+      ) : (
       <div className={isFullBleedHomeHero ? "relative" : undefined}>
         <StoreCustomHeaderBar
           storeConfig={storeInfo as unknown as StoreConfig}
@@ -337,6 +386,7 @@ export const StoreProfile: React.FC = () => {
         )}
       </main>
       </div>
+      )}
 
       <StoreProfileModals
         adjustingImage={sp.adjustingImage} setAdjustingImage={sp.setAdjustingImage}

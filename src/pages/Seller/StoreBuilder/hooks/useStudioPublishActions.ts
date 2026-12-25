@@ -26,6 +26,7 @@ interface UseStudioPublishActionsParams {
   clearLocalBackup?: () => void;
   pushState: (newSections: CustomPageSection[], newTheme?: CustomPageTheme, label?: string) => void;
   currentTheme?: CustomPageTheme;
+  onSubscriptionRequired?: () => void;
   refreshData: (
     discardLocalBackup?: boolean,
     preserveUndoHistory?: boolean,
@@ -37,6 +38,16 @@ const isRevisionConflict = (msg: string): boolean =>
   msg.includes("CONFLICT_NEWER_VERSION") ||
   msg.includes("Conflit de version") ||
   msg.includes("Conflit de révision");
+
+const isSubscriptionRequiredError = (err: unknown): boolean => {
+  if (!err || typeof err !== "object") return false;
+  const typed = err as { code?: unknown; status?: unknown; message?: unknown };
+  if (typed.code === "SUBSCRIPTION_REQUIRED") return true;
+  if (typed.status === 403 && typeof typed.message === "string" && typed.message.toLowerCase().includes("abonnement")) {
+    return true;
+  }
+  return false;
+};
 
 export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
   const {
@@ -52,6 +63,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
     clearLocalBackup,
     pushState,
     currentTheme,
+    onSubscriptionRequired,
     refreshData,
   } = params;
 
@@ -87,6 +99,13 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         return true;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Échec de la publication";
+        if (isSubscriptionRequiredError(err) && onSubscriptionRequired) {
+          setSaveStatus("saved");
+          setLastSaveError?.(null);
+          toast.error(msg);
+          onSubscriptionRequired();
+          return false;
+        }
         setSaveStatus(isRevisionConflict(msg) ? "conflict" : "error");
         setLastSaveError?.(msg);
         toast.error(msg);
@@ -96,7 +115,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         setIsPublishing(false);
       }
     },
-    [clearLocalBackup, refreshData, saveDraft, sectionsRef, setHasUnsavedChanges, setLastSaveError, setPublishedLayout, setSaveStatus]
+    [clearLocalBackup, onSubscriptionRequired, refreshData, saveDraft, sectionsRef, setHasUnsavedChanges, setLastSaveError, setPublishedLayout, setSaveStatus]
   );
 
   const rollbackVersion = useCallback(
@@ -134,6 +153,13 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         return true;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Échec de la restauration";
+        if (isSubscriptionRequiredError(err) && onSubscriptionRequired) {
+          setSaveStatus("saved");
+          setLastSaveError?.(null);
+          toast.error(msg);
+          onSubscriptionRequired();
+          return false;
+        }
         setSaveStatus(isRevisionConflict(msg) ? "conflict" : "error");
         setLastSaveError?.(msg);
         toast.error(msg);
@@ -146,6 +172,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       clearLocalBackup,
       confirmedServerRevision,
       currentTheme,
+      onSubscriptionRequired,
       pushState,
       refreshData,
       setDraftLayout,

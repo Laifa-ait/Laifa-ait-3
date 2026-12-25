@@ -206,7 +206,7 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
 
       {activeStep === 1 && (
         <HeroStep1ShapePanel
-          deviceTab={deviceTab} profile={profile} typedSettings={typedSettings}
+          deviceTab={deviceTab} profile={profile} typedSettings={typedSettings} storeTheme={resolvedTheme}
           pendingAdaptation={pendingAdaptation} hasCustomDeviceProfile={hasCustomDeviceProfile} inputClass={inputClass}
           onChangeDeviceTab={handleSelectDeviceTab}
           onRequestAdaptation={() => setPendingAdaptation(buildAdaptedDeviceConfigFromDesktop(typedSettings, deviceTab as "tablet" | "mobile"))}

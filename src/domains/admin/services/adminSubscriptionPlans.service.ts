@@ -6,20 +6,52 @@ export const AUDIT_LOGS_COLLECTION = "audit_logs";
 
 export const DEFAULT_PLANS: Omit<SubscriptionPlan, "createdAt" | "updatedAt">[] = [
   {
-    id: "plan_decouverte",
-    name: "Boutique Olmart",
-    description: "Boutique et outils de vente accessibles gratuitement. Olmart se rémunère par la publicité.",
-    price: 0,
+    id: "plan_studio_mensuel",
+    name: "Studio Mensuel",
+    description: "Personnalisez votre boutique avec le Studio et publiez-la pendant 30 jours.",
+    price: 2900,
+    currency: "DZD",
+    durationDays: 30,
+    features: [
+      "studio_publish",
+      "custom_pages",
+      "custom_sections",
+      "analytics_advanced"
+    ],
+    limits: {
+      maxPages: 10,
+      maxCustomSections: 30,
+      customDomainAllowed: false,
+      tiktokAdsAllowed: true,
+      analyticsAdvanced: true
+    },
+    isPopular: false,
+    isActive: true
+  },
+  {
+    id: "plan_studio_annuel",
+    name: "Studio Annuel",
+    description: "Accès complet au Studio Olmart et publication illimitée de votre boutique pendant 12 mois.",
+    price: 24900,
     currency: "DZD",
     durationDays: 365,
-    features: ["Boutique publique", "Gestion du catalogue et des commandes", "Outils de vente standard"],
+    features: [
+      "studio_publish",
+      "custom_pages",
+      "custom_sections",
+      "custom_domain",
+      "tiktok_ads",
+      "analytics_advanced"
+    ],
     limits: {
       maxPages: 25,
-      maxCustomSections: 50,
+      maxCustomSections: 60,
       customDomainAllowed: true,
       tiktokAdsAllowed: true,
       analyticsAdvanced: true
     },
+    badge: "Économisez 28%",
+    isPopular: true,
     isActive: true
   }
 ];

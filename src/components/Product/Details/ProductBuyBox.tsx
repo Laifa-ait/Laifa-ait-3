@@ -68,39 +68,35 @@ export const ProductBuyBox: React.FC<BuyBoxProps> = ({
 
   return (
     <>
-      {/* Inline High-Converting Buy Box */}
-      <div ref={stickyRef} className="space-y-3.5 pt-1">
-        {/* Primary Action: Instant Order (Bordeaux #9F1239) */}
+      <div ref={stickyRef} className="space-y-2 sm:space-y-2.5 pt-0.5">
         <button
           type="button"
           disabled={isCurrentSelectionOutOfStock}
           onClick={() => (onBuyNow ? onBuyNow(quantity) : onAddToCart(quantity))}
-          className={`w-full h-13 sm:h-14 rounded-2xl flex items-center justify-center gap-2.5 transition-all duration-200 border-none active:scale-[0.99] ${
+          className={`w-full h-10 sm:h-11 rounded-xl flex items-center justify-center gap-2 transition-colors duration-150 border-none active:scale-[0.99] ${
             isCurrentSelectionOutOfStock
-              ? "bg-[#E7E3DC] text-[#8C8881] cursor-not-allowed"
-              : "bg-[#9F1239] hover:bg-[#881337] text-white font-bold shadow-[0_8px_24px_rgba(159,18,57,0.22)] cursor-pointer"
+              ? "bg-[#E8ECF2] text-[#64748B] cursor-not-allowed"
+              : "bg-[#D91E49] hover:bg-[#B8163B] text-white font-semibold shadow-[0_2px_10px_rgba(217,30,73,0.18)] cursor-pointer"
           }`}
         >
-          <span className="font-sans font-bold text-sm sm:text-[15px] tracking-wide">
+          <span className="font-sans font-semibold text-xs sm:text-sm">
             {isCurrentSelectionOutOfStock ? outOfStockLabel : buyNowLabel}
           </span>
           {!isCurrentSelectionOutOfStock && <ArrowRight className="w-4 h-4 rtl:rotate-180" />}
         </button>
 
-        {/* Secondary Row: Stepper + Add to Cart (Obsidian) + Desktop Quick Icons */}
-        <div className="flex items-center gap-2.5">
-          {/* Quantity Stepper */}
-          <div className="h-12 px-1.5 bg-[#FAF8F5] rounded-xl flex items-center justify-between gap-1.5 border border-[#E7E3DC] shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="h-9 sm:h-10 px-1 bg-[#F0F2F6] rounded-lg flex items-center justify-between gap-1 border border-[#E5E9F0] shrink-0">
             <button
               type="button"
               onClick={handleDecrease}
               disabled={quantity <= 1 || isCurrentSelectionOutOfStock}
               aria-label="Diminuer la quantité"
-              className="w-8 h-8 rounded-lg bg-white hover:bg-[#F0EDE7] flex items-center justify-center text-[#141414] transition-colors disabled:opacity-40 cursor-pointer border border-[#E7E3DC]/60"
+              className="w-7 h-7 rounded-md bg-white hover:bg-[#FFF1F3] flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] transition-colors disabled:opacity-40 cursor-pointer border border-[#E5E9F0]"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <Minus className="w-3 h-3" />
             </button>
-            <span className="w-7 text-center font-bold text-sm text-[#141414] tabular-nums">
+            <span className="w-6 text-center font-mono font-bold text-xs sm:text-sm text-[#1F2937] tabular-nums">
               {quantity}
             </span>
             <button
@@ -108,113 +104,109 @@ export const ProductBuyBox: React.FC<BuyBoxProps> = ({
               onClick={handleIncrease}
               disabled={quantity >= maxStock || isCurrentSelectionOutOfStock}
               aria-label="Augmenter la quantité"
-              className="w-8 h-8 rounded-lg bg-white hover:bg-[#F0EDE7] flex items-center justify-center text-[#141414] transition-colors disabled:opacity-40 cursor-pointer border border-[#E7E3DC]/60"
+              className="w-7 h-7 rounded-md bg-white hover:bg-[#FFF1F3] flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] transition-colors disabled:opacity-40 cursor-pointer border border-[#E5E9F0]"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Add to Cart Button (Obsidian #141414) */}
           <button
             type="button"
             disabled={isCurrentSelectionOutOfStock}
             onClick={() => onAddToCart(quantity)}
-            className={`flex-1 h-12 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 border active:scale-[0.99] ${
+            className={`flex-1 h-9 sm:h-10 rounded-lg flex items-center justify-center gap-1.5 transition-colors duration-150 border active:scale-[0.99] ${
               isCurrentSelectionOutOfStock
-                ? "bg-[#FAF8F5] text-[#8C8881] border-[#E7E3DC] cursor-not-allowed"
-                : "bg-[#141414] hover:bg-[#262626] text-white border-[#141414] font-semibold cursor-pointer"
+                ? "bg-[#F0F2F6] text-[#64748B] border-[#E5E9F0] cursor-not-allowed"
+                : "bg-[#FFF1F3] hover:bg-[#FEE4E8] text-[#D91E49] border-[#FECDD3] font-semibold cursor-pointer"
             }`}
           >
-            <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
-            <span className="text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">
+            <ShoppingBag className="w-3.5 h-3.5 stroke-[2]" />
+            <span className="text-xs sm:text-[13px] font-semibold whitespace-nowrap">
               {addToCartLabel}
             </span>
           </button>
 
-          {/* Desktop Quick Wishlist & Share */}
-          <div className="hidden sm:flex items-center gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onToggleWishlist}
-              className={`w-12 h-12 rounded-xl border transition-all flex items-center justify-center active:scale-95 cursor-pointer ${
+              className={`w-10 h-10 rounded-lg border transition-colors flex items-center justify-center active:scale-95 cursor-pointer ${
                 isWishlisted
-                  ? "border-[#FECDD3] bg-[#FFF1F2] text-[#9F1239]"
-                  : "border-[#E7E3DC] bg-white text-[#63605B] hover:border-[#141414]/40 hover:text-[#9F1239]"
+                  ? "border-[#FECDD3] bg-[#FFF1F3] text-[#D91E49]"
+                  : "border-[#E5E9F0] bg-white text-[#475569] hover:border-[#FECDD3] hover:text-[#D91E49]"
               }`}
               aria-label="Ajouter aux favoris"
             >
-              <Heart className={`w-4.5 h-4.5 ${isWishlisted ? "fill-[#9F1239]" : ""}`} />
+              <Heart className={`w-4 h-4 ${isWishlisted ? "fill-[#D91E49]" : ""}`} />
             </button>
             <button
               type="button"
               onClick={onShare}
-              className="w-12 h-12 rounded-xl bg-white border border-[#E7E3DC] text-[#63605B] flex items-center justify-center hover:text-[#141414] hover:border-[#141414]/40 active:scale-95 transition-all cursor-pointer"
+              className="w-10 h-10 rounded-lg bg-white border border-[#E5E9F0] text-[#475569] flex items-center justify-center hover:text-[#D91E49] hover:border-[#FECDD3] active:scale-95 transition-colors cursor-pointer"
               aria-label="Partager"
             >
-              <Share2 className="w-4.5 h-4.5" />
+              <Share2 className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* 3-Pillar Algerian E-Commerce Trust Strip (Zero nested boxes) */}
-        <div className="grid grid-cols-3 gap-2 pt-3 pb-1 border-t border-[#F0EDE7]">
-          <div className="flex flex-col items-center text-center gap-1 px-1">
-            <Banknote className="w-4 h-4 text-[#9F1239]" strokeWidth={1.75} />
-            <span className="text-[11px] font-semibold text-[#141414] leading-tight">
+        <div className="grid grid-cols-3 gap-1.5 pt-2.5 pb-0.5 border-t border-[#E5E9F0]">
+          <div className="flex flex-col items-center text-center gap-1 px-0.5">
+            <Banknote className="w-3.5 h-3.5 text-[#D91E49]" strokeWidth={1.8} />
+            <span className="text-[10px] sm:text-[11px] font-medium text-[#475569] leading-tight">
               {t("product.details.cod_title", { defaultValue: "Paiement à la livraison" })}
             </span>
           </div>
-          <div className="flex flex-col items-center text-center gap-1 px-1 border-x border-[#F0EDE7]">
-            <Truck className="w-4 h-4 text-[#141414]" strokeWidth={1.75} />
-            <span className="text-[11px] font-semibold text-[#141414] leading-tight">
+          <div className="flex flex-col items-center text-center gap-1 px-0.5 border-x border-[#E5E9F0]">
+            <Truck className="w-3.5 h-3.5 text-[#475569]" strokeWidth={1.8} />
+            <span className="text-[10px] sm:text-[11px] font-medium text-[#475569] leading-tight">
               {t("product.details.delivery_69_title", { defaultValue: "Livraison 69 Wilayas" })}
             </span>
           </div>
-          <div className="flex flex-col items-center text-center gap-1 px-1">
-            <RotateCcw className="w-4 h-4 text-[#141414]" strokeWidth={1.75} />
-            <span className="text-[11px] font-semibold text-[#141414] leading-tight">
+          <div className="flex flex-col items-center text-center gap-1 px-0.5">
+            <RotateCcw className="w-3.5 h-3.5 text-[#475569]" strokeWidth={1.8} />
+            <span className="text-[10px] sm:text-[11px] font-medium text-[#475569] leading-tight">
               {t("product.details.return_48h_title", { defaultValue: "Retour sous 48h" })}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Dedicated Fixed Mobile & Scrolled Conversion Bar */}
       {isSticky && (
         <div
-          className="fixed bottom-0 start-0 end-0 z-[180] bg-white/95 backdrop-blur-md border-t border-[#E7E3DC] shadow-[0_-8px_30px_rgba(20,20,20,0.08)] px-3.5 py-2.5 sm:px-6 animate-in slide-in-from-bottom-6 duration-200"
-          style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
+          className="fixed bottom-0 start-0 end-0 z-[180] bg-white/95 backdrop-blur-md border-t border-[#E5E9F0] shadow-[0_-4px_16px_rgba(31,41,55,0.06)] px-3 py-2 sm:px-6 animate-in slide-in-from-bottom-6 duration-200"
+          style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
         >
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#63605B] truncate max-w-[130px] sm:max-w-[260px]">
+              <p className="text-[10px] font-medium text-[#64748B] truncate max-w-[130px] sm:max-w-[260px]">
                 {product.name}
               </p>
-              <p className="text-base sm:text-lg font-black text-[#141414] tabular-nums leading-tight">
+              <p className="text-sm sm:text-base font-mono font-bold text-[#1F2937] tabular-nums leading-tight">
                 {formatPrice(currentPrice * quantity)}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 disabled={isCurrentSelectionOutOfStock}
                 onClick={() => onAddToCart(quantity)}
                 aria-label={addToCartLabel}
-                className="h-11 w-11 sm:w-auto sm:px-4 rounded-xl bg-[#FAF8F5] hover:bg-[#F0EDE7] border border-[#E7E3DC] text-[#141414] flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                className="h-9 w-9 sm:w-auto sm:px-3.5 rounded-lg bg-[#FFF1F3] hover:bg-[#FEE4E8] border border-[#FECDD3] text-[#D91E49] flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span className="hidden sm:inline text-xs font-bold">{addToCartLabel}</span>
+                <span className="hidden sm:inline text-xs font-semibold">{addToCartLabel}</span>
               </button>
 
               <button
                 type="button"
                 disabled={isCurrentSelectionOutOfStock}
                 onClick={() => (onBuyNow ? onBuyNow(quantity) : onAddToCart(quantity))}
-                className={`h-11 px-5 sm:px-6 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-bold transition-all active:scale-95 border-none ${
+                className={`h-9 px-4 sm:px-5 rounded-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors active:scale-95 border-none ${
                   isCurrentSelectionOutOfStock
-                    ? "bg-[#E7E3DC] text-[#8C8881] cursor-not-allowed"
-                    : "bg-[#9F1239] hover:bg-[#881337] text-white shadow-sm cursor-pointer"
+                    ? "bg-[#E8ECF2] text-[#64748B] cursor-not-allowed"
+                    : "bg-[#D91E49] hover:bg-[#B8163B] text-white cursor-pointer"
                 }`}
               >
                 <span>
@@ -223,7 +215,7 @@ export const ProductBuyBox: React.FC<BuyBoxProps> = ({
                     : t("product.details.order_short", { defaultValue: "Commander" })}
                 </span>
                 {!isCurrentSelectionOutOfStock && (
-                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 )}
               </button>
             </div>

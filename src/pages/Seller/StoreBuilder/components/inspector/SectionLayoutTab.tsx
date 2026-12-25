@@ -46,28 +46,13 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
   );
 
   const isHero = sectionType === "hero_banner";
-  const heroIsFloating = isHero && Boolean(settings.bannerFloating || styles.floatingCard);
   const heroIsFull =
-    isHero && !heroIsFloating &&
+    isHero &&
     (settings.containerMode === "full" || styles.containerWidth === "full" ||
       (Boolean(settings.fullTopWidth) && settings.containerMode !== "contained") ||
       (settings.heroLayout === "cinema-full" && settings.containerMode !== "contained" && styles.containerWidth !== "contained"));
 
-  const handleContainerWidthChange = (widthId: "contained" | "full" | "narrow" | "floating") => {
-    if (widthId === "floating") {
-      onStylesChange("floatingCard", true);
-      onStylesChange("containerWidth", "contained");
-      if (styles.paddingX === 0) onStylesChange("paddingX", undefined);
-      const deskRadius = (settings.heroDesktopConfig as Record<string, unknown> | undefined)?.borderRadiusPx;
-      const curRadius = typeof deskRadius === "number" ? deskRadius : (settings.borderRadiusPx as number | undefined);
-      onSettingsChange({
-        bannerFloating: true, containerMode: "contained", fullTopWidth: false,
-        bannerShadow: (settings.bannerShadow as string) && settings.bannerShadow !== "none" ? settings.bannerShadow : "floating",
-        bannerShadowEnabled: true,
-        ...(curRadius === 0 ? { borderRadiusPx: 24 } : {}),
-      });
-      return;
-    }
+  const handleContainerWidthChange = (widthId: "contained" | "full" | "narrow") => {
     onStylesChange("containerWidth", widthId);
     if (widthId === "full") {
       onStylesChange("paddingX", 0);
@@ -85,7 +70,6 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
     ? ([
         { id: "full", label: "Plein bord", desc: "Sans limite" },
         { id: "contained", label: "Centré", desc: "Largeur site" },
-        { id: "floating", label: "Flottante", desc: "Carte détachée" },
       ] as const)
     : ([
         { id: "contained", label: "Centré", desc: "Largeur site" },
@@ -97,10 +81,10 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
     <div className="space-y-4 select-none" data-testid="section-layout-tab">
       <div className="space-y-1.5">
         <span className="text-[11.5px] font-semibold text-slate-900 block">Largeur sur la page</span>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className={`grid gap-1.5 ${isHero ? "grid-cols-2" : "grid-cols-3"}`}>
           {widthOptions.map((item) => {
             const active = isHero
-              ? item.id === "floating" ? heroIsFloating : item.id === "full" ? heroIsFull : !heroIsFloating && !heroIsFull
+              ? item.id === "full" ? heroIsFull : !heroIsFull
               : (styles.containerWidth || "contained") === item.id;
             return (
               <button

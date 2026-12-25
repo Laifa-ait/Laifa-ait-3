@@ -154,6 +154,7 @@ export interface PuckStoreRuntimeContextValue {
   onSelectSection?: (sectionId: string) => void;
   totalTopLevelSections: number;
   sectionOrderIndexMap: ReadonlyMap<string, number>;
+  sectionGapPx?: number;
 }
 
 export interface PuckMigrationResult {

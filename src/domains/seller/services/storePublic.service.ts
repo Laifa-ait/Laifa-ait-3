@@ -169,8 +169,10 @@ export class StorePublicService {
     const couponsQuery = typeof (couponsBase as { where?: unknown }).where === "function" ? couponsBase.where("isActive", "==", true) : couponsBase;
     const paidReqBase = db.collection("subscription_requests").where("sellerId", "==", targetSellerId);
     const paidReqQuery = typeof (paidReqBase as { where?: unknown }).where === "function" ? paidReqBase.where("status", "in", ["payment_confirmed", "granted"]) : paidReqBase;
+    const activeSubBase = db.collection("seller_subscriptions").where("sellerId", "==", targetSellerId);
+    const activeSubQuery = typeof (activeSubBase as { where?: unknown }).where === "function" ? activeSubBase.where("status", "==", "active") : activeSubBase;
 
-    const [configDoc, userDoc, pubDoc, layoutDoc, couponsSnap, reviewsSnap, paidReqSnap] = await Promise.all([
+    const [configDoc, userDoc, pubDoc, layoutDoc, couponsSnap, reviewsSnap, paidReqSnap, activeSubSnap] = await Promise.all([
       db.collection("store_configs").doc(targetSellerId).get(),
       db.collection("users").doc(targetSellerId).get(),
       db.collection("publicProfiles").doc(targetSellerId).get(),
@@ -178,6 +180,7 @@ export class StorePublicService {
       couponsQuery.limit(10).get().catch(() => ({ empty: true, docs: [] })),
       db.collection("reviews").where("sellerId", "==", targetSellerId).limit(50).get().catch(() => ({ empty: true, docs: [] })),
       paidReqQuery.limit(10).get().catch(() => ({ empty: true, docs: [] })),
+      activeSubQuery.limit(10).get().catch(() => ({ empty: true, docs: [] })),
     ]);
 
     const userData = userDoc.data() || {};
@@ -199,7 +202,11 @@ export class StorePublicService {
 
     const storeConfig = redactStoreConfigForPublic(rawStoreConfig);
     const canonicalSlug = initialSlug || storeConfig.shopSlug;
-    const hasPaidStudioSubscription = evaluatePaidStudioSubscription(userData, (paidReqSnap.docs || []).map((d) => d.data() || {}));
+    const subscriptionDocs = [
+      ...(paidReqSnap.docs || []).map((d) => d.data() || {}),
+      ...(activeSubSnap.docs || []).map((d) => d.data() || {}),
+    ];
+    const hasPaidStudioSubscription = evaluatePaidStudioSubscription(userData, subscriptionDocs);
 
     const validReviews = (reviewsSnap.docs || []).filter((d) => {
       const r = d.data() || {};
@@ -236,12 +243,31 @@ export class StorePublicService {
     const layoutData = layoutDoc.exists ? layoutDoc.data() : null;
     const pubSecs = Array.isArray(layoutData?.published?.sections) ? layoutData.published.sections : [];
     const draftSecs = Array.isArray(layoutData?.draft?.sections) ? layoutData.draft.sections : [];
-    const activeLayoutSource = isPreviewDraft && draftSecs.length > 0 ? layoutData!.draft : pubSecs.length > 0 ? layoutData!.published : draftSecs.length > 0 ? layoutData!.draft : { ...LegacyStoreAdapter.buildInitialLayoutVersion(storeConfig, products.map((p) => p.id)), status: "published" as const };
-    const activeRawSections = Array.isArray(activeLayoutSource?.sections) ? activeLayoutSource.sections : [];
-    const publishedLayout: StoreLayoutVersion = {
-      ...activeLayoutSource, status: isPreviewDraft ? "draft" : "published",
-      sections: activeRawSections.filter((sec: { isVisible?: boolean }) => sec.isVisible !== false).sort((a: { order?: number }, b: { order?: number }) => (a.order || 0) - (b.order || 0)),
-    };
+    let publishedLayout: StoreLayoutVersion | null = null;
+    if (isPreviewDraft) {
+      const previewSource =
+        draftSecs.length > 0
+          ? layoutData!.draft
+          : pubSecs.length > 0
+          ? layoutData!.published
+          : LegacyStoreAdapter.buildInitialLayoutVersion(storeConfig, products.map((p) => p.id));
+      const previewRawSections = Array.isArray(previewSource?.sections) ? previewSource.sections : [];
+      publishedLayout = {
+        ...previewSource,
+        status: "draft",
+        sections: previewRawSections
+          .filter((sec: { isVisible?: boolean }) => sec.isVisible !== false)
+          .sort((a: { order?: number }, b: { order?: number }) => (a.order || 0) - (b.order || 0)),
+      };
+    } else if (hasPaidStudioSubscription && pubSecs.length > 0) {
+      publishedLayout = {
+        ...layoutData!.published,
+        status: "published",
+        sections: pubSecs
+          .filter((sec: { isVisible?: boolean }) => sec.isVisible !== false)
+          .sort((a: { order?: number }, b: { order?: number }) => (a.order || 0) - (b.order || 0)),
+      };
+    }
 
     const activeCoupons = (couponsSnap.docs || [])
       .map((d) => ({ id: d.id, ...(d.data() || {}) } as Record<string, unknown>))

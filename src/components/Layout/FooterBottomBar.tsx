@@ -12,9 +12,9 @@ export const FooterBottomBar: React.FC<FooterBottomBarProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="relative z-10 w-full max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8 pt-4 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[#A8A29E]">
-      <div className="flex items-center gap-2 text-center sm:text-start">
-        <span className="font-semibold text-[11px] text-white">
+    <div className="relative z-10 w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 pt-3.5 border-t border-[#E5E9F0] flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#64748B]">
+      <div className="flex items-center gap-1.5 text-center sm:text-start flex-wrap justify-center sm:justify-start">
+        <span className="font-semibold text-[11px] text-[#1F2937]">
           © {new Date().getFullYear()}{" "}
           {t(
             "footer_copyright",
@@ -22,14 +22,14 @@ export const FooterBottomBar: React.FC<FooterBottomBarProps> = ({
           )}
         </span>
         {supportEmail && (
-          <span className="text-[10px] text-[#FDA4AF] font-mono hidden sm:inline">
+          <span className="text-[10px] text-[#D91E49] font-mono hidden sm:inline">
             · {supportEmail}
           </span>
         )}
       </div>
 
-      <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#A8A29E]">
-        <Handshake className="w-3.5 h-3.5 text-[#F43F5E] shrink-0" />
+      <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#475569] text-center">
+        <Handshake className="w-3.5 h-3.5 text-[#D91E49] shrink-0" />
         <span>
           {t(
             "footer_intermediation_badge",

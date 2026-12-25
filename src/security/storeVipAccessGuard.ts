@@ -57,11 +57,16 @@ export function evaluatePaidStudioSubscription(
     if (!doc || typeof doc !== "object") continue;
     const status = typeof doc.status === "string" ? doc.status.trim().toLowerCase() : "";
     if (status !== "payment_confirmed" && status !== "granted" && status !== "active") continue;
-    const expMs = parseTimestampMs(doc.expiresAt ?? doc.validUntil);
+    const planId = typeof doc.planId === "string" ? doc.planId.trim() : "";
+    const grantedByAdminId = typeof doc.grantedByAdminId === "string" ? doc.grantedByAdminId.trim() : "";
+    if (planId === "plan_decouverte" || grantedByAdminId === "system") continue;
+    const expMs = parseTimestampMs(doc.endDate ?? doc.expiresAt ?? doc.validUntil);
     if (!Number.isNaN(expMs) && expMs <= nowMs) continue;
     const planSnapshot = doc.planSnapshot as { price?: unknown } | undefined;
-    const price = Number(planSnapshot?.price ?? doc.amount ?? 0);
-    if (status === "granted" || price > 0) return true;
+    const hasExplicitPrice = planSnapshot?.price !== undefined || doc.amount !== undefined || doc.price !== undefined;
+    const price = Number(planSnapshot?.price ?? doc.amount ?? doc.price ?? 0);
+    if (hasExplicitPrice && price <= 0) continue;
+    if (status === "granted" || (status === "active" && Boolean(grantedByAdminId)) || price > 0) return true;
   }
   return false;
 }

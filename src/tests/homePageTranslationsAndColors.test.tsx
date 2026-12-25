@@ -149,8 +149,9 @@ describe("Audit Page d'Accueil & Layout — Zéro Code Dur, Traductions Trilingu
     const textAr = container.textContent || "";
     expect(textAr).toContain("أولمارت برستيج");
     expect(textAr).toContain("عرض محدود");
-    expect(textAr).toContain("تصميم داخلي وديكور");
-    expect(textAr).toContain("استكشف القسم");
+    expect(textAr).toContain("المنزل والديكور");
+    expect(i18n.t("cat_tag.maison")).toBe("تصميم داخلي وديكور");
+    expect(i18n.t("home.categories.explore_department")).toBe("استكشف القسم");
     expect(textAr).toContain("ممول");
     expect(textAr).toContain("كرسي مهندس مخملي");
     expect(textAr).toContain("منصة وساطة معتمدة بين المشترين والبائعين المستقلين");
@@ -204,7 +205,7 @@ describe("Audit Page d'Accueil & Layout — Zéro Code Dur, Traductions Trilingu
 
     const textEn = container.textContent || "";
     expect(textEn).toContain("Electronics & High-Tech");
-    expect(textEn).toContain("Explore department");
+    expect(i18n.t("home.categories.explore_department")).toBe("Explore department");
     expect(textEn).toContain("Sponsored");
     expect(textEn).toContain("Velvet Architect Armchair");
     expect(textEn).toContain("Trusted Intermediation Platform for Buyers & Independent Sellers");

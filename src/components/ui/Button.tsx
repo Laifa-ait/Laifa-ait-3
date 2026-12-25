@@ -20,20 +20,20 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseClasses = "inline-flex items-center justify-center font-sans font-bold uppercase tracking-widest rtl:tracking-normal transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "inline-flex items-center justify-center font-sans font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D91E49] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed";
   
   const sizeClasses = {
-    sm: "px-3 py-1.5 text-[10px] rounded-lg gap-1.5",
-    md: "px-4 py-2.5 text-xs rounded-xl gap-2",
-    lg: "px-6 py-3.5 text-sm rounded-2xl gap-2.5",
+    sm: "px-3 py-1.5 text-xs rounded-lg gap-1.5",
+    md: "px-4 py-2.5 text-xs sm:text-sm rounded-xl gap-2",
+    lg: "px-6 py-3 text-sm rounded-xl gap-2.5",
   };
 
   const variantClasses = {
-    primary: "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm border border-emerald-600",
-    secondary: "bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200",
-    outline: "bg-white hover:bg-slate-50 text-slate-900 border border-slate-300",
-    danger: "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200",
-    ghost: "bg-transparent hover:bg-slate-100 text-slate-700 border border-transparent",
+    primary: "bg-[#D91E49] hover:bg-[#B8163B] active:bg-[#9B1232] text-white shadow-[0_1px_3px_rgba(31,41,55,0.05)] border border-[#D91E49]",
+    secondary: "bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#D91E49] border border-[#FECDD3]",
+    outline: "bg-white hover:bg-[#F0F2F6] text-[#1F2937] border border-[#D1D8E3]",
+    danger: "bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#B8163B] border border-[#FECDD3]",
+    ghost: "bg-transparent hover:bg-[#F0F2F6] text-[#4B5563] hover:text-[#1F2937] border border-transparent",
   };
 
   const finalClassName = `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`;

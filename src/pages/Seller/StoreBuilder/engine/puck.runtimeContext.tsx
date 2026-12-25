@@ -18,6 +18,7 @@ const DEFAULT_RUNTIME_VALUE: PuckStoreRuntimeContextValue = {
   selectedSectionId: null,
   totalTopLevelSections: 0,
   sectionOrderIndexMap: EMPTY_INDEX_MAP,
+  sectionGapPx: DEFAULT_MODERN_THEME.spacingYPx,
 };
 
 const PuckStoreRuntimeContext =
@@ -32,6 +33,7 @@ export interface PuckStoreRuntimeProviderProps {
   selectedSectionId: string | null;
   onSelectSection?: (sectionId: string) => void;
   orderedSectionIds?: string[];
+  sectionGapPx?: number;
   children: React.ReactNode;
 }
 
@@ -46,6 +48,7 @@ export const PuckStoreRuntimeProvider: React.FC<
   selectedSectionId,
   onSelectSection,
   orderedSectionIds = [],
+  sectionGapPx,
   children,
 }) => {
   const sectionOrderIndexMap = useMemo<ReadonlyMap<string, number>>(() => {
@@ -53,6 +56,13 @@ export const PuckStoreRuntimeProvider: React.FC<
     orderedSectionIds.forEach((id, idx) => map.set(id, idx));
     return map;
   }, [orderedSectionIds]);
+
+  const resolvedSectionGapPx =
+    typeof sectionGapPx === "number"
+      ? sectionGapPx
+      : typeof theme.spacingYPx === "number"
+        ? theme.spacingYPx
+        : DEFAULT_MODERN_THEME.spacingYPx;
 
   const value = useMemo<PuckStoreRuntimeContextValue>(
     () => ({
@@ -65,6 +75,7 @@ export const PuckStoreRuntimeProvider: React.FC<
       onSelectSection,
       totalTopLevelSections: orderedSectionIds.length,
       sectionOrderIndexMap,
+      sectionGapPx: resolvedSectionGapPx,
     }),
     [
       theme,
@@ -76,6 +87,7 @@ export const PuckStoreRuntimeProvider: React.FC<
       onSelectSection,
       orderedSectionIds.length,
       sectionOrderIndexMap,
+      resolvedSectionGapPx,
     ]
   );
 

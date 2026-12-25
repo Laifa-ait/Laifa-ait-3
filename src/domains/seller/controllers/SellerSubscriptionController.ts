@@ -5,8 +5,10 @@ import {
   getSellerSubscriptionStatus,
   getPublicPlans,
   createSubscriptionRequest,
+  declarePayment,
   getSellerRequestHistory
 } from "../services/sellerSubscription.service";
+import { db } from "../../../config/firebase-admin";
 
 const router = Router();
 
@@ -30,7 +32,7 @@ router.get(
   }
 );
 
-// Obtenir les forfaits disponibles pour souscription
+// Obtenir les forfaits mensuels et annuels disponibles pour souscription
 router.get(
   "/api/v1/seller/subscription/plans",
   authenticateToken,
@@ -46,7 +48,7 @@ router.get(
   }
 );
 
-// Les offres vendeurs sont gratuites ; aucun parcours de paiement n'est proposé.
+// Demander un abonnement Studio (mensuel ou annuel)
 router.post(
   "/api/v1/seller/subscription/request",
   authenticateToken,
@@ -55,17 +57,26 @@ router.post(
     try {
       const sellerId = req.user?.uid;
       if (!sellerId) return res.status(401).json({ error: "Authentification requise." });
-      const requestedPlanId = typeof req.body?.planId === "string" && req.body.planId.trim() ? req.body.planId.trim() : undefined;
-      let targetPlanId = requestedPlanId;
-      if (!targetPlanId) {
-        const plans = await getPublicPlans();
-        targetPlanId = plans[0]?.id;
+      const planId = typeof req.body?.planId === "string" ? req.body.planId.trim() : "";
+      if (!planId) return res.status(400).json({ error: "Identifiant de forfait requis." });
+
+      let shopName = "Boutique Olmart";
+      try {
+        const userSnap = await db.collection("users").doc(sellerId).get();
+        const userData = userSnap.data() as { shopName?: string; storeName?: string; displayName?: string } | undefined;
+        shopName = userData?.shopName || userData?.storeName || userData?.displayName || shopName;
+      } catch {
+        // Fallback to default label if profile read fails
       }
-      if (!targetPlanId) return res.status(503).json({ error: "L'offre vendeur gratuite est indisponible." });
-      const result = await createSubscriptionRequest(sellerId, targetPlanId, "Boutique Olmart", req.user?.email || "");
-      return res.json({ success: true, message: "Votre demande pour l’offre vendeur gratuite a été enregistrée.", data: result });
+
+      const result = await createSubscriptionRequest(sellerId, planId, shopName, req.user?.email || "");
+      return res.json({
+        success: true,
+        message: "Votre demande d'abonnement Studio a été enregistrée.",
+        data: result
+      });
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Erreur lors de l'activation de l'offre gratuite.";
+      const msg = error instanceof Error ? error.message : "Erreur lors de la création de la demande d'abonnement.";
       return res.status(400).json({ error: msg });
     }
   }
@@ -91,7 +102,7 @@ router.get(
   }
 );
 
-// Validation de sécurité et blocage IDOR/XSS sur la déclaration de paiement
+// Déclaration de paiement par virement / BaridiMob avec validation IDOR et HTTPS
 router.post(
   "/api/v1/seller/subscription/declare-payment",
   authenticateToken,
@@ -101,7 +112,7 @@ router.post(
       const sellerId = req.user?.uid;
       if (!sellerId) return res.status(401).json({ error: "Authentification requise." });
 
-      const { requestId, proofFileUrl } = req.body || {};
+      const { requestId, transactionReference, paymentDate, proofFileUrl, receiptNote } = req.body || {};
       if (typeof proofFileUrl === "string" && proofFileUrl.trim() !== "") {
         try {
           const parsed = new URL(proofFileUrl.trim());
@@ -113,24 +124,31 @@ router.post(
         }
       }
 
-      if (!requestId || typeof requestId !== "string") {
+      if (!requestId || typeof requestId !== "string" || !requestId.trim()) {
         return res.status(404).json({ error: "Demande introuvable." });
       }
-
-      const { db } = await import("../../../config/firebase-admin");
-      const reqSnap = await db.collection("subscription_requests").doc(requestId).get();
-      if (!reqSnap.exists) {
-        return res.status(404).json({ error: "Les paiements d'abonnement vendeur ne sont pas activés." });
+      if (typeof transactionReference !== "string" || transactionReference.trim().length < 2) {
+        return res.status(400).json({ error: "Référence de transaction requise." });
+      }
+      if (typeof paymentDate !== "string" || !paymentDate.trim()) {
+        return res.status(400).json({ error: "Date de paiement requise." });
       }
 
-      const reqData = reqSnap.data() || {};
-      if (reqData.sellerId && reqData.sellerId !== sellerId) {
-        return res.status(400).json({ error: "Accès refusé : vous ne pouvez pas modifier la demande d'un autre vendeur." });
-      }
-
-      return res.status(404).json({ error: "Les paiements d'abonnement vendeur ne sont pas activés." });
+      const updated = await declarePayment(sellerId, {
+        requestId: requestId.trim(),
+        transactionReference: transactionReference.trim(),
+        paymentDate: paymentDate.trim(),
+        proofFileUrl: typeof proofFileUrl === "string" ? proofFileUrl : undefined,
+        receiptNote: typeof receiptNote === "string" ? receiptNote : undefined,
+      });
+      return res.json({
+        success: true,
+        message: "Votre justificatif de paiement a été transmis pour vérification.",
+        data: updated,
+      });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : "Erreur lors du traitement.";
+      if (msg.includes("introuvable")) return res.status(404).json({ error: msg });
       return res.status(400).json({ error: msg });
     }
   }

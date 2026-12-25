@@ -158,7 +158,7 @@ export const ProductInfo: React.FC<InfoProps> = ({
   const detailedAttributes = useDetailedAttributes(product);
 
   return (
-    <div className="space-y-5" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="space-y-3 sm:space-y-4" dir={isRTL ? "rtl" : "ltr"}>
       <ConfirmModal
         isOpen={showConfirm}
         onClose={() => setShowConfirm(false)}

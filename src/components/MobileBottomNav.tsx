@@ -85,6 +85,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
   const navItems: CurvedNavItem[] = [
     {
       id: "home",
+      label: t("bottomnav.home", "Accueil"),
       icon: Home,
       ariaLabel: t("bottomnav.home", "Accueil"),
       onClick: () => {
@@ -96,6 +97,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     },
     {
       id: "categories",
+      label: t("bottomnav.rayons", "Rayons"),
       icon: LayoutGrid,
       ariaLabel: t("bottomnav.categories", "Catégories"),
       onClick: () => {
@@ -107,6 +109,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     },
     {
       id: "wishlist",
+      label: t("bottomnav.favorites", "Favoris"),
       icon: Heart,
       ariaLabel:
         wishlist.length > 0
@@ -121,6 +124,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     },
     {
       id: "cart",
+      label: t("bottomnav.cart", "Panier"),
       icon: ShoppingBag,
       ariaLabel:
         cartCount > 0
@@ -135,6 +139,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ hideOnRoutes =
     },
     {
       id: "account",
+      label: t("bottomnav.account_short", "Compte"),
       icon: UserIcon,
       ariaLabel: t("bottomnav.account", "Mon compte"),
       onClick: () => {

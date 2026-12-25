@@ -20,7 +20,11 @@ import type { OlmartPuckData } from "../engine/puck.types";
 
 export type { SaveStatus, CatalogLoadStatus, RefreshStudioOptions };
 
-export function useSellerStudio() {
+export interface UseSellerStudioOptions {
+  onSubscriptionRequired?: () => void;
+}
+
+export function useSellerStudio(options?: UseSellerStudioOptions) {
   const { currentUser } = useAuth();
   const [loading, setLoading] = useState<boolean>(true);
   const [storeConfig, setStoreConfig] = useState<StoreConfig | null>(null);
@@ -212,7 +216,8 @@ export function useSellerStudio() {
   const { isPublishing, publishStudio, rollbackVersion } = useStudioPublishActions({
     sectionsRef: latestMutationCtxRef, saveDraft, confirmedServerRevision: confirmedServerRevision ?? null,
     syncServerDraftRevision, setPublishedLayout, setDraftLayout, setSaveStatus, setHasUnsavedChanges,
-    setLastSaveError, clearLocalBackup, pushState, currentTheme: storeConfig?.theme, refreshData,
+    setLastSaveError, clearLocalBackup, pushState, currentTheme: storeConfig?.theme,
+    onSubscriptionRequired: options?.onSubscriptionRequired, refreshData,
   });
 
   const saveDraftNow = useCallback(() => saveDraft(latestMutationCtxRef.current.sections), [saveDraft]);

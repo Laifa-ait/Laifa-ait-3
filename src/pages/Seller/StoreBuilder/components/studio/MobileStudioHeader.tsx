@@ -1,10 +1,11 @@
 import React from "react";
-import { UploadCloud, Menu, ArrowLeft, Undo2, Redo2, AlertCircle, Loader2, Check, Clock, WifiOff, Save } from "lucide-react";
+import { UploadCloud, Lock, Menu, ArrowLeft, Undo2, Redo2, AlertCircle, Loader2, Check, Clock, WifiOff, Save } from "lucide-react";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
 
 interface MobileStudioHeaderProps {
   shopName?: string;
   isPublished?: boolean;
+  hasActiveSubscription?: boolean;
   saveStatus?: SaveStatus;
   canUndo?: boolean;
   canRedo?: boolean;
@@ -19,6 +20,7 @@ interface MobileStudioHeaderProps {
 export const MobileStudioHeader: React.FC<MobileStudioHeaderProps> = ({
   shopName,
   isPublished,
+  hasActiveSubscription = true,
   saveStatus = "saved",
   canUndo = false,
   canRedo = false,
@@ -181,10 +183,14 @@ export const MobileStudioHeader: React.FC<MobileStudioHeaderProps> = ({
           type="button"
           data-testid="mobile-publish-btn"
           onClick={onPublish}
-          className="h-9 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-[12px] font-semibold text-white flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+          className={`h-9 px-3 rounded-lg text-[12px] font-semibold text-white flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
+            hasActiveSubscription
+              ? "bg-slate-900 hover:bg-slate-800"
+              : "bg-[#D91E49] hover:bg-[#B8163B]"
+          }`}
         >
-          <UploadCloud className="w-3.5 h-3.5" />
-          <span>{isPublished ? "Mettre à jour" : "Publier"}</span>
+          {hasActiveSubscription ? <UploadCloud className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+          <span>{hasActiveSubscription ? (isPublished ? "Mettre à jour" : "Publier") : "Publier (Abo)"}</span>
         </button>
       </div>
     </div>

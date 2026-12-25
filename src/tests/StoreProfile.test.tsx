@@ -63,10 +63,11 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
     root = null;
   });
 
-  it("1. Consumes { success: true, shop } from /api/v1/public/shops/:sellerId and renders shop", async () => {
+  it("1. Renders compact default seller profile when seller has no paid Studio subscription", async () => {
     const mockShop = {
       id: "seller_123", sellerId: "seller_123", shopName: "Boutique El Bahdja", shopDescription: "Artisanat algérien",
       wilaya: "Alger", legalStatus: "Auto-entrepreneur", avgPreparationTime: "24h", returnPolicy: "Retours 7j", rating: 4.8,
+      hasPaidStudioSubscription: false,
     };
     vi.mocked(apiModule.apiGet).mockResolvedValueOnce({ success: true, shop: mockShop });
     vi.mocked(firestoreModule.getDocs).mockResolvedValueOnce({
@@ -76,16 +77,45 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
     await act(async () => { root?.render(<StoreProfile />); });
 
     expect(apiModule.apiGet).toHaveBeenCalledWith("/api/v1/public/shops/seller_123");
-    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique El Bahdja");
-    expect(container?.querySelector("#store-profile-header")).toBeNull();
+    expect(container?.querySelector('[data-testid="default-seller-profile-view"]')).not.toBeNull();
+    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')).toBeNull();
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique El Bahdja");
     expect(container?.querySelector("#product-prod_1")?.textContent).toContain("Karakou Traditionnel");
     expect(firestoreModule.getDoc).not.toHaveBeenCalled();
 
-    // Clicking "À propos" displays the dedicated StoreProfileHeader + About view
+    await act(async () => {
+      (container?.querySelector('[data-testid="default-profile-tab-about"]') as HTMLButtonElement)?.click();
+    });
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique El Bahdja");
+    expect(container?.querySelector("#store-about-view")).not.toBeNull();
+  });
+
+  it("1b. Renders full Studio storefront when seller has paid subscription and published layout", async () => {
+    const mockShop = {
+      id: "seller_123", sellerId: "seller_123", shopName: "Boutique Studio VIP", shopDescription: "Mode premium",
+      wilaya: "Alger", hasPaidStudioSubscription: true,
+      publishedLayout: {
+        status: "published",
+        versionNumber: 2,
+        sections: [{ id: "sec_1", type: "featured_products", title: "Nos créations", settings: { title: "Nos créations", productIds: ["prod_1"] }, styles: {}, isVisible: true, order: 0 }],
+      },
+    };
+    vi.mocked(apiModule.apiGet).mockResolvedValueOnce({ success: true, shop: mockShop });
+    vi.mocked(firestoreModule.getDocs).mockResolvedValueOnce({
+      docs: [{ id: "prod_1", data: () => ({ name: "Caftan Royal", category: "Vêtements", status: "active" }) }],
+    } as unknown as firestoreModule.QuerySnapshot);
+
+    await act(async () => { root?.render(<StoreProfile />); });
+
+    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Studio VIP");
+    expect(container?.querySelector('[data-testid="default-seller-profile-view"]')).toBeNull();
+    expect(container?.querySelector('[data-testid="storefront-public-sections"]')).not.toBeNull();
+    expect(container?.textContent).toContain("Nos créations");
+
     await act(async () => {
       (container?.querySelector('[data-testid="header-nav-about"]') as HTMLButtonElement)?.click();
     });
-    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique El Bahdja");
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Studio VIP");
     expect(container?.querySelector("#store-about-view")).not.toBeNull();
   });
 
@@ -141,7 +171,7 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
     vi.mocked(firestoreModule.getDocs).mockResolvedValueOnce({ docs: [] } as unknown as firestoreModule.QuerySnapshot);
 
     await act(async () => { root?.render(<StoreProfile />); });
-    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Tizi");
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Tizi");
 
     await act(async () => {
       if (resolveFirstRequest) {
@@ -149,7 +179,7 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
       }
     });
 
-    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Tizi");
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Tizi");
     expect(container?.textContent).not.toContain("STALE SHOP NAME");
   });
 
@@ -160,7 +190,7 @@ describe("StoreProfile & useStoreProfile Targeted Suite", () => {
 
     await act(async () => { root?.render(<StoreProfile />); });
 
-    expect(container?.querySelector('[data-testid="store-custom-header-bar"]')?.textContent).toContain("Boutique Oran");
+    expect(container?.querySelector("#store-profile-header")?.textContent).toContain("Boutique Oran");
     expect(container?.textContent).not.toContain("Boutique Introuvable");
     expect(container?.textContent).not.toContain("Erreur de chargement");
     expect(container?.textContent).toContain("Impossible de charger les articles");

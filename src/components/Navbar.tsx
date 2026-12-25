@@ -39,7 +39,7 @@ export const OlmaLogo: React.FC<OlmaLogoProps> = ({ className = "w-8 h-8" }) => 
       />
       <path d="M132 153 L132 196 L202 196 L202 153" strokeWidth="2.8" />
       <path d="M143 196 L143 162 L161 162 L161 196" strokeWidth="2.8" />
-      <circle cx="155" cy="180" r="1.9" fill="#F43F5E" stroke="none" />
+      <circle cx="155" cy="180" r="1.9" fill="#D91E49" stroke="none" />
       <rect x="171" y="162" width="21" height="21" strokeWidth="2.8" />
     </g>
   </svg>
@@ -96,16 +96,16 @@ export const Navbar: React.FC = () => {
       <nav
         className={`${
           isProductPage
-            ? "sticky top-0 start-0 end-0 z-40 bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] shadow-xs"
-            : `sticky top-0 z-[100] bg-white/95 text-[#141414] backdrop-blur-xl border-b border-[#E5E2DC] transition-shadow duration-200 ${
+            ? "sticky top-0 start-0 end-0 z-40 bg-white/95 text-[#1F2937] backdrop-blur-xl border-b border-[#E5E9F0]"
+            : `sticky top-0 z-[100] bg-white/95 text-[#1F2937] backdrop-blur-xl border-b border-[#E5E9F0] transition-shadow duration-200 ${
                 isScrolled
-                  ? "shadow-[0_8px_28px_rgba(20,20,20,0.08)]"
-                  : "shadow-2xs"
+                  ? "shadow-[0_6px_20px_rgba(31,41,55,0.06)]"
+                  : ""
               }`
-        } py-2 sm:py-2.5`}
+        } py-1.5 sm:py-2.5`}
       >
         {isProductPage && (
-          <div className="flex lg:hidden items-center justify-between w-full gap-2.5 h-11 px-3 pointer-events-auto">
+          <div className="flex lg:hidden items-center justify-between w-full gap-2 h-10 px-3 pointer-events-auto">
             <button
               type="button"
               onClick={() => {
@@ -115,7 +115,7 @@ export const Navbar: React.FC = () => {
                   navigate("/shop");
                 }
               }}
-              className="w-9 h-9 rounded-full bg-[#F7F6F4] hover:bg-[#EFECE6] text-[#141414] flex items-center justify-center shrink-0 cursor-pointer border border-[#E5E2DC] shadow-2xs transition-colors active:scale-95"
+              className="w-9 h-9 rounded-xl bg-[#F0F2F6] hover:bg-[#E8ECF2] text-[#1F2937] flex items-center justify-center shrink-0 cursor-pointer border border-[#E5E9F0] transition-colors active:scale-95"
               aria-label={t("nav.back", "Retour")}
             >
               <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
@@ -130,26 +130,26 @@ export const Navbar: React.FC = () => {
         <div
           className={`${
             isProductPage ? "hidden lg:flex" : "flex"
-          } flex-col lg:flex-row lg:items-center px-4 sm:px-6 md:px-8 mx-auto w-full max-w-[90rem] justify-between relative gap-2 sm:gap-3 lg:gap-0`}
+          } flex-col lg:flex-row lg:items-center px-3 sm:px-6 md:px-8 mx-auto w-full max-w-[90rem] justify-between relative gap-1.5 sm:gap-2.5 lg:gap-0`}
         >
-          <div className="flex items-center justify-between w-full lg:w-auto h-11 sm:h-12">
+          <div className="flex items-center justify-between w-full lg:w-auto h-9 sm:h-11">
             {/* Unified Brand Wordmark & Emblem */}
             <div className="flex shrink-0 items-center justify-start lg:w-1/4">
               <button
                 type="button"
                 onClick={handleLogoClick}
-                className="flex items-center gap-2.5 shrink-0 select-none cursor-pointer group bg-transparent border-none p-0 whitespace-nowrap"
+                className="flex items-center gap-2 shrink-0 select-none cursor-pointer group bg-transparent border-none p-0 whitespace-nowrap"
                 aria-label={t("nav.home_aria", "Accueil Olmart")}
               >
-                <div className="w-9 h-9 rounded-xl bg-[#141414] flex items-center justify-center shrink-0 border border-[#262626] shadow-xs group-hover:bg-[#9F1239] group-hover:border-[#9F1239] transition-colors duration-200">
-                  <OlmaLogo className="w-5.5 h-5.5 text-white" />
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFF1F3] border border-[#FECDD3] flex items-center justify-center shrink-0 group-hover:bg-[#D91E49] group-hover:border-[#D91E49] transition-colors duration-200">
+                  <OlmaLogo className="w-5 h-5 text-[#D91E49] group-hover:text-white transition-colors duration-200" />
                 </div>
-                <span className="text-2xl sm:text-3xl font-display font-bold tracking-wider text-[#141414] flex items-center">
+                <span className="text-xl sm:text-2xl font-display font-extrabold tracking-tight text-[#1F2937] flex items-center">
                   {isArabic ? (
                     t("nav.brand_name", "أولمارت")
                   ) : (
                     <>
-                      OLMA<span className="text-[#9F1239]">RT</span>
+                      OLMA<span className="text-[#D91E49]">RT</span>
                     </>
                   )}
                 </span>
@@ -157,16 +157,16 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Actions for Mobile */}
-            <div className="flex items-center justify-end gap-1.5 sm:gap-2 lg:hidden relative shrink-0">
+            <div className="flex items-center justify-end gap-1 sm:gap-1.5 lg:hidden relative shrink-0">
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label={t("nav.my_cart", "Mon Panier")}
-                className="flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] transition-colors duration-200 cursor-pointer relative bg-transparent border-none w-10 h-10 rounded-full active:scale-95"
+                className="flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] transition-colors duration-200 cursor-pointer relative bg-transparent border border-transparent hover:border-[#FECDD3] w-9 h-9 rounded-xl active:scale-95"
               >
-                <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
+                <ShoppingBag className="w-4.5 h-4.5 stroke-[1.9]" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9F1239] text-white flex items-center justify-center text-[10px] font-bold shadow-xs border border-white tabular-nums">
+                  <span className="absolute -top-0.5 -end-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#D91E49] text-white flex items-center justify-center text-[9px] font-bold border border-white tabular-nums">
                     {cartCount}
                   </span>
                 )}
@@ -176,9 +176,9 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
                 aria-label={t("nav.menu", "Menu")}
-                className="flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] transition-colors duration-200 cursor-pointer bg-transparent border-none w-10 h-10 rounded-full active:scale-95"
+                className="flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] transition-colors duration-200 cursor-pointer bg-transparent border border-transparent hover:border-[#FECDD3] w-9 h-9 rounded-xl active:scale-95"
               >
-                <Menu className="w-5 h-5 stroke-[1.8]" />
+                <Menu className="w-4.5 h-4.5 stroke-[1.9]" />
               </button>
             </div>
           </div>

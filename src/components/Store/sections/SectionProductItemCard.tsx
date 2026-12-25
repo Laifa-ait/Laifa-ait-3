@@ -172,7 +172,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       ? "0px"
       : theme.borderRadiusPx
       ? `${Math.min(12, theme.borderRadiusPx)}px`
-      : "8px";
+      : "var(--store-btn-radius, 8px)";
 
   const isArchShape = !isHorizontalList && (effectiveShape === "arch-minimal" || effectiveShape === "casbah-arch");
   const isGalleryFrame = !isHorizontalList && effectiveShape === "polaroid-atelier";
@@ -180,6 +180,10 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const useOverlayQuickAdd = tokens.isGallery && !isHorizontalList;
   const materialClass = !tokens.isGallery ? resolveCardMaterialClasses(theme.cardMaterial, cardMaterial, isDarkColor(cardBgColor || theme.surfaceColor)) : "";
   const themeShadowClass = !tokens.isGallery && cardStyle === "modern" && theme.cardShadow ? resolveShadowClass(theme.cardShadow) : "";
+  const cardOuterStyle: React.CSSProperties =
+    !tokens.isGallery && cardStyle === "modern" && !theme.cardShadow
+      ? { ...tokens.outerStyle, boxShadow: "var(--store-card-shadow-css, none)" }
+      : tokens.outerStyle;
 
   const singleStatusLabel =
     isOutOfStock
@@ -239,19 +243,19 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       onClick={handleQuickAdd}
       style={
         isOutOfStock
-          ? { borderRadius: buttonRadius }
+          ? { borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
           : useOverlayQuickAdd
-          ? { backgroundColor: justAdded ? "#047857" : "rgba(255,255,255,0.92)", color: justAdded ? "#FFFFFF" : "#141414", borderRadius: buttonRadius }
+          ? { backgroundColor: justAdded ? "#047857" : "rgba(255,255,255,0.92)", color: justAdded ? "#FFFFFF" : "#141414", borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
           : theme.buttonStyle === "outline"
-          ? { backgroundColor: "transparent", color: buttonBg, border: `1.5px solid ${buttonBg}`, borderRadius: buttonRadius }
-          : { backgroundColor: justAdded ? "#047857" : buttonBg, color: justAdded ? "#FFFFFF" : buttonText, borderRadius: buttonRadius }
+          ? { backgroundColor: "transparent", color: buttonBg, border: `1.5px solid ${buttonBg}`, borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
+          : { backgroundColor: justAdded ? "#047857" : buttonBg, color: justAdded ? "#FFFFFF" : buttonText, borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
       }
       className={`${
         useOverlayQuickAdd
-          ? `w-full h-9 px-3 text-[12px] font-medium backdrop-blur-md shadow-xs transition-[opacity,transform] duration-200 ${
+          ? `w-full min-h-9 py-1.5 px-3 text-[12px] font-medium backdrop-blur-md shadow-xs transition-[opacity,transform] duration-200 ${
               justAdded || isOutOfStock ? "opacity-100 translate-y-0" : "opacity-95 @md:opacity-0 @md:translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0"
             }`
-          : "w-full h-9 px-3 text-[12px] font-medium transition-opacity"
+          : "w-full min-h-9 py-1.5 px-3 text-[12px] font-medium transition-opacity"
       } flex items-center justify-center gap-1.5 whitespace-nowrap ${
         isOutOfStock
           ? "bg-white/90 text-slate-500 border border-slate-200 cursor-not-allowed"
@@ -278,7 +282,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
     <article
       id={`product-${product.id}`}
       onClick={handleCardActivate}
-      style={tokens.outerStyle}
+      style={cardOuterStyle}
       data-testid="section-product-card"
       data-artistic-frame={effectiveShape}
       data-card-style={cardStyle}

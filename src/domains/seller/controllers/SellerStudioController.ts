@@ -181,6 +181,19 @@ router.post(
       const sellerId = req.user?.uid;
       if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
 
+      const role = req.user?.role;
+      if (role !== "admin" && role !== "superadmin") {
+        const { getSellerSubscriptionStatus } = await import("../services/sellerSubscription.service");
+        const statusSummary = await getSellerSubscriptionStatus(sellerId);
+        if (!statusSummary.hasActiveSubscription) {
+          return res.status(403).json({
+            success: false,
+            error: "Un abonnement Studio (mensuel ou annuel) est requis pour finaliser et publier votre boutique.",
+            code: "SUBSCRIPTION_REQUIRED",
+          });
+        }
+      }
+
       const publishedLayout = await StoreLayoutService.publishLayout(
         sellerId,
         req.body.changeSummary,
@@ -203,6 +216,19 @@ router.post(
     try {
       const sellerId = req.user?.uid;
       if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
+
+      const role = req.user?.role;
+      if (role !== "admin" && role !== "superadmin") {
+        const { getSellerSubscriptionStatus } = await import("../services/sellerSubscription.service");
+        const statusSummary = await getSellerSubscriptionStatus(sellerId);
+        if (!statusSummary.hasActiveSubscription) {
+          return res.status(403).json({
+            success: false,
+            error: "Un abonnement Studio (mensuel ou annuel) est requis pour restaurer une version publiée.",
+            code: "SUBSCRIPTION_REQUIRED",
+          });
+        }
+      }
 
       const restoredLayout = await StoreLayoutService.rollbackLayout(
         sellerId,

@@ -101,7 +101,10 @@ export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
 
   const combinedStyle: React.CSSProperties = {
     fontFamily: headingFont,
-    ...(typeof theme?.headingFontWeight === "number" ? { fontWeight: theme.headingFontWeight } : {}),
+    fontWeight:
+      typeof theme?.headingFontWeight === "number"
+        ? theme.headingFontWeight
+        : ("var(--store-heading-weight, 700)" as React.CSSProperties["fontWeight"]),
     ...(dynamicFontSize ? { fontSize: dynamicFontSize } : {}),
     ...style,
     ...(typeof letterSpacingEm === "number" && !isArabicText

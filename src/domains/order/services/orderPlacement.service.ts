@@ -742,7 +742,7 @@ export class OrderPlacementService {
             } else {
               const shopAddress = shop?.address as { wilaya?: string } | undefined;
               const sellerWilaya = shopAddress?.wilaya || "DEFAULT_ORIGIN";
-              const cleanWilaya = userWilaya.replace(/^\d+\s*-\s*/, "").trim();
+              const cleanWilaya = userWilaya.replace(/^\d{1,2}(?:\s*-\s*|\s+)/, "").trim();
 
               let wFee: number | undefined = undefined;
               if (matrixFees[sellerWilaya] && matrixFees[sellerWilaya][userWilaya] !== undefined) {

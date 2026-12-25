@@ -1,6 +1,6 @@
 import React from "react";
 import { Check, Monitor, Smartphone, Tablet } from "lucide-react";
-import type { HeroBannerSettings, HeroDeviceMeasureConfig, HeroLayoutModelId } from "../../../../../../domains/seller/customPage.types";
+import type { CustomPageTheme, HeroBannerSettings, HeroDeviceMeasureConfig, HeroLayoutModelId } from "../../../../../../domains/seller/customPage.types";
 import type { ResolvedHeroDeviceProfile } from "../../../../../../components/Store/sections/hero/heroResponsiveHelper";
 import { LOCKED_THEME_PRESETS, type ThemeColorSchemeId, resolveActiveLockedThemePreset } from "../../../constants/lockedThemePresets";
 
@@ -8,6 +8,7 @@ interface HeroStep1ShapePanelProps {
   deviceTab: "desktop" | "tablet" | "mobile";
   profile: ResolvedHeroDeviceProfile;
   typedSettings: HeroBannerSettings;
+  storeTheme?: CustomPageTheme;
   pendingAdaptation: HeroDeviceMeasureConfig | null;
   hasCustomDeviceProfile?: boolean;
   inputClass: string;
@@ -48,7 +49,7 @@ function resolveActiveVariant(layout: HeroLayoutModelId): LockedHeroVariantId {
 }
 
 export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
-  deviceTab, profile, typedSettings, inputClass, onChangeDeviceTab, onSelectModel, onSettingsChange, onDeviceConfigChange,
+  deviceTab, profile, typedSettings, storeTheme, inputClass, onChangeDeviceTab, onSelectModel, onSettingsChange, onDeviceConfigChange,
 }) => {
   const activeVariant = resolveActiveVariant(profile.heroLayout);
   const currentHeight: "sm" | "md" | "lg" =
@@ -56,7 +57,7 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
   const rawScheme = (typedSettings as unknown as Record<string, unknown>).colorScheme;
   const activeScheme: ThemeColorSchemeId =
     rawScheme === "dark" || rawScheme === "sand" || rawScheme === "light" ? rawScheme : "light";
-  const activePreset = resolveActiveLockedThemePreset(LOCKED_THEME_PRESETS[0].theme);
+  const activePreset = resolveActiveLockedThemePreset(storeTheme || LOCKED_THEME_PRESETS[0].theme);
 
   const handleVariantPick = (variant: (typeof LOCKED_VARIANTS)[number]) => {
     const isFull = variant.id === "full-bleed";

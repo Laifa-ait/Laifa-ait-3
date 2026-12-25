@@ -94,22 +94,22 @@ export const SponsoredSection: React.FC = () => {
   }
 
   return (
-    <section className="py-10 bg-[#F1EFEA]/80 border-y border-[#E5E2DC] my-8">
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 pb-3.5 border-b border-[#E5E2DC]">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#9F1239]">
+    <section className="py-5 sm:py-7 bg-[#F0F2F6]/70 border-y border-[#E5E9F0] my-4 sm:my-6">
+      <div className="max-w-[90rem] mx-auto px-3 sm:px-6 md:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 mb-3.5 sm:mb-5 pb-2.5 border-b border-[#E5E9F0]">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#D91E49]">
               <span>{t("home.sponsored.badge")}</span>
-              <span aria-hidden="true" className="text-[#A8A29E]">·</span>
-              <span className="text-[#57534E] font-medium">{t("home.sponsored.subtitle")}</span>
+              <span aria-hidden="true" className="text-[#64748B]">·</span>
+              <span className="text-[#475569] font-medium">{t("home.sponsored.subtitle")}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[#141414] tracking-tight">
+            <h2 className="text-[15px] sm:text-xl font-display font-bold text-[#1F2937] tracking-tight">
               {t("home.sponsored.title")}
             </h2>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
           {sponsoredItems.map((item) => (
             <SponsoredProductCard
               key={item.campaignId}

@@ -334,14 +334,17 @@ export function useStoreProfile() {
               return;
             }
 
-            const validStudioLayout: StoreLayoutVersion =
+            const hasPaidStudio = Boolean(shop.hasPaidStudioSubscription);
+            const validStudioLayout: StoreLayoutVersion | null =
               shop.publishedLayout &&
               Array.isArray(shop.publishedLayout.sections) &&
-              shop.publishedLayout.sections.length > 0
+              shop.publishedLayout.sections.length > 0 &&
+              (isPreviewDraft || hasPaidStudio)
                 ? shop.publishedLayout
-                : {
+                : isPreviewDraft
+                ? {
                     versionNumber: 1,
-                    status: "published",
+                    status: "draft",
                     updatedAt: new Date().toISOString(),
                     sections: buildFiveActsHomeLayout(
                       shop.shopName || "Notre Maison",
@@ -349,7 +352,8 @@ export function useStoreProfile() {
                       shop.bannerUrl,
                       Array.isArray(res.products) ? res.products.map((p) => p.id) : []
                     ),
-                  };
+                  }
+                : null;
 
             setPublishedLayout(validStudioLayout);
             setActiveTab("home");

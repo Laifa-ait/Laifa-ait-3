@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Check, Loader2, AlertCircle, ExternalLink, ShieldCheck, Command,
-  WifiOff, Clock, History, MoreHorizontal, Megaphone, UploadCloud, Save,
+  WifiOff, Clock, History, MoreHorizontal, Megaphone, UploadCloud, Save, Lock,
 } from "lucide-react";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
 
@@ -11,6 +11,8 @@ interface StudioTopBarRightActionsProps {
   shopSlug?: string;
   sellerId?: string;
   isPublished: boolean;
+  hasActiveSubscription?: boolean;
+  onOpenSubscriptionModal?: () => void;
   onSaveDraft?: () => unknown | Promise<unknown>;
   onOpenHistory?: () => void;
   onOpenAudit?: () => void;
@@ -21,6 +23,7 @@ interface StudioTopBarRightActionsProps {
 
 export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> = ({
   saveStatus, shopSlug, sellerId, isPublished,
+  hasActiveSubscription = true, onOpenSubscriptionModal,
   onSaveDraft, onOpenHistory, onOpenAudit, onOpenCommandPalette,
   onOpenSponsorships, onOpenPublishModal,
 }) => {
@@ -211,11 +214,22 @@ export const StudioTopBarRightActions: React.FC<StudioTopBarRightActionsProps> =
       <button
         type="button"
         data-testid="topbar-publish-btn"
-        onClick={onOpenPublishModal}
-        className="h-8 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        onClick={() => {
+          if (!hasActiveSubscription && onOpenSubscriptionModal) {
+            onOpenSubscriptionModal();
+            return;
+          }
+          onOpenPublishModal();
+        }}
+        title={!hasActiveSubscription ? "Abonnement mensuel ou annuel requis pour publier" : undefined}
+        className={`h-8 px-3.5 rounded-lg text-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+          !hasActiveSubscription
+            ? "bg-[#D91E49] hover:bg-[#B8163B]"
+            : "bg-slate-900 hover:bg-slate-800"
+        }`}
       >
-        <UploadCloud className="w-3.5 h-3.5" />
-        <span>{isPublished ? "Mettre à jour" : "Publier"}</span>
+        {!hasActiveSubscription ? <Lock className="w-3.5 h-3.5" /> : <UploadCloud className="w-3.5 h-3.5" />}
+        <span>{!hasActiveSubscription ? "Publier (Abo)" : isPublished ? "Mettre à jour" : "Publier"}</span>
       </button>
     </div>
   );

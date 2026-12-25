@@ -398,8 +398,8 @@ export const useCheckout = () => {
   const grandTotal = Math.max(0, subtotal - couponDiscount + totalShipping);
 
   const handleConfirmDeliveryInfo = async (): Promise<void> => {
-    if (!formData.fullName) {
-      toast.error(t("enter_name_error") || "Veuillez saisir votre nom.");
+    if (!formData.fullName || formData.fullName.trim().length < 2) {
+      toast.error(t("enter_name_error") || "Veuillez saisir votre nom complet (min. 2 caractères).");
       return;
     }
     if (!currentUser && !formData.email) {
@@ -414,8 +414,8 @@ export const useCheckout = () => {
       toast.error(t("invalid_phone_error") || "Le numéro de téléphone est invalide.");
       return;
     }
-    if (!formData.commune || !formData.address) {
-      toast.error(t("incomplete_address_error") || "L'adresse de livraison est incomplète.");
+    if (!formData.commune || formData.commune.trim().length < 2 || !formData.address || formData.address.trim().length < 5) {
+      toast.error(t("incomplete_address_error") || "L'adresse de livraison est incomplète (min. 5 caractères).");
       return;
     }
     
@@ -505,13 +505,16 @@ export const useCheckout = () => {
       };
 
       const payload = {
-        cart: activeCart.map(item => ({
+        cart: activeCart.map(item => {
+          const parsedPrice = Number(item.promoPrice || item.price);
+          return {
              id: item.id,
              quantity: item.quantity || 1,
              sellerId: item.sellerId || "admin",
-             selectedVariant: item.selectedVariant || null,
-             priceSeen: item.promoPrice || item.price
-        })),
+             selectedVariant: typeof item.selectedVariant === "string" ? item.selectedVariant : null,
+             priceSeen: Number.isFinite(parsedPrice) ? parsedPrice : undefined
+          };
+        }),
         shippingAddress: sendData,
         deliveryMethod,
         billingAddress: sendData,

@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { Product } from "../../domains/product/product.types";
 import { ProductCard } from "../Product/ProductCard";
 import { useTranslation } from "react-i18next";
 import { fetchWithClientCache, getCachedClientData } from "../../utils/clientReadCache";
 
-const ENDLESS_PAGE1_CACHE_KEY = "home:endless:page1:v1";
+const ENDLESS_PAGE1_CACHE_KEY = "home:endless:page1:v2";
 const ENDLESS_CACHE_TTL_MS = 5 * 60 * 1000;
+const INITIAL_FETCH_LIMIT = 20;
+const LOAD_MORE_LIMIT = 10;
 
 interface HomeEndlessGridProps {
   excludeProductIds?: string[];
@@ -17,15 +17,11 @@ export const HomeEndlessGrid: React.FC<HomeEndlessGridProps> = ({
   excludeProductIds = [],
 }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const cachedPage1 = getCachedClientData<Product[]>(ENDLESS_PAGE1_CACHE_KEY);
   const [products, setProducts] = useState<Product[]>(cachedPage1 || []);
   const [loading, setLoading] = useState(!cachedPage1);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState((cachedPage1?.length || 0) >= 24);
-
-  const INITIAL_FETCH_LIMIT = 24;
-  const LOAD_MORE_LIMIT = 12;
+  const [hasMore, setHasMore] = useState((cachedPage1?.length || 0) >= INITIAL_FETCH_LIMIT);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +49,7 @@ export const HomeEndlessGrid: React.FC<HomeEndlessGridProps> = ({
                 "home:data:v1"
               );
               if (homeData?.featuredProducts && homeData.featuredProducts.length > 0) {
-                return homeData.featuredProducts;
+                return homeData.featuredProducts.slice(0, INITIAL_FETCH_LIMIT);
               }
             } catch {
               // Ignore
@@ -118,18 +114,20 @@ export const HomeEndlessGrid: React.FC<HomeEndlessGridProps> = ({
   const visibleProducts = useMemo(() => {
     if (excludeProductIds.length === 0) return products;
     const excluded = new Set(excludeProductIds);
-    return products.filter((p) => !excluded.has(p.id));
+    const filtered = products.filter((p) => !excluded.has(p.id));
+    // Fallback to initial products when deduplication empties the grid completely
+    return filtered.length > 0 ? filtered : products.slice(0, INITIAL_FETCH_LIMIT);
   }, [products, excludeProductIds]);
 
   if (loading) {
     return (
-      <section className="w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 mb-14 sm:mb-20">
-        <div className="h-7 w-52 bg-[#F1EFEA] animate-pulse rounded-lg mb-5" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
-          {[...Array(12)].map((_, i) => (
+      <section className="w-full max-w-[90rem] mx-auto px-3 sm:px-6 md:px-8 mb-8 sm:mb-12">
+        <div className="h-5 w-44 bg-[#E8ECF2] animate-pulse rounded-lg mb-3" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+          {[...Array(10)].map((_, i) => (
             <div
               key={i}
-              className="aspect-[4/5] rounded-xl sm:rounded-2xl bg-[#F1EFEA] animate-pulse"
+              className="aspect-[4/5] rounded-xl sm:rounded-2xl bg-[#E8ECF2] animate-pulse"
             />
           ))}
         </div>
@@ -137,70 +135,41 @@ export const HomeEndlessGrid: React.FC<HomeEndlessGridProps> = ({
     );
   }
 
-  if (products.length === 0) return null;
-
-  // All catalog items are already displayed in the dynamic section above: avoid duplicate row
-  if (visibleProducts.length === 0 && !hasMore) {
-    return (
-      <section className="w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 mb-14 sm:mb-18 pt-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl bg-white border border-[#E5E2DC]">
-          <div className="space-y-1">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-[#141414]">
-              {t("home.endless_grid.explore_all_title", "Parcourir tout le catalogue Olmart")}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#57534E]">
-              {t(
-                "home.endless_grid.explore_all_desc",
-                "Filtrez par wilaya, catégorie, prix et boutiques vérifiées."
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/shop")}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#141414] hover:bg-[#9F1239] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer border-none whitespace-nowrap shrink-0"
-          >
-            <span>{t("home.endless_grid.open_catalog", "Ouvrir le catalogue")}</span>
-            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-          </button>
-        </div>
-      </section>
-    );
-  }
+  if (visibleProducts.length === 0) return null;
 
   return (
-    <section className="w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 mb-14 sm:mb-20">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 mb-4 sm:mb-5 pb-3 border-b border-[#E5E2DC]">
+    <section className="w-full max-w-[90rem] mx-auto px-3 sm:px-6 md:px-8 mb-8 sm:mb-12">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 mb-3 sm:mb-4 pb-2.5 border-b border-[#E5E9F0]">
         <div className="space-y-0.5">
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#141414] text-balance">
+          <h2 className="font-sans text-[15px] sm:text-xl font-bold tracking-tight text-[#1F2937] text-balance">
             {t("home.endless_grid.title")}
           </h2>
-          <p className="text-xs sm:text-sm text-[#57534E] font-medium">
+          <p className="text-xs sm:text-sm text-[#4B5563]">
             {t("home.endless_grid.subtitle")}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
         {visibleProducts.map((product, i) => (
           <ProductCard key={product.id} product={product} index={i} />
         ))}
       </div>
 
       {hasMore && (
-        <div className="flex justify-center mt-10 sm:mt-12">
+        <div className="flex justify-center mt-5 sm:mt-7">
           <button
             type="button"
             onClick={loadMoreProducts}
             disabled={loadingMore}
-            className="group relative inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#141414] hover:bg-[#9F1239] active:bg-[#881337] text-white text-xs sm:text-sm font-bold tracking-wide rounded-xl transition-colors duration-200 shadow-sm hover:shadow-md disabled:opacity-60 cursor-pointer border-none whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-white hover:bg-[#FFF1F3] active:bg-[#FFE4E8] border border-[#D1D8E3] hover:border-[#D91E49] text-[#1F2937] hover:text-[#D91E49] text-xs font-semibold transition-colors duration-200 disabled:opacity-60 cursor-pointer whitespace-nowrap"
           >
             {loadingMore ? (
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#FDA4AF] rounded-full animate-bounce [animation-delay:-0.3s]" />
-                <div className="w-2 h-2 bg-[#FDA4AF] rounded-full animate-bounce [animation-delay:-0.15s]" />
-                <div className="w-2 h-2 bg-[#FDA4AF] rounded-full animate-bounce" />
-              </div>
+              <span className="flex items-center gap-1.5" aria-label={t("loading", "Chargement...")}>
+                <span className="w-1.5 h-1.5 bg-[#D91E49] rounded-full animate-bounce [animation-delay:-0.3s]" />
+                <span className="w-1.5 h-1.5 bg-[#D91E49] rounded-full animate-bounce [animation-delay:-0.15s]" />
+                <span className="w-1.5 h-1.5 bg-[#D91E49] rounded-full animate-bounce" />
+              </span>
             ) : (
               <span>{t("home.endless_grid.load_more")}</span>
             )}

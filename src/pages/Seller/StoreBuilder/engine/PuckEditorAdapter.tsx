@@ -130,6 +130,7 @@ export interface PuckEditorAdapterProps {
   selectedSectionId: string | null;
   onSelectSection: (id: string | null) => void;
   onPuckDataChange?: (nextData: OlmartPuckData, derivedSections: CustomPageSection[]) => void;
+  sectionGapPx?: number;
   children: React.ReactNode;
 }
 
@@ -144,6 +145,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
   selectedSectionId,
   onSelectSection,
   onPuckDataChange,
+  sectionGapPx,
   children,
 }) => {
   const resolvedInitialData = useMemo<OlmartPuckData>(() => {
@@ -200,6 +202,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
         selectedSectionId={selectedSectionId}
         onSelectSection={(id) => onSelectSection(id)}
         orderedSectionIds={orderedSectionIds}
+        sectionGapPx={sectionGapPx}
       >
         <div className="olmart-puck-studio-root flex flex-col flex-1 h-full min-w-0 min-h-0 overflow-hidden">
           <Puck<OlmartPuckConfig>

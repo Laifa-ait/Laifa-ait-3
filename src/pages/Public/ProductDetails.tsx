@@ -158,15 +158,15 @@ export const ProductDetails: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] py-6 px-3 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 animate-pulse">
-          <div className="lg:col-span-6 aspect-square sm:aspect-[4/5] bg-white rounded-3xl border border-[#E7E3DC]" />
-          <div className="lg:col-span-6 bg-white rounded-3xl p-6 border border-[#E7E3DC] space-y-5 h-fit">
-            <div className="h-3 w-24 bg-[#ECE8E0] rounded" />
-            <div className="h-7 w-4/5 bg-[#ECE8E0] rounded" />
-            <div className="h-10 w-44 bg-[#ECE8E0] rounded" />
-            <div className="h-14 w-full bg-[#ECE8E0] rounded-2xl" />
-            <div className="h-12 w-full bg-[#F4F1EC] rounded-xl" />
+      <div className="min-h-screen bg-[#F6F8FB] py-3 sm:py-6 px-2.5 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 animate-pulse">
+          <div className="lg:col-span-6 aspect-square sm:aspect-[4/5] bg-white rounded-xl sm:rounded-2xl border border-[#E5E9F0]" />
+          <div className="lg:col-span-6 bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-6 border border-[#E5E9F0] space-y-3 h-fit">
+            <div className="h-2.5 w-24 bg-[#E8ECF2] rounded" />
+            <div className="h-5 w-4/5 bg-[#E8ECF2] rounded" />
+            <div className="h-7 w-32 bg-[#E8ECF2] rounded" />
+            <div className="h-10 w-full bg-[#E8ECF2] rounded-xl" />
+            <div className="h-9 w-full bg-[#F0F2F6] rounded-lg" />
           </div>
         </div>
       </div>
@@ -175,17 +175,17 @@ export const ProductDetails: React.FC = () => {
 
   if (!product) {
     return (
-      <div className="min-h-[70vh] bg-[#FAF8F5] flex flex-col items-center justify-center text-center px-6">
-        <div className="w-16 h-16 rounded-2xl bg-white border border-[#E7E3DC] flex items-center justify-center mb-4">
-          <ShoppingBag className="w-7 h-7 text-[#63605B]" />
+      <div className="min-h-[70vh] bg-[#F6F8FB] flex flex-col items-center justify-center text-center px-6">
+        <div className="w-14 h-14 rounded-2xl bg-white border border-[#E5E9F0] flex items-center justify-center mb-3.5">
+          <ShoppingBag className="w-6 h-6 text-[#64748B]" />
         </div>
-        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141414] mb-4">
+        <h1 className="text-lg sm:text-2xl font-display font-bold tracking-tight text-[#1F2937] mb-3.5">
           {t("common.not_found", { defaultValue: "Produit introuvable" })}
         </h1>
         <button
           type="button"
           onClick={() => navigate("/shop")}
-          className="px-7 py-3 bg-[#141414] hover:bg-[#262626] text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all cursor-pointer"
+          className="px-6 py-2.5 bg-[#D91E49] hover:bg-[#B8163B] text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer"
         >
           {t("common.back_to_shop", { defaultValue: "Retour à la boutique" })}
         </button>
@@ -194,7 +194,7 @@ export const ProductDetails: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] selection:bg-[#9F1239] selection:text-white relative overflow-x-clip pb-28 sm:pb-16">
+    <div className="min-h-screen bg-[#F6F8FB] selection:bg-[#D91E49] selection:text-white relative overflow-x-clip pb-24 sm:pb-14">
       <ProductSeoHelmet
         product={product}
         translatedTitle={translatedTitle}
@@ -208,8 +208,8 @@ export const ProductDetails: React.FC = () => {
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-2 pb-8 sm:pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 xl:gap-12">
+      <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-2 pb-6 sm:pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 lg:gap-8">
           {/* Gallery Column */}
           <div className="lg:col-span-6 h-max lg:sticky lg:top-24">
             <ProductGallery
@@ -229,8 +229,8 @@ export const ProductDetails: React.FC = () => {
           </div>
 
           {/* Sales & Conversion Column */}
-          <div className="lg:col-span-6 space-y-5 relative z-10">
-            <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E7E3DC] shadow-[0_8px_30px_rgba(20,20,20,0.03)]">
+          <div className="lg:col-span-6 space-y-3 sm:space-y-4 relative z-10">
+            <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 lg:p-6 border border-[#E5E9F0] shadow-[0_1px_3px_rgba(31,41,55,0.05)]">
               <ProductInfo
                 product={product}
                 shop={shop}
@@ -260,7 +260,7 @@ export const ProductDetails: React.FC = () => {
               />
             </div>
 
-            <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E7E3DC] shadow-[0_8px_30px_rgba(20,20,20,0.03)]">
+            <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E5E9F0] shadow-[0_1px_3px_rgba(31,41,55,0.05)]">
               <ProductReviews
                 comments={reviews.map((r) => ({
                   id: r.id,

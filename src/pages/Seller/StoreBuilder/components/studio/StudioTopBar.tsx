@@ -17,6 +17,8 @@ interface StudioTopBarProps {
   sellerId?: string;
   isPublished?: boolean;
   isPublishing?: boolean;
+  hasActiveSubscription?: boolean;
+  onOpenSubscriptionModal?: () => void;
   versionNumber?: number;
   draftRevision?: number;
   sectionCount?: number;
@@ -56,7 +58,8 @@ const VIEWPORT_OPTIONS = [
 ] as const;
 
 export const StudioTopBar: React.FC<StudioTopBarProps> = ({
-  shopName, shopSlug, sellerId, isPublished = false, isPublishing = false, versionNumber = 1, draftRevision,
+  shopName, shopSlug, sellerId, isPublished = false, isPublishing = false,
+  hasActiveSubscription = true, onOpenSubscriptionModal, versionNumber = 1, draftRevision,
   sectionCount, productCount: _productCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
   historyList = [], saveStatus, lastSaveError, canUndo = false, canRedo = false, onUndo, onRedo,
   viewport, setViewport, onViewportChange, isFullWidthCanvas = false, onSetFullWidthCanvas, previewMode = "edit", onPreviewModeChange,
@@ -200,9 +203,17 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
 
         <StudioTopBarRightActions
           saveStatus={saveStatus} shopSlug={shopSlug} sellerId={sellerId} isPublished={isPublished}
+          hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
           onSaveDraft={onSaveDraft} onOpenHistory={onRollback ? () => setIsHistoryOpen(true) : undefined}
           onOpenAudit={onOpenAudit} onOpenCommandPalette={onOpenCommandPalette}
-          onOpenSponsorships={onOpenSponsorships} onOpenPublishModal={() => setIsPublishModalOpen(true)}
+          onOpenSponsorships={onOpenSponsorships}
+          onOpenPublishModal={() => {
+            if (!hasActiveSubscription && onOpenSubscriptionModal) {
+              onOpenSubscriptionModal();
+              return;
+            }
+            setIsPublishModalOpen(true);
+          }}
         />
       </header>
 

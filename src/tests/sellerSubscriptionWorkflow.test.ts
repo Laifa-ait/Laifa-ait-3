@@ -63,19 +63,35 @@ vi.mock("../config/firebase-admin", () => {
         return { empty: docs.length === 0, docs };
       })
     })),
-    where: vi.fn(function () {
-      return {
-        where: vi.fn(() => ({ limit: vi.fn(() => ({ get: vi.fn(async () => ({ empty: true, docs: [] })) })) })),
-        orderBy: vi.fn(() => ({ limit: vi.fn(async () => ({ empty: true, docs: [] })) })),
-        limit: vi.fn(async () => ({
-          empty: Object.keys(mockStore[colName] || {}).length === 0,
-          docs: Object.entries(mockStore[colName] || {}).map(([id, d]) => ({ id, data: () => d }))
-        })),
-        get: vi.fn(async () => ({
-          empty: Object.keys(mockStore[colName] || {}).length === 0,
-          docs: Object.entries(mockStore[colName] || {}).map(([id, d]) => ({ id, data: () => d }))
-        }))
+    where: vi.fn(function (field: string, op: string, value: unknown) {
+      const filters: Array<{ field: string; op: string; value: unknown }> = [{ field, op, value }];
+      const evalDocs = () => {
+        const docs = Object.entries(mockStore[colName] || {})
+          .filter(([, d]) => filters.every((f) => {
+            const actual = d[f.field];
+            if (f.op === "==") return actual === f.value;
+            if (f.op === "in" && Array.isArray(f.value)) return f.value.includes(actual);
+            return true;
+          }))
+          .map(([id, d]) => ({ id, data: () => d }));
+        return { empty: docs.length === 0, docs };
       };
+      const queryObj = {
+        where: vi.fn((nextField: string, nextOp: string, nextValue: unknown) => {
+          filters.push({ field: nextField, op: nextOp, value: nextValue });
+          return queryObj;
+        }),
+        orderBy: vi.fn(() => queryObj),
+        limit: vi.fn((n: number) => ({
+          get: vi.fn(async () => {
+            const res = evalDocs();
+            const sliced = res.docs.slice(0, n);
+            return { empty: sliced.length === 0, docs: sliced };
+          }),
+        })),
+        get: vi.fn(async () => evalDocs()),
+      };
+      return queryObj;
     }),
     orderBy: vi.fn(() => ({
       limit: vi.fn(async () => ({
@@ -132,51 +148,85 @@ app.use(express.json());
 app.use(sellerSubscriptionRouter);
 app.use("/api/v1", adminSubscriptionRouter);
 
-describe("Olmart Commerce Studio - Subscription Workflow (Steps A to F)", () => {
+describe("Olmart Commerce Studio - Paid Subscription Workflow", () => {
   beforeEach(() => {
     currentMockUser = null;
     for (const key of Object.keys(mockStore)) {
       mockStore[key] = {};
     }
-    mockStore.subscription_plans["plan_business_performance"] = {
-      id: "plan_business_performance",
-      name: "Business & Multicanal",
-      price: 7900,
-      currency: "DZD",
-      durationDays: 30,
-      features: ["custom_pages", "tiktok_ads"],
-      limits: { maxPages: 25, maxCustomSections: 50, tiktokAdsAllowed: true, analyticsAdvanced: true },
-      isActive: true
+    mockStore.users = {
+      seller_dz_101: { shopName: "Atelier El Bahdja" },
     };
-  });
-
-  it("seller access is free and paid plans cannot be requested", async () => {
     mockStore.subscription_plans["plan_decouverte"] = {
       id: "plan_decouverte",
-      name: "Boutique Olmart",
+      name: "Boutique Gratuite",
       price: 0,
       currency: "DZD",
       durationDays: 365,
       features: ["standard_store"],
-      limits: { maxPages: 25 },
+      limits: { maxPages: 1 },
       isActive: true
     };
-    currentMockUser = { uid: "seller_dz_101", role: "seller", email: "vendeur@olmart.dz" };
-    const free = await request(app).post("/api/v1/seller/subscription/request").send({ planId: "plan_decouverte" });
-    expect(free.status).toBe(200);
-    expect(free.body.data.status).toBe("granted");
-    expect(Object.keys(mockStore.seller_subscriptions)).toHaveLength(1);
-
-    const paid = await request(app).post("/api/v1/seller/subscription/request").send({ planId: "plan_business_performance" });
-    expect(paid.status).toBe(400);
+    mockStore.subscription_plans["plan_studio_mensuel"] = {
+      id: "plan_studio_mensuel",
+      name: "Studio Mensuel",
+      price: 2900,
+      currency: "DZD",
+      durationDays: 30,
+      features: ["studio_publish", "custom_pages"],
+      limits: { maxPages: 10, maxCustomSections: 30, tiktokAdsAllowed: true, analyticsAdvanced: true },
+      isActive: true
+    };
+    mockStore.subscription_plans["plan_studio_annuel"] = {
+      id: "plan_studio_annuel",
+      name: "Studio Annuel",
+      price: 24900,
+      currency: "DZD",
+      durationDays: 365,
+      features: ["studio_publish", "custom_pages", "custom_domain"],
+      limits: { maxPages: 25, maxCustomSections: 60, customDomainAllowed: true, tiktokAdsAllowed: true, analyticsAdvanced: true },
+      isActive: true
+    };
   });
 
-  it("seller cannot declare subscription payments", async () => {
-    currentMockUser = { uid: "seller_dz_101", role: "seller" };
-    const response = await request(app).post("/api/v1/seller/subscription/declare-payment").send({
-      requestId: "req_123", transactionReference: "REF", paymentDate: "2026-10-24"
+  it("lists only active paid monthly and annual Studio plans", async () => {
+    currentMockUser = { uid: "seller_dz_101", role: "seller", email: "vendeur@olmart.dz" };
+    const res = await request(app).get("/api/v1/seller/subscription/plans");
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    const planIds = (res.body.data as Array<{ id: string }>).map((p) => p.id);
+    expect(planIds).toEqual(["plan_studio_mensuel", "plan_studio_annuel"]);
+  });
+
+  it("creates a paid monthly subscription request, rejects duplicates, and allows payment declaration with HTTPS proof", async () => {
+    currentMockUser = { uid: "seller_dz_101", role: "seller", email: "vendeur@olmart.dz" };
+
+    const created = await request(app).post("/api/v1/seller/subscription/request").send({ planId: "plan_studio_mensuel" });
+    expect(created.status).toBe(200);
+    expect(created.body.success).toBe(true);
+    expect(created.body.data.status).toBe("pending");
+    const requestId = created.body.data.id as string;
+
+    const duplicate = await request(app).post("/api/v1/seller/subscription/request").send({ planId: "plan_studio_annuel" });
+    expect(duplicate.status).toBe(400);
+
+    const invalidProof = await request(app).post("/api/v1/seller/subscription/declare-payment").send({
+      requestId,
+      transactionReference: "BARIDI-001",
+      paymentDate: "2026-10-24",
+      proofFileUrl: "http://insecure.example.com/recu.png",
     });
-    expect(response.status).toBe(404);
+    expect(invalidProof.status).toBe(400);
+    expect(String(invalidProof.body.error)).toContain("HTTPS");
+
+    const declared = await request(app).post("/api/v1/seller/subscription/declare-payment").send({
+      requestId,
+      transactionReference: "BARIDI-001",
+      paymentDate: "2026-10-24",
+      proofFileUrl: "https://storage.olmart.dz/proofs/recu.png",
+    });
+    expect(declared.status).toBe(200);
+    expect(declared.body.data.status).toBe("payment_declared");
   });
 
   it("IDOR protection: Seller cannot declare payment on another seller's request", async () => {
@@ -196,6 +246,7 @@ describe("Olmart Commerce Studio - Subscription Workflow (Steps A to F)", () => 
       });
 
     expect([400, 404]).toContain(res.status);
+    expect(String(res.body.error)).toContain("Accès refusé");
     expect(mockStore.subscription_requests["req_456"].status).toBe("payment_requested");
   });
 });

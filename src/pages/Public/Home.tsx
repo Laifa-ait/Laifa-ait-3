@@ -183,7 +183,7 @@ export const Home: React.FC = () => {
   }, [dbBanners, filterByTargeting, t]);
 
   return (
-    <div className="relative w-full overflow-hidden bg-[#F7F6F4] font-sans text-[#141414]">
+    <div className="relative w-full overflow-hidden bg-[#F6F8FB] font-sans text-[#1F2937]">
       <Helmet>
         <title>{t("seo_home_title")}</title>
         <meta name="description" content={t("seo_home_description")} />
@@ -204,16 +204,8 @@ export const Home: React.FC = () => {
       <h1 className="sr-only">{t("home.sr_title")}</h1>
 
       {/* Marketplace landing hero */}
-      <section className="relative w-full overflow-hidden pb-8 pt-4 sm:pb-12 sm:pt-6 lg:pt-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-24 -top-36 h-[24rem] w-[24rem] rounded-full bg-[#9F1239]/[0.05] blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -start-32 top-44 h-[20rem] w-[20rem] rounded-full bg-[#141414]/[0.04] blur-3xl"
-        />
-        <div className="relative mx-auto w-full max-w-[90rem] px-4 sm:px-6 md:px-8">
+      <section className="relative w-full overflow-hidden pb-4 pt-2.5 sm:pb-6 sm:pt-4 lg:pt-5">
+        <div className="relative mx-auto w-full max-w-[90rem] px-3 sm:px-6 md:px-8">
           <BentoHero banners={targetedHeroBanners} />
         </div>
       </section>

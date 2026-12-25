@@ -120,7 +120,7 @@ export async function grantSubscriptionTx(
   const now = new Date();
   const nowIso = now.toISOString();
 
-  return await db.runTransaction(async (tx) => {
+  const granted = await db.runTransaction(async (tx) => {
     const reqRef = db.collection(REQUESTS_COLLECTION).doc(requestId);
     const reqSnap = await tx.get(reqRef);
     if (!reqSnap.exists) {
@@ -205,10 +205,17 @@ export async function grantSubscriptionTx(
 
     safeLogger.info(`[Subscriptions] 🟢 Subscription [${subscriptionId}] granted to seller [${reqData.sellerId}]`);
     return {
-      request: { ...reqData, status: "granted", id: reqRef.id },
+      request: { ...reqData, status: "granted" as const, id: reqRef.id },
       subscription
     };
   });
+  try {
+    const { invalidatePublicStorefrontCache } = await import("../../seller/services/storePublic.service");
+    invalidatePublicStorefrontCache(granted.subscription.sellerId);
+  } catch {
+    // Non-fatal cache invalidation
+  }
+  return granted;
 }
 
 export async function rejectSubscriptionRequest(

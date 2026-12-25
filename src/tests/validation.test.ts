@@ -65,6 +65,27 @@ describe('Validation Schemas', () => {
       expect(result.success).toBe(true);
     });
 
+    it('accepts and normalizes hyphenated and bare wilaya names from checkout selector', () => {
+      for (const wilayaInput of ['16 - Alger', '16 Alger', 'Alger']) {
+        const result = placeOrderSchema.safeParse({
+          cart: [{ id: 'prod1', sellerId: 'seller1', quantity: 1 }],
+          shippingAddress: { ...validAddress, wilaya: wilayaInput },
+          deliveryMethod: 'domicile',
+        });
+        expect(result.success).toBe(true);
+        if (result.success) {
+          expect(result.data.shippingAddress.wilaya).toBe('16 Alger');
+        }
+      }
+
+      const invalidWilaya = placeOrderSchema.safeParse({
+        cart: [{ id: 'prod1', sellerId: 'seller1', quantity: 1 }],
+        shippingAddress: { ...validAddress, wilaya: '99 Inconnu' },
+        deliveryMethod: 'domicile',
+      });
+      expect(invalidWilaya.success).toBe(false);
+    });
+
     it('rejects empty cart', () => {
       const invalidOrder = {
         cart: [], // Empty cart

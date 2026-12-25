@@ -1,3 +1,4 @@
+import React from "react";
 import { createUsePuck } from "@puckeditor/core";
 import type { Config, Viewports } from "@puckeditor/core";
 import {
@@ -9,6 +10,7 @@ import {
   SpacerBlockConfig,
 } from "./catalog/editorialComponents";
 import { buildDomainSectionPuckComponents } from "./catalog/domainSectionFactory";
+import { usePuckStoreRuntime } from "./puck.runtimeContext";
 import type {
   OlmartPuckComponentPropsMap,
   OlmartPuckRootProps,
@@ -16,6 +18,19 @@ import type {
 import { OLMART_PUCK_SCHEMA_VERSION } from "./puck.types";
 
 const domainComponents = buildDomainSectionPuckComponents();
+
+const PuckRootContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { sectionGapPx = 0 } = usePuckStoreRuntime();
+  return (
+    <div
+      data-testid="puck-root-sections-container"
+      className="flex flex-col w-full"
+      style={sectionGapPx > 0 ? { gap: `${sectionGapPx}px` } : undefined}
+    >
+      {children}
+    </div>
+  );
+};
 
 export type OlmartPuckConfig = Config<
   OlmartPuckComponentPropsMap,
@@ -32,7 +47,7 @@ export const olmartPuckConfig: OlmartPuckConfig = {
       title: { type: "text", label: "Titre de la page" },
       pageSlug: { type: "text", label: "Slug de page (optionnel)" },
     },
-    render: ({ children }) => <div className="flex flex-col w-full">{children}</div>,
+    render: ({ children }) => <PuckRootContainer>{children}</PuckRootContainer>,
   },
   categories: {
     structure: {

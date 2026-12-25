@@ -42,7 +42,7 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
   };
 
   return (
-    <div className="hidden lg:flex items-center justify-end gap-3 sm:gap-3.5 relative lg:w-1/4 shrink-0">
+    <div className="hidden lg:flex items-center justify-end gap-2 relative lg:w-1/4 shrink-0">
       <div className="hidden lg:block">
         <NotificationCenter />
       </div>
@@ -63,9 +63,9 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
           aria-expanded={isLangDropdownOpen}
           aria-haspopup="true"
           aria-label={t("nav.change_language", "Changer de langue")}
-          className="flex items-center gap-1.5 text-xs font-bold text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] border border-[#E5E2DC] hover:border-[#CFCAC0] transition-colors duration-200 h-10 px-3.5 bg-white rounded-full cursor-pointer whitespace-nowrap shrink-0 shadow-2xs"
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] border border-[#E5E9F0] hover:border-[#FECDD3] transition-colors duration-200 h-9 px-3 bg-white rounded-xl cursor-pointer whitespace-nowrap shrink-0"
         >
-          <Globe className="w-4 h-4 text-[#9F1239]" />
+          <Globe className="w-4 h-4 text-[#D91E49]" />
           <span className="uppercase">{lang || "fr"}</span>
         </button>
         {isLangDropdownOpen && (
@@ -74,7 +74,7 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
               className="fixed inset-0 z-50 cursor-default"
               onClick={() => setIsLangDropdownOpen(false)}
             />
-            <div className="absolute top-full end-0 mt-2 bg-white border border-[#E5E2DC] shadow-xl z-[60] py-1.5 rounded-2xl min-w-[148px] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+            <div className="absolute top-full end-0 mt-2 bg-white border border-[#E5E9F0] shadow-[0_8px_20px_rgba(31,41,55,0.08)] z-[60] py-1.5 rounded-xl min-w-[144px] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
               {[
                 { code: "fr", name: "Français" },
                 { code: "ar", name: "العربية" },
@@ -87,14 +87,14 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
                     setLang(l.code);
                     setIsLangDropdownOpen(false);
                   }}
-                  className={`w-full text-start px-4 py-2.5 text-sm font-medium transition-colors bg-transparent border-none cursor-pointer flex items-center justify-between gap-2 hover:bg-[#F7F6F4] ${
+                  className={`w-full text-start px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors bg-transparent border-none cursor-pointer flex items-center justify-between gap-2 hover:bg-[#F0F2F6] ${
                     lang === l.code
-                      ? "text-[#9F1239] font-bold"
-                      : "text-[#141414]/80"
+                      ? "text-[#D91E49] font-semibold bg-[#FFF1F3]/60"
+                      : "text-[#1F2937]"
                   }`}
                 >
                   <span>{l.name}</span>
-                  {lang === l.code && <Check className="w-3.5 h-3.5 text-[#9F1239]" />}
+                  {lang === l.code && <Check className="w-3.5 h-3.5 text-[#D91E49]" />}
                 </button>
               ))}
             </div>
@@ -107,11 +107,11 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
         type="button"
         onClick={() => setIsWishlistOpen(true)}
         aria-label={t("nav.my_wishlist", "Mes Favoris")}
-        className="hidden lg:flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] border border-[#E5E2DC] hover:border-[#CFCAC0] transition-colors duration-200 cursor-pointer relative bg-white w-10 h-10 rounded-full shadow-2xs"
+        className="hidden lg:flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] border border-[#E5E9F0] hover:border-[#FECDD3] transition-colors duration-200 cursor-pointer relative bg-white w-9 h-9 rounded-xl"
       >
-        <Heart className="w-5 h-5 stroke-[1.7]" />
+        <Heart className="w-4.5 h-4.5 stroke-[1.8]" />
         {wishlist.length > 0 && (
-          <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9F1239] text-white flex items-center justify-center text-[10px] font-bold shadow-xs border border-white tabular-nums">
+          <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#D91E49] text-white flex items-center justify-center text-[10px] font-bold border border-white tabular-nums">
             {wishlist.length}
           </span>
         )}
@@ -122,11 +122,11 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
         type="button"
         onClick={() => setIsCartOpen(true)}
         aria-label={t("nav.my_cart", "Mon Panier")}
-        className="flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] border border-[#E5E2DC] hover:border-[#CFCAC0] transition-colors duration-200 cursor-pointer relative bg-white w-10 h-10 rounded-full active:scale-95 shadow-2xs"
+        className="flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] border border-[#E5E9F0] hover:border-[#FECDD3] transition-colors duration-200 cursor-pointer relative bg-white w-9 h-9 rounded-xl active:scale-95"
       >
-        <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
+        <ShoppingBag className="w-4.5 h-4.5 stroke-[1.8]" />
         {cartCount > 0 && (
-          <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9F1239] text-white flex items-center justify-center text-[10px] font-bold shadow-xs border border-white tabular-nums">
+          <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#D91E49] text-white flex items-center justify-center text-[10px] font-bold border border-white tabular-nums">
             {cartCount}
           </span>
         )}
@@ -145,10 +145,10 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
           }}
           aria-haspopup="true"
           aria-label={t("nav.user_account", "Compte utilisateur")}
-          className={`flex items-center justify-center transition-all duration-200 cursor-pointer w-10 h-10 rounded-full border shadow-2xs ${
+          className={`flex items-center justify-center transition-colors duration-200 cursor-pointer w-9 h-9 border ${
             currentUser
-              ? "p-0.5 border-[#CFCAC0] hover:ring-2 hover:ring-[#9F1239]/25 hover:border-[#9F1239] bg-white"
-              : "text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] border-[#E5E2DC] hover:border-[#CFCAC0] bg-white"
+              ? "p-0.5 rounded-full border-[#D1D8E3] hover:ring-2 hover:ring-[#D91E49]/20 hover:border-[#D91E49] bg-white"
+              : "rounded-xl text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] border-[#E5E9F0] hover:border-[#FECDD3] bg-white"
           }`}
         >
           {currentUser ? (
@@ -161,7 +161,7 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
               alt={userProfile?.displayName || t("nav.profile_alt", "Profil")}
             />
           ) : (
-            <UserIcon className="w-5 h-5 stroke-[1.7]" />
+            <UserIcon className="w-4.5 h-4.5 stroke-[1.8]" />
           )}
         </button>
       </div>
@@ -170,11 +170,11 @@ export const NavbarDesktopActions: React.FC<NavbarDesktopActionsProps> = ({
       <button
         type="button"
         onClick={() => setIsMobileMenuOpen(true)}
-        className="hidden lg:flex items-center justify-center text-[#141414] hover:text-[#9F1239] hover:bg-[#F7F6F4] border border-[#E5E2DC] hover:border-[#CFCAC0] transition-colors duration-200 cursor-pointer bg-white w-10 h-10 rounded-full shrink-0 shadow-2xs"
+        className="hidden lg:flex items-center justify-center text-[#1F2937] hover:text-[#D91E49] hover:bg-[#FFF1F3] border border-[#E5E9F0] hover:border-[#FECDD3] transition-colors duration-200 cursor-pointer bg-white w-9 h-9 rounded-xl shrink-0"
         title={t("nav.menu", "Menu")}
         aria-label={t("nav.menu", "Menu")}
       >
-        <Menu className="w-5 h-5 stroke-[1.7]" />
+        <Menu className="w-4.5 h-4.5 stroke-[1.8]" />
       </button>
     </div>
   );

@@ -1,12 +1,15 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./studio-tokens.css";
 import { useSellerStudio } from "./hooks/useSellerStudio";
 import { StudioWorkspace } from "./StudioWorkspace";
+import { StudioSubscriptionModal } from "./components/topbar/StudioSubscriptionModal";
+import { subscriptionApi } from "../../../services/api/subscription.api";
 import {
   SubscriptionPlan,
   SubscriptionRequest,
   SellerSubscription,
+  SubscriptionStatusSummary,
 } from "../../../domains/seller/subscription.types";
 import { Loader2 } from "lucide-react";
 
@@ -28,8 +31,36 @@ interface StoreBuilderActiveProps {
   onRefreshStatus?: () => Promise<void>;
 }
 
-export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = () => {
+export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
+  hasActiveSubscription: hasActiveSubProp,
+}) => {
   const navigate = useNavigate();
+  const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatusSummary | null>(null);
+  const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
+
+  const refreshSubscriptionStatus = useCallback(async () => {
+    try {
+      const status = await subscriptionApi.getSellerStatus();
+      setSubscriptionStatus(status);
+    } catch {
+      // Keep studio usable in trial mode if status check fails temporarily
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshSubscriptionStatus();
+  }, [refreshSubscriptionStatus]);
+
+  const hasActiveSubscription =
+    subscriptionStatus !== null
+      ? Boolean(subscriptionStatus.hasActiveSubscription)
+      : Boolean(hasActiveSubProp);
+
+  const handleSubscriptionRequired = useCallback(() => {
+    setIsSubscriptionModalOpen(true);
+    void refreshSubscriptionStatus();
+  }, [refreshSubscriptionStatus]);
+
   const {
     loading,
     saveStatus,
@@ -75,7 +106,7 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = () => {
     redo,
     canUndo,
     canRedo,
-  } = useSellerStudio();
+  } = useSellerStudio({ onSubscriptionRequired: handleSubscriptionRequired });
 
   if (loading) {
     return (
@@ -99,6 +130,8 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = () => {
         saveStatus={saveStatus}
         lastSaveError={lastSaveError}
         isPublishing={isPublishing}
+        hasActiveSubscription={hasActiveSubscription}
+        onOpenSubscriptionModal={() => setIsSubscriptionModalOpen(true)}
         storeConfig={storeConfig}
         draftLayout={draftLayout}
         publishedLayout={publishedLayout}
@@ -141,6 +174,13 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = () => {
         redo={redo}
         canUndo={canUndo}
         canRedo={canRedo}
+      />
+
+      <StudioSubscriptionModal
+        isOpen={isSubscriptionModalOpen}
+        onClose={() => setIsSubscriptionModalOpen(false)}
+        statusSummary={subscriptionStatus}
+        onStatusUpdated={refreshSubscriptionStatus}
       />
     </div>
   );

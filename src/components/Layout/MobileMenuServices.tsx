@@ -66,17 +66,17 @@ export const MobileMenuServices: React.FC<MobileMenuServicesProps> = ({
   ];
 
   return (
-    <div className="bg-white p-3.5 rounded-2xl border border-[#E5E2DC] shadow-2xs space-y-2.5">
+    <div className="bg-white p-3 rounded-2xl border border-[#E5E9F0] shadow-[0_1px_3px_rgba(31,41,55,0.04)] space-y-2.5">
       <div className="flex items-center justify-between px-0.5">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
+        <span className="text-[11px] font-bold text-[#475569]">
           {t("mobile_menu.services_heading", "Univers & Services Olmart")}
         </span>
-        <span className="text-[10px] font-semibold text-[#78716C]">
+        <span className="text-[10px] font-medium text-[#64748B]">
           {t("mobile_menu.wilayas_count", "69 Wilayas")}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-1.5">
         {services.map((item) => {
           const Icon = item.icon;
           return (
@@ -84,16 +84,16 @@ export const MobileMenuServices: React.FC<MobileMenuServicesProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.path)}
-              className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F7F6F4] hover:bg-[#FFF1F2]/60 border border-[#E5E2DC] hover:border-[#FECDD3] transition-colors text-start cursor-pointer group active:scale-[0.98]"
+              className="flex items-start gap-2 p-2 rounded-xl bg-[#F6F8FB] hover:bg-[#FFF1F3]/60 border border-[#E5E9F0] hover:border-[#FECDD3] transition-colors text-start cursor-pointer group active:scale-[0.98]"
             >
-              <div className="w-7.5 h-7.5 rounded-lg bg-white group-hover:bg-[#9F1239] text-[#141414] group-hover:text-white border border-[#E5E2DC] group-hover:border-[#9F1239] flex items-center justify-center shrink-0 mt-0.5 transition-colors">
-                <Icon className="w-4 h-4 stroke-[1.9]" />
+              <div className="w-7 h-7 rounded-lg bg-white group-hover:bg-[#D91E49] text-[#1F2937] group-hover:text-white border border-[#E5E9F0] group-hover:border-[#D91E49] flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                <Icon className="w-3.5 h-3.5 stroke-[1.9]" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-[#141414] leading-tight group-hover:text-[#9F1239] transition-colors truncate">
+                <p className="text-[11px] font-bold text-[#1F2937] leading-tight group-hover:text-[#D91E49] transition-colors">
                   {item.title}
                 </p>
-                <p className="text-[10px] text-[#78716C] font-normal leading-tight mt-0.5 truncate">
+                <p className="text-[10px] text-[#475569] font-normal leading-tight mt-0.5">
                   {item.subtitle}
                 </p>
               </div>
@@ -102,23 +102,23 @@ export const MobileMenuServices: React.FC<MobileMenuServicesProps> = ({
         })}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F1EFEA]">
+      <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#F0F2F6]">
         <button
           type="button"
           onClick={() => onNavigate("/shipping-calculator")}
-          className="flex items-center gap-2 p-2 rounded-lg bg-[#F7F6F4] hover:bg-[#EFECE6] text-[#141414] text-xs font-medium transition-colors border border-[#E5E2DC] cursor-pointer"
+          className="flex items-center gap-1.5 px-2 py-2 rounded-lg bg-[#F6F8FB] hover:bg-[#E8ECF2] text-[#1F2937] text-[11px] font-medium transition-colors border border-[#E5E9F0] cursor-pointer text-start"
         >
-          <Truck className="w-3.5 h-3.5 text-[#9F1239] shrink-0" />
-          <span className="truncate">{t("mobile_menu.shipping_rates", "Tarifs Livraison")}</span>
+          <Truck className="w-3.5 h-3.5 text-[#D91E49] shrink-0" />
+          <span className="leading-tight">{t("mobile_menu.shipping_rates", "Tarifs Livraison")}</span>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate("/support")}
-          className="flex items-center gap-2 p-2 rounded-lg bg-[#F7F6F4] hover:bg-[#EFECE6] text-[#141414] text-xs font-medium transition-colors border border-[#E5E2DC] cursor-pointer"
+          className="flex items-center gap-1.5 px-2 py-2 rounded-lg bg-[#F6F8FB] hover:bg-[#E8ECF2] text-[#1F2937] text-[11px] font-medium transition-colors border border-[#E5E9F0] cursor-pointer text-start"
         >
-          <Headphones className="w-3.5 h-3.5 text-[#57534E] shrink-0" />
-          <span className="truncate">{t("mobile_menu.support_help", "Support & Aide")}</span>
+          <Headphones className="w-3.5 h-3.5 text-[#475569] shrink-0" />
+          <span className="leading-tight">{t("mobile_menu.support_help", "Support & Aide")}</span>
         </button>
       </div>
     </div>

@@ -15,6 +15,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const DEFAULT_BANNERS: Banner[] = [
@@ -35,12 +36,12 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
   const activeBanners = rawActiveBanners.length > 0 ? rawActiveBanners : DEFAULT_BANNERS;
 
   useEffect(() => {
-    if (activeBanners.length <= 1) return;
+    if (activeBanners.length <= 1 || isPaused) return;
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % activeBanners.length);
     }, 6500);
     return () => clearInterval(interval);
-  }, [activeBanners.length]);
+  }, [activeBanners.length, isPaused]);
 
   const handleNext = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -53,6 +54,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    setIsPaused(true);
     setTouchStartX(e.touches[0].clientX);
     setDragOffset(0);
   };
@@ -76,6 +78,7 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
     }
     setTouchStartX(null);
     setDragOffset(0);
+    setIsPaused(false);
   };
 
   const handleBannerClick = (b: Banner) => {
@@ -113,10 +116,14 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
   return (
     <div
       ref={containerRef}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[470px] lg:min-h-[490px] relative rounded-3xl overflow-hidden group shadow-[0_24px_60px_-20px_rgba(20,20,20,0.28)] border border-[#E5E2DC] select-none touch-pan-y bg-[#141414]"
+      className="w-full min-h-[190px] h-[190px] sm:h-[290px] lg:h-[380px] xl:h-[420px] relative rounded-xl sm:rounded-2xl overflow-hidden group shadow-[0_1px_3px_rgba(31,41,55,0.06)] border border-[#E5E9F0] select-none touch-pan-y bg-gradient-to-br from-[#F0F2F6] via-[#E8ECF2] to-[#FFF1F3]"
     >
       <div
         className={`absolute inset-0 h-full flex flex-row will-change-transform ${
@@ -141,47 +148,55 @@ export const BentoHero: React.FC<{ banners: Banner[] }> = ({ banners }) => {
 
       {activeBanners.length > 1 && (
         <>
-          {/* Previous slide button: start side (left in LTR, right in RTL) */}
           <button
             type="button"
             onClick={handlePrev}
             aria-label={t("home.hero.prev_slide")}
-            className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-6 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-xl bg-[#141414]/75 hover:bg-[#9F1239] backdrop-blur-md border border-white/15 text-white shadow-lg transition-all opacity-90 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 duration-200 cursor-pointer"
+            className="hidden md:flex absolute top-1/2 -translate-y-1/2 start-4 z-20 w-9 h-9 items-center justify-center rounded-xl bg-white/90 hover:bg-[#D91E49] text-[#1F2937] hover:text-white backdrop-blur-md border border-[#E5E9F0] hover:border-[#D91E49] shadow-[0_4px_12px_rgba(31,41,55,0.12)] transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 duration-200 cursor-pointer"
           >
-            {isRTL ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+            {isRTL ? <ChevronRight className="w-4.5 h-4.5" /> : <ChevronLeft className="w-4.5 h-4.5" />}
           </button>
 
-          {/* Next slide button: end side (right in LTR, left in RTL) */}
           <button
             type="button"
             onClick={handleNext}
             aria-label={t("home.hero.next_slide")}
-            className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-6 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-xl bg-[#141414]/75 hover:bg-[#9F1239] backdrop-blur-md border border-white/15 text-white shadow-lg transition-all opacity-90 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 duration-200 cursor-pointer"
+            className="hidden md:flex absolute top-1/2 -translate-y-1/2 end-4 z-20 w-9 h-9 items-center justify-center rounded-xl bg-white/90 hover:bg-[#D91E49] text-[#1F2937] hover:text-white backdrop-blur-md border border-[#E5E9F0] hover:border-[#D91E49] shadow-[0_4px_12px_rgba(31,41,55,0.12)] transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 duration-200 cursor-pointer"
           >
-            {isRTL ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+            {isRTL ? <ChevronLeft className="w-4.5 h-4.5" /> : <ChevronRight className="w-4.5 h-4.5" />}
           </button>
         </>
       )}
 
       {activeBanners.length > 1 && (
-        <div className="absolute bottom-4 sm:bottom-6 end-4 sm:end-7 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-md">
+        <div
+          className="absolute bottom-2.5 sm:bottom-4 end-3 sm:end-5 z-30 flex items-center gap-1 px-2 py-1 rounded-full bg-white/85 backdrop-blur-md border border-[#E5E9F0] shadow-[0_2px_8px_rgba(31,41,55,0.08)]"
+          role="tablist"
+          aria-label={t("home.hero.pagination", "Diapositives")}
+        >
           {activeBanners.map((_, idx) => {
             const isActive = currentIndex === idx;
             return (
               <button
                 key={idx}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={(e) => {
                   e.stopPropagation();
                   setCurrentIndex(idx);
                 }}
-                className={`transition-all duration-300 rounded-full cursor-pointer border-none p-0 ${
-                  isActive
-                    ? "w-6 h-1.5 bg-[#F43F5E]"
-                    : "w-1.5 h-1.5 bg-white/45 hover:bg-white/80"
-                }`}
+                className="p-1 flex items-center justify-center bg-transparent border-none cursor-pointer"
                 aria-label={t("home.hero.go_to_slide", { number: idx + 1 })}
-              />
+              >
+                <span
+                  className={`block transition-all duration-300 rounded-full ${
+                    isActive
+                      ? "w-5 h-1.5 bg-[#D91E49]"
+                      : "w-1.5 h-1.5 bg-[#94A3B8] hover:bg-[#475569]"
+                  }`}
+                />
+              </button>
             );
           })}
         </div>

@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useShop } from "../../context/ShopContext";
 import { ChevronLeft, ChevronRight, LayoutGrid, GalleryHorizontal } from "lucide-react";
-import { MobileSwipeIndicator } from "../ui/MobileSwipeIndicator";
 import { CategoryCard, CategoryCardData } from "./CategoryCard";
 import { resolveCanonicalCategoryKey } from "../../utils/categoryCanonical";
 
@@ -40,7 +39,7 @@ export const NeoCategoryGrid: React.FC<{
 
   const handleManualScroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
-      const scrollAmount = 540;
+      const scrollAmount = 480;
       const actualDirection = isRTL
         ? direction === "left"
           ? "right"
@@ -64,37 +63,34 @@ export const NeoCategoryGrid: React.FC<{
   );
 
   return (
-    <section className="w-full max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8 mb-12 sm:mb-16 pt-1 relative z-20">
-      {/* Editorial Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-[#E5E2DC]">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#9F1239]">
-            <span>{t("home.categories.official_catalog")}</span>
-            <span aria-hidden="true" className="text-[#A8A29E]">·</span>
-            <span className="font-mono tabular-nums text-[#57534E]">
-              {uniqueCategories.length} {t("home.categories.departments_unit")}
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#141414] tracking-tight text-balance">
+    <section className="w-full max-w-[90rem] mx-auto px-3 sm:px-6 md:px-8 mb-5 sm:mb-8 pt-0.5 relative z-20">
+      <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3.5 pb-2 border-b border-[#E5E9F0]">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h2 className="text-sm sm:text-lg font-display font-bold text-[#1F2937] tracking-tight truncate">
             {t("home.categories.explore_by")}
           </h2>
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] whitespace-nowrap">
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">
+              {uniqueCategories.length} {t("home.categories.departments_unit")}
+            </span>
+          </span>
         </div>
 
-        {/* View Mode Toggle + Carousel Arrows */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setIsGridMode((prev) => !prev)}
-            className="group px-4 py-2 rounded-xl border border-[#E5E2DC] hover:border-[#141414] bg-white hover:bg-[#141414] text-[#141414] hover:text-white text-xs font-semibold flex items-center gap-2 transition-colors duration-200 shadow-2xs cursor-pointer whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-lg border border-[#E5E9F0] hover:border-[#FECDD3] bg-white hover:bg-[#FFF1F3] text-[#1F2937] hover:text-[#D91E49] text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap"
           >
             {isGridMode ? (
               <>
-                <GalleryHorizontal className="w-3.5 h-3.5 text-[#9F1239] group-hover:text-[#FDA4AF] transition-colors" />
+                <GalleryHorizontal className="w-3.5 h-3.5 text-[#D91E49]" />
                 <span>{t("home.categories.gallery_view")}</span>
               </>
             ) : (
               <>
-                <LayoutGrid className="w-3.5 h-3.5 text-[#9F1239] group-hover:text-[#FDA4AF] transition-colors" />
+                <LayoutGrid className="w-3.5 h-3.5 text-[#D91E49]" />
                 <span>
                   {t("home.categories.see_all")} ({uniqueCategories.length})
                 </span>
@@ -103,11 +99,11 @@ export const NeoCategoryGrid: React.FC<{
           </button>
 
           {!isGridMode && (
-            <div className="flex items-center gap-1.5">
+            <div className="hidden sm:flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => handleManualScroll("left")}
-                className="w-9 h-9 rounded-xl border border-[#E5E2DC] hover:border-[#141414] bg-white flex items-center justify-center text-[#141414] hover:bg-[#141414] hover:text-white active:scale-95 transition-colors duration-200 shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-[#E5E9F0] hover:border-[#FECDD3] bg-white hover:bg-[#FFF1F3] flex items-center justify-center text-[#475569] hover:text-[#D91E49] active:scale-95 transition-colors duration-150 cursor-pointer"
                 aria-label={t("home.categories.prev_departments")}
               >
                 <ChevronLeft className={`w-4 h-4 ${isRTL ? "rotate-180" : ""}`} />
@@ -115,7 +111,7 @@ export const NeoCategoryGrid: React.FC<{
               <button
                 type="button"
                 onClick={() => handleManualScroll("right")}
-                className="w-9 h-9 rounded-xl border border-[#E5E2DC] hover:border-[#141414] bg-white flex items-center justify-center text-[#141414] hover:bg-[#141414] hover:text-white active:scale-95 transition-colors duration-200 shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-[#E5E9F0] hover:border-[#FECDD3] bg-white hover:bg-[#FFF1F3] flex items-center justify-center text-[#475569] hover:text-[#D91E49] active:scale-95 transition-colors duration-150 cursor-pointer"
                 aria-label={t("home.categories.next_departments")}
               >
                 <ChevronRight className={`w-4 h-4 ${isRTL ? "rotate-180" : ""}`} />
@@ -126,7 +122,7 @@ export const NeoCategoryGrid: React.FC<{
       </div>
 
       {isGridMode ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2 sm:gap-3">
           {uniqueCategories.map((card, index) => (
             <CategoryCard
               key={card.key}
@@ -142,8 +138,7 @@ export const NeoCategoryGrid: React.FC<{
         <div className="relative group/carousel">
           <div
             ref={scrollContainerRef}
-            className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-5 pb-4 pt-1 px-0.5 scrollbar-hide scroll-smooth touch-pan-x"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-2 sm:gap-3 pb-2 pt-0.5 px-0.5 scrollbar-hide scroll-smooth touch-pan-x"
           >
             {uniqueCategories.map((card, index) => (
               <CategoryCard
@@ -156,8 +151,6 @@ export const NeoCategoryGrid: React.FC<{
               />
             ))}
           </div>
-
-          <MobileSwipeIndicator className="-mt-1" />
         </div>
       )}
     </section>

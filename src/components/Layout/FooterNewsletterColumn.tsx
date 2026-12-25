@@ -44,35 +44,36 @@ export const FooterNewsletterColumn: React.FC = () => {
   };
 
   return (
-    <div className="lg:col-span-4 space-y-3">
-      <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-white/10 shadow-lg shadow-black/30 space-y-3">
-        <h5 className="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#FDA4AF]" />
+    <div className="lg:col-span-4 space-y-2.5">
+      <div className="p-3.5 rounded-xl bg-[#F6F8FB] border border-[#E5E9F0] space-y-2.5">
+        <h5 className="text-xs font-bold text-[#1F2937] flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[#D91E49]" />
           <span>{t("footer_offers_app_heading", "Restez Informé")}</span>
         </h5>
 
-        <p className="text-[11px] text-[#A8A29E] leading-normal font-medium">
+        <p className="text-[11px] text-[#475569] leading-snug">
           {t(
             "footer_newsletter_promo_desc",
             "Recevez les meilleures offres des boutiques partenaires chaque semaine."
           )}
         </p>
 
-        <form className="flex gap-2" onSubmit={handleNewsletterSubmit}>
-          <div className="relative flex-1">
-            <Mail className="w-4 h-4 text-[#FDA4AF] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <form className="flex gap-1.5" onSubmit={handleNewsletterSubmit}>
+          <div className="relative flex-1 min-w-0">
+            <Mail className="w-3.5 h-3.5 text-[#64748B] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("footer_email_placeholder", "Votre adresse email")}
-              className="w-full bg-[#111111] border border-white/15 ps-9 pe-3 py-2.5 text-xs text-white rounded-xl focus:outline-none focus:border-[#F43F5E] transition-colors placeholder:text-[#78716C]"
+              aria-label={t("footer_email_placeholder", "Votre adresse email")}
+              className="w-full h-9 bg-white border border-[#D1D8E3] ps-8 pe-2.5 text-xs text-[#1F2937] rounded-lg focus:outline-none focus:border-[#D91E49] focus:ring-2 focus:ring-[#D91E49]/15 transition-colors placeholder:text-[#64748B]"
             />
           </div>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-[#9F1239] hover:bg-[#BE123C] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors border border-[#F43F5E]/30 shadow-md cursor-pointer shrink-0 active:scale-95 disabled:opacity-50 flex items-center gap-1"
+            className="h-9 bg-[#D91E49] hover:bg-[#B8163B] text-white font-semibold px-3 rounded-lg text-xs transition-colors cursor-pointer shrink-0 active:scale-95 disabled:opacity-50 flex items-center gap-1 border-none"
           >
             {isSubmitting ? (
               <span>...</span>
@@ -85,15 +86,15 @@ export const FooterNewsletterColumn: React.FC = () => {
           </button>
         </form>
 
-        <div className="pt-2 border-t border-white/10 flex items-center gap-3">
-          <div className="w-11 h-11 bg-white p-1 rounded-xl shrink-0 flex items-center justify-center shadow-md">
-            <QRCodeSVG value="https://olmart.dz" size={36} level="M" />
+        <div className="pt-2.5 border-t border-[#E5E9F0] flex items-center gap-2.5">
+          <div className="w-10 h-10 bg-white p-1 rounded-lg shrink-0 flex items-center justify-center border border-[#E5E9F0]">
+            <QRCodeSVG value="https://olmart.dz" size={32} level="M" fgColor="#1F2937" />
           </div>
           <div className="text-[11px] leading-tight">
-            <p className="font-bold text-white text-xs">
+            <p className="font-bold text-[#1F2937] text-xs">
               {t("footer_app_title", "Application Olmart")}
             </p>
-            <p className="text-[10px] text-[#A8A29E] mt-0.5 font-medium">
+            <p className="text-[10px] text-[#475569] mt-0.5">
               {t("footer_app_scan", "Scannez pour naviguer sur mobile")}
             </p>
           </div>

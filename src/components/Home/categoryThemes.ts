@@ -39,7 +39,7 @@ export interface CategoryTheme {
 
 export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
   "Maison & Déco": {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "INTÉRIEUR & DESIGN",
     editionTagKey: "cat_tag.maison",
     titleKey: "cat_maison_deco",
@@ -51,7 +51,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Mobilier de Salon", "Luminaires", "Linge de Maison"],
   },
   Électronique: {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "HIGH-TECH & PRO",
     editionTagKey: "cat_tag.tech",
     titleKey: "cat_electronic_title",
@@ -63,7 +63,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Smartphones", "Ordinateurs & PC", "Audio & Casques"],
   },
   Électroménager: {
-    accentHex: "#BE123C",
+    accentHex: "#B8163B",
     editionTag: "ÉQUIPEMENT MAISON",
     editionTagKey: "cat_tag.electromenager",
     titleKey: "cat_appliance_title",
@@ -75,7 +75,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["TV & Home Cinéma", "Froid & Lavage", "Cuisson"],
   },
   Mode: {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "VESTIAIRE & STYLE",
     editionTagKey: "cat_tag.mode",
     titleKey: "cat_fashion_title",
@@ -87,7 +87,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Mode Femme", "Mode Homme", "Accessoires & Bijoux"],
   },
   "Artisanat & Tradition": {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "PATRIMOINE D'ALGÉRIE",
     editionTagKey: "cat_tag.artisanat",
     titleKey: "cat_craft_title",
@@ -99,7 +99,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Tenues Traditionnelles", "Poterie", "Tapis Berbères"],
   },
   "Beauté & Santé": {
-    accentHex: "#BE123C",
+    accentHex: "#B8163B",
     editionTag: "SOINS & PARFUMERIE",
     editionTagKey: "cat_tag.beaute",
     titleKey: "cat_beauty_title",
@@ -111,7 +111,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Soins du visage", "Parfums", "Maquillage"],
   },
   "Auto & Moto": {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "MÉCANIQUE & ÉQUIPEMENT",
     editionTagKey: "cat_tag.auto",
     titleKey: "cat_auto",
@@ -123,7 +123,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Pièces & Entretien", "Pneumatiques", "Moto & Scooter"],
   },
   "Sport & Loisirs": {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "PERFORMANCE & OUTDOOR",
     editionTagKey: "cat_tag.sport",
     titleKey: "cat_sport",
@@ -135,7 +135,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Fitness & Musculation", "Sports Collectifs", "Randonnée"],
   },
   "Bébé & Puériculture": {
-    accentHex: "#BE123C",
+    accentHex: "#B8163B",
     editionTag: "UNIVERS PREMIER ÂGE",
     editionTagKey: "cat_tag.bebe",
     titleKey: "cat_bebe",
@@ -147,7 +147,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Poussettes & Voyage", "Chambre & Sommeil", "Éveil"],
   },
   "Bricolage & Outillage": {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "ATELIER & CHANTIER",
     editionTagKey: "cat_tag.bricolage",
     titleKey: "cat_bricolage",
@@ -159,7 +159,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Électroportatif", "Outillage à Main", "Plomberie"],
   },
   "Jeux & Jouets": {
-    accentHex: "#BE123C",
+    accentHex: "#B8163B",
     editionTag: "ÉVEIL & PASSIONS",
     editionTagKey: "cat_tag.jouets",
     titleKey: "cat_jeux",
@@ -171,7 +171,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Jeux éducatifs", "Jeux de société", "Plein air"],
   },
   Supermarché: {
-    accentHex: "#9F1239",
+    accentHex: "#D91E49",
     editionTag: "ÉPICERIE & TERROIR",
     editionTagKey: "cat_tag.supermarche",
     titleKey: "cat_supermarche",
@@ -183,7 +183,7 @@ export const THEMES_BY_KEY: Record<string, CategoryTheme> = {
     defaultSubcategories: ["Épicerie & Terroir", "Boissons & Cafés", "Entretien"],
   },
   "Scolaire & Bureau": {
-    accentHex: "#BE123C",
+    accentHex: "#B8163B",
     editionTag: "SAVOIR & PAPETERIE",
     editionTagKey: "cat_tag.scolaire",
     titleKey: "cat_scolaire_title",

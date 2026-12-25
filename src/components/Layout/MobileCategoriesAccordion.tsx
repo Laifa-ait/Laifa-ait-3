@@ -65,17 +65,17 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between px-1">
-        <h4 className="text-[11px] font-bold text-[#57534E] uppercase tracking-[0.14em]">
+        <h4 className="text-[11px] font-bold text-[#475569]">
           {t("nav.sections.categories", "Toutes les catégories")}
         </h4>
-        <span className="text-[10px] font-mono tabular-nums text-[#78716C]">
+        <span className="text-[10px] font-mono tabular-nums text-[#64748B]">
           {canonicalCategories.length}
         </span>
       </div>
 
-      <div className="flex flex-col space-y-2">
+      <div className="flex flex-col space-y-1.5">
         {canonicalCategories.map((cat) => {
           const IconComponent = CATEGORY_ICONS[cat.name] || Box;
           const isExpanded = expandedCat === cat.id;
@@ -84,7 +84,7 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
           return (
             <div
               key={cat.id}
-              className="bg-white rounded-2xl shadow-2xs border border-[#E5E2DC] overflow-hidden"
+              className="bg-white rounded-xl shadow-[0_1px_2px_rgba(31,41,55,0.03)] border border-[#E5E9F0] overflow-hidden"
             >
               <button
                 type="button"
@@ -96,29 +96,29 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                   setExpandedCat(isExpanded ? null : cat.id);
                 }}
                 aria-expanded={hasSections ? isExpanded : undefined}
-                className="w-full flex items-center justify-between p-3 bg-transparent border-none cursor-pointer hover:bg-[#FAF9F7] group transition-colors"
+                className="w-full flex items-center justify-between p-2.5 bg-transparent border-none cursor-pointer hover:bg-[#F6F8FB] group transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-1.5 rounded-lg bg-[#F7F6F4] group-hover:bg-white transition-colors border border-[#E5E2DC] flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="p-1.5 rounded-lg bg-[#F0F2F6] group-hover:bg-[#FFF1F3] transition-colors border border-[#E5E9F0] group-hover:border-[#FECDD3] flex items-center justify-center shrink-0">
                     <CategoryIcons8Logo
                       categoryName={cat.name}
                       categoryId={cat.id}
-                      className="w-5 h-5 object-contain"
+                      className="w-4.5 h-4.5 object-contain"
                       fallbackIcon={IconComponent}
                     />
                   </div>
-                  <span className="font-semibold text-sm text-[#141414] group-hover:text-[#9F1239] transition-colors truncate">
+                  <span className="font-semibold text-[13px] text-[#1F2937] group-hover:text-[#D91E49] transition-colors truncate">
                     {getCategoryTranslation(cat.name, t)}
                   </span>
                 </div>
                 {hasSections ? (
                   <ChevronRight
-                    className={`w-4 h-4 shrink-0 transition-transform duration-200 text-[#78716C] rtl:rotate-180 ${
-                      isExpanded ? "rotate-90 rtl:rotate-90 text-[#9F1239]" : ""
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 text-[#64748B] rtl:rotate-180 ${
+                      isExpanded ? "rotate-90 rtl:rotate-90 text-[#D91E49]" : ""
                     }`}
                   />
                 ) : (
-                  <ArrowUpRight className="w-4 h-4 shrink-0 text-[#78716C] group-hover:text-[#9F1239]" />
+                  <ArrowUpRight className="w-4 h-4 shrink-0 text-[#64748B] group-hover:text-[#D91E49]" />
                 )}
               </button>
 
@@ -128,15 +128,15 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden bg-[#F7F6F4] border-t border-[#E5E2DC]"
+                    className="overflow-hidden bg-[#F6F8FB] border-t border-[#E5E9F0]"
                   >
-                    <div className="px-3 py-2.5 space-y-1.5">
+                    <div className="px-2.5 py-2 space-y-1.5">
                       <button
                         type="button"
                         onClick={() =>
                           onNavigate(`/shop?category=${encodeURIComponent(cat.name)}`)
                         }
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#141414] hover:bg-[#9F1239] text-white text-xs font-semibold transition-colors cursor-pointer border-none"
+                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#FFF1F3] hover:bg-[#D91E49] text-[#D91E49] hover:text-white border border-[#FECDD3] text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <span className="truncate">
                           {t("mobile_menu.view_all_category", "Tout voir")} ·{" "}
@@ -153,9 +153,9 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                         return (
                           <div
                             key={`${subKey}-${j}`}
-                            className="rounded-xl overflow-hidden bg-white border border-[#E5E2DC]/80"
+                            className="rounded-lg overflow-hidden bg-white border border-[#E5E9F0]"
                           >
-                            <div className="flex items-center justify-between p-1.5">
+                            <div className="flex items-center justify-between p-1">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -165,7 +165,7 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                                     )}&subcategory=${encodeURIComponent(sec.name)}`
                                   )
                                 }
-                                className="flex-1 text-start text-xs text-[#141414] font-semibold border-none bg-transparent cursor-pointer hover:text-[#9F1239] transition-colors p-1"
+                                className="flex-1 text-start text-xs text-[#1F2937] font-semibold border-none bg-transparent cursor-pointer hover:text-[#D91E49] transition-colors p-1"
                               >
                                 {getCategoryTranslation(sec.name, t)}
                               </button>
@@ -173,7 +173,7 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                                 <button
                                   type="button"
                                   onClick={() => toggleSub(subKey)}
-                                  className="p-1 text-[#78716C] hover:text-[#141414] border-none bg-transparent cursor-pointer"
+                                  className="p-1 text-[#64748B] hover:text-[#D91E49] border-none bg-transparent cursor-pointer"
                                   aria-label={t(
                                     "mobile_menu.open_subcategories",
                                     "Ouvrir les sous-rayons"
@@ -181,7 +181,7 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                                 >
                                   <ChevronRight
                                     className={`w-3.5 h-3.5 transition-transform duration-200 rtl:rotate-180 ${
-                                      isSubExpanded ? "rotate-90 rtl:rotate-90 text-[#9F1239]" : ""
+                                      isSubExpanded ? "rotate-90 rtl:rotate-90 text-[#D91E49]" : ""
                                     }`}
                                   />
                                 </button>
@@ -189,7 +189,7 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                             </div>
 
                             {hasLinks && isSubExpanded && (
-                              <div className="px-2.5 pb-2 pt-1.5 flex flex-wrap gap-1 border-t border-[#F1EFEA]">
+                              <div className="px-2 pb-2 pt-1.5 flex flex-wrap gap-1 border-t border-[#F0F2F6]">
                                 {sec.links!.map((link, k) => (
                                   <button
                                     key={k}
@@ -203,7 +203,7 @@ export const MobileCategoriesAccordion: React.FC<MobileCategoriesAccordionProps>
                                         )}&subsubcategory=${encodeURIComponent(link.name)}`
                                       )
                                     }
-                                    className="text-[11px] px-2 py-1 rounded-md bg-[#F7F6F4] hover:bg-[#FFF1F2] text-[#141414] hover:text-[#9F1239] font-medium transition-colors border border-[#E5E2DC] hover:border-[#FECDD3] cursor-pointer"
+                                    className="text-[11px] px-2 py-1 rounded-md bg-[#F0F2F6] hover:bg-[#FFF1F3] text-[#1F2937] hover:text-[#D91E49] font-medium transition-colors border border-[#E5E9F0] hover:border-[#FECDD3] cursor-pointer"
                                   >
                                     {getCategoryTranslation(link.name, t)}
                                   </button>

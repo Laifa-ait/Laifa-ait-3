@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+import React, { act } from "react";
+import { createRoot, Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { CustomPageSection, CustomPageTheme } from "../domains/seller/customPage.types";
+import { DEFAULT_MODERN_THEME } from "../pages/Seller/StoreBuilder/constants/studioThemeDefaults";
+import { LOCKED_THEME_PRESETS } from "../pages/Seller/StoreBuilder/constants/lockedThemePresets";
+import { PuckPublicRenderer } from "../pages/Seller/StoreBuilder/engine/PuckPublicRenderer";
+import { mergeOlmartSectionsIntoPuckData } from "../pages/Seller/StoreBuilder/engine/puck.data";
+import { OLMART_PUCK_PRESETS_31 } from "../pages/Seller/StoreBuilder/engine/catalog/puckPresets31";
+import type { OlmartPuckData } from "../pages/Seller/StoreBuilder/engine/puck.types";
+import { buildStoreThemeCssVariables } from "../components/Store/useStoreFontLoader";
+import { resolveSectionButtonInlineStyle } from "../components/Store/sections/sectionStyleHelper";
+import { EditorialHeading } from "../components/Store/EditorialHeading";
+import { SectionLayoutTab } from "../pages/Seller/StoreBuilder/components/inspector/SectionLayoutTab";
+import { HeroStep1ShapePanel } from "../pages/Seller/StoreBuilder/components/inspector/hero/HeroStep1ShapePanel";
+import { resolveHeroDeviceProfile } from "../components/Store/sections/hero/heroResponsiveHelper";
+
+const mountedRoots: Array<{ root: Root; container: HTMLDivElement }> = [];
+
+function mount(ui: React.ReactElement): HTMLDivElement {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  mountedRoots.push({ root, container });
+  act(() => {
+    root.render(<MemoryRouter>{ui}</MemoryRouter>);
+  });
+  return container;
+}
+
+afterEach(() => {
+  while (mountedRoots.length > 0) {
+    const entry = mountedRoots.pop()!;
+    act(() => {
+      entry.root.unmount();
+    });
+    entry.container.remove();
+  }
+});
+
+describe("Studio Vendeur Olmart — Phase 1 Fixes", () => {
+  it("applies spacingYPx gap directly on PuckRootContainer instead of the outer single-child wrapper", () => {
+    const theme: CustomPageTheme = { ...DEFAULT_MODERN_THEME, spacingYPx: 42 };
+    const sections: CustomPageSection[] = [
+      { id: "h1", type: "hero_banner", title: "Hero", settings: { title: "Titre", heroLayout: "minimal" }, isVisible: true, order: 0 },
+    ];
+    const dom = mount(
+      <PuckPublicRenderer puckData={null} fallbackSections={sections} theme={theme} products={[]} />
+    );
+    const rootContainer = dom.querySelector('[data-testid="puck-root-sections-container"]') as HTMLElement | null;
+    expect(rootContainer).not.toBeNull();
+    expect(rootContainer?.style.gap).toBe("42px");
+  });
+
+  it("emits computed CSS helper vars and consumes --store-heading-weight / --store-btn-height / --store-btn-radius", () => {
+    const vars = buildStoreThemeCssVariables({
+      ...DEFAULT_MODERN_THEME,
+      headingFontWeight: 800,
+      buttonHeightPx: 48,
+      buttonStyle: "pill",
+      cardShadow: "floating",
+    });
+    expect(vars["--store-heading-weight"]).toBe("800");
+    expect(vars["--store-btn-height"]).toBe("48px");
+    expect(vars["--store-btn-style"]).toBe("pill");
+    expect(vars["--store-btn-radius"]).toBe("999px");
+    expect(vars["--store-card-shadow"]).toBe("floating");
+    expect(vars["--store-card-shadow-css"]).not.toBe("none");
+
+    const btnStyle = resolveSectionButtonInlineStyle({}, undefined, {});
+    expect(btnStyle.minHeight).toBe("var(--store-btn-height, 40px)");
+    expect(btnStyle.borderRadius).toBe("var(--store-btn-radius, 8px)");
+
+    const headingDom = mount(<EditorialHeading text="Collection" as="h2" />);
+    const h2 = headingDom.querySelector("h2") as HTMLElement | null;
+    expect(h2?.style.fontWeight).toBe("var(--store-heading-weight, 700)");
+  });
+
+  it("removes the dead floating width option on hero banners in SectionLayoutTab", () => {
+    const dom = mount(
+      <SectionLayoutTab
+        sectionType="hero_banner"
+        styles={{}}
+        settings={{ heroLayout: "editorial-split" }}
+        onStylesChange={vi.fn()}
+        onSettingsChange={vi.fn()}
+      />
+    );
+    expect(dom.querySelector('[data-testid="layout-width-full-btn"]')).not.toBeNull();
+    expect(dom.querySelector('[data-testid="layout-width-contained-btn"]')).not.toBeNull();
+    expect(dom.querySelector('[data-testid="layout-width-floating-btn"]')).toBeNull();
+  });
+
+  it("uses the active storeTheme preset in HeroStep1ShapePanel when choosing a color scheme", () => {
+    const altPreset = LOCKED_THEME_PRESETS[1] ?? LOCKED_THEME_PRESETS[0];
+    const onSettingsChange = vi.fn();
+    const typedSettings = { heroLayout: "editorial-split" as const };
+    const dom = mount(
+      <HeroStep1ShapePanel
+        deviceTab="desktop"
+        profile={resolveHeroDeviceProfile(typedSettings, "desktop")}
+        typedSettings={typedSettings}
+        storeTheme={altPreset.theme}
+        pendingAdaptation={null}
+        inputClass="input"
+        onChangeDeviceTab={vi.fn()}
+        onRequestAdaptation={vi.fn()}
+        onConfirmAdaptation={vi.fn()}
+        onCancelAdaptation={vi.fn()}
+        onSelectModel={vi.fn()}
+        onSettingsChange={onSettingsChange}
+        onDeviceConfigChange={vi.fn()}
+      />
+    );
+    const sandBtn = dom.querySelector('[data-testid="hero-scheme-sand"]') as HTMLButtonElement | null;
+    expect(sandBtn).not.toBeNull();
+    act(() => {
+      sandBtn?.click();
+    });
+    expect(onSettingsChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        colorScheme: "sand",
+        bannerBgColor: altPreset.schemes.sand.bg,
+        ctaBgColor: altPreset.theme.buttonColor,
+      })
+    );
+  });
+
+  it("uses semantic CSS theme tokens in OLMART_PUCK_PRESETS_31 backgrounds", () => {
+    for (const preset of OLMART_PUCK_PRESETS_31) {
+      const block = preset.buildBlock("test");
+      const bg = String((block.props as Record<string, unknown>).backgroundColor || "");
+      expect(bg.startsWith("var(--store-")).toBe(true);
+    }
+  });
+
+  it("preserves pageSlug and reorders top-level domain nodes when structural blocks exist", () => {
+    const initialPuck: OlmartPuckData = {
+      root: { props: { title: "Promo", pageSlug: "ramadan-2026" } },
+      content: [
+        { type: "SpacerBlock", props: { id: "sp_1", heightPx: 24, showDivider: false } },
+        { type: "HeroBannerBlock", props: { id: "sec_a", sectionType: "hero_banner", title: "A", isVisible: true, order: 0, settings: {} } },
+        { type: "FeaturedProductsBlock", props: { id: "sec_b", sectionType: "featured_products", title: "B", isVisible: true, order: 1, settings: {} } },
+      ],
+    };
+    const reorderedSections: CustomPageSection[] = [
+      { id: "sec_b", type: "featured_products", title: "B New", isVisible: true, order: 0, settings: {} },
+      { id: "sec_a", type: "hero_banner", title: "A New", isVisible: true, order: 1, settings: {} },
+    ];
+    const merged = mergeOlmartSectionsIntoPuckData(initialPuck, reorderedSections, "Promo");
+    expect(merged.root.props?.pageSlug).toBe("ramadan-2026");
+    expect(merged.content.map((n) => n.type)).toEqual([
+      "SpacerBlock",
+      "FeaturedProductsBlock",
+      "HeroBannerBlock",
+    ]);
+    expect(merged.content.map((n) => n.props.id)).toEqual(["sp_1", "sec_b", "sec_a"]);
+  });
+});

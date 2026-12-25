@@ -76,7 +76,7 @@ export const MobileMenuQuickActions: React.FC<MobileMenuQuickActionsProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-4 gap-1.5">
       {actions.map((act) => {
         const Icon = act.icon;
         return (
@@ -84,22 +84,22 @@ export const MobileMenuQuickActions: React.FC<MobileMenuQuickActionsProps> = ({
             key={act.id}
             type="button"
             onClick={act.onClick}
-            className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white hover:bg-[#FAF9F7] active:scale-95 transition-all border border-[#E5E2DC] hover:border-[#CFCAC0] shadow-2xs group cursor-pointer text-center relative"
+            className="flex flex-col items-center justify-start px-1 py-2 rounded-xl bg-white hover:bg-[#FFF1F3]/40 active:scale-95 transition-colors border border-[#E5E9F0] hover:border-[#FECDD3] shadow-[0_1px_2px_rgba(31,41,55,0.04)] group cursor-pointer text-center relative min-w-0"
           >
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 border ${
+              className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors ${
                 act.accent
-                  ? "bg-[#FFF1F2] text-[#9F1239] border-[#FECDD3]"
-                  : "bg-[#F7F6F4] text-[#141414] border-[#E5E2DC]"
+                  ? "bg-[#FFF1F3] text-[#D91E49] border-[#FECDD3]"
+                  : "bg-[#F0F2F6] text-[#1F2937] border-[#E5E9F0]"
               }`}
             >
-              <Icon className="w-4.5 h-4.5 stroke-[1.9]" />
+              <Icon className="w-4 h-4 stroke-[1.9]" />
             </div>
-            <span className="text-[11px] font-semibold text-[#141414] mt-1.5 truncate max-w-full">
+            <span className="text-[10px] font-semibold text-[#1F2937] mt-1.5 leading-tight text-center whitespace-normal break-words max-w-full">
               {act.label}
             </span>
             {act.badge && (
-              <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold bg-[#9F1239] text-white flex items-center justify-center shadow-xs border border-white tabular-nums">
+              <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-bold bg-[#D91E49] text-white flex items-center justify-center shadow-xs border border-white tabular-nums">
                 {act.badge}
               </span>
             )}

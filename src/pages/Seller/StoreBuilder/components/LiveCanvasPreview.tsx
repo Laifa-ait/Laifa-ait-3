@@ -209,7 +209,14 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="flex flex-col" style={{ gap: `${sectionGapPx}px`, paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }}>
+                <div
+                  className="flex flex-col"
+                  style={
+                    showPuckEditorCanvas
+                      ? { paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }
+                      : { gap: `${sectionGapPx}px`, paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }
+                  }
+                >
                   {canvasViewMode === "custom-page" && activeCustomPage && (
                     <div className="mx-3 mt-3 px-4 py-3 rounded-xl border border-slate-200 bg-white/95 flex items-center justify-between gap-2" data-testid="canvas-custom-page-banner">
                       <div className="min-w-0">

@@ -54,7 +54,16 @@ router.get(["/api/v1/public/stores/:slugOrId", "/api/v1/public/shops/:slugOrId"]
     const vipToken = extractRequestVipToken(req);
     const previewDraft = req.query?.preview === "draft";
     const reqUser = (req as unknown as { user?: { uid?: string; role?: string } }).user;
-    const caller = reqUser?.uid ? { uid: reqUser.uid, role: reqUser.role } : undefined;
+    let caller = reqUser?.uid ? { uid: reqUser.uid, role: reqUser.role } : undefined;
+    if (!caller && previewDraft && req.headers.authorization?.startsWith("Bearer ")) {
+      try {
+        const bearerToken = req.headers.authorization.slice(7).trim();
+        if (bearerToken) {
+          const decoded = await admin.auth().verifyIdToken(bearerToken, true);
+          caller = { uid: decoded.uid, role: typeof decoded.role === "string" ? decoded.role : undefined };
+        }
+      } catch { /* Invalid or revoked token — stays unauthenticated */ }
+    }
     const storefrontData = await StorePublicService.resolveAndGetStorefront(slugOrId, vipToken, { previewDraft, caller });
     const cfg = redactStoreConfigForPublic(storefrontData.storeConfig);
     const dto = storefrontData.whitelistedShopDto;

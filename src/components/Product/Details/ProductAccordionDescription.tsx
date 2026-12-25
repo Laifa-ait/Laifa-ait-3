@@ -28,15 +28,15 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between py-4 text-start font-bold text-xs uppercase tracking-wider text-[#141414] hover:text-[#9F1239] transition-colors cursor-pointer border-none bg-transparent"
+        className="w-full flex items-center justify-between py-2.5 sm:py-3 text-start font-bold text-[11px] sm:text-xs text-[#1F2937] hover:text-[#D91E49] transition-colors cursor-pointer border-none bg-transparent"
       >
-        <span className="flex items-center gap-2.5">
-          <FileText className="w-4 h-4 text-[#9F1239]" />
+        <span className="flex items-center gap-2">
+          <FileText className="w-3.5 h-3.5 text-[#D91E49]" />
           <span>{t("product.details.description", { defaultValue: "Description" })}</span>
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-[#8C8881] transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-[#141414]" : ""
+          className={`w-3.5 h-3.5 text-[#64748B] transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-[#1F2937]" : ""
           }`}
         />
       </button>
@@ -49,39 +49,39 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="pb-4 pt-1 space-y-3 text-[#63605B] text-xs sm:text-sm">
+            <div className="pb-3 pt-0.5 space-y-2.5 text-[#475569] text-xs">
               {bilingualMode ? (
-                <div className="space-y-3 text-start">
+                <div className="space-y-2.5 text-start">
                   {(product.translations?.["ar"]?.description || product.description) && (
                     <div className="space-y-1 text-end" dir="rtl">
-                      <span className="text-[10px] font-bold text-[#9F1239] bg-[#FFF1F2] px-2 py-0.5 rounded uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-[#D91E49] bg-[#FFF1F3] px-1.5 py-0.5 rounded-md border border-[#FECDD3]">
                         العربية
                       </span>
-                      <p className="text-[#141414] text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-normal mt-1">
+                      <p className="text-[#1F2937] text-xs whitespace-pre-wrap leading-relaxed font-normal mt-1">
                         {product.translations?.["ar"]?.description || product.description}
                       </p>
                     </div>
                   )}
                   {(product.description || product.translations?.["fr"]?.description) && (
-                    <div className="space-y-1 text-start border-t border-[#F0EDE7] pt-3" dir="ltr">
-                      <span className="text-[10px] font-bold text-[#63605B] bg-[#FAF8F5] px-2 py-0.5 rounded uppercase tracking-wider">
+                    <div className="space-y-1 text-start border-t border-[#E5E9F0] pt-2.5" dir="ltr">
+                      <span className="text-[10px] font-bold text-[#475569] bg-[#F0F2F6] px-1.5 py-0.5 rounded-md">
                         Français
                       </span>
-                      <p className="text-[#141414] text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-normal mt-1">
+                      <p className="text-[#1F2937] text-xs whitespace-pre-wrap leading-relaxed font-normal mt-1">
                         {product.description || product.translations?.["fr"]?.description}
                       </p>
                     </div>
                   )}
                 </div>
               ) : (
-                <p className="text-[#4A4742] text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                <p className="text-[#475569] text-xs whitespace-pre-wrap leading-relaxed">
                   {product.description}
                 </p>
               )}
 
               {isClothing && (
-                <div className="flex items-center justify-between pt-2.5 border-t border-[#F0EDE7]">
-                  <span className="text-[10px] font-bold text-[#8C8881] uppercase tracking-wider">
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E9F0]">
+                  <span className="text-[10px] font-semibold text-[#64748B]">
                     {t("Coupe standard / Regular Fit", {
                       defaultValue: "Coupe standard / Regular Fit",
                     })}
@@ -89,7 +89,7 @@ export const ProductAccordionDescription: React.FC<ProductAccordionDescriptionPr
                   <button
                     type="button"
                     onClick={onOpenSizeGuide}
-                    className="text-xs font-semibold text-[#9F1239] hover:underline uppercase tracking-wider flex items-center gap-1 cursor-pointer border-none bg-transparent"
+                    className="text-[11px] font-semibold text-[#D91E49] hover:underline flex items-center gap-1 cursor-pointer border-none bg-transparent"
                   >
                     {t("product.details.size_guide", { defaultValue: "Guide des tailles" })}
                   </button>

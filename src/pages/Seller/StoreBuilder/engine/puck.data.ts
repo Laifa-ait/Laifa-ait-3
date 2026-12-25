@@ -1,13 +1,9 @@
 import type { ComponentData } from "@puckeditor/core";
 import type { CustomPageSection } from "../../../../domains/seller/customPage.types";
-import {
-  isDomainPuckComponentType,
-  OLMART_ALLOWED_PUCK_COMPONENTS,
-} from "./adapters/section.adapter";
+import { OLMART_ALLOWED_PUCK_COMPONENTS } from "./adapters/section.adapter";
 import {
   isValidOlmartPuckDataStructure,
   olmartSectionsToPuckData,
-  olmartSectionToPuckItem,
 } from "./puck.migrations";
 import {
   OLMART_PUCK_SCHEMA_VERSION,
@@ -16,8 +12,10 @@ import {
   PuckMigrationResult,
 } from "./puck.types";
 import { sanitizePuckRichTextHtml } from "../../../../security/puckRichTextSanitizer";
+import { SLOT_PROP_KEYS } from "./puck.merge";
 
-const SLOT_PROP_KEYS = ["children", "columnOne", "columnTwo", "columnThree"] as const;
+export { mergeOlmartSectionsIntoPuckData } from "./puck.merge";
+
 const UNSAFE_URL_RE = /^(?:javascript|vbscript|data:text\/html|data:application\/)/i;
 const URL_PROP_KEYS = new Set([
   "backgroundImageUrl", "mediaUrl", "ctaUrl", "imageUrl", "videoUrl",
@@ -154,90 +152,5 @@ export function resolveEffectivePuckData(
     puckData: olmartSectionsToPuckData(sections, shopName),
     migratedFromLegacy: true,
     sourceSectionsCount: sections.length,
-  };
-}
-
-function updateDomainNodesRecursively(
-  nodes: readonly ComponentData[],
-  sectionMap: Map<string, CustomPageSection>,
-  matchedIds: Set<string>,
-  depth = 0
-): ComponentData[] {
-  if (depth > 6) return [];
-  const nextNodes: ComponentData[] = [];
-
-  for (const node of nodes) {
-    if (isDomainPuckComponentType(node.type)) {
-      const nodeId = typeof node.props?.id === "string" ? node.props.id : "";
-      const updated = sectionMap.get(nodeId);
-      if (updated) {
-        matchedIds.add(nodeId);
-        nextNodes.push(olmartSectionToPuckItem(updated, updated.order));
-      }
-      continue;
-    }
-
-    const nodeId =
-      typeof node.props?.id === "string" && node.props.id.trim()
-        ? node.props.id
-        : `${node.type}_${nextNodes.length + 1}`;
-    const nextProps: Record<string, unknown> & { id: string } = {
-      ...(node.props || {}),
-      id: nodeId,
-    };
-    for (const slotKey of SLOT_PROP_KEYS) {
-      const slotVal = nextProps[slotKey];
-      if (Array.isArray(slotVal)) {
-        nextProps[slotKey] = updateDomainNodesRecursively(
-          slotVal as ComponentData[],
-          sectionMap,
-          matchedIds,
-          depth + 1
-        );
-      }
-    }
-    nextNodes.push({ ...node, props: nextProps });
-  }
-
-  return nextNodes;
-}
-
-/**
- * Merges external Olmart section mutations (from legacy Inspector, SectionTreePanel,
- * Archetypes, or Undo/Redo) into an existing Puck tree while preserving structural
- * containers, columns, spacers, and nested slots.
- */
-export function mergeOlmartSectionsIntoPuckData(
-  currentPuckData: OlmartPuckData | null | undefined,
-  nextSections: readonly CustomPageSection[],
-  shopName?: string
-): OlmartPuckData {
-  if (!currentPuckData || !Array.isArray(currentPuckData.content) || currentPuckData.content.length === 0) {
-    return olmartSectionsToPuckData(nextSections, shopName);
-  }
-
-  const hasStructuralBlocks = currentPuckData.content.some((item) => !isDomainPuckComponentType(item.type));
-  if (!hasStructuralBlocks) return olmartSectionsToPuckData(nextSections, shopName);
-
-  const sectionMap = new Map<string, CustomPageSection>();
-  nextSections.forEach((sec, idx) => sectionMap.set(sec.id, { ...sec, order: idx }));
-
-  const matchedIds = new Set<string>();
-  const updatedContent = updateDomainNodesRecursively(currentPuckData.content as ComponentData[], sectionMap, matchedIds);
-
-  nextSections.forEach((sec, idx) => {
-    if (!matchedIds.has(sec.id)) updatedContent.push(olmartSectionToPuckItem(sec, idx));
-  });
-
-  return {
-    ...currentPuckData,
-    root: {
-      props: {
-        title: currentPuckData.root?.props?.title || shopName || "Boutique Olmart",
-        schemaVersion: OLMART_PUCK_SCHEMA_VERSION,
-        studioVersion: OLMART_STUDIO_VERSION,
-      },
-    },
-    content: updatedContent as OlmartPuckData["content"],
   };
 }

@@ -18,12 +18,12 @@ const MonthlyUpdatesModal = lazyWithRetry(
 );
 
 const SOCIAL_LINKS = [
-  { href: "https://facebook.com/olmart.dz", label: "Facebook Olmart", icon: "facebook" as const, size: 16 },
-  { href: "https://instagram.com/olmart.dz", label: "Instagram Olmart", icon: "instagram" as const, size: 16 },
-  { href: "https://tiktok.com/@olmart.dz", label: "TikTok Olmart", icon: "tiktok" as const, size: 16 },
-  { href: "https://youtube.com/@olmart", label: "YouTube Olmart", icon: "youtube" as const, size: 16 },
-  { href: "https://linkedin.com/company/olmart", label: "LinkedIn Olmart", icon: "linkedin" as const, size: 16 },
-  { href: "https://x.com/olmart_dz", label: "X (Twitter) Olmart", icon: "x" as const, size: 15 },
+  { href: "https://facebook.com/olmart.dz", label: "Facebook Olmart", icon: "facebook" as const, size: 15 },
+  { href: "https://instagram.com/olmart.dz", label: "Instagram Olmart", icon: "instagram" as const, size: 15 },
+  { href: "https://tiktok.com/@olmart.dz", label: "TikTok Olmart", icon: "tiktok" as const, size: 15 },
+  { href: "https://youtube.com/@olmart", label: "YouTube Olmart", icon: "youtube" as const, size: 15 },
+  { href: "https://linkedin.com/company/olmart", label: "LinkedIn Olmart", icon: "linkedin" as const, size: 15 },
+  { href: "https://x.com/olmart_dz", label: "X (Twitter) Olmart", icon: "x" as const, size: 14 },
 ];
 
 export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false }) => {
@@ -78,37 +78,37 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
     <>
       <footer
         id="olmart-main-footer"
-        className={`relative overflow-hidden bg-gradient-to-b from-[#161616] via-[#111111] to-[#0A0A0A] text-white ${
-          isHomepage ? "pb-24 sm:pb-10" : "pb-24 md:pb-10"
+        className={`relative overflow-hidden bg-white text-[#1F2937] border-t border-[#E5E9F0] ${
+          isHomepage ? "pb-20 md:pb-6" : "pb-20 md:pb-6"
         }`}
       >
-        <div className="h-[3px] w-full bg-gradient-to-r from-[#9F1239] via-[#BE123C] to-[#141414]" />
+        <div className="h-[2px] w-full bg-[#D91E49]/80" />
 
-        <div className="relative z-10 w-full max-w-[90rem] mx-auto px-4 sm:px-6 md:px-8 pt-9 pb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-2xl bg-[#1F1F1F] border border-white/15 shadow-md shadow-black/40">
-                <OlmaLogo className="w-7 h-7 text-white" />
+        <div className="relative z-10 w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 pt-6 pb-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+          <div className="lg:col-span-4 space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FFF1F3] border border-[#FECDD3] text-[#D91E49] flex items-center justify-center">
+                <OlmaLogo className="w-5.5 h-5.5" />
               </div>
               <div className="flex flex-col">
-                <span className="text-2xl font-display font-extrabold tracking-wider text-white flex items-center gap-0.5">
+                <span className="text-xl font-display font-extrabold tracking-tight text-[#1F2937] flex items-center">
                   {isArabic ? "أولمارت" : "OLMA"}
-                  {!isArabic && <span className="text-[#F43F5E]">RT</span>}
+                  {!isArabic && <span className="text-[#D91E49]">RT</span>}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#FDA4AF]">
+                <span className="text-[10px] font-semibold text-[#64748B] leading-none">
                   {t("footer_marketplace_subtitle", "Premier Marketplace Algérien")}
                 </span>
               </div>
             </div>
 
-            <p className="text-xs text-[#A8A29E] leading-relaxed max-w-sm font-medium">
+            <p className="text-xs text-[#475569] leading-relaxed max-w-sm">
               {t(
                 "footer_brand_description",
                 "Plateforme algérienne de mise en relation directe entre acheteurs et vendeurs indépendants sur les 69 Wilayas. Chaque boutique gère ses produits, ses tarifs et ses expéditions."
               )}
             </p>
 
-            <div className="flex items-center flex-wrap gap-2 pt-0.5">
+            <div className="flex items-center flex-wrap gap-1.5">
               {SOCIAL_LINKS.map((s) => (
                 <a
                   key={s.icon}
@@ -116,19 +116,19 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="w-8 h-8 rounded-xl bg-[#1E1E1E] hover:bg-[#9F1239] text-white border border-white/10 hover:border-[#F43F5E]/60 flex items-center justify-center transition-colors shadow-sm"
+                  className="w-8 h-8 rounded-lg bg-[#F0F2F6] hover:bg-[#FFF1F3] text-[#475569] hover:text-[#D91E49] border border-[#E5E9F0] hover:border-[#FECDD3] flex items-center justify-center transition-colors"
                 >
                   <BrandIcon name={s.icon} size={s.size} />
                 </a>
               ))}
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-white/10 shadow-lg shadow-black/30 space-y-2">
-              <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
-                <Store className="w-4 h-4 text-[#FDA4AF]" />
+            <div className="p-3 rounded-xl bg-[#FFF1F3]/70 border border-[#FECDD3] space-y-1.5">
+              <div className="flex items-center gap-1.5 text-[#1F2937] font-bold text-xs">
+                <Store className="w-3.5 h-3.5 text-[#D91E49]" />
                 <span>{t("footer_are_you_merchant", "Vous êtes commerçant ?")}</span>
               </div>
-              <p className="text-[11px] text-[#A8A29E] leading-normal font-medium">
+              <p className="text-[11px] text-[#475569] leading-snug">
                 {t(
                   "footer_merchant_desc",
                   "Ouvrez votre boutique sur Olmart et connectez-vous directement avec des milliers d'acheteurs en Algérie."
@@ -137,7 +137,7 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
               <button
                 type="button"
                 onClick={handleSellerAction}
-                className="mt-1 inline-flex items-center gap-2 px-4 py-2 bg-[#9F1239] hover:bg-[#BE123C] text-white rounded-xl text-xs font-bold transition-colors shadow-md active:scale-95 cursor-pointer border-none"
+                className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#D91E49] hover:bg-[#B8163B] text-white rounded-lg text-xs font-semibold transition-colors active:scale-95 cursor-pointer border-none"
               >
                 <span>
                   {userProfile?.role === "seller" || userProfile?.role === "admin" || userProfile?.role === "superadmin"
@@ -149,49 +149,28 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
             </div>
           </div>
 
-          <div className="lg:col-span-4 space-y-3">
-            <div className="rounded-2xl bg-[#1A1A1A] border border-white/10 hover:border-white/20 shadow-md overflow-hidden transition-colors">
-              <button
-                type="button"
-                onClick={() => setIsBuyersOpen((prev) => !prev)}
-                aria-expanded={isBuyersOpen}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 bg-transparent border-none cursor-pointer text-white hover:bg-white/[0.03] transition-colors"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#9F1239]/25 border border-[#9F1239]/50 flex items-center justify-center">
-                    <ShoppingBag className="w-4 h-4 text-[#FDA4AF]" />
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
-                    {t("footer_buyers_heading", "Acheteurs")}
-                  </span>
+          <div className="lg:col-span-4 space-y-2.5">
+            <div className="rounded-xl bg-[#F6F8FB] border border-[#E5E9F0] overflow-hidden transition-colors">
+              <button type="button" onClick={() => setIsBuyersOpen((prev) => !prev)} aria-expanded={isBuyersOpen} className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 bg-transparent border-none cursor-pointer text-[#1F2937] hover:bg-[#F0F2F6] transition-colors">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-[#FFF1F3] border border-[#FECDD3] flex items-center justify-center"><ShoppingBag className="w-3.5 h-3.5 text-[#D91E49]" /></span>
+                  <span className="text-xs font-bold text-[#1F2937]">{t("footer_buyers_heading", "Acheteurs")}</span>
                 </div>
-                <span
-                  className={`w-7 h-7 rounded-lg bg-[#262626] text-white flex items-center justify-center shadow-sm transition-transform duration-300 ${
-                    isBuyersOpen ? "rotate-180 bg-[#9F1239]" : "rotate-0"
-                  }`}
-                >
-                  <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+                <span className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all duration-200 ${isBuyersOpen ? "rotate-180 bg-[#D91E49] border-[#D91E49] text-white" : "rotate-0 bg-white border-[#E5E9F0] text-[#475569]"}`}>
+                  <ArrowDown className="w-3.5 h-3.5 stroke-[2.2]" />
                 </span>
               </button>
-
               {isBuyersOpen && (
-                <ul className="px-4 pb-4 pt-2 space-y-2.5 text-xs text-[#D6D3D1] font-semibold border-t border-white/10 bg-[#121212]">
+                <ul className="px-3.5 pb-3 pt-2 space-y-2 text-xs text-[#475569] font-medium border-t border-[#E5E9F0] bg-white">
                   {[
                     { path: "/shop", label: t("footer_all_products", "Catalogue général") },
                     { path: "/shops", label: t("footer_shops_directory", "Boutiques des vendeurs") },
                     { path: "/shipping-calculator", label: t("footer_shipping_calc_link", "Simulateur de livraison") },
-                    {
-                      path: currentUser ? "/buyer/orders" : "/auth",
-                      label: t("footer_my_orders", "Suivre mes commandes"),
-                    },
+                    { path: currentUser ? "/buyer/orders" : "/auth", label: t("footer_my_orders", "Suivre mes commandes") },
                   ].map((item) => (
                     <li key={item.path}>
-                      <button
-                        type="button"
-                        onClick={() => navigate(item.path)}
-                        className="hover:text-[#FDA4AF] text-[#D6D3D1] transition-colors bg-transparent border-none p-0 cursor-pointer text-start flex items-center gap-2 w-full py-0.5"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5 text-[#F43F5E] shrink-0 rtl:rotate-180" />
+                      <button type="button" onClick={() => navigate(item.path)} className="hover:text-[#D91E49] text-[#475569] transition-colors bg-transparent border-none p-0 cursor-pointer text-start flex items-center gap-1.5 w-full py-0.5">
+                        <ChevronRight className="w-3.5 h-3.5 text-[#D91E49] shrink-0 rtl:rotate-180" />
                         <span>{item.label}</span>
                       </button>
                     </li>
@@ -200,48 +179,27 @@ export const Footer: React.FC<{ isHomepage?: boolean }> = ({ isHomepage = false 
               )}
             </div>
 
-            <div className="rounded-2xl bg-[#1A1A1A] border border-white/10 hover:border-white/20 shadow-md overflow-hidden transition-colors">
-              <button
-                type="button"
-                onClick={() => setIsLegalOpen((prev) => !prev)}
-                aria-expanded={isLegalOpen}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 bg-transparent border-none cursor-pointer text-white hover:bg-white/[0.03] transition-colors"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#9F1239]/25 border border-[#9F1239]/50 flex items-center justify-center">
-                    <ShieldCheck className="w-4 h-4 text-[#FDA4AF]" />
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
-                    {t("footer_help_legal_heading", "Aide & Légal")}
-                  </span>
+            <div className="rounded-xl bg-[#F6F8FB] border border-[#E5E9F0] overflow-hidden transition-colors">
+              <button type="button" onClick={() => setIsLegalOpen((prev) => !prev)} aria-expanded={isLegalOpen} className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 bg-transparent border-none cursor-pointer text-[#1F2937] hover:bg-[#F0F2F6] transition-colors">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-[#FFF1F3] border border-[#FECDD3] flex items-center justify-center"><ShieldCheck className="w-3.5 h-3.5 text-[#D91E49]" /></span>
+                  <span className="text-xs font-bold text-[#1F2937]">{t("footer_help_legal_heading", "Aide & Légal")}</span>
                 </div>
-                <span
-                  className={`w-7 h-7 rounded-lg bg-[#262626] text-white flex items-center justify-center shadow-sm transition-transform duration-300 ${
-                    isLegalOpen ? "rotate-180 bg-[#9F1239]" : "rotate-0"
-                  }`}
-                >
-                  <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+                <span className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all duration-200 ${isLegalOpen ? "rotate-180 bg-[#D91E49] border-[#D91E49] text-white" : "rotate-0 bg-white border-[#E5E9F0] text-[#475569]"}`}>
+                  <ArrowDown className="w-3.5 h-3.5 stroke-[2.2]" />
                 </span>
               </button>
-
               {isLegalOpen && (
-                <ul className="px-4 pb-4 pt-2 space-y-2.5 text-xs text-[#D6D3D1] font-semibold border-t border-white/10 bg-[#121212]">
+                <ul className="px-3.5 pb-3 pt-2 space-y-2 text-xs text-[#475569] font-medium border-t border-[#E5E9F0] bg-white">
                   {[
                     { onClick: () => navigate("/support"), label: t("footer_support", "Centre d'assistance") },
                     { onClick: () => navigate("/privacy-policy"), label: t("footer_privacy", "Protection des données") },
                     { onClick: () => navigate("/terms-of-service"), label: t("footer_terms", "Conditions d'utilisation") },
-                    {
-                      onClick: () => setIsUpdatesOpen(true),
-                      label: t("footer_updates_log", "Nouveautés & Mises à jour"),
-                    },
+                    { onClick: () => setIsUpdatesOpen(true), label: t("footer_updates_log", "Nouveautés & Mises à jour") },
                   ].map((item, idx) => (
                     <li key={idx}>
-                      <button
-                        type="button"
-                        onClick={item.onClick}
-                        className="hover:text-[#FDA4AF] text-[#D6D3D1] transition-colors bg-transparent border-none p-0 cursor-pointer text-start flex items-center gap-2 w-full py-0.5"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5 text-[#F43F5E] shrink-0 rtl:rotate-180" />
+                      <button type="button" onClick={item.onClick} className="hover:text-[#D91E49] text-[#475569] transition-colors bg-transparent border-none p-0 cursor-pointer text-start flex items-center gap-1.5 w-full py-0.5">
+                        <ChevronRight className="w-3.5 h-3.5 text-[#D91E49] shrink-0 rtl:rotate-180" />
                         <span>{item.label}</span>
                       </button>
                     </li>

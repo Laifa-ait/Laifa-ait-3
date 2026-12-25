@@ -27,6 +27,7 @@ import type { OlmartPuckData } from "./engine/puck.types";
 
 interface StudioWorkspaceProps {
   saveStatus: SaveStatus; lastSaveError?: string | null; isPublishing?: boolean;
+  hasActiveSubscription?: boolean; onOpenSubscriptionModal?: () => void;
   storeConfig?: SellerStoreConfig | null; draftLayout?: StoreLayoutVersion | null; publishedLayout?: StoreLayoutVersion | null;
   sections: CustomPageSection[]; puckData?: OlmartPuckData | Record<string, unknown> | null;
   onPuckDataChange?: (nextData: OlmartPuckData, derivedSections: CustomPageSection[]) => void; products?: Product[];
@@ -57,7 +58,7 @@ interface StudioWorkspaceProps {
 
 export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const {
-    saveStatus, lastSaveError = null, isPublishing = false, storeConfig, draftLayout, publishedLayout, sections, puckData, onPuckDataChange, products = [],
+    saveStatus, lastSaveError = null, isPublishing = false, hasActiveSubscription = true, onOpenSubscriptionModal, storeConfig, draftLayout, publishedLayout, sections, puckData, onPuckDataChange, products = [],
     catalogStatus, catalogError, onReloadCatalog, historyList = [], mediaGallery = [],
     onUploadMedia, onDeleteMedia, isMediaUploading, mediaUploadProgress, mediaUploadError,
     selectedSectionId, setSelectedSectionId, recoverableBackup, onRestoreBackup, onDismissBackup,
@@ -112,7 +113,13 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const handleUndo = React.useCallback(() => { resetTransientPatch(); undo?.(); }, [resetTransientPatch, undo]);
   const handleRedo = React.useCallback(() => { resetTransientPatch(); redo?.(); }, [resetTransientPatch, redo]);
   const handleUnifiedSaveDraft = React.useCallback(async () => ((await flushPendingStoreConfig()) ? (onSaveDraft ? await onSaveDraft() : true) : false), [flushPendingStoreConfig, onSaveDraft]);
-  const handleUnifiedPublish = React.useCallback(async (changeSummary?: string) => ((await flushPendingStoreConfig()) ? await publishStudio(changeSummary) : false), [flushPendingStoreConfig, publishStudio]);
+  const handleUnifiedPublish = React.useCallback(async (changeSummary?: string) => {
+    if (!hasActiveSubscription && onOpenSubscriptionModal) {
+      onOpenSubscriptionModal();
+      return false;
+    }
+    return (await flushPendingStoreConfig()) ? await publishStudio(changeSummary) : false;
+  }, [flushPendingStoreConfig, hasActiveSubscription, onOpenSubscriptionModal, publishStudio]);
   const handleApplyFullArchetype = async (newSections: CustomPageSection[], newTheme: CustomPageTheme) => {
     applyThemePatch(newTheme);
     if (onReplaceSections) onReplaceSections(newSections, newTheme);
@@ -143,6 +150,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
           <StudioTopBar
             viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
             shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
+            hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
             versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} sectionCount={sections.length} productCount={products.length} sections={sections}
             products={products} catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSelectNavMode={handleSelectNavMode}
             historyList={historyList} previewMode={isInteractiveMode ? "preview" : "edit"} onPreviewModeChange={(m) => setIsInteractiveMode(m === "preview")}
@@ -153,6 +161,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
         </div>
         <MobileStudioBar
           shopName={effectiveStoreConfig?.shopName || "Ma Boutique"} isPublished={isPublished} isPublishing={isPublishing}
+          hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
           versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError}
           canUndo={Boolean(canUndo)} canRedo={Boolean(canRedo)} onUndo={handleUndo} onRedo={handleRedo} mobileColumn={mobileColumn}
           setMobileColumn={setMobileColumn} navMode={navMode} onSelectNavMode={handleSelectNavMode} sections={sections} products={products}
@@ -169,6 +178,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
           sections={activeCustomPage ? [] : sections} puckData={activeAdapterPuckData} theme={currentTheme} products={products}
           storeConfig={effectiveStoreConfig} viewport={viewport} isInteractiveMode={isInteractiveMode}
           selectedSectionId={activeSectionId} onSelectSection={handleSelectSection}
+          sectionGapPx={typeof currentTheme.spacingYPx === "number" ? currentTheme.spacingYPx : undefined}
           onPuckDataChange={activeCustomPage ? handleCustomPagePuckChange : onPuckDataChange}
         >
           <StudioColumnsLayout

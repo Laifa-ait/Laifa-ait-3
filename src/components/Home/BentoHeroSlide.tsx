@@ -15,10 +15,10 @@ interface BentoHeroSlideProps {
 
 const SHADOW_MAP: Record<string, string> = {
   none: "",
-  soft: "shadow-md",
-  medium: "shadow-xl",
-  strong: "shadow-[0_20px_50px_rgba(20,20,20,0.7)]",
-  glow: "shadow-[0_0_40px_rgba(159,18,57,0.4)] ring-1 ring-[#9F1239]/40",
+  soft: "shadow-[0_4px_12px_rgba(31,41,55,0.08)]",
+  medium: "shadow-[0_8px_20px_rgba(31,41,55,0.12)]",
+  strong: "shadow-[0_12px_28px_rgba(31,41,55,0.18)]",
+  glow: "shadow-[0_0_28px_rgba(217,30,73,0.22)] ring-1 ring-[#D91E49]/30",
 };
 
 export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
@@ -66,11 +66,13 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
   const hasContent = Boolean(title || subtitle || buttonText || banner.badge || banner.discount_label);
 
   const marginPx = banner.image_margin ?? 0;
-  const bgColor = banner.bg_color || "#141414";
+  const bgColor = banner.bg_color || "#E8ECF2";
   const imageFit = banner.image_fit || "cover";
   const imagePosition = banner.image_position || "center";
-  const overlayOpacity = banner.overlay_opacity ?? 72;
-  const overlayColor = banner.overlay_color || "#141414";
+  const overlayOpacity = Math.min(banner.overlay_opacity ?? 52, 68);
+  const overlayColor = banner.overlay_color && banner.overlay_color !== "#141414" && banner.overlay_color !== "#000000"
+    ? banner.overlay_color
+    : "#1F2937";
   const shadowClass = SHADOW_MAP[banner.shadow_intensity || "none"] || "";
 
   const alignClass =
@@ -91,7 +93,15 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
     <div
       key={banner.id || index}
       onClick={() => onBannerClick(banner)}
-      className="h-full flex-shrink-0 relative overflow-hidden flex items-center cursor-pointer select-none"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onBannerClick(banner);
+        }
+      }}
+      className="h-full flex-shrink-0 relative overflow-hidden flex items-center cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D91E49]"
       style={{
         width: `${100 / totalBanners}%`,
         backgroundColor: bgColor,
@@ -100,7 +110,7 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
     >
       <div
         className={`relative w-full h-full overflow-hidden ${
-          marginPx > 0 ? "rounded-2xl" : ""
+          marginPx > 0 ? "rounded-xl" : ""
         } ${shadowClass}`}
       >
         <picture className="absolute inset-0 w-full h-full">
@@ -129,43 +139,43 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: `linear-gradient(100deg, ${overlayColor}E8 0%, ${overlayColor}99 42%, transparent 82%), linear-gradient(to top, ${overlayColor}CC 0%, transparent 55%)`,
+              background: `linear-gradient(95deg, ${overlayColor}CC 0%, ${overlayColor}7A 45%, transparent 82%), linear-gradient(to top, ${overlayColor}99 0%, transparent 55%)`,
               opacity: overlayOpacity / 100,
             }}
           />
         )}
 
         {banner.discount_label && (
-          <div className="absolute top-4 end-4 z-20 px-3 py-1 rounded-lg bg-[#9F1239] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md">
+          <div className="absolute top-2.5 end-2.5 sm:top-4 sm:end-4 z-20 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-[#D91E49] text-white text-[10px] sm:text-xs font-semibold font-mono tabular-nums">
             {t(banner.discount_label, banner.discount_label)}
           </div>
         )}
 
         {banner.show_countdown && (
-          <div className="absolute top-4 start-4 z-20 px-3 py-1.5 rounded-lg bg-[#141414]/85 backdrop-blur-md border border-white/15 text-white text-[11px] font-mono tabular-nums font-semibold flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#FDA4AF]" />
+          <div className="absolute top-2.5 start-2.5 sm:top-4 sm:start-4 z-20 px-2 py-1 sm:px-2.5 rounded-md bg-white/92 backdrop-blur-md border border-[#FECDD3] text-[#D91E49] text-[10px] sm:text-[11px] font-mono tabular-nums font-semibold flex items-center gap-1">
+            <Clock className="w-3 h-3" />
             <span>{t("home.flash.badge")}</span>
           </div>
         )}
 
         {hasContent && (
           <div
-            className={`absolute inset-0 p-6 sm:p-8 md:p-12 flex flex-col ${posClass} ${alignClass} z-10 max-w-[92%] sm:max-w-[72%] md:max-w-[58%]`}
+            className={`absolute inset-0 p-4 sm:p-7 lg:p-10 flex flex-col ${posClass} ${alignClass} z-10 max-w-[92%] sm:max-w-[72%] md:max-w-[56%]`}
           >
             {banner.badge && (
               <div
-                style={{ color: banner.badge_color || "#FDA4AF" }}
-                className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase mb-2.5"
+                style={{ color: banner.badge_color || "#FFE4E8" }}
+                className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold mb-1 sm:mb-2"
               >
                 <span>{t("home.hero.prestige_tag")}</span>
-                <span aria-hidden="true" className="opacity-60">·</span>
+                <span aria-hidden="true" className="opacity-70">·</span>
                 <span>{t(banner.badge, banner.badge)}</span>
               </div>
             )}
 
             {title && (
               <h2
-                className="text-2xl sm:text-4xl md:text-[2.75rem] font-display font-bold tracking-tight mb-2.5 sm:mb-3 leading-[1.12] text-balance"
+                className="text-lg sm:text-3xl lg:text-4xl font-sans font-bold tracking-tight mb-1 sm:mb-2 leading-tight text-balance line-clamp-2"
                 style={{ color: banner.title_color || "#FFFFFF" }}
               >
                 {title}
@@ -174,14 +184,14 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
 
             {subtitle && (
               <p
-                className="text-sm sm:text-[15px] font-normal mb-5 sm:mb-6 max-w-lg leading-relaxed text-[#E7E5E4]"
+                className="text-xs sm:text-sm font-normal mb-2.5 sm:mb-4 max-w-md leading-snug sm:leading-relaxed text-white/90 line-clamp-2"
                 style={{ color: banner.subtitle_color || undefined }}
               >
                 {subtitle}
               </p>
             )}
 
-            <div className="pt-0.5 flex flex-wrap items-center gap-3">
+            <div className="pt-0.5 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={(e) => {
@@ -196,14 +206,14 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
                       }
                     : undefined
                 }
-                className={`group relative inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm tracking-tight transition-all duration-200 cursor-pointer border-none shadow-md active:scale-[0.98] whitespace-nowrap ${
+                className={`group inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-colors duration-200 cursor-pointer border-none active:scale-[0.98] whitespace-nowrap ${
                   !hasCustomButtonColor
-                    ? "bg-[#9F1239] hover:bg-[#BE123C] text-white"
+                    ? "bg-[#D91E49] hover:bg-[#B8163B] text-white"
                     : "hover:brightness-105"
                 }`}
               >
                 <span>{buttonText || t("home.hero.default_cta")}</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 stroke-[2.25]" />
+                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
 
               {banner.secondary_button_text && (
@@ -217,7 +227,7 @@ export const BentoHeroSlide: React.FC<BentoHeroSlideProps> = ({
                       redirect_type: "custom_url",
                     });
                   }}
-                  className="px-5 py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm bg-white/12 hover:bg-white/22 backdrop-blur-md text-white border border-white/25 transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                  className="hidden sm:inline-flex px-4 py-2.5 rounded-lg font-semibold text-xs sm:text-sm bg-white/90 hover:bg-white text-[#1F2937] border border-white/60 transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
                   {t(banner.secondary_button_text, banner.secondary_button_text)}
                 </button>

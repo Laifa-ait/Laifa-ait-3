@@ -110,6 +110,33 @@ export function resolveBodyFontStack(theme?: CustomPageTheme | null): string {
   );
 }
 
+function resolveBtnRadiusCss(buttonStyle: string, radiusPx: number): string {
+  if (buttonStyle === "pill") return "999px";
+  if (buttonStyle === "sharp") return "0px";
+  return `${Math.min(12, Math.max(0, radiusPx))}px`;
+}
+
+function resolveCardShadowCss(cardShadow: string): string {
+  switch (cardShadow) {
+    case "sm":
+      return "0 1px 2px 0 rgba(15, 23, 42, 0.06)";
+    case "md":
+      return "0 6px 16px -4px rgba(15, 23, 42, 0.10)";
+    case "lg":
+    case "xl":
+      return "0 14px 32px -8px rgba(15, 23, 42, 0.14)";
+    case "floating":
+      return "0 20px 44px -12px rgba(15, 23, 42, 0.18)";
+    case "glow":
+      return "0 10px 28px -6px rgba(15, 23, 42, 0.22)";
+    case "brutal":
+      return "5px 5px 0px 0px var(--store-secondary, #1E293B)";
+    case "none":
+    default:
+      return "none";
+  }
+}
+
 export function buildStoreThemeCssVariables(
   theme: CustomPageTheme,
   isDarkMode = false
@@ -169,7 +196,9 @@ export function buildStoreThemeCssVariables(
     "--store-price": priceColor,
     "--store-btn-height": buttonHeightPx,
     "--store-btn-style": buttonStyle,
+    "--store-btn-radius": resolveBtnRadiusCss(buttonStyle, radiusPx),
     "--store-card-shadow": cardShadow,
+    "--store-card-shadow-css": resolveCardShadowCss(cardShadow),
     "--store-border-radius": `${radiusPx}px`,
     "--store-spacing-y": `${spacingYPx}px`,
     "--store-title-size": `${titleSizePx}px`,

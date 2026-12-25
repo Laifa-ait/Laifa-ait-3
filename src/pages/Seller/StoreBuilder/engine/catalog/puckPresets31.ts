@@ -38,7 +38,7 @@ export const OLMART_PUCK_PRESETS_31: readonly OlmartMultiColumnPreset[] = [
       type: "SectionContainer",
       props: {
         id: `preset_para_${seedId}`, label: "Preset Parapharmacie 3.1",
-        maxWidth: "contained", paddingY: "md", paddingX: "md", backgroundColor: "#F8FAFC", borderRadius: "lg", visibility: {},
+        maxWidth: "contained", paddingY: "md", paddingX: "md", backgroundColor: "var(--store-canvas, #F8FAFC)", borderRadius: "lg", visibility: {},
         children: [{
           type: "ColumnsGrid",
           props: {
@@ -64,7 +64,7 @@ export const OLMART_PUCK_PRESETS_31: readonly OlmartMultiColumnPreset[] = [
       type: "SectionContainer",
       props: {
         id: `preset_mode_${seedId}`, label: "Preset Lookbook Mode 3.1",
-        maxWidth: "contained", paddingY: "lg", paddingX: "md", backgroundColor: "#FFFFFF", borderRadius: "none", visibility: {},
+        maxWidth: "contained", paddingY: "lg", paddingX: "md", backgroundColor: "var(--store-surface, #FFFFFF)", borderRadius: "none", visibility: {},
         children: [{
           type: "ColumnsGrid",
           props: {
@@ -90,7 +90,7 @@ export const OLMART_PUCK_PRESETS_31: readonly OlmartMultiColumnPreset[] = [
       type: "SectionContainer",
       props: {
         id: `preset_tech_${seedId}`, label: "Preset High-Tech 3.1",
-        maxWidth: "wide", paddingY: "md", paddingX: "md", backgroundColor: "#F1F5F9", borderRadius: "md", visibility: {},
+        maxWidth: "wide", paddingY: "md", paddingX: "md", backgroundColor: "var(--store-canvas, #F1F5F9)", borderRadius: "md", visibility: {},
         children: [{
           type: "ColumnsGrid",
           props: {
@@ -116,7 +116,7 @@ export const OLMART_PUCK_PRESETS_31: readonly OlmartMultiColumnPreset[] = [
       type: "SectionContainer",
       props: {
         id: `preset_maison_${seedId}`, label: "Preset Maison & Artisanat 3.1",
-        maxWidth: "contained", paddingY: "lg", paddingX: "md", backgroundColor: "#FAF8F5", borderRadius: "lg", visibility: {},
+        maxWidth: "contained", paddingY: "lg", paddingX: "md", backgroundColor: "var(--store-scheme-sand-bg, var(--store-surface, #FAF8F5))", borderRadius: "lg", visibility: {},
         children: [{
           type: "ColumnsGrid",
           props: {

@@ -32,7 +32,7 @@ export const PuckPublicRenderer: React.FC<PuckPublicRendererProps> = ({
   products,
   storeConfig,
   previewViewport,
-  sectionGapPx = 0,
+  sectionGapPx,
 }) => {
   const { puckData: effectiveData } = useMemo(
     () =>
@@ -58,11 +58,11 @@ export const PuckPublicRenderer: React.FC<PuckPublicRendererProps> = ({
       previewViewport={previewViewport}
       selectedSectionId={null}
       orderedSectionIds={orderedSectionIds}
+      sectionGapPx={sectionGapPx}
     >
       <div
         data-testid="puck-public-renderer"
         className="flex flex-col w-full"
-        style={sectionGapPx > 0 ? { gap: `${sectionGapPx}px` } : undefined}
       >
         <Render<OlmartPuckConfig> config={olmartPuckConfig} data={effectiveData} />
       </div>

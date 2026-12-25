@@ -15,6 +15,8 @@ interface MobileStudioBarProps {
   shopName?: string;
   isPublished: boolean;
   isPublishing?: boolean;
+  hasActiveSubscription?: boolean;
+  onOpenSubscriptionModal?: () => void;
   versionNumber?: number;
   draftRevision?: number;
   saveStatus: SaveStatus;
@@ -40,6 +42,8 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
   shopName,
   isPublished,
   isPublishing = false,
+  hasActiveSubscription = true,
+  onOpenSubscriptionModal,
   versionNumber = 1,
   draftRevision,
   saveStatus,
@@ -119,13 +123,20 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
         <MobileStudioHeader
           shopName={shopName}
           isPublished={isPublished}
+          hasActiveSubscription={hasActiveSubscription}
           saveStatus={saveStatus}
           canUndo={canUndo}
           canRedo={canRedo}
           onUndo={onUndo}
           onRedo={onRedo}
           onSaveDraft={onSaveDraft}
-          onPublish={() => setIsPublishModalOpen(true)}
+          onPublish={() => {
+            if (!hasActiveSubscription && onOpenSubscriptionModal) {
+              onOpenSubscriptionModal();
+              return;
+            }
+            setIsPublishModalOpen(true);
+          }}
           onOpenMenu={() => setIsMobileMenuOpen(true)}
           onExitStudio={onExitStudio}
         />

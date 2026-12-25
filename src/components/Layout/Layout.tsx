@@ -124,7 +124,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   if (hideNavigation) {
     return (
       <div
-        className={`min-h-screen w-full font-sans selection:bg-[#9F1239]/20 selection:text-[#141414] text-[#141414] ${dir}`}
+        className={`min-h-screen w-full font-sans selection:bg-[#D91E49]/15 selection:text-[#1F2937] text-[#1F2937] ${dir}`}
         dir={dir}
       >
         {children}
@@ -150,13 +150,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div
-      className={`min-h-screen overflow-x-clip w-full max-w-full text-[#141414] font-sans selection:bg-[#9F1239]/20 selection:text-[#141414] pb-0 sm:pb-0 ${dir}`}
+      className={`min-h-screen overflow-x-clip w-full max-w-full bg-[#F6F8FB] text-[#1F2937] font-sans selection:bg-[#D91E49]/15 selection:text-[#1F2937] ${dir}`}
       dir={dir}
     >
       {!isImmoPage && !isAutoPage && (
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 z-[9999] bg-white text-[#141414] px-4 py-2 font-medium rounded-lg shadow-lg border border-[#E5E2DC] outline-none focus:ring-2 focus:ring-[#9F1239]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 z-[9999] bg-white text-[#1F2937] px-4 py-2 font-medium rounded-lg shadow-[0_8px_20px_rgba(31,41,55,0.08)] border border-[#E5E9F0] outline-none focus:ring-2 focus:ring-[#D91E49]"
         >
           Aller au contenu principal
         </a>
@@ -179,7 +179,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       ) : (
         <main
           id="main-content"
-          className={`min-h-[calc(100vh-200px)] relative ${isBricolagePage ? "pb-16 md:pb-0" : ""}`}
+          className={`min-h-[calc(100vh-200px)] relative ${isBricolagePage ? "pb-16 md:pb-0" : isProductPage ? "pb-20 md:pb-8" : ""}`}
         >
           {children}
         </main>
@@ -199,9 +199,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {showStandardChrome && <MobileBottomNav hideOnRoutes={BOTTOM_NAV_HIDDEN_ROUTES} />}
 
       {!isOnline && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#141414] text-white px-6 py-3 rounded-full z-50 flex items-center gap-2 shadow-lg">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#1F2937] text-white px-5 py-2.5 rounded-xl z-50 flex items-center gap-2 shadow-[0_8px_20px_rgba(31,41,55,0.16)]">
           <WifiOff className="w-4 h-4" />
-          <span className="text-sm font-medium">Mode hors ligne</span>
+          <span className="text-xs sm:text-sm font-medium">Mode hors ligne</span>
         </div>
       )}
 

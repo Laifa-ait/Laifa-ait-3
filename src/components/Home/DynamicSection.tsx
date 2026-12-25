@@ -44,23 +44,22 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({
   const getCardStyle = () => {
     switch (styleVariant) {
       case "premium":
-        return "border-[#9F1239]/50";
+        return "border-[#FECDD3]";
       case "immersive":
-        return "border-[#141414]";
+        return "border-[#D1D8E3]";
       case "glass":
-        return "border-white/70";
+        return "border-[#E5E9F0]";
       case "elevated":
-        return "border-[#E5E2DC] shadow-md";
+        return "border-[#E5E9F0] shadow-[0_2px_8px_rgba(31,41,55,0.06)]";
       case "dark":
-        return "border-[#262626] bg-[#141414]";
       case "clean":
       default:
-        return "border-[#E5E2DC]";
+        return "border-[#E5E9F0]";
     }
   };
 
   const hasCustomBg = Boolean(section.backgroundColor && section.backgroundColor.trim().length > 0);
-  const isDarkBg = hasCustomBg ? isColorDark(section.backgroundColor) : styleVariant === "dark";
+  const isDarkBg = hasCustomBg ? isColorDark(section.backgroundColor) : false;
   const effectiveStyleVariant = styleVariant === "dark" && !isDarkBg ? "clean" : styleVariant;
   const customBgStyle = hasCustomBg ? { backgroundColor: section.backgroundColor } : undefined;
 
@@ -125,7 +124,7 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({
       <div className="w-full relative z-10 animate-fade-in" style={customBgStyle}>
         <SectionHeader section={section} isDarkBg={isDarkBg} />
         {products.length === 0 && !isLoading ? (
-          <p className="text-[#78716C] font-medium text-center py-6 text-xs">
+          <p className="text-[#475569] font-medium text-center py-6 text-xs">
             {t("home.sections.empty")}
           </p>
         ) : (
@@ -137,24 +136,23 @@ export const DynamicSection: React.FC<DynamicSectionProps> = ({
 
   const baseBgClass = hasCustomBg
     ? isDarkBg
-      ? "border-white/15"
-      : "border-[#E5E2DC]"
-    : isDarkBg
-    ? "bg-[#141414] border-[#262626]"
-    : "bg-white border-[#E5E2DC]";
-
-  const containerClasses = `rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6 shadow-[0_2px_12px_rgba(20,20,20,0.04)] border relative animate-fade-in transition-all duration-300 ${baseBgClass}`;
+      ? "rounded-2xl p-3 sm:p-5 border border-white/15"
+      : "rounded-2xl p-3 sm:p-5 border border-[#E5E9F0]"
+    : "bg-transparent sm:bg-white rounded-none sm:rounded-2xl p-0 sm:p-4 md:p-5 border-0 sm:border sm:border-[#E5E9F0] sm:shadow-[0_1px_3px_rgba(31,41,55,0.05)]";
 
   return (
-    <section className="py-2 sm:py-3.5 relative mb-3 sm:mb-5">
-      <div className="w-full max-w-[90rem] mx-auto px-3.5 sm:px-6 md:px-8 relative z-10">
-        <div className={containerClasses} style={customBgStyle}>
+    <section className="py-1 sm:py-2 relative mb-4 sm:mb-6">
+      <div className="w-full max-w-[90rem] mx-auto px-3 sm:px-6 md:px-8 relative z-10">
+        <div
+          className={`relative animate-fade-in transition-colors duration-200 ${baseBgClass}`}
+          style={customBgStyle}
+        >
           <SectionHeader section={section} isDarkBg={isDarkBg} />
 
           {products.length === 0 && !isLoading ? (
             <p
               className={`font-medium text-center py-6 text-xs ${
-                isDarkBg ? "text-[#D6D3D1]" : "text-[#78716C]"
+                isDarkBg ? "text-white/75" : "text-[#475569]"
               }`}
             >
               {t("home.sections.empty")}

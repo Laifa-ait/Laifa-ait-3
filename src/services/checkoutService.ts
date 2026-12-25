@@ -76,6 +76,7 @@ export const processCheckout = async (payload: CheckoutPayload, timeoutMs = 2500
     
     const data = (await response.json()) as {
       error?: string;
+      details?: Array<{ path?: string; message?: string }>;
       orderId?: string;
       parentOrderId?: string;
       parcelCount?: number;
@@ -87,7 +88,11 @@ export const processCheckout = async (payload: CheckoutPayload, timeoutMs = 2500
     };
 
     if (!response.ok) {
-       throw new Error(data.error || "Erreur critique lors du traitement de la commande.");
+       const firstDetail = Array.isArray(data.details)
+         ? data.details.find((d) => typeof d?.message === 'string' && d.message.trim().length > 0)?.message
+         : undefined;
+       const errMessage = firstDetail || data.error || "Erreur critique lors du traitement de la commande.";
+       throw new Error(errMessage);
     }
     
     const grandTotal = typeof data.grandTotal === 'number' ? data.grandTotal : 0;
