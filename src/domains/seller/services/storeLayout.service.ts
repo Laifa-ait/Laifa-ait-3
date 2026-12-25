@@ -7,7 +7,7 @@ import { sanitizeStudioPayloadDeep, sanitizePixelId } from "../../../security/st
 import { extractAllReferencedProductIds } from "../../../security/storeVipAccessGuard";
 import { validateAndSanitizePuckLayout, validateCustomPagesPuckLayouts } from "../../../security/puckLayoutValidator";
 import { withFirestoreDeadline } from "../../../utils/firestoreDeadline";
-import { prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
+import { assertTotalLayoutDocSize, prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
 
 const MAX_HISTORY_RETENTION = 10;
 
@@ -167,6 +167,7 @@ export class StoreLayoutService {
         sections: cleanSections, status: "draft" as const, updatedAt: new Date().toISOString(),
         ...(incomingPuck ? { puckData: incomingPuck, puckSchemaVersion: options?.puckSchemaVersion ?? validatedPuck?.puckData.root.props.schemaVersion } : {}),
       });
+      assertTotalLayoutDocSize(draftVersion, currentData?.published);
       tx.setPhase("write");
       t.set(layoutRef, { sellerId, draft: draftVersion, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
       return { draft: draftVersion, changed: true };

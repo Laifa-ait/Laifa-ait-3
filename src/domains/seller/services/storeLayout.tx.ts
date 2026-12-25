@@ -8,6 +8,7 @@ export const STUDIO_TX_ATTEMPT_TIMEOUT_MS = 7_500;
 export const STUDIO_OWNERSHIP_DEADLINE_MS = 4_000;
 export const STUDIO_TX_MAX_ATTEMPTS = 2;
 export const MAX_DRAFT_PAYLOAD_BYTES = 800_000;
+export const MAX_LAYOUT_DOC_BYTES = 950_000;
 export const STUDIO_DRAFT_MERGE_FIELDS = ["sellerId", "draft", "updatedAt"] as const;
 const SLOW_TX_WARN_MS = 4_000;
 const MIN_RETRY_BUDGET_MS = 2_000;
@@ -54,6 +55,16 @@ export function prepareDraftPayload(cleanSections: unknown, incomingPuck: Record
   return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes };
 }
 
+/** Guards the full store_layouts/{sellerId} document (draft + published) under Firestore's 1 MiB limit. */
+export function assertTotalLayoutDocSize(draftVersion: unknown, existingPublished: unknown): void {
+  const totalBytes =
+    Buffer.byteLength(stableStringify(draftVersion), "utf8") +
+    Buffer.byteLength(stableStringify(existingPublished ?? null), "utf8");
+  if (totalBytes > MAX_LAYOUT_DOC_BYTES) {
+    throw new Error(`Le document boutique complet (brouillon + publié) dépasse la limite Firestore (${Math.round(MAX_LAYOUT_DOC_BYTES / 1000)} Ko). Allégez vos sections ou supprimez les images intégrées.`);
+  }
+}
+
 /**
  * Runs a Firestore transaction for Store Studio with bounded retries, an explicit
  * deadline (leaving headroom under the client 20s fetch abort), phase tracking,
@@ -71,29 +82,31 @@ export async function runStudioTransaction<T>(
   const meta = options?.meta;
   const startedAt = Date.now();
   let attempts = 0;
+  let activeAttemptId = 0;
   let lastPhase: StudioTxPhase = "begin";
 
   const runAttempt = async (budgetMs: number): Promise<{ ok: true; value: T } | { ok: false; timedOut: true }> => {
+    const attemptId = ++activeAttemptId;
     let aborted = false;
     let phase: StudioTxPhase = "begin";
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const setPhase = (next: StudioTxPhase) => {
+      phase = next;
+      if (attemptId === activeAttemptId && !aborted) lastPhase = next;
+    };
     const assertActive = () => {
       if (aborted) throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
     };
-    const control: StudioTxControl = {
-      isAborted: () => aborted,
-      setPhase: (next) => { phase = next; lastPhase = next; },
-      assertActive,
-    };
+    const control: StudioTxControl = { isAborted: () => aborted, setPhase, assertActive };
 
     const txPromise = db.runTransaction(
       async (transaction) => {
         attempts += 1;
         assertActive();
-        phase = "read"; lastPhase = "read";
+        setPhase("read");
         const result = await updateFunction(transaction, control);
         assertActive();
-        phase = "commit"; lastPhase = "commit";
+        setPhase("commit");
         return result;
       },
       { maxAttempts }
@@ -101,8 +114,8 @@ export async function runStudioTransaction<T>(
 
     const timerPromise = new Promise<{ ok: false; timedOut: true }>((resolve) => {
       timer = setTimeout(() => {
+        if (attemptId === activeAttemptId) lastPhase = phase;
         aborted = true;
-        lastPhase = phase;
         txPromise.catch(() => undefined);
         resolve({ ok: false, timedOut: true });
       }, budgetMs);
@@ -133,7 +146,7 @@ export async function runStudioTransaction<T>(
       if (!retryOnTimeout || remainingMs < MIN_RETRY_BUDGET_MS) {
         throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
       }
-      safeLogger.warn(`[StoreStudio] Transaction attempt timed out, retrying once (${operationLabel})`, {
+      safeLogger.warn(`⚠️ [StoreStudio] Transaction attempt timed out, retrying once (${operationLabel})`, {
         sellerId, attempts, phase: lastPhase, durationMs: Date.now() - startedAt, remainingMs, ...meta,
       });
       const second = await runAttempt(remainingMs);
@@ -145,14 +158,14 @@ export async function runStudioTransaction<T>(
 
     const durationMs = Date.now() - startedAt;
     if (attempts > 1 || durationMs >= SLOW_TX_WARN_MS) {
-      safeLogger.warn(`[StoreStudio] Slow or retried transaction (${operationLabel})`, {
+      safeLogger.warn(`⚠️ [StoreStudio] Slow or retried transaction (${operationLabel})`, {
         sellerId, attempts, phase: lastPhase, durationMs, ...meta,
       });
     }
     return finalResult;
   } catch (err: unknown) {
     const durationMs = Date.now() - startedAt;
-    safeLogger.warn(`[StoreStudio] Transaction failed (${operationLabel})`, {
+    safeLogger.warn(`⚠️ [StoreStudio] Transaction failed (${operationLabel})`, {
       sellerId, attempts, phase: lastPhase, durationMs, ...meta,
       error: err instanceof Error ? err.message : String(err),
     });

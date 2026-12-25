@@ -233,7 +233,8 @@ describe("Phase 5 — Hero Atelier Premium & Responsive Avancé (5 Compositions)
 
     await rerenderEditor();
 
-    const cinemaBtn = container.querySelector('[data-testid="hero-model-card-cinema-full"]') as HTMLButtonElement;
+    const cinemaBtn = container.querySelector('[data-testid="hero-variant-full-bleed"]') as HTMLButtonElement;
+    expect(cinemaBtn).not.toBeNull();
     await act(async () => { cinemaBtn.click(); });
     expect(currentSettings.heroLayout).toBe("cinema-full");
     expect(currentSettings.titleColor).toBe("#8C4A27");
@@ -242,17 +243,12 @@ describe("Phase 5 — Hero Atelier Premium & Responsive Avancé (5 Compositions)
     await act(async () => { mobileTabBtn.click(); });
     await rerenderEditor();
 
-    const suggestBtn = container.querySelector('[data-testid="hero-suggest-pc-adaptation-btn"]') as HTMLButtonElement;
-    await act(async () => { suggestBtn.click(); });
-    const confirmBtn = container.querySelector('[data-testid="hero-confirm-pc-adaptation-btn"]') as HTMLButtonElement;
-    await act(async () => { confirmBtn.click(); });
-    expect(currentSettings.heroMobileConfig).toBeDefined();
+    const smallHeightBtn = container.querySelector('[data-testid="hero-height-semantic-sm"]') as HTMLButtonElement;
+    expect(smallHeightBtn).not.toBeNull();
+    await act(async () => { smallHeightBtn.click(); });
+    expect(currentSettings.bannerHeight).toBe("sm");
+    expect((currentSettings.heroMobileConfig as Record<string, unknown>)?.heightPx).toBe(300);
+    expect((currentSettings.heroDesktopConfig as Record<string, unknown>)?.heightPx).toBe(640);
     expect(currentSettings.innerPaddingPx).toBe(28);
-
-    await rerenderEditor();
-    const resetProfileBtn = container.querySelector('[data-testid="hero-reset-device-profile-btn"]') as HTMLButtonElement;
-    expect(resetProfileBtn).not.toBeNull();
-    await act(async () => { resetProfileBtn.click(); });
-    expect(currentSettings.heroMobileConfig).toBeUndefined();
   });
 });

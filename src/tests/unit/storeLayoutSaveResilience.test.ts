@@ -211,4 +211,27 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
     );
     expect(runTransactionMock).not.toHaveBeenCalled();
   });
+
+  it("rejects draft save inside transaction when draft + existing published exceed 950 KB", async () => {
+    const setMock = vi.fn();
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      const tx = {
+        get: async () => ({
+          exists: true,
+          data: () => ({
+            currentVersion: 2,
+            draft: { draftRevision: 1, sections: [] },
+            published: { versionNumber: 2, sections: [{ ...SAMPLE_SECTION, settings: { title: "P".repeat(520_000) } }] },
+          }),
+        }),
+        set: setMock,
+      };
+      return await cb(tx);
+    });
+    const bigDraft: CustomPageSection = { ...SAMPLE_SECTION, settings: { title: "D".repeat(460_000) } };
+
+    await expect(StoreLayoutService.saveDraftLayout("seller_1", [bigDraft])).rejects.toThrow(/limite Firestore/i);
+    expect(setMock).not.toHaveBeenCalled();
+    expect(invalidateCacheMock).not.toHaveBeenCalled();
+  });
 });

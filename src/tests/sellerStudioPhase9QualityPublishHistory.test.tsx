@@ -7,6 +7,7 @@ import { evaluatePublishReadiness } from "../pages/Seller/StoreBuilder/utils/pub
 import { PreviewAuditModal } from "../pages/Seller/StoreBuilder/components/preview/PreviewAuditModal";
 import { StudioDirectPublishModal } from "../pages/Seller/StoreBuilder/components/topbar/StudioDirectPublishModal";
 import { StudioHistoryModal } from "../pages/Seller/StoreBuilder/components/topbar/StudioHistoryModal";
+import { useStudioStore } from "../pages/Seller/StoreBuilder/store/useStudioStore";
 import type { CustomPageSection, CustomPageTheme, SellerStoreConfig, StoreHistoryEntry } from "../domains/seller/customPage.types";
 
 const BASE_THEME: CustomPageTheme = {
@@ -66,12 +67,15 @@ describe("Phase 9 — Qualité, Prépublication, Publication et Historique", () 
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useStudioStore.getState().clearPendingInspectorOpen();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
   });
 
   afterEach(() => {
+    useStudioStore.getState().clearPendingInspectorOpen();
+    vi.restoreAllMocks();
     act(() => {
       root.unmount();
     });
@@ -96,10 +100,7 @@ describe("Phase 9 — Qualité, Prépublication, Publication et Historique", () 
 
   it("2. associe chaque contrôle qualité à un panneau ou une section cliquable dans PreviewAuditModal", async () => {
     const onClose = vi.fn();
-    const navEvents: Array<{ mode?: string; sectionId?: string }> = [];
-    const onNavEvent = (e: Event) => navEvents.push((e as CustomEvent).detail);
-    window.addEventListener("studio:select-nav-mode", onNavEvent);
-    window.addEventListener("studio:open-inspector-tab", onNavEvent);
+    const openInspectorSpy = vi.spyOn(useStudioStore.getState(), "requestOpenInspector");
 
     await act(async () => {
       root.render(
@@ -120,16 +121,15 @@ describe("Phase 9 — Qualité, Prépublication, Publication et Historique", () 
     const seoNavBtn = container.querySelector('[data-testid="audit-nav-seo"]') as HTMLButtonElement;
     expect(seoNavBtn).toBeTruthy();
     await act(async () => { seoNavBtn.click(); });
-    expect(navEvents.some((d) => d.mode === "identity")).toBe(true);
+    expect(openInspectorSpy).toHaveBeenCalledWith({ navMode: "identity" });
+    expect(useStudioStore.getState().pendingInspectorOpen).toMatchObject({ navMode: "identity" });
     expect(onClose).toHaveBeenCalled();
 
     const mediaNavBtn = container.querySelector('[data-testid="audit-nav-alt-media"]') as HTMLButtonElement;
     expect(mediaNavBtn).toBeTruthy();
     await act(async () => { mediaNavBtn.click(); });
-    expect(navEvents.some((d) => d.sectionId === "sec_hero_1")).toBe(true);
-
-    window.removeEventListener("studio:select-nav-mode", onNavEvent);
-    window.removeEventListener("studio:open-inspector-tab", onNavEvent);
+    expect(openInspectorSpy).toHaveBeenCalledWith({ sectionId: "sec_hero_1", tab: "content" });
+    expect(useStudioStore.getState().pendingInspectorOpen).toMatchObject({ sectionId: "sec_hero_1", tab: "content" });
   });
 
   it("3. distingue les problèmes bloquants (canPublish=false) des recommandations (canPublish=true) et génère le résumé", () => {

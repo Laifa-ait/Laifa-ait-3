@@ -81,17 +81,18 @@ describe("Olmart Studio — Éditeur Unifié Bannière Grande Photo Fond Entier"
     };
 
     await renderEditor();
-    // Étape 1 : Sélection du modèle cinema-full, hauteur 640px, arrondi 24px
-    const cinemaCard = container.querySelector('[data-testid="hero-model-card-cinema-full"]') as HTMLButtonElement;
+    // Étape 1 : Sélection du modèle cinema-full, hauteur sémantique L (520px)
+    const cinemaCard = container.querySelector('[data-testid="hero-variant-full-bleed"]') as HTMLButtonElement;
     expect(cinemaCard).not.toBeNull();
     await act(async () => { cinemaCard.click(); });
     expect(currentSettings.heroLayout).toBe("cinema-full");
 
     await renderEditor();
-    await act(async () => { (container.querySelector('[data-testid="hero-height-preset-640"]') as HTMLButtonElement).click(); });
+    await act(async () => { (container.querySelector('[data-testid="hero-height-semantic-lg"]') as HTMLButtonElement).click(); });
     await renderEditor();
-    expect(container.querySelector('[data-testid="hero-goto-design-tab-btn"]')).not.toBeNull();
-    expect(currentSettings.heightPx).toBe(640);
+    expect(container.querySelector('[data-testid="hero-scheme-group"]')).not.toBeNull();
+    expect(currentSettings.bannerHeight).toBe("lg");
+    expect(currentSettings.heightPx).toBe(520);
 
     // Enregistrer étape 1 -> passe à l'étape 2 (Couleurs & voile)
     await act(async () => { (container.querySelector('[data-testid="hero-save-step-btn"]') as HTMLButtonElement).click(); });

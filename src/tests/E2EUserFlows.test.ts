@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
 import crypto from "crypto";
 import { clearProductSearchCache } from "../services/ProductSearchService";
+import { ALGERIA_SHIPPING_DATA } from "../constants";
 
 function must<T>(value: T | null | undefined, label: string): T {
   if (value === null || value === undefined) {
@@ -603,8 +604,8 @@ describe("OLMART Premier Marketplace — E2E Core Integration Flows", () => {
       const savedOrder = must(orderStore.get(res.body.orderId), "savedOrder");
       expect(savedOrder.status?.toUpperCase()).toBe("PENDING");
       expect(savedOrder.subtotal).toBe(300000);
-      expect(savedOrder.shippingTotal).toBe(600); // exact from ALGERIA_SHIPPING_DATA for "16 Alger"
-      expect(savedOrder.total).toBe(300600);
+      expect(savedOrder.shippingTotal).toBe(ALGERIA_SHIPPING_DATA.Alger.price);
+      expect(savedOrder.total).toBe(300000 + ALGERIA_SHIPPING_DATA.Alger.price);
     });
   });
 

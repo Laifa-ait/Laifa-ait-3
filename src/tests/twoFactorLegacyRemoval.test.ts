@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import crypto from "crypto";
 import { TwoFactorService } from "../domains/auth/auth2fa.routes";
+import { computeOtpHash } from "../domains/auth/services/twoFactor.service";
 import { db, admin } from "../config/firebase-admin";
 
 describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Security Suite", () => {
   const userId = "usr_phase1_test_123";
   const validCode = "654321";
-  const otpHash = crypto.createHash("sha256").update(`${userId}:${validCode}`).digest("hex");
+  const otpSalt = crypto.randomBytes(16).toString("hex");
+  let otpHash = "";
   const futureExpiresAt = admin.firestore.Timestamp.fromMillis(Date.now() + 10 * 60 * 1000);
   const pastExpiresAt = admin.firestore.Timestamp.fromMillis(Date.now() - 5 * 60 * 1000);
 
@@ -20,6 +22,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   beforeEach(() => {
     vi.clearAllMocks();
+    otpHash = computeOtpHash(userId, validCode, otpSalt);
     mockSecretDoc = null;
     mockBackupDoc = null;
     mockUserDoc = null;
@@ -100,7 +103,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   // 1. OTP correct -> succès, suppression du secret, mise à jour session utilisateur
   it("1. Verifies valid OTP successfully, purges user_secrets and sets verified flag on user", async () => {
-    mockSecretDoc = { otpHash, expiresAt: futureExpiresAt, attempts: 0 };
+    mockSecretDoc = { otpHash, salt: otpSalt, expiresAt: futureExpiresAt, attempts: 0 };
     mockUserDoc = { verification: { verified: false } };
 
     const result = await TwoFactorService.verifyCode(userId, validCode);
@@ -116,7 +119,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   // 2. OTP incorrect -> échec 403, compteur d'essais incrémenté
   it("2. Rejects invalid OTP with 403 and increments attempts counter", async () => {
-    mockSecretDoc = { otpHash, expiresAt: futureExpiresAt, attempts: 0 };
+    mockSecretDoc = { otpHash, salt: otpSalt, expiresAt: futureExpiresAt, attempts: 0 };
 
     const result = await TwoFactorService.verifyCode(userId, "000000");
 
@@ -131,7 +134,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   // 3. OTP expiré -> échec 403, suppression du secret
   it("3. Rejects expired OTP with 403 and deletes expired secret", async () => {
-    mockSecretDoc = { otpHash, expiresAt: pastExpiresAt, attempts: 0 };
+    mockSecretDoc = { otpHash, salt: otpSalt, expiresAt: pastExpiresAt, attempts: 0 };
 
     const result = await TwoFactorService.verifyCode(userId, validCode);
 
@@ -143,7 +146,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   // 4. Dépassement du nombre d'essais (>= 5) -> échec 429, suppression du secret
   it("4. Blocks verification with 429 when attempts limit (>= 5) is reached and deletes secret", async () => {
-    mockSecretDoc = { otpHash, expiresAt: futureExpiresAt, attempts: 5 };
+    mockSecretDoc = { otpHash, salt: otpSalt, expiresAt: futureExpiresAt, attempts: 5 };
 
     const result = await TwoFactorService.verifyCode(userId, validCode);
 
@@ -155,7 +158,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   // 5. Réutilisation d'un OTP déjà consommé -> échec 403
   it("5. Prevents replay attack: consuming an already verified OTP fails with 403", async () => {
-    mockSecretDoc = { otpHash, expiresAt: futureExpiresAt, attempts: 0 };
+    mockSecretDoc = { otpHash, salt: otpSalt, expiresAt: futureExpiresAt, attempts: 0 };
     mockUserDoc = { verification: { verified: false } };
 
     const firstAttempt = await TwoFactorService.verifyCode(userId, validCode);
@@ -204,7 +207,7 @@ describe("PHASE 1 — Two-Factor Authentication Legacy Fallback Elimination & Se
 
   // 9. Vérification d'un code de secours OLM-XXXXXX depuis user_secrets_backup après suppression de user_secrets (H-8)
   it("9. Verifies single-use backup code from user_secrets_backup even after user_secrets OTP doc is deleted (H-8)", async () => {
-    mockSecretDoc = { otpHash, expiresAt: futureExpiresAt, attempts: 0 };
+    mockSecretDoc = { otpHash, salt: otpSalt, expiresAt: futureExpiresAt, attempts: 0 };
     mockUserDoc = { verification: { verified: false } };
 
     const otpResult = await TwoFactorService.verifyCode(userId, validCode);

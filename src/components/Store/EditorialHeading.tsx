@@ -93,7 +93,12 @@ export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
   const tokens = parseEditorialHeadingTokens(safeText);
   const isArabicText = ARABIC_CHAR_REGEX.test(safeText);
   const letterSpacingEm = typeof sectionStyles?.letterSpacing === "number" ? sectionStyles.letterSpacing : theme?.letterSpacing;
-  const lineHeightVal = typeof sectionStyles?.lineHeight === "number" ? sectionStyles.lineHeight : theme?.lineHeight;
+  const hasExplicitLineHeight = typeof sectionStyles?.lineHeight === "number";
+  const lineHeightVal = hasExplicitLineHeight ? sectionStyles.lineHeight : theme?.lineHeight;
+  const explicitKickerColor =
+    typeof sectionStyles?.kickerColor === "string" && sectionStyles.kickerColor.trim().length > 0
+      ? sectionStyles.kickerColor.trim()
+      : undefined;
   const headingFont = resolveCohesiveHeadingFont(theme, isArabicText);
   const dynamicFontSize = resolveHeadingDynamicFontSize(Tag, theme?.titleFontSizePx);
   const defaultHeroLineHeight = Tag === "h1" ? (isArabicText ? 1.18 : 0.98) : undefined;
@@ -112,7 +117,9 @@ export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
       : defaultHeroTracking && !style?.letterSpacing
       ? { letterSpacing: defaultHeroTracking }
       : {}),
-    ...(typeof lineHeightVal === "number"
+    ...(hasExplicitLineHeight
+      ? { lineHeight: sectionStyles.lineHeight }
+      : typeof lineHeightVal === "number"
       ? { lineHeight: Tag === "h1" && !isArabicText ? Math.min(lineHeightVal, 1.05) : lineHeightVal }
       : defaultHeroLineHeight && !style?.lineHeight
       ? { lineHeight: defaultHeroLineHeight }
@@ -176,7 +183,7 @@ export const EditorialHeading: React.FC<EditorialHeadingProps> = ({
             key={index}
             data-editorial-emphasis="serif-italic"
             className={`${isTokenArabic ? "not-italic font-medium" : "italic font-normal"}`}
-            style={{ fontFamily: serifFallback, color: "inherit" }}
+            style={{ fontFamily: serifFallback, color: explicitKickerColor || "inherit" }}
           >
             {tok.text}
           </em>
