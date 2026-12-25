@@ -8,6 +8,66 @@ export interface ThemeColorFieldProps {
   onChange: (nextColor: string) => void;
 }
 
+const TOKEN_LABELS: Record<string, string> = {
+  "--store-canvas": "Fond vitrine (Thème)",
+  "--store-surface": "Surface (Thème)",
+  "--store-primary": "Principale (Thème)",
+  "--store-secondary": "Secondaire (Thème)",
+  "--store-accent": "Accent (Thème)",
+  "--store-text": "Texte (Thème)",
+  "--store-muted-text": "Texte discret (Thème)",
+  "--store-border": "Bordure (Thème)",
+  "--store-scheme-light-bg": "Fond clair (Thème)",
+  "--store-scheme-sand-bg": "Fond sable (Thème)",
+  "--store-scheme-dark-bg": "Fond sombre (Thème)",
+};
+
+const SWATCH_TO_TOKEN: Record<string, string> = {
+  primary: "--store-primary",
+  secondary: "--store-secondary",
+  accent: "--store-accent",
+  canvas: "--store-canvas",
+  surface: "--store-surface",
+  text: "--store-text",
+  muted: "--store-muted-text",
+  border: "--store-border",
+};
+
+function expandShortHex(hex: string): string {
+  const clean = hex.trim();
+  if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+    return `#${clean[1]}${clean[1]}${clean[2]}${clean[2]}${clean[3]}${clean[3]}`;
+  }
+  return clean;
+}
+
+function parseColorDisplayInfo(
+  rawValue: string,
+  swatches: ReturnType<typeof buildThemeColorSwatches>
+): { pickerHex: string; tokenName: string | null; tokenLabel: string | null } {
+  const trimmed = rawValue.trim();
+  const varMatch = trimmed.match(/^var\(\s*(--store-[a-z0-9-]+)/i);
+  const tokenName = varMatch ? varMatch[1].toLowerCase() : null;
+  const tokenLabel = tokenName ? TOKEN_LABELS[tokenName] || `Token ${tokenName}` : null;
+
+  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed)) {
+    return { pickerHex: expandShortHex(trimmed), tokenName: null, tokenLabel: null };
+  }
+
+  if (tokenName) {
+    const matchedSwatch = swatches.find((sw) => SWATCH_TO_TOKEN[sw.id] === tokenName);
+    if (matchedSwatch && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(matchedSwatch.value.trim())) {
+      return { pickerHex: expandShortHex(matchedSwatch.value), tokenName, tokenLabel };
+    }
+    const fallbackMatch = trimmed.match(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/);
+    if (fallbackMatch) {
+      return { pickerHex: expandShortHex(fallbackMatch[0]), tokenName, tokenLabel };
+    }
+  }
+
+  return { pickerHex: "#0F172A", tokenName, tokenLabel };
+}
+
 export const ThemeColorField: React.FC<ThemeColorFieldProps> = ({
   label = "Couleur",
   value = "",
@@ -15,9 +75,7 @@ export const ThemeColorField: React.FC<ThemeColorFieldProps> = ({
 }) => {
   const { theme } = usePuckStoreRuntime();
   const swatches = buildThemeColorSwatches(theme);
-  const safeHex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim())
-    ? value.trim()
-    : "#0F172A";
+  const { pickerHex, tokenName, tokenLabel } = parseColorDisplayInfo(value, swatches);
 
   return (
     <div className="space-y-2 text-start">
@@ -36,7 +94,10 @@ export const ThemeColorField: React.FC<ThemeColorFieldProps> = ({
 
       <div className="flex flex-wrap gap-1.5">
         {swatches.map((swatch) => {
-          const isSelected = value.toLowerCase() === swatch.value.toLowerCase();
+          const swatchToken = SWATCH_TO_TOKEN[swatch.id];
+          const isSelected = tokenName
+            ? tokenName === swatchToken
+            : value.trim().toLowerCase() === swatch.value.toLowerCase();
           return (
             <button
               key={swatch.id}
@@ -50,6 +111,7 @@ export const ThemeColorField: React.FC<ThemeColorFieldProps> = ({
               }`}
               style={{ backgroundColor: swatch.value }}
               aria-label={`Couleur ${swatch.label}`}
+              aria-pressed={isSelected}
             />
           );
         })}
@@ -58,18 +120,34 @@ export const ThemeColorField: React.FC<ThemeColorFieldProps> = ({
       <div className="flex items-center gap-2">
         <input
           type="color"
-          value={safeHex}
+          value={pickerHex}
           onChange={(e) => onChange(e.target.value)}
           className="w-8 h-8 rounded border border-slate-200 cursor-pointer bg-white p-0.5 shrink-0"
           aria-label={`${label} sélecteur`}
         />
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Hériter du thème ou #0F172A"
-          className="flex-1 h-8 px-2.5 rounded-md border border-slate-200 bg-white text-[11.5px] font-mono text-slate-800 focus:border-slate-900 focus:outline-none"
-        />
+        {tokenLabel ? (
+          <div
+            data-testid="theme-color-token-label"
+            className="flex-1 h-8 px-2.5 rounded-md border border-slate-200 bg-slate-50 text-[11.5px] font-medium text-slate-700 flex items-center justify-between gap-2 min-w-0"
+          >
+            <span className="truncate">{tokenLabel}</span>
+            <button
+              type="button"
+              onClick={() => onChange(pickerHex)}
+              className="text-[10.5px] font-semibold text-slate-500 hover:text-slate-900 cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              Fixer
+            </button>
+          </div>
+        ) : (
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Hériter du thème ou #0F172A"
+            className="flex-1 h-8 px-2.5 rounded-md border border-slate-200 bg-white text-[11.5px] font-mono text-slate-800 focus:border-slate-900 focus:outline-none"
+          />
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { isSafeStudioUrl, sanitizeStudioText } from "./studioCyberSecurity";
 import { sanitizePuckRichTextHtml } from "./puckRichTextSanitizer";
+import { PUCK_COLOR_PROP_KEYS, sanitizePuckCssColor } from "./puckCssColor";
 
 export const PUCK_MAX_PAYLOAD_BYTES = 450_000;
 export const PUCK_MAX_NODES_TOTAL = 120;
@@ -80,9 +81,8 @@ function sanitizeValue(
     if (key === "spotlightProductId" || key === "ctaTargetProductId" || key === "productId") {
       if (value.trim()) state.productIds.add(value.trim());
     }
-    if (RICH_TEXT_PROP_KEYS.has(key)) {
-      return sanitizePuckRichTextHtml(value, 20_000);
-    }
+    if (RICH_TEXT_PROP_KEYS.has(key)) return sanitizePuckRichTextHtml(value, 20_000);
+    if (PUCK_COLOR_PROP_KEYS.has(key)) return sanitizePuckCssColor(value);
     return sanitizeStudioText(value).slice(0, 10_000);
   }
 

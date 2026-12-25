@@ -56,6 +56,13 @@
   touch-action: pan-y;
 }
 
+/* Ensure edit-mode Puck root DropZone applies the exact same section gap as PuckPublicRenderer */
+[data-testid="puck-root-sections-container"] > [data-puck-dropzone="root:default-zone"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--store-root-section-gap, 0px);
+}
+
 /* Override Puck's `[data-puck-component] * { pointer-events: none }` for Olmart's section floating dock & direct canvas targets */
 .olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"],
 .olmart-puck-canvas-host [data-puck-component] [data-testid="canvas-section-floating-dock"] *,

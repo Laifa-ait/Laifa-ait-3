@@ -19,6 +19,8 @@ interface PreviewControlToolbarProps {
   setIsInteractiveMode: (val: boolean) => void;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
+  previewDir?: "ltr" | "rtl";
+  onTogglePreviewDir?: () => void;
   showGrid: boolean;
   setShowGrid: (val: boolean) => void;
   isFullscreen: boolean;
@@ -41,7 +43,7 @@ const ZOOM_PRESETS = [
 
 export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
   device, setDevice, orientation, toggleOrientation, zoom, setZoom,
-  isInteractiveMode, setIsInteractiveMode, isDarkMode, setIsDarkMode, showGrid, setShowGrid,
+  isInteractiveMode, setIsInteractiveMode, isDarkMode, setIsDarkMode, previewDir = "ltr", onTogglePreviewDir, showGrid, setShowGrid,
   isFullscreen, toggleFullscreen, onOpenQrModal, onOpenAuditModal,
   showLeftSidebar = true, onToggleLeftSidebar, showRightSidebar = true, onToggleRightSidebar,
   pageSwitcherSlot,
@@ -168,15 +170,22 @@ export const PreviewControlToolbar: React.FC<PreviewControlToolbarProps> = ({
           </button>
         </div>
 
+        {onTogglePreviewDir && (
+          <button
+            type="button" data-testid="canvas-dir-toggle" aria-pressed={previewDir === "rtl"} onClick={onTogglePreviewDir}
+            title={previewDir === "rtl" ? "Aperçu AR (RTL) — Basculer vers FR (LTR)" : "Aperçu FR (LTR) — Basculer vers AR (RTL)"}
+            aria-label={previewDir === "rtl" ? "Basculer l'aperçu vers FR (LTR)" : "Basculer l'aperçu vers AR (RTL)"}
+            className={`h-7 px-1.5 rounded-md text-[10.5px] font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap shrink-0 ${previewDir === "rtl" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
+          >
+            {previewDir === "rtl" ? "AR · RTL" : "FR · LTR"}
+          </button>
+        )}
+
         <button
-          type="button"
-          data-testid="canvas-dark-mode-toggle"
-          onClick={() => setIsDarkMode(!isDarkMode)}
-          className={`h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-            isDarkMode ? "bg-slate-900 text-amber-300" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          }`}
+          type="button" data-testid="canvas-dark-mode-toggle" onClick={() => setIsDarkMode(!isDarkMode)}
           title={isDarkMode ? "Revenir au rendu clair" : "Simuler le rendu sombre"}
           aria-label={isDarkMode ? "Revenir au rendu clair" : "Simuler le rendu sombre"}
+          className={`h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${isDarkMode ? "bg-slate-900 text-amber-300" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
         >
           {isDarkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
         </button>

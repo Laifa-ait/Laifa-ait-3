@@ -21,11 +21,15 @@ const domainComponents = buildDomainSectionPuckComponents();
 
 const PuckRootContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { sectionGapPx = 0 } = usePuckStoreRuntime();
+  const containerStyle =
+    sectionGapPx > 0
+      ? ({ gap: `${sectionGapPx}px`, "--store-root-section-gap": `${sectionGapPx}px` } as React.CSSProperties)
+      : undefined;
   return (
     <div
       data-testid="puck-root-sections-container"
       className="flex flex-col w-full"
-      style={sectionGapPx > 0 ? { gap: `${sectionGapPx}px` } : undefined}
+      style={containerStyle}
     >
       {children}
     </div>
@@ -115,7 +119,7 @@ export {
 } from "./puckDictionaries";
 
 export const OLMART_PUCK_VIEWPORTS: Viewports = [
-  { width: 360, height: "auto", label: "Mobile (360px)", icon: "Smartphone" },
+  { width: 390, height: 844, label: "Mobile (390×844)", icon: "Smartphone" },
   { width: 768, height: "auto", label: "Tablette (768px)", icon: "Tablet" },
   { width: 1280, height: "auto", label: "Bureau (1280px)", icon: "Monitor" },
 ];

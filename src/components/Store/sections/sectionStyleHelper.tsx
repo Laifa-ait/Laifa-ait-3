@@ -131,7 +131,7 @@ export function resolveSectionButtonInlineStyle(
     color: isOutline ? accent : textColor,
     border: borderWidth > 0 ? `${borderWidth}px solid ${borderColor}` : undefined,
     borderRadius: typeof radiusPx === "number" ? `${radiusPx}px` : "var(--store-btn-radius, 8px)",
-    minHeight: typeof theme?.buttonHeightPx === "number" ? `${theme.buttonHeightPx}px` : "var(--store-btn-height, 40px)",
+    minHeight: typeof theme?.buttonHeightPx === "number" ? `${theme.buttonHeightPx}px` : "var(--store-btn-height, 44px)",
     boxShadow: shadowCss,
   };
 }

@@ -48,10 +48,19 @@ function withPreservedPageSlug(data: OlmartPuckData, pageSlug?: string): OlmartP
   };
 }
 
+function generateUniqueFallbackId(baseType: string, usedIds: Set<string>): string {
+  let idx = 1;
+  while (usedIds.has(`${baseType}_${idx}`)) idx += 1;
+  const candidate = `${baseType}_${idx}`;
+  usedIds.add(candidate);
+  return candidate;
+}
+
 function updateDomainNodesRecursively(
   nodes: readonly ComponentData[],
   sectionMap: Map<string, CustomPageSection>,
   matchedIds: Set<string>,
+  usedIds: Set<string>,
   depth = 0
 ): ComponentData[] {
   if (depth > 6) return [];
@@ -63,15 +72,15 @@ function updateDomainNodesRecursively(
       const updated = sectionMap.get(nodeId);
       if (updated) {
         matchedIds.add(nodeId);
+        usedIds.add(nodeId);
         nextNodes.push(olmartSectionToPuckItem(updated, updated.order));
       }
       continue;
     }
 
-    const nodeId =
-      typeof node.props?.id === "string" && node.props.id.trim()
-        ? node.props.id
-        : `${node.type}_${nextNodes.length + 1}`;
+    const rawId = typeof node.props?.id === "string" ? node.props.id.trim() : "";
+    const nodeId = rawId || generateUniqueFallbackId(node.type, usedIds);
+    usedIds.add(nodeId);
     const nextProps: Record<string, unknown> & { id: string } = {
       ...(node.props || {}),
       id: nodeId,
@@ -83,6 +92,7 @@ function updateDomainNodesRecursively(
           slotVal as ComponentData[],
           sectionMap,
           matchedIds,
+          usedIds,
           depth + 1
         );
       }
@@ -124,10 +134,12 @@ export function mergeOlmartSectionsIntoPuckData(
   nextSections.forEach((sec, idx) => sectionMap.set(sec.id, { ...sec, order: idx }));
 
   const matchedIds = new Set<string>();
+  const usedIds = new Set<string>();
   const updatedContent = updateDomainNodesRecursively(
     currentPuckData.content as ComponentData[],
     sectionMap,
-    matchedIds
+    matchedIds,
+    usedIds
   );
 
   nextSections.forEach((sec, idx) => {
@@ -141,6 +153,7 @@ export function mergeOlmartSectionsIntoPuckData(
     ...currentPuckData,
     root: {
       props: {
+        ...(currentPuckData.root?.props || {}),
         title: currentPuckData.root?.props?.title || shopName || "Boutique Olmart",
         schemaVersion: OLMART_PUCK_SCHEMA_VERSION,
         studioVersion: OLMART_STUDIO_VERSION,

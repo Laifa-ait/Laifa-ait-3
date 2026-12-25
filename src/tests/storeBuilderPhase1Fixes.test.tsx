@@ -52,6 +52,7 @@ describe("Studio Vendeur Olmart — Phase 1 Fixes", () => {
     const rootContainer = dom.querySelector('[data-testid="puck-root-sections-container"]') as HTMLElement | null;
     expect(rootContainer).not.toBeNull();
     expect(rootContainer?.style.gap).toBe("42px");
+    expect(rootContainer?.style.getPropertyValue("--store-root-section-gap")).toBe("42px");
   });
 
   it("emits computed CSS helper vars and consumes --store-heading-weight / --store-btn-height / --store-btn-radius", () => {
@@ -70,7 +71,7 @@ describe("Studio Vendeur Olmart — Phase 1 Fixes", () => {
     expect(vars["--store-card-shadow-css"]).not.toBe("none");
 
     const btnStyle = resolveSectionButtonInlineStyle({}, undefined, {});
-    expect(btnStyle.minHeight).toBe("var(--store-btn-height, 40px)");
+    expect(btnStyle.minHeight).toBe("var(--store-btn-height, 44px)");
     expect(btnStyle.borderRadius).toBe("var(--store-btn-radius, 8px)");
 
     const headingDom = mount(<EditorialHeading text="Collection" as="h2" />);
@@ -128,19 +129,39 @@ describe("Studio Vendeur Olmart — Phase 1 Fixes", () => {
     );
   });
 
-  it("uses semantic CSS theme tokens in OLMART_PUCK_PRESETS_31 backgrounds", () => {
+  it("uses semantic CSS theme tokens in OLMART_PUCK_PRESETS_31 and validates them safely", async () => {
+    const { isSafePuckCssColor, sanitizePuckCssColor } = await import("../security/puckCssColor");
     for (const preset of OLMART_PUCK_PRESETS_31) {
       const block = preset.buildBlock("test");
       const bg = String((block.props as Record<string, unknown>).backgroundColor || "");
       expect(bg.startsWith("var(--store-")).toBe(true);
+      expect(isSafePuckCssColor(bg)).toBe(true);
     }
+    expect(isSafePuckCssColor("red; background:url(javascript:alert(1))")).toBe(false);
+    expect(sanitizePuckCssColor("var(--other-unsafe, #fff)")).toBe("");
+    expect(sanitizePuckCssColor("#0f172a")).toBe("#0f172a");
   });
 
-  it("preserves pageSlug and reorders top-level domain nodes when structural blocks exist", () => {
+  it("renders readable token label and accurate hex picker in ThemeColorField for var(--store-*) values", async () => {
+    const { ThemeColorField } = await import("../pages/Seller/StoreBuilder/engine/fields/ThemeColorField");
+    const dom = mount(
+      <ThemeColorField
+        label="Fond"
+        value="var(--store-scheme-sand-bg, var(--store-surface, #FAF8F5))"
+        onChange={vi.fn()}
+      />
+    );
+    const picker = dom.querySelector('input[type="color"]') as HTMLInputElement | null;
+    expect(picker?.value.toLowerCase()).toBe("#faf8f5");
+    expect(dom.querySelector('[data-testid="theme-color-token-label"]')?.textContent).toContain("Fond sable");
+  });
+
+  it("preserves full root.props, pageSlug, unique fallback IDs, and reorders domain nodes on merge", () => {
     const initialPuck: OlmartPuckData = {
-      root: { props: { title: "Promo", pageSlug: "ramadan-2026" } },
+      root: { props: { title: "Promo", pageSlug: "ramadan-2026", customMeta: "keep-me" } as OlmartPuckData["root"]["props"] },
       content: [
-        { type: "SpacerBlock", props: { id: "sp_1", heightPx: 24, showDivider: false } },
+        { type: "SpacerBlock", props: { id: "SpacerBlock_1", heightPx: 16, showDivider: false } },
+        { type: "SpacerBlock", props: { id: "", heightPx: 24, showDivider: false } },
         { type: "HeroBannerBlock", props: { id: "sec_a", sectionType: "hero_banner", title: "A", isVisible: true, order: 0, settings: {} } },
         { type: "FeaturedProductsBlock", props: { id: "sec_b", sectionType: "featured_products", title: "B", isVisible: true, order: 1, settings: {} } },
       ],
@@ -151,11 +172,32 @@ describe("Studio Vendeur Olmart — Phase 1 Fixes", () => {
     ];
     const merged = mergeOlmartSectionsIntoPuckData(initialPuck, reorderedSections, "Promo");
     expect(merged.root.props?.pageSlug).toBe("ramadan-2026");
-    expect(merged.content.map((n) => n.type)).toEqual([
-      "SpacerBlock",
-      "FeaturedProductsBlock",
-      "HeroBannerBlock",
-    ]);
-    expect(merged.content.map((n) => n.props.id)).toEqual(["sp_1", "sec_b", "sec_a"]);
+    expect((merged.root.props as Record<string, unknown>).customMeta).toBe("keep-me");
+    const ids = merged.content.map((n) => n.props.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(["SpacerBlock_1", "SpacerBlock_2", "sec_b", "sec_a"]);
+  });
+
+  it("configures 390x844 mobile preset in Puck and toggles FR (LTR) / AR (RTL) inside LiveCanvasPreview", async () => {
+    const { OLMART_PUCK_VIEWPORTS } = await import("../pages/Seller/StoreBuilder/engine/puck.config");
+    const { LiveCanvasPreview } = await import("../pages/Seller/StoreBuilder/components/LiveCanvasPreview");
+    expect(OLMART_PUCK_VIEWPORTS[0].width).toBe(390);
+    expect(OLMART_PUCK_VIEWPORTS[0].height).toBe(844);
+
+    const dom = mount(
+      <LiveCanvasPreview
+        sections={[]}
+        theme={DEFAULT_MODERN_THEME}
+        products={[]}
+        selectedSectionId={null}
+        onSelectSection={vi.fn()}
+      />
+    );
+    const scope = dom.querySelector(".olmart-store-canvas-scope") as HTMLElement | null;
+    expect(scope?.getAttribute("dir")).toBe("ltr");
+    const toggle = dom.querySelector('[data-testid="canvas-dir-toggle"]') as HTMLButtonElement | null;
+    expect(toggle).not.toBeNull();
+    act(() => { toggle?.click(); });
+    expect(scope?.getAttribute("dir")).toBe("rtl");
   });
 });

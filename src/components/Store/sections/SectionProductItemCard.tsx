@@ -7,7 +7,6 @@ import { useOptionalCart } from "../../../context/CartContext";
 import { WishlistHeartButton, ProductStockProgressBar, ProductStarRating } from "./ProductFeedEcommerceWidgets";
 import { resolveCatalogProductFrameVisuals, resolveEffectiveFrameShape } from "../ArtisticFrameWrapper";
 import { resolveCardMaterialClasses } from "../ArtisticAtmosphereLayer";
-import { resolveShadowClass } from "./sectionStyleHelper";
 import { isDarkColor, readableTextColor } from "./themeColorUtils";
 import { DEFAULT_MODERN_THEME } from "../../../pages/Seller/StoreBuilder/constants/studioThemeDefaults";
 import { getFashionStarterFallbackImage } from "../../../pages/Seller/StoreBuilder/constants/fashionStarterAssets";
@@ -179,9 +178,8 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const tokens = resolveCardTokens(cardStyle, isHorizontalList, isArchShape, primaryColor, cardBgColor, cardBorderColor);
   const useOverlayQuickAdd = tokens.isGallery && !isHorizontalList;
   const materialClass = !tokens.isGallery ? resolveCardMaterialClasses(theme.cardMaterial, cardMaterial, isDarkColor(cardBgColor || theme.surfaceColor)) : "";
-  const themeShadowClass = !tokens.isGallery && cardStyle === "modern" && theme.cardShadow ? resolveShadowClass(theme.cardShadow) : "";
   const cardOuterStyle: React.CSSProperties =
-    !tokens.isGallery && cardStyle === "modern" && !theme.cardShadow
+    !tokens.isGallery && cardStyle === "modern"
       ? { ...tokens.outerStyle, boxShadow: "var(--store-card-shadow-css, none)" }
       : tokens.outerStyle;
 
@@ -243,19 +241,19 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       onClick={handleQuickAdd}
       style={
         isOutOfStock
-          ? { borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
+          ? { borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 44px)" }
           : useOverlayQuickAdd
-          ? { backgroundColor: justAdded ? "#047857" : "rgba(255,255,255,0.92)", color: justAdded ? "#FFFFFF" : "#141414", borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
+          ? { backgroundColor: justAdded ? "#047857" : "rgba(255,255,255,0.92)", color: justAdded ? "#FFFFFF" : "#141414", borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 44px)" }
           : theme.buttonStyle === "outline"
-          ? { backgroundColor: "transparent", color: buttonBg, border: `1.5px solid ${buttonBg}`, borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
-          : { backgroundColor: justAdded ? "#047857" : buttonBg, color: justAdded ? "#FFFFFF" : buttonText, borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 36px)" }
+          ? { backgroundColor: "transparent", color: buttonBg, border: `1.5px solid ${buttonBg}`, borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 44px)" }
+          : { backgroundColor: justAdded ? "#047857" : buttonBg, color: justAdded ? "#FFFFFF" : buttonText, borderRadius: buttonRadius, minHeight: "var(--store-btn-height, 44px)" }
       }
       className={`${
         useOverlayQuickAdd
-          ? `w-full min-h-9 py-1.5 px-3 text-[12px] font-medium backdrop-blur-md shadow-xs transition-[opacity,transform] duration-200 ${
+          ? `w-full py-1.5 px-3 text-[12px] font-medium backdrop-blur-md shadow-xs transition-[opacity,transform] duration-200 ${
               justAdded || isOutOfStock ? "opacity-100 translate-y-0" : "opacity-95 @md:opacity-0 @md:translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0"
             }`
-          : "w-full min-h-9 py-1.5 px-3 text-[12px] font-medium transition-opacity"
+          : "w-full py-1.5 px-3 text-[12px] font-medium transition-opacity"
       } flex items-center justify-center gap-1.5 whitespace-nowrap ${
         isOutOfStock
           ? "bg-white/90 text-slate-500 border border-slate-200 cursor-not-allowed"
@@ -286,7 +284,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       data-testid="section-product-card"
       data-artistic-frame={effectiveShape}
       data-card-style={cardStyle}
-      className={`group relative flex ${isHorizontalList ? "flex-row items-center gap-3.5 @sm:gap-5" : "flex-col h-full"} cursor-pointer select-none ${tokens.outer} ${materialClass} ${themeShadowClass} ${
+      className={`group relative flex ${isHorizontalList ? "flex-row items-center gap-3.5 @sm:gap-5" : "flex-col h-full"} cursor-pointer select-none ${tokens.outer} ${materialClass} ${
         isGalleryFrame ? "bg-white p-2.5 pb-3 border border-slate-200/80 rounded-sm shadow-2xs" : ""
       }`}
     >

@@ -13,6 +13,7 @@ import { PreviewControlToolbar, PreviewDevice, PreviewOrientation } from "./prev
 import { CanvasGridOverlay } from "./preview/CanvasGridOverlay";
 import { CanvasPageSwitcherBar } from "./preview/CanvasPageSwitcherBar";
 import { CanvasSectionInsertBar } from "./preview/CanvasSectionInsertBar";
+import { getPreviewContainerWidthClass } from "./preview/previewContainerClass";
 import { useStudioStore } from "../store/useStudioStore";
 import { useCanvasPreviewEvents } from "../hooks/useCanvasPreviewEvents";
 import { CatalogLoadStatus } from "../hooks/studioCatalogLoader";
@@ -45,23 +46,6 @@ interface LiveCanvasPreviewProps {
   onToggleRightSidebar?: () => void;
 }
 
-function getContainerWidthClass(device: PreviewDevice, orientation: PreviewOrientation, isFullWidth: boolean): string {
-  if (isFullWidth && device === "desktop") {
-    return "w-full max-w-none rounded-lg border border-[#D8DCE2] studio-storefront-frame";
-  }
-  if (device === "mobile") {
-    return orientation === "portrait"
-      ? "w-full sm:w-[360px] max-w-full min-h-[320px] sm:min-h-[700px] rounded-xl sm:rounded-[30px] border border-slate-300 sm:border-[5px] sm:border-slate-900/90 studio-storefront-frame"
-      : "w-full sm:w-[720px] max-w-full min-h-[320px] sm:min-h-[360px] rounded-xl sm:rounded-[26px] border border-slate-300 sm:border-[5px] sm:border-slate-900/90 studio-storefront-frame";
-  }
-  if (device === "tablet") {
-    return orientation === "portrait"
-      ? "w-full sm:w-[768px] max-w-full min-h-[420px] sm:min-h-[820px] rounded-xl sm:rounded-[22px] border border-slate-300 sm:border-[4px] sm:border-slate-800/85 studio-storefront-frame"
-      : "w-full sm:w-[960px] max-w-full min-h-[420px] sm:min-h-[600px] rounded-xl sm:rounded-[22px] border border-slate-300 sm:border-[4px] sm:border-slate-800/85 studio-storefront-frame";
-  }
-  return "w-full max-w-[1280px] rounded-xl border border-[#D8DCE2] studio-storefront-frame";
-}
-
 export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   sections = [], puckData, theme, products = [], catalogStatus, storeConfig, viewport: propViewport, onViewportChange, isFullWidthCanvas = false,
   selectedSectionId: propSelectedSectionId, shopSlug, shopName, isMobileSplitCompact = false, onSelectSection,
@@ -81,6 +65,9 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
   const [orientation, setOrientation] = useState<PreviewOrientation>("portrait");
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [previewDir, setPreviewDir] = useState<"ltr" | "rtl">(() =>
+    typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "rtl" : "ltr"
+  );
   const [showGrid, setShowGrid] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -145,7 +132,9 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
           orientation={orientation} toggleOrientation={() => setOrientation((p) => (p === "portrait" ? "landscape" : "portrait"))}
           zoom={zoom} setZoom={(val) => setZoom(typeof val === "function" ? val(zoom) : val)}
           isInteractiveMode={isInteractiveMode} setIsInteractiveMode={setIsInteractiveMode}
-          isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} showGrid={showGrid} setShowGrid={setShowGrid}
+          isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}
+          previewDir={previewDir} onTogglePreviewDir={() => setPreviewDir((d) => (d === "ltr" ? "rtl" : "ltr"))}
+          showGrid={showGrid} setShowGrid={setShowGrid}
           isFullscreen={isFullscreen} toggleFullscreen={() => setIsFullscreen(!isFullscreen)}
           onOpenQrModal={() => setIsQrModalOpen(true)} onOpenAuditModal={() => setIsAuditModalOpen(true)}
           showLeftSidebar={showLeftSidebar} onToggleLeftSidebar={onToggleLeftSidebar}
@@ -173,8 +162,10 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
           style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
         >
           <div
-            className={`olmart-store-canvas-scope @container/store @container transition-[width,border-radius] duration-200 relative overflow-hidden bg-white ${getContainerWidthClass(device, orientation, isFullWidthCanvas)}`}
+            dir={previewDir}
+            className={`olmart-store-canvas-scope @container/store @container transition-[width,border-radius] duration-200 relative overflow-hidden bg-white ${getPreviewContainerWidthClass(device, orientation, isFullWidthCanvas)}`}
             {...themeDataAttrs}
+            data-studio-preview-dir={previewDir}
             data-canvas-width-mode={isFullWidthCanvas && device === "desktop" ? "full" : device}
             data-studio-preview-viewport={device} data-studio-interactive={isInteractiveMode ? "true" : undefined} style={canvasStyle}
           >

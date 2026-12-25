@@ -52,7 +52,7 @@ interface StudioTopBarProps {
 }
 
 const VIEWPORT_OPTIONS = [
-  { id: "mobile", label: "360px", title: "Mobile (360px)", icon: Smartphone },
+  { id: "mobile", label: "390px", title: "Mobile (390×844)", icon: Smartphone },
   { id: "tablet", label: "768px", title: "Tablette (768px)", icon: Tablet },
   { id: "desktop", label: "1280px", title: "Bureau (1280px)", icon: Monitor },
 ] as const;
