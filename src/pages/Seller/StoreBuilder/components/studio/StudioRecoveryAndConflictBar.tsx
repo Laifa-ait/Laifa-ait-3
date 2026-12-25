@@ -19,8 +19,11 @@ interface StudioRecoveryAndConflictBarProps {
 export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBarProps> = ({
   saveStatus,
   lastSaveError,
+  recoverableBackup,
   localSectionCount,
   serverRevision,
+  onRestoreBackup,
+  onDismissBackup,
   onReloadServerVersion,
   onForceOverwriteDraft,
   onRetrySave,
@@ -123,6 +126,44 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
             </div>
           </div>
         )}
+      </div>
+    );
+  }
+
+  if (recoverableBackup && onRestoreBackup) {
+    return (
+      <div
+        role="status"
+        data-testid="studio-backup-recovery-banner"
+        className="shrink-0 bg-sky-50 border-b border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <AlertTriangle className="w-4 h-4 text-sky-600 shrink-0" />
+          <span className="font-medium truncate">
+            Brouillon local plus récent détecté ({recoverableBackup.sections.length} section{recoverableBackup.sections.length > 1 ? "s" : ""}). Souhaitez-vous le restaurer ?
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {onDismissBackup && (
+            <button
+              type="button"
+              data-testid="studio-dismiss-backup-btn"
+              onClick={onDismissBackup}
+              className="h-7 px-2.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100/60 text-sky-900 font-semibold transition-colors cursor-pointer"
+            >
+              Ignorer
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="studio-restore-backup-btn"
+            onClick={onRestoreBackup}
+            className="h-7 px-2.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Restaurer le brouillon</span>
+          </button>
+        </div>
       </div>
     );
   }

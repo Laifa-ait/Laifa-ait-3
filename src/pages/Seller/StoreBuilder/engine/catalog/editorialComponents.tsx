@@ -34,6 +34,8 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
       ? resolveLiveProductsForBlock(products, { productIds: featuredProductIds, maxItems: 4 })
       : [];
 
+  const hasKicker = typeof kicker === "string" ? kicker.trim().length > 0 : Boolean(kicker);
+
   return (
     <article
       ref={puck?.dragRef}
@@ -43,7 +45,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
     >
       <div className={`grid gap-6 items-center ${safeMedia ? "grid-cols-1 @md/store:grid-cols-12" : "grid-cols-1"}`}>
         <div className={`flex flex-col gap-3 ${alignClass} ${safeMedia ? "@md/store:col-span-7" : "max-w-3xl"}`}>
-          {Boolean(kicker && kicker.trim()) && (
+          {hasKicker && (
             <span
               className="text-[13px] font-medium"
               style={{

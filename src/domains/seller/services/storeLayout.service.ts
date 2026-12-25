@@ -7,12 +7,7 @@ import { sanitizeStudioPayloadDeep, sanitizePixelId } from "../../../security/st
 import { extractAllReferencedProductIds } from "../../../security/storeVipAccessGuard";
 import { validateAndSanitizePuckLayout, validateCustomPagesPuckLayouts } from "../../../security/puckLayoutValidator";
 import { withFirestoreDeadline } from "../../../utils/firestoreDeadline";
-import {
-  runStudioTransaction,
-  STUDIO_DRAFT_MERGE_FIELDS,
-  STUDIO_OWNERSHIP_DEADLINE_MS,
-  STUDIO_TX_DEADLINE_MS,
-} from "./storeLayout.tx";
+import { prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
 
 const MAX_HISTORY_RETENTION = 10;
 
@@ -146,17 +141,17 @@ export class StoreLayoutService {
   ): Promise<StoreLayoutVersion> {
     const cleanSections = stripUndefinedDeep(sanitizeStudioPayloadDeep(sections));
     const validatedPuck = options?.puckData ? validateAndSanitizePuckLayout(options.puckData) : null;
-    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, cleanSections, undefined, validatedPuck?.referencedProductIds), STUDIO_OWNERSHIP_DEADLINE_MS, "studio.draftOwnership");
     const incomingPuck = validatedPuck ? (validatedPuck.puckData as unknown as Record<string, unknown>) : undefined;
-    const incomingSectionsJson = JSON.stringify(cleanSections);
-    const incomingPuckJson = JSON.stringify(incomingPuck ?? null);
+    const { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes } = prepareDraftPayload(cleanSections, incomingPuck);
+    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, cleanSections, undefined, validatedPuck?.referencedProductIds), STUDIO_OWNERSHIP_DEADLINE_MS, "studio.draftOwnership");
     const layoutRef = db.collection("store_layouts").doc(sellerId);
-
-    const outcome = await runStudioTransaction("studio.saveDraft", sellerId, async (t) => {
+    const outcome = await runStudioTransaction("studio.saveDraft", sellerId, async (t, tx) => {
+      tx.setPhase("read");
       const layoutDoc = await t.get(layoutRef);
+      tx.assertActive();
       const currentData = layoutDoc.data() as StoreLayoutDocument | undefined;
       const currentDraftRev = currentData?.draft?.draftRevision ?? 0;
-      if (!options?.forceOverwrite && currentData?.draft && JSON.stringify(currentData.draft.sections ?? []) === incomingSectionsJson && JSON.stringify(currentData.draft.puckData ?? null) === incomingPuckJson) {
+      if (!options?.forceOverwrite && currentData?.draft && stableStringify(currentData.draft.sections ?? []) === incomingSectionsJson && stableStringify(currentData.draft.puckData ?? null) === incomingPuckJson) {
         return { draft: currentData.draft, changed: false };
       }
       if (!options?.forceOverwrite) {
@@ -172,9 +167,10 @@ export class StoreLayoutService {
         sections: cleanSections, status: "draft" as const, updatedAt: new Date().toISOString(),
         ...(incomingPuck ? { puckData: incomingPuck, puckSchemaVersion: options?.puckSchemaVersion ?? validatedPuck?.puckData.root.props.schemaVersion } : {}),
       });
+      tx.setPhase("write");
       t.set(layoutRef, { sellerId, draft: draftVersion, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
       return { draft: draftVersion, changed: true };
-    });
+    }, { retryOnTimeout: true, meta: { sectionsBytes, puckBytes } });
     if (outcome.changed) invalidatePublicStorefrontCache(sellerId);
     return outcome.draft;
   }
@@ -188,8 +184,9 @@ export class StoreLayoutService {
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, preData.draft.sections), 8_000, "studio.publishOwnership");
     const shopSlug = configSnap?.exists ? (configSnap.data() as StoreConfig | undefined)?.shopSlug : undefined;
 
-    const publishedVersion = await runStudioTransaction("studio.publishCommit", sellerId, async (t) => {
+    const publishedVersion = await runStudioTransaction("studio.publishCommit", sellerId, async (t, tx) => {
       const doc = await t.get(layoutRef);
+      tx.assertActive();
       if (!doc.exists) throw new Error("Aucun agencement trouvé pour cette boutique.");
       const data = doc.data() as StoreLayoutDocument;
       if (!data.draft?.sections?.length) throw new Error("Le brouillon est vide. Impossible de publier un agencement sans sections.");
@@ -222,8 +219,9 @@ export class StoreLayoutService {
     if (!historyPreSnap.exists) throw new Error(`La version historique #${versionNumber} est introuvable.`);
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, (historyPreSnap.data()?.snapshot as StoreLayoutVersion)?.sections || []), 8_000, "studio.rollbackOwnership");
 
-    const restoredDraft = await runStudioTransaction("studio.rollbackCommit", sellerId, async (t) => {
+    const restoredDraft = await runStudioTransaction("studio.rollbackCommit", sellerId, async (t, tx) => {
       const [layoutDoc, historyDoc] = await Promise.all([t.get(layoutRef), t.get(historyRef)]);
+      tx.assertActive();
       if (!historyDoc.exists) throw new Error(`La version historique #${versionNumber} est introuvable.`);
       const currentData = layoutDoc.data() as StoreLayoutDocument | undefined;
       const currentDraftRev = currentData?.draft?.draftRevision ?? 0;

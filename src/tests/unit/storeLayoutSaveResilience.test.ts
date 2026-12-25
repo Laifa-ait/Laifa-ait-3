@@ -123,4 +123,92 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
     });
     expect(runTransactionMock).not.toHaveBeenCalled();
   }, 8_000);
+
+  it("skips write when Firestore returns identical draft objects with different key order", async () => {
+    const setMock = vi.fn();
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      const reorderedSection = {
+        styles: {},
+        settings: { subtitle: "Mode", title: "Atelier Alger" },
+        order: 0,
+        isVisible: true,
+        type: "hero_banner",
+        id: "hero_1",
+      };
+      const tx = {
+        get: async () => ({
+          exists: true,
+          data: () => ({ currentVersion: 1, draft: { draftRevision: 4, sections: [reorderedSection], status: "draft", updatedAt: "2026-12-21T00:00:00.000Z" } }),
+        }),
+        set: setMock,
+      };
+      return await cb(tx);
+    });
+
+    const res = await StoreLayoutService.saveDraftLayout("seller_1", [SAMPLE_SECTION], { expectedRevision: 4 });
+    expect(res.draftRevision).toBe(4);
+    expect(setMock).not.toHaveBeenCalled();
+    expect(invalidateCacheMock).not.toHaveBeenCalled();
+  });
+
+  it("aborts timed-out first transaction callback to prevent zombie writes and retries once cleanly", async () => {
+    const { runStudioTransaction } = await import("../../domains/seller/services/storeLayout.tx");
+    let firstAbortedAfterResume = false;
+    let firstThrewTimeout = false;
+    let resolveFirstCallback!: () => void;
+    const firstCallbackSettled = new Promise<void>((resolve) => { resolveFirstCallback = resolve; });
+    let callCount = 0;
+
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      callCount += 1;
+      const attemptNum = callCount;
+      try {
+        return await cb({
+          get: async () => {
+            if (attemptNum === 1) {
+              await new Promise((resolve) => setTimeout(resolve, 120));
+            }
+            return { exists: true, data: () => ({}) };
+          },
+          set: vi.fn(),
+        });
+      } catch (err) {
+        if (attemptNum === 1 && err instanceof FirestoreTimeoutError) firstThrewTimeout = true;
+        throw err;
+      } finally {
+        if (attemptNum === 1) resolveFirstCallback();
+      }
+    });
+
+    const result = await runStudioTransaction(
+      "studio.saveDraft",
+      "seller_1",
+      async (t, tx) => {
+        const myCall = callCount;
+        await (t as unknown as { get: () => Promise<unknown> }).get();
+        if (myCall === 1) firstAbortedAfterResume = tx.isAborted();
+        tx.assertActive();
+        return "saved-on-retry";
+      },
+      { retryOnTimeout: true, attemptTimeoutMs: 40, timeoutMs: 2_500 }
+    );
+
+    await firstCallbackSettled;
+    expect(result).toBe("saved-on-retry");
+    expect(callCount).toBe(2);
+    expect(firstAbortedAfterResume).toBe(true);
+    expect(firstThrewTimeout).toBe(true);
+  });
+
+  it("fails fast without opening a transaction when draft payload exceeds MAX_DRAFT_PAYLOAD_BYTES", async () => {
+    const hugeSection: CustomPageSection = {
+      ...SAMPLE_SECTION,
+      settings: { title: "A".repeat(820_000) },
+    };
+
+    await expect(StoreLayoutService.saveDraftLayout("seller_1", [hugeSection])).rejects.toThrow(
+      /taille maximale autorisée/i
+    );
+    expect(runTransactionMock).not.toHaveBeenCalled();
+  });
 });

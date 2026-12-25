@@ -72,9 +72,7 @@ describe("Studio Redesign Chrome, Section Filter & Catalog Page Wiring", () => {
     );
 
     expect(container.textContent).toContain("Atelier Casbah");
-    expect(container.textContent).toContain("En ligne v4");
-    expect(container.textContent).toContain("6 sections");
-    expect(container.textContent).toContain("14 produits");
+    expect(container.textContent).toContain("Publié v4");
     expect(container.textContent).not.toContain("Studio 3.0");
     expect(container.textContent).not.toContain("OS 2.0");
 
@@ -126,7 +124,7 @@ describe("Studio Redesign Chrome, Section Filter & Catalog Page Wiring", () => {
       />
     );
 
-    const searchInput = container.querySelector<HTMLInputElement>('input[placeholder="Filtrer les sections..."]');
+    const searchInput = container.querySelector<HTMLInputElement>('input[placeholder="Filtrer..."]');
     expect(searchInput).not.toBeNull();
     act(() => { if (searchInput) setInputValue(searchInput, "Savoir"); });
     expect(container.textContent).toContain("Notre Savoir-Faire");

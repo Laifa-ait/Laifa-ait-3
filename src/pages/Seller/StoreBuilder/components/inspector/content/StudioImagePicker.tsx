@@ -28,6 +28,8 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
     .map((p) => ({ id: p.id, title: p.name, url: Array.isArray(p.images) && p.images[0] ? p.images[0] : p.image || "" }))
     .filter((p) => Boolean(p.url));
 
+  const applyUrl = (nextUrl: string) => { setBrokenPreviewUrl(null); setRatioWarning(null); onChange(nextUrl); };
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -39,8 +41,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
         throw new Error("Import sécurisé indisponible dans ce contexte. Utilisez la Médiathèque ou une URL HTTPS.");
       }
       const item = await onUploadMedia(file, { folder: "images", allowVideo: false });
-      setBrokenPreviewUrl(null);
-      onChange(item.url);
+      applyUrl(item.url);
       setPickerMode("none");
       toast.success("Photo importée dans votre médiathèque et appliquée");
     } catch (err) {
@@ -60,7 +61,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-semibold text-slate-800">{label}</span>
         {value && (
-          <button type="button" onClick={() => onChange("")} className="text-[10.5px] font-medium text-rose-600 hover:text-rose-800 flex items-center gap-0.5 cursor-pointer">
+          <button type="button" onClick={() => applyUrl("")} className="text-[10.5px] font-medium text-rose-600 hover:text-rose-800 flex items-center gap-0.5 cursor-pointer">
             <Trash2 className="w-3 h-3" /><span>Retirer</span>
           </button>
         )}
@@ -74,7 +75,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
         >
           {value && !isPreviewBroken ? (
             <img
-              src={value} alt={label} onError={() => setBrokenPreviewUrl(value)}
+              src={value} alt={label} onError={() => { setBrokenPreviewUrl(value); setRatioWarning(null); }}
               onLoad={(e) => {
                 if (!expectedAspectRatio) return;
                 const adv = evaluateImageRatioMismatch(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, expectedAspectRatio);
@@ -159,7 +160,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
       {pickerMode === "url" && (
         <input
           type="url" data-testid="image-picker-url-input"
-          value={value.startsWith("data:") ? "" : value} onChange={(e) => { setBrokenPreviewUrl(null); onChange(e.target.value); }}
+          value={value.startsWith("data:") ? "" : value} onChange={(e) => applyUrl(e.target.value)}
           placeholder={placeholder}
           className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 text-[11px] font-mono text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
         />
@@ -176,7 +177,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
                 return (
                   <button
                     key={item.id} type="button" data-testid={`image-picker-library-item-${item.id}`}
-                    onClick={() => { setBrokenPreviewUrl(null); onChange(item.url); setPickerMode("none"); }}
+                    onClick={() => { applyUrl(item.url); setPickerMode("none"); }}
                     className={`group relative aspect-square rounded-lg overflow-hidden border transition-[border-color,transform] cursor-pointer ${
                       isSelected ? "border-slate-900 ring-2 ring-slate-900/20" : "border-slate-200 hover:border-slate-400"
                     }`}
@@ -203,7 +204,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
                 return (
                   <button
                     key={item.id} type="button" data-testid={`image-picker-product-item-${item.id}`}
-                    onClick={() => { setBrokenPreviewUrl(null); onChange(item.url); setPickerMode("none"); }}
+                    onClick={() => { applyUrl(item.url); setPickerMode("none"); }}
                     className={`group relative aspect-square rounded-lg overflow-hidden border transition-[border-color,transform] cursor-pointer ${
                       isSelected ? "border-slate-900 ring-2 ring-slate-900/20" : "border-slate-200 hover:border-slate-400"
                     }`}
@@ -226,7 +227,7 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
             return (
               <button
                 key={stock.label} type="button" data-testid={`image-picker-stock-item-${idx}`}
-                onClick={() => { setBrokenPreviewUrl(null); onChange(stock.url); setPickerMode("none"); }}
+                onClick={() => { applyUrl(stock.url); setPickerMode("none"); }}
                 className={`group relative aspect-square rounded-lg overflow-hidden border transition-[border-color,transform] cursor-pointer ${
                   isSelected ? "border-slate-900 ring-2 ring-slate-900/20" : "border-slate-200 hover:border-slate-400"
                 }`}

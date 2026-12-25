@@ -26,6 +26,8 @@ import {
   resolveObjectPositionCss,
 } from "../pages/Seller/StoreBuilder/utils/imageRatioCheck";
 import { SectionContentAndTrust } from "../components/Store/sections/SectionContentAndTrust";
+import { RichEditorialTextConfig } from "../pages/Seller/StoreBuilder/engine/catalog/editorialComponents";
+import { StudioImagePicker } from "../pages/Seller/StoreBuilder/components/inspector/content/StudioImagePicker";
 import { useStudioStore } from "../pages/Seller/StoreBuilder/store/useStudioStore";
 
 const collectColorValues = (node: unknown, out: Array<{ key: string; value: string }>) => {
@@ -191,5 +193,36 @@ describe("Studio Olmart — Phase 4 : Clôture réserves Phase 3, Parité WYSIWY
     });
     const img = container.querySelector('[data-testid="brand-story-image"]') as HTMLImageElement;
     expect(img.style.objectPosition).toBe("left top");
+  });
+
+  it("9. RichEditorialText tolère un kicker ReactNode émis par Puck contentEditable sans TypeError", async () => {
+    const view = RichEditorialTextConfig.render({
+      id: "ed_reactnode",
+      kicker: <span>Sur-titre éditable</span> as unknown as string,
+      heading: "Collection",
+      body: "<p>Contenu</p>",
+      ctaLabel: "Voir",
+      ctaUrl: "#catalogue",
+      puck: { isEditing: true, dragRef: null, renderDropZone: () => null, metadata: {} },
+    } as never);
+    await act(async () => { root.render(view as React.ReactElement); });
+    expect(container.textContent).toContain("Sur-titre éditable");
+  });
+
+  it("10. StudioImagePicker réinitialise ratioWarning lors du retrait ou remplacement d'image", async () => {
+    const onChange = vi.fn();
+    const renderPicker = (value: string) => (
+      <StudioImagePicker label="Hero" value={value} onChange={onChange} expectedAspectRatio={16 / 9} />
+    );
+    await act(async () => { root.render(renderPicker("https://example.com/portrait.jpg")); });
+    const img = container.querySelector("img")!;
+    Object.defineProperty(img, "naturalWidth", { value: 600, configurable: true });
+    Object.defineProperty(img, "naturalHeight", { value: 1200, configurable: true });
+    await act(async () => { img.dispatchEvent(new Event("load")); });
+    expect(container.querySelector('[data-testid="image-picker-ratio-warning"]')).not.toBeNull();
+    const removeBtn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes("Retirer"))!;
+    await act(async () => { removeBtn.click(); });
+    expect(onChange).toHaveBeenCalledWith("");
+    expect(container.querySelector('[data-testid="image-picker-ratio-warning"]')).toBeNull();
   });
 });

@@ -133,7 +133,7 @@ describe("Phase 4 — Outils de Construction (Pages, Templates, Médias, Variant
       expect(filterBar?.textContent).toContain(u);
     }
 
-    const applyBtn = container.querySelector('[data-testid="apply-full-archetype-azur-prestige"]') as HTMLButtonElement;
+    const applyBtn = container.querySelector(`[data-testid="apply-full-archetype-${ALL_ARCHETYPES[0].id}"]`) as HTMLButtonElement;
     await act(async () => {
       applyBtn.click();
     });
@@ -192,7 +192,7 @@ describe("Phase 4 — Outils de Construction (Pages, Templates, Médias, Variant
     );
   });
 
-  it("4. HeroContentEditor bascule entre les 7 variantes compatibles et l'audit SEO valide les critères réels", async () => {
+  it("4. HeroContentEditor bascule entre les 3 variantes verrouillées et l'audit SEO valide les critères réels", async () => {
     const patches: Array<Record<string, unknown>> = [];
 
     await act(async () => {
@@ -210,9 +210,10 @@ describe("Phase 4 — Outils de Construction (Pages, Templates, Médias, Variant
       );
     });
 
-    const techBtn = container.querySelector('[data-testid="hero-model-card-editorial-split"]') as HTMLButtonElement;
+    const splitBtn = container.querySelector('[data-testid="hero-variant-split"]') as HTMLButtonElement;
+    expect(splitBtn).not.toBeNull();
     await act(async () => {
-      techBtn.click();
+      splitBtn.click();
     });
 
     expect(patches[0]).toMatchObject({ heroLayout: "editorial-split" });
