@@ -352,9 +352,12 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
         body: JSON.stringify({
           success: true,
           data: {
+            hasActiveSubscription: true,
             subscription: { id: 'sub-e2e', planId: 'pro', status: 'active' },
             pendingRequest: null,
             daysRemaining: 30,
+            permissions: [],
+            limits: null,
           },
         }),
       })
@@ -487,6 +490,7 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
             ...storeConfigState,
             id: sellerUid,
             isPublished,
+            hasPaidStudioSubscription: true,
             publishedLayout: publishedLayoutState,
           },
           products: [E2E_PRODUCT],
@@ -506,27 +510,32 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
     await page.click('button[type="submit"]');
 
     await page.waitForURL((url) => url.pathname === '/dashboard/seller/studio', { timeout: 15000 });
-    await expect(page.locator('[data-testid="studio-experience-mode-toggle"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-testid="studio-topbar"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-testid="studio-plugin-rail"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="studio-left-sidebar"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="studio-canvas-stage"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="studio-experience-mode-toggle"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('simulation échec sauvegarde étape 1');
-    await page.click('[data-testid="studio-experience-mode-toggle"]');
-    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 1/4');
 
-    // 2. Guided Step 1: Navigation is non-blocking, first save failure stays on Step 1/4 with inline error; retry succeeds -> Step 2/4
-    await expect(page.locator('[data-testid="studio-journey-step-2"]')).toBeEnabled();
-    await page.click('[data-testid="studio-save-and-advance-btn"]');
-    await expect(page.locator('[data-testid="studio-step-save-error"]')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 1/4');
+    // Verify Studio V1 Light/Dark chrome toggle (strictly isolated from storefront preview)
+    const themeToggle = page.locator('[data-testid="topbar-studio-theme-toggle"]');
+    await expect(themeToggle).toBeVisible({ timeout: 10000 });
+    await themeToggle.click();
+    await expect(page.locator('[data-studio-theme="dark"]').first()).toBeVisible({ timeout: 5000 });
+    await themeToggle.click();
+    await expect(page.locator('[data-studio-theme="light"]').first()).toBeVisible({ timeout: 5000 });
 
-    await page.click('[data-testid="studio-save-and-advance-btn"]');
-    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 2/4', { timeout: 10000 });
+    // 2. Manual draft save: first attempt fails cleanly, retry succeeds -> Brouillon enregistré
+    await page.click('[data-testid="topbar-save-btn"]');
+    await expect.poll(() => draftSaveAttempts, { timeout: 10000 }).toBeGreaterThanOrEqual(1);
+    await page.click('[data-testid="topbar-save-btn"]');
+    await expect.poll(() => draftSaveAttempts, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('[data-testid="topbar-save-status-saved"]')).toBeVisible({ timeout: 10000 });
 
-    // Advance Step 2 (Theme) -> Step 3 (Sections & Hero Banner)
-    await page.click('[data-testid="studio-save-and-advance-btn"]');
-    await expect(page.locator('[data-testid="studio-guided-sidebar"]')).toContainText('Check-list · 3/4', { timeout: 10000 });
+    // 3. Select Hero Banner section & edit title via Step 4 of HeroContentEditor -> verify live canvas updates
+    await page.locator('[data-studio-section-id]').first().click();
     await expect(page.locator('[data-testid="hero-content-editor"]')).toBeVisible({ timeout: 10000 });
-
-    // 3. Edit Hero Banner Title via Step 4 of HeroContentEditor & verify live canvas updates
     await page.click('[data-testid="hero-save-step-btn"]');
     await expect(page.locator('[data-testid="hero-step-panel-2"]')).toBeVisible({ timeout: 10000 });
     await page.click('[data-testid="hero-save-step-btn"]');
@@ -538,10 +547,9 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
     await heroTitleInput.fill('Nouvelle Collection Atelier Casbah 2026');
     await expect(page.locator('body')).toContainText('Nouvelle Collection Atelier Casbah 2026', { timeout: 10000 });
 
-    // 4. Advance Step 3 -> Step 4 & verify Catalog error state + Retry recovery
-    await page.click('[data-testid="studio-save-and-advance-btn"]');
-    await page.click('[data-testid="studio-experience-mode-toggle"]');
-    await page.getByRole('button', { name: 'Catalogue' }).first().click();
+    // 4. Open Catalog via rail toggle (Media -> Catalog) & verify error state + Retry recovery
+    await page.click('[data-testid="studio-rail-media"]');
+    await page.click('[data-testid="studio-rail-media"]');
     await expect(page.locator('[data-testid="catalog-load-error"]')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('body')).not.toContainText('Aucun produit en stock');
     await page.click('[data-testid="catalog-load-retry-btn"]');
