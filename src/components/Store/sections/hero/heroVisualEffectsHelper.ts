@@ -15,9 +15,7 @@ export const HERO_FILTER_PRESET_VALUES: Record<
 };
 
 export function resolveHeroBorderRadiusCss(settings: HeroBannerSettings, profile: ResolvedHeroDeviceProfile): string {
-  const isFloating = Boolean(settings.bannerFloating);
-  const rawBase = profile.borderRadiusPx ?? settings.borderRadiusPx ?? 16;
-  const base = isFloating && rawBase === 0 && settings.borderRadiusPx === undefined ? 24 : rawBase;
+  const base = profile.borderRadiusPx ?? settings.borderRadiusPx ?? 16;
   if (!settings.usePerCornerRadius) return `${base}px`;
   const tl = typeof settings.borderRadiusTlPx === "number" ? settings.borderRadiusTlPx : base;
   const tr = typeof settings.borderRadiusTrPx === "number" ? settings.borderRadiusTrPx : base;
@@ -156,10 +154,7 @@ export function resolveHeroBoxShadowCss(
 
 export function resolveBannerEffectiveShadow(settings: HeroBannerSettings, theme?: CustomPageTheme): string | undefined {
   if (settings.bannerShadowEnabled === false) return undefined;
-  const token =
-    settings.bannerShadow && settings.bannerShadow !== "none"
-      ? settings.bannerShadow
-      : settings.bannerFloating && settings.bannerShadow !== "none" ? "floating" : undefined;
+  const token = settings.bannerShadow && settings.bannerShadow !== "none" ? settings.bannerShadow : undefined;
   if (!token) return undefined;
   return resolveHeroBoxShadowCss(token, resolveHeroShadowAccentColor(settings, theme, token === "glow"), settings.bannerShadowColor, true);
 }

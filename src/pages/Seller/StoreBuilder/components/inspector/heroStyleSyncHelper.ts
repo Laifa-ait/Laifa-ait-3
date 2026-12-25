@@ -47,11 +47,7 @@ export function syncHeroStylesFromSettingsPatch(
     }
   }
   if ("bannerFloating" in patch) {
-    nextStyles.floatingCard = Boolean(patch.bannerFloating);
-    if (patch.bannerFloating) {
-      nextStyles.containerWidth = "contained";
-      if (nextStyles.paddingX === 0) nextStyles.paddingX = undefined;
-    }
+    nextStyles.floatingCard = false;
   }
   if ("archShape" in patch && patch.archShape) nextStyles.frameShape = undefined;
   if ("paletteId" in patch) {
@@ -177,11 +173,7 @@ export function syncHeroSettingsFromStylesPatch(
   if ("shadowColor" in patch) syncedSettings.bannerShadowColor = patch.shadowColor;
   if ("overlayColor" in patch) syncedSettings.overlayColor = patch.overlayColor;
   if ("floatingCard" in patch) {
-    syncedSettings.bannerFloating = Boolean(patch.floatingCard);
-    if (patch.floatingCard) {
-      syncedSettings.containerMode = "contained";
-      syncedSettings.fullTopWidth = false;
-    }
+    syncedSettings.bannerFloating = false;
   }
   if ("containerWidth" in patch) {
     const isFull = patch.containerWidth === "full";

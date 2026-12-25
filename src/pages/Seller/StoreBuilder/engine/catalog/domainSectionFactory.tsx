@@ -1,5 +1,5 @@
 import React from "react";
-import { FieldGroup, FieldTab, type ComponentConfig, type WithPuckProps } from "@puckeditor/core";
+import type { ComponentConfig, WithPuckProps } from "@puckeditor/core";
 import { StoreSectionRenderer } from "../../../../../components/Store/sections/StoreSectionRenderer";
 import type { CustomPageSection } from "../../../../../domains/seller/customPage.types";
 import { usePuckStoreRuntime } from "../puck.runtimeContext";
@@ -13,17 +13,6 @@ import {
   OLMART_PUCK_SCHEMA_VERSION,
   OlmartDomainComponentType,
 } from "../puck.types";
-import { ProductSelectorField } from "../fields/ProductSelectorField";
-import { MediaPickerField } from "../fields/MediaPickerField";
-
-const PRODUCT_FEED_TYPES = new Set([
-  "featured_products",
-  "new_arrivals",
-  "best_sellers",
-  "product_grid",
-]);
-
-const MEDIA_PRIMARY_TYPES = new Set(["hero_banner", "brand_story"]);
 
 interface DomainSectionPuckViewProps extends WithPuckProps<DomainSectionPuckProps> {
   id?: string;
@@ -100,9 +89,6 @@ const DomainSectionPuckView: React.FC<DomainSectionPuckViewProps> = ({
 function createDomainComponentConfig(
   meta: DomainComponentMetadata
 ): ComponentConfig<DomainSectionPuckProps> {
-  const isProductFeed = PRODUCT_FEED_TYPES.has(meta.sectionType);
-  const hasPrimaryMedia = MEDIA_PRIMARY_TYPES.has(meta.sectionType);
-
   return {
     label: meta.label,
     inline: true,
@@ -138,103 +124,7 @@ function createDomainComponentConfig(
       duplicate: true,
       edit: true,
     }),
-    resolveFields: (data, { fields }) => {
-      if (data.props.isVisible === false) {
-        const { settings: _hiddenSettings, ...rest } = fields;
-        return rest;
-      }
-      return fields;
-    },
-    renderFields: ({ fields }) => (
-      <div className="space-y-3">
-        <FieldTab label="Contenu">
-          <FieldGroup label="Textes" defaultExpanded>
-            <FieldGroup.Item>{fields.title}</FieldGroup.Item>
-            <FieldGroup.Item>{fields.subtitle}</FieldGroup.Item>
-          </FieldGroup>
-          {fields.settings && (
-            <FieldGroup label={isProductFeed ? "Produits" : "Média principal"} defaultExpanded>
-              <FieldGroup.Item>{fields.settings}</FieldGroup.Item>
-            </FieldGroup>
-          )}
-        </FieldTab>
-        <FieldTab label="Style">
-          <FieldGroup label="Visibilité & Protection" defaultExpanded={false}>
-            <FieldGroup.Item>{fields.isVisible}</FieldGroup.Item>
-            <FieldGroup.Item>{fields.isLocked}</FieldGroup.Item>
-          </FieldGroup>
-        </FieldTab>
-      </div>
-    ),
-    fields: {
-      title: { type: "text", label: "Titre de la section" },
-      subtitle: { type: "text", label: "Sous-titre" },
-      isVisible: {
-        type: "radio",
-        label: "Visibilité vitrine",
-        options: [
-          { label: "Visible", value: true },
-          { label: "Masquée", value: false },
-        ],
-      },
-      isLocked: {
-        type: "radio",
-        label: "Verrouillage",
-        options: [
-          { label: "Libre", value: false },
-          { label: "Verrouillée", value: true },
-        ],
-      },
-      ...(isProductFeed
-        ? {
-            settings: {
-              type: "custom" as const,
-              label: "Produits liés (catalogue)",
-              render: ({ value, onChange }) => {
-                const currentSettings =
-                  value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-                const productIds = Array.isArray(currentSettings.productIds)
-                  ? (currentSettings.productIds as string[])
-                  : [];
-                return (
-                  <ProductSelectorField
-                    label="Sélection manuelle de produits"
-                    value={productIds}
-                    onChange={(nextIds) =>
-                      onChange({
-                        ...currentSettings,
-                        selectionMode: nextIds.length > 0 ? "manual" : "auto",
-                        productIds: nextIds,
-                      })
-                    }
-                  />
-                );
-              },
-            },
-          }
-        : {}),
-      ...(hasPrimaryMedia
-        ? {
-            settings: {
-              type: "custom" as const,
-              label: "Visuel principal",
-              render: ({ value, onChange }) => {
-                const currentSettings =
-                  value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-                const imageUrl =
-                  typeof currentSettings.imageUrl === "string" ? currentSettings.imageUrl : "";
-                return (
-                  <MediaPickerField
-                    label="Image principale"
-                    value={imageUrl}
-                    onChange={(nextUrl) => onChange({ ...currentSettings, imageUrl: nextUrl })}
-                  />
-                );
-              },
-            },
-          }
-        : {}),
-    },
+    // Domain sections are edited exclusively via Olmart's unified SectionInspectorPanel (StudioPuckInspectorBridge).
     render: (props) => <DomainSectionPuckView {...props} meta={meta} />,
   };
 }

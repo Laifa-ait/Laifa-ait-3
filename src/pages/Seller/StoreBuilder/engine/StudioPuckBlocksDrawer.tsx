@@ -126,13 +126,6 @@ const PuckBlocksDrawerInner: React.FC = () => {
         </span>
         <Puck.Components />
       </div>
-
-      <div className="pt-2 border-t border-slate-200 space-y-1.5">
-        <span className="block text-[10.5px] font-medium text-slate-500 px-0.5">
-          Arborescence Puck (slots inclus)
-        </span>
-        <Puck.Outline />
-      </div>
     </div>
   );
 };

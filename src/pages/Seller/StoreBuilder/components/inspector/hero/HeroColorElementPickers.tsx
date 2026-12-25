@@ -39,17 +39,16 @@ export const HeroColorElementPickers: React.FC<HeroColorElementPickersProps> = (
   const isCtaVisible = !isTextHidden && s.showCta !== false;
   const isTransparentCta = s.ctaStyle === "outline" || s.ctaStyle === "minimal";
   const isFullEdge =
-    !s.bannerFloating &&
-    (s.containerMode === "full" ||
-      (Boolean(s.fullTopWidth) && s.containerMode !== "contained") ||
-      (activeModel === "cinema-full" && s.containerMode !== "contained"));
+    s.containerMode === "full" ||
+    (Boolean(s.fullTopWidth) && s.containerMode !== "contained") ||
+    (activeModel === "cinema-full" && s.containerMode !== "contained");
   const hasBorderEnabled =
     typeof s.bannerBorderWidthPx === "number"
       ? s.bannerBorderWidthPx > 0
       : Boolean(s.bannerBorderColor) || !isFullEdge;
   const isShadowActive =
     s.bannerShadowEnabled !== false &&
-    Boolean((s.bannerShadow && s.bannerShadow !== "none") || s.bannerFloating);
+    Boolean(s.bannerShadow && s.bannerShadow !== "none");
 
   const previewBackground = s.useCornerColors
     ? `radial-gradient(at 0% 0%, ${s.cornerColorTl || themeCanvas} 0px, transparent 55%), radial-gradient(at 100% 0%, ${s.cornerColorTr || themeSurface} 0px, transparent 55%), radial-gradient(at 100% 100%, ${s.cornerColorBr || themeCanvas} 0px, transparent 55%), radial-gradient(at 0% 100%, ${s.cornerColorBl || themeSurface} 0px, transparent 55%), ${resolvedBg}`

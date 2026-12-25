@@ -171,7 +171,7 @@ export function buildHeroModelSwitchPatch(
       patch.titleColor = scrimIsLight ? "#0F172A" : "#FFFFFF";
       patch.subtitleColor = scrimIsLight ? "#334155" : "#F4F4F5";
     }
-    if (!settings.bannerFloating && presetDefaults?.containerMode) patch.containerMode = presetDefaults.containerMode;
+    if (presetDefaults?.containerMode) patch.containerMode = presetDefaults.containerMode;
   } else {
     const targetBg = (typeof settings.bannerBgColor === "string" && settings.bannerBgColor) || (targetModel === "arch-palace" ? themeCanvas : themeSurface);
     const bgIsLight = isLightHexColor(targetBg);

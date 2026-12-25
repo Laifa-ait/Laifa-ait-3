@@ -6,6 +6,7 @@ import { SectionCard } from "./SectionCard";
 import { DeleteSectionModal } from "./DeleteSectionModal";
 import { StudioNavMode } from "./studio.types";
 import { StudioPuckBlocksDrawer } from "../../engine/StudioPuckBlocksDrawer";
+import { StudioPuckLayersSection } from "../../engine/StudioPuckLayersSection";
 import { useIsInsidePuckEditor } from "../../engine/PuckEditorAdapter";
 import { useStudioStore } from "../../store/useStudioStore";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
@@ -117,11 +118,11 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
           <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-slate-200/70">
             <button type="button" data-testid="tree-tab-sections-btn" onClick={() => setActiveTab("structure")}
               className={`py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "structure" ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}>
-              Structure
+              Calques
             </button>
             <button type="button" data-testid="tree-tab-puck-blocks-btn" onClick={() => setActiveTab("blocks")}
               className={`py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "blocks" ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}>
-              Blocs
+              Ajouter
             </button>
           </div>
         </div>
@@ -229,6 +230,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
                 </button>
               )}
             </div>
+            <StudioPuckLayersSection />
           </>
         )}
       </div>

@@ -80,7 +80,7 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
   const hasPan = deviceState.panOffsetX !== 0 || deviceState.panOffsetY !== 0;
   const imgTransform = deviceState.zoom > 1 || hasPan ? (hasPan ? `scale(${deviceState.zoom}) translate(${deviceState.panOffsetX}%, ${deviceState.panOffsetY}%)` : `scale(${deviceState.zoom})`) : undefined;
 
-  const baseRadiusPx = settings.bannerFloating && deviceState.borderRadiusPx === 0 && settings.borderRadiusPx === undefined ? 24 : deviceState.borderRadiusPx;
+  const baseRadiusPx = deviceState.borderRadiusPx;
   const borderRadiusCss = settings.usePerCornerRadius
     ? `${settings.borderRadiusTlPx ?? baseRadiusPx}px ${settings.borderRadiusTrPx ?? baseRadiusPx}px ${settings.borderRadiusBrPx ?? baseRadiusPx}px ${settings.borderRadiusBlPx ?? baseRadiusPx}px`
     : `${baseRadiusPx}px`;
