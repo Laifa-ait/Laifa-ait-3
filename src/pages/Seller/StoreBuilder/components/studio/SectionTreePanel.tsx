@@ -95,17 +95,17 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
   };
 
   return (
-    <div data-testid="studio-structure-panel" className="w-full h-full bg-white border-e border-[#E3E5E8] flex flex-col shrink-0 overflow-hidden min-h-0 select-none">
+    <div data-testid="studio-structure-panel" className="w-full h-full bg-[var(--studio-white)] text-[var(--studio-black)] border-e border-[var(--studio-border)] flex flex-col shrink-0 overflow-hidden min-h-0 select-none">
       <PuckStructuralStateBridge onChange={setHasStructuralBlocks} />
-      <div className="px-3 py-2.5 border-b border-[#E3E5E8] flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-900 min-w-0">
-          {activeTab === "blocks" ? <LayoutGrid className="w-3.5 h-3.5 text-slate-500 shrink-0" /> : <Layers className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
+      <div className="px-3 py-2.5 border-b border-[var(--studio-border)] flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--studio-black)] min-w-0">
+          {activeTab === "blocks" ? <LayoutGrid className="w-3.5 h-3.5 text-[var(--studio-muted)] shrink-0" /> : <Layers className="w-3.5 h-3.5 text-[var(--studio-muted)] shrink-0" />}
           <span className="truncate tabular-nums">{activeTab === "blocks" ? "Blocs" : `Structure (${bodySections.length})`}</span>
         </div>
         {activeTab === "structure" && (
           <button
             type="button" data-testid="tree-add-section-btn" onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-900 text-[11px] font-medium text-slate-700 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 h-6.5 px-2 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:bg-[var(--studio-primary)] text-[11px] font-medium text-[var(--studio-text)] hover:text-[var(--studio-white)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" /><span>Ajouter</span>
           </button>
@@ -113,14 +113,14 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
       </div>
 
       {isInsidePuck && (
-        <div className="px-2.5 py-2 border-b border-[#E3E5E8] bg-[#F8FAFC] shrink-0">
-          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-slate-200/70">
+        <div className="px-2.5 py-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] shrink-0">
+          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--studio-border)]">
             <button type="button" data-testid="tree-tab-sections-btn" onClick={() => setActiveTab("structure")}
-              className={`py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "structure" ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}>
+              className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "structure" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"}`}>
               Calques
             </button>
             <button type="button" data-testid="tree-tab-puck-blocks-btn" onClick={() => setActiveTab("blocks")}
-              className={`py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "blocks" ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}>
+              className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "blocks" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"}`}>
               Ajouter
             </button>
           </div>
@@ -129,9 +129,9 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
 
       <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5 min-h-0">
         {activeCustomPage && (
-          <div className="p-2 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-[11px]" data-testid="tree-custom-page-banner">
-            <span className="font-medium text-slate-900 truncate">Page : {activeCustomPage.title}</span>
-            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("studio:navigate-page", { detail: { viewMode: "home" } }))} className="text-[10.5px] font-semibold text-slate-700 hover:underline shrink-0 cursor-pointer">
+          <div className="p-2 rounded-md bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] flex items-center justify-between gap-2 text-[11px]" data-testid="tree-custom-page-banner">
+            <span className="font-medium text-[var(--studio-black)] truncate">Page : {activeCustomPage.title}</span>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("studio:navigate-page", { detail: { viewMode: "home" } }))} className="text-[10.5px] font-semibold text-[var(--studio-focus)] hover:underline shrink-0 cursor-pointer">
               Accueil
             </button>
           </div>
@@ -142,12 +142,14 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
         ) : (
           <>
             {onSelectNavMode && (
-              <div className="pb-2 border-b border-slate-200 space-y-1">
-                <span className="block text-[10.5px] font-medium text-slate-500 px-1">En-tête</span>
+              <div className="pb-2 border-b border-[var(--studio-border)] space-y-1">
+                <span className="block text-[10.5px] font-medium text-[var(--studio-muted)] px-1">En-tête</span>
                 <button
                   type="button" data-testid="tree-header-quick-btn" onClick={() => onSelectNavMode("header")}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md border text-[11.5px] font-medium transition-colors cursor-pointer ${
-                    navMode === "header" ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                    navMode === "header"
+                      ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
+                      : "bg-[var(--studio-surface-elevated)] border-[var(--studio-border)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
                   }`}
                 >
                   <span className="truncate">Barre d&apos;annonce &amp; Menu</span>
@@ -162,7 +164,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
                 <button
                   type="button" data-testid="tree-bottom-add-section-btn"
                   onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }}
-                  className="w-full h-8 px-2.5 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:bg-slate-50 text-[11.5px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full h-8 px-2.5 rounded-lg border border-dashed border-[var(--studio-border-strong)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 shrink-0" /><span>Ajouter une section</span>
                 </button>
@@ -171,19 +173,19 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
               <>
                 {bodySections.length > 5 && (
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute start-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Filtrer..."
-                      className="w-full h-8 ps-8 pe-2.5 rounded-md border border-slate-200 bg-slate-50 text-[11.5px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 focus:outline-none"
+                      className="w-full h-8 ps-8 pe-2.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[11.5px] text-[var(--studio-black)] placeholder:text-[var(--studio-muted)] focus:bg-[var(--studio-surface-elevated)] focus:border-[var(--studio-focus)] focus:outline-none"
                     />
                   </div>
                 )}
 
                 {filteredBodySections.length === 0 ? (
-                  <div className="p-4 text-center rounded-lg border border-dashed border-slate-200 space-y-2">
-                    <p className="text-[12px] font-medium text-slate-600">{bodySections.length === 0 ? "Aucune section sur l'accueil" : "Aucun résultat"}</p>
+                  <div className="p-4 text-center rounded-lg border border-dashed border-[var(--studio-border-strong)] space-y-2">
+                    <p className="text-[12px] font-medium text-[var(--studio-muted)]">{bodySections.length === 0 ? "Aucune section sur l'accueil" : "Aucun résultat"}</p>
                     {bodySections.length === 0 && (
-                      <button type="button" onClick={() => setIsAddModalOpen(true)} className="w-full h-8 bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-medium rounded-md transition-colors cursor-pointer">
+                      <button type="button" onClick={() => setIsAddModalOpen(true)} className="w-full h-8 bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-white)] text-[12px] font-medium rounded-md transition-colors cursor-pointer">
                         + Ajouter une section
                       </button>
                     )}
@@ -202,15 +204,15 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
                     <button
                       type="button" data-testid="tree-bottom-add-section-btn"
                       onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }}
-                      className="w-full h-8 px-2.5 mt-1 rounded-lg text-slate-700 hover:bg-slate-100 text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full h-8 px-2.5 mt-1 rounded-lg text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)] text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5 shrink-0" /><span>Ajouter une section</span>
                     </button>
                   </div>
                 )}
 
-                <div className="pt-2.5 border-t border-[#E3E5E8] space-y-1">
-                  <span className="block text-[10.5px] font-medium text-slate-500 px-1">Pied de page</span>
+                <div className="pt-2.5 border-t border-[var(--studio-border)] space-y-1">
+                  <span className="block text-[10.5px] font-medium text-[var(--studio-muted)] px-1">Pied de page</span>
                   {footerSections.map(({ sec, idx }) => (
                     <SectionCard
                       key={sec.id} sec={sec} idx={idx} totalSections={sections.length} isSelected={sec.id === selectedSectionId}
@@ -219,9 +221,9 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
                     />
                   ))}
                   {footerSections.length === 0 && (
-                    <button type="button" onClick={handleAddContactFooter} className="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-dashed border-[#CDD2D9] hover:bg-[#F6F7F9] text-[11.5px] font-medium text-slate-700 cursor-pointer">
-                      <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-slate-500" /><span>Activer le pied de page</span></span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <button type="button" onClick={handleAddContactFooter} className="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-dashed border-[var(--studio-border-strong)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium text-[var(--studio-text)] cursor-pointer">
+                      <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-[var(--studio-muted)]" /><span>Activer le pied de page</span></span>
+                      <ChevronRight className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
                     </button>
                   )}
                 </div>

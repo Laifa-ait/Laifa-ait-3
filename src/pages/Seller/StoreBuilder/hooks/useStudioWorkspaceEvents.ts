@@ -10,6 +10,7 @@ import { MobileStudioColumn } from "../components/studio/MobileStudioNavigation"
 import { useStudioStore, type StudioAuditAutoFixType } from "../store/useStudioStore";
 import { buildHarmoniousColorSchemes } from "../components/inspector/controls/ColorSchemePicker";
 import { applyStudioAuditAutoFix } from "./studioAuditAutoFix";
+import { handleStudioKeyboardShortcut } from "./studioKeyboardShortcuts";
 
 interface UseStudioWorkspaceEventsProps {
   sections: CustomPageSection[];
@@ -125,11 +126,11 @@ export function useStudioWorkspaceEvents({
   }, [pendingInspectorOpen, onSelectSection, setShowRightSidebar, setNavMode, setMobileColumn, clearPendingInspectorOpen]);
 
   const latestRef = useRef({
-    sections, updateSection, addSection, onReplaceSections,
+    sections, updateSection, duplicateSection, addSection, onReplaceSections,
     setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection,
   });
   latestRef.current = {
-    sections, updateSection, addSection, onReplaceSections,
+    sections, updateSection, duplicateSection, addSection, onReplaceSections,
     setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection,
   };
 
@@ -176,12 +177,7 @@ export function useStudioWorkspaceEvents({
       latestRef.current.setNavMode("sections");
       latestRef.current.setMobileColumn("inspector");
     };
-    const keyDownHandler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        latestRef.current.setIsCommandPaletteOpen((prev) => !prev);
-      }
-    };
+    const keyDownHandler = (e: KeyboardEvent) => handleStudioKeyboardShortcut(e, latestRef.current);
 
     window.addEventListener("studio:navigate-page", navPageHandler);
     window.addEventListener("studio:select-nav-mode", selectNavModeHandler);

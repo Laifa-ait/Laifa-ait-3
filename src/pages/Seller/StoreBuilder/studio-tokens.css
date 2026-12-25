@@ -1,44 +1,108 @@
-:root {
-  --studio-primary: #111827;
-  --studio-primary-hover: #1F2937;
-  --studio-primary-soft: #F3F4F6;
-  --studio-accent-teal: #111827;
-  --studio-accent-ink: #1F2937;
-  --studio-focus: #005BD3;
-  --studio-focus-ring: rgba(0, 91, 211, 0.16);
-  --studio-black: #111827;
-  --studio-text: #374151;
-  --studio-muted: #6B7280;
-  --studio-background: #F1F2F4;
-  --studio-surface-subtle: #F6F7F9;
-  --studio-white: #FFFFFF;
-  --studio-border: #E3E5E8;
-  --studio-border-strong: #CDD2D9;
-  --studio-highlight-soft: #EEF4FF;
-  --studio-green: #16A34A;
-  --studio-red: #DC2626;
-  --studio-amber: #D97706;
-  --studio-radius: 8px;
-  --studio-sidebar-width: 276px;
-  --studio-inspector-width: 360px;
-  --studio-topbar-height: 54px;
+/* Olmart Atelier Canvas — Semantic Light/Dark Studio Chrome Tokens
+ * Per Modern Web Guidance component-specific light/dark isolation:
+ * the Studio chrome switches color-scheme independently while the
+ * seller storefront preview inside `.olmart-store-canvas-scope` keeps its own.
+ */
+
+:root,
+[data-studio-theme="light"] {
+  --studio-primary: #0f172a;
+  --studio-primary-hover: #1e293b;
+  --studio-primary-soft: rgba(15, 23, 42, 0.06);
+  --studio-accent-teal: #2563eb;
+  --studio-accent-ink: #1d4ed8;
+  --studio-focus: #2563eb;
+  --studio-focus-ring: rgba(37, 99, 235, 0.22);
+  --studio-black: #0f172a;
+  --studio-text: #334155;
+  --studio-muted: #64748b;
+  --studio-background: #f5f5f7;
+  --studio-surface-subtle: #f1f5f9;
+  --studio-surface-hover: #eaeef4;
+  --studio-surface-elevated: #ffffff;
+  --studio-white: #ffffff;
+  --studio-border: rgba(15, 23, 42, 0.08);
+  --studio-border-strong: rgba(15, 23, 42, 0.14);
+  --studio-highlight-soft: rgba(37, 99, 235, 0.09);
+  --studio-dot-color: rgba(15, 23, 42, 0.08);
+  --studio-glass: rgba(255, 255, 255, 0.86);
+  --studio-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --studio-shadow-float: 0 8px 30px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --studio-green: #16a34a;
+  --studio-red: #dc2626;
+  --studio-amber: #d97706;
+  --studio-radius: 10px;
+  --studio-sidebar-width: 248px;
+  --studio-inspector-width: 320px;
+  --studio-topbar-height: 48px;
 }
 
+[data-studio-theme="light"] {
+  color-scheme: only light;
+  color: var(--studio-black);
+  background-color: var(--studio-background);
+}
+
+[data-studio-theme="dark"] {
+  color-scheme: only dark;
+  --studio-primary: #f8fafc;
+  --studio-primary-hover: #e2e8f0;
+  --studio-primary-soft: rgba(248, 250, 252, 0.09);
+  --studio-accent-teal: #60a5fa;
+  --studio-accent-ink: #93c5fd;
+  --studio-focus: #60a5fa;
+  --studio-focus-ring: rgba(96, 165, 250, 0.28);
+  --studio-black: #f1f5f9;
+  --studio-text: #cbd5e1;
+  --studio-muted: #94a3b8;
+  --studio-background: #0b0d10;
+  --studio-surface-subtle: #191d24;
+  --studio-surface-hover: #222732;
+  --studio-surface-elevated: #161a21;
+  --studio-white: #12151b;
+  --studio-border: rgba(255, 255, 255, 0.08);
+  --studio-border-strong: rgba(255, 255, 255, 0.16);
+  --studio-highlight-soft: rgba(96, 165, 250, 0.16);
+  --studio-dot-color: rgba(255, 255, 255, 0.07);
+  --studio-glass: rgba(18, 21, 27, 0.88);
+  --studio-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --studio-shadow-float: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: var(--studio-black);
+  background-color: var(--studio-background);
+}
+
+/* Re-anchor storefront preview to explicit light/dark isolation so Studio dark chrome never leaks */
+.olmart-store-canvas-scope {
+  color-scheme: light;
+}
+
+.olmart-store-canvas-scope[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+/* Refined Framer/Linear dot-grid canvas backdrop */
 .studio-canvas-backdrop {
   background-color: var(--studio-background);
   background-image:
-    radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 0),
-    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(241, 242, 244, 0) 68%);
+    radial-gradient(var(--studio-dot-color) 1px, transparent 0),
+    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.045) 0%, transparent 62%);
   background-size: 20px 20px, 100% 100%;
 }
 
 .studio-storefront-frame {
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 12px 32px -12px rgba(15, 23, 42, 0.14),
-    0 0 0 1px rgba(15, 23, 42, 0.04);
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    0 24px 60px -20px rgba(15, 23, 42, 0.22),
+    0 0 0 1px var(--studio-border);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+[data-studio-theme="dark"] .studio-storefront-frame {
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 30px 70px -20px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .studio-panel {
@@ -48,18 +112,25 @@
 }
 
 .studio-hairline-divider {
-  border-color: var(--studio-surface-subtle);
+  border-color: var(--studio-border);
+}
+
+.studio-glass-surface {
+  background-color: var(--studio-glass);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-color: var(--studio-border);
+  box-shadow: var(--studio-shadow-float);
 }
 
 .studio-btn-primary {
-  height: 36px;
-  padding-left: 0.875rem;
-  padding-right: 0.875rem;
+  height: 32px;
+  padding-inline: 0.875rem;
   background-color: var(--studio-primary);
   color: var(--studio-white);
   font-weight: 600;
-  border-radius: var(--studio-radius);
-  transition: background-color 0.15s ease-in-out;
+  border-radius: 8px;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms ease-out;
 }
 
 .studio-btn-primary:hover {
@@ -67,13 +138,13 @@
 }
 
 .studio-input {
-  min-height: 36px;
-  border-radius: var(--studio-radius);
+  min-height: 34px;
+  border-radius: 8px;
   border: 1px solid var(--studio-border-strong);
   padding: 0 10px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--studio-black);
-  background-color: var(--studio-white);
+  background-color: var(--studio-surface-elevated);
 }
 
 .studio-input:focus {
@@ -93,6 +164,90 @@
   min-height: 0;
 }
 
+/* Smooth hairline scrollbars inside Studio chrome panels */
+[data-studio-theme] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+[data-studio-theme] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-studio-theme] ::-webkit-scrollbar-thumb {
+  background: var(--studio-border-strong);
+  border-radius: 9999px;
+}
+
+/* Adapt native Tailwind neutral chrome inside Dark Studio shell without touching storefront preview */
+[data-studio-theme="dark"] .studio-chrome-surface {
+  background-color: var(--studio-white);
+  color: var(--studio-black);
+  border-color: var(--studio-border);
+}
+
+[data-studio-theme="dark"] .studio-chrome-subtle {
+  background-color: var(--studio-surface-subtle);
+  color: var(--studio-text);
+  border-color: var(--studio-border);
+}
+
+[data-studio-theme="dark"] .studio-chrome-btn {
+  color: var(--studio-text);
+  border-color: var(--studio-border);
+}
+
+[data-studio-theme="dark"] .studio-chrome-btn:hover {
+  background-color: var(--studio-surface-hover);
+  color: var(--studio-black);
+}
+
+/* Harmonize legacy inspector sub-panels in Dark Studio without ever touching storefront preview */
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-white {
+  background-color: var(--studio-white);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-50,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-50\/60,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-50\/70,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-100 {
+  background-color: var(--studio-surface-subtle);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .hover\:bg-slate-50:hover,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .hover\:bg-slate-100:hover {
+  background-color: var(--studio-surface-hover);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .border-slate-100,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .border-slate-200,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .border-slate-300 {
+  border-color: var(--studio-border-strong);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .text-slate-900,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .text-slate-800 {
+  color: var(--studio-black);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .text-slate-700,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .text-slate-600 {
+  color: var(--studio-text);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .text-slate-500,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .text-slate-400 {
+  color: var(--studio-muted);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-900 {
+  background-color: var(--studio-surface-hover);
+  color: var(--studio-black);
+  border-color: var(--studio-focus);
+}
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-900 .text-slate-300,
+[data-studio-theme="dark"] [data-testid="studio-right-inspector"] .bg-slate-900 .text-white\/80 {
+  color: var(--studio-text);
+}
+
+.studio-chrome-popover {
+  background-color: var(--studio-surface-elevated);
+  color: var(--studio-black);
+  border: 1px solid var(--studio-border-strong);
+  box-shadow: var(--studio-shadow-float);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -101,9 +256,40 @@
   scrollbar-width: none;
 }
 
+/* Viewport drag-resize pill handles */
+.studio-viewport-handle {
+  background-color: var(--studio-surface-elevated);
+  border: 1px solid var(--studio-border-strong);
+  box-shadow: var(--studio-shadow-sm);
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms ease-out;
+}
+.studio-viewport-handle:hover,
+.studio-viewport-handle[data-dragging="true"] {
+  background-color: var(--studio-focus);
+  border-color: var(--studio-focus);
+}
+
+/* Command palette (cmdk) styling bound to semantic Studio tokens */
+.studio-cmdk-root [cmdk-item][data-selected="true"] {
+  background-color: var(--studio-highlight-soft);
+  color: var(--studio-black);
+}
+.studio-cmdk-root [cmdk-group-heading] {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--studio-muted);
+  padding: 6px 8px 4px;
+}
+
 @media (min-width: 1200px) {
   .studio-desktop-only {
     display: flex !important;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .studio-btn-primary,
+  .studio-viewport-handle {
+    transition: none;
+  }
+}

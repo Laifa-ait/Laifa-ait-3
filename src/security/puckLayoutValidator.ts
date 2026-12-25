@@ -1,10 +1,11 @@
 import { isSafeStudioUrl, sanitizeStudioText } from "./studioCyberSecurity";
 import { sanitizePuckRichTextHtml } from "./puckRichTextSanitizer";
 import { PUCK_COLOR_PROP_KEYS, sanitizePuckCssColor } from "./puckCssColor";
+import { sanitizeStyleAst } from "./styleAstValidator";
 
-export const PUCK_MAX_PAYLOAD_BYTES = 450_000;
-export const PUCK_MAX_NODES_TOTAL = 120;
-export const PUCK_MAX_NESTING_DEPTH = 5;
+export const PUCK_MAX_PAYLOAD_BYTES = 750_000;
+export const PUCK_MAX_NODES_TOTAL = 250;
+export const PUCK_MAX_NESTING_DEPTH = 8;
 
 export const SERVER_ALLOWED_PUCK_COMPONENT_TYPES: ReadonlySet<string> = new Set([
   "SectionContainer",
@@ -109,6 +110,9 @@ function sanitizeValue(
   }
 
   if (typeof value === "object") {
+    if (key === "styleAst") {
+      return sanitizeStyleAst(value);
+    }
     const record = value as Record<string, unknown>;
     const cleanObj: Record<string, unknown> = {};
     for (const [childKey, childVal] of Object.entries(record)) {

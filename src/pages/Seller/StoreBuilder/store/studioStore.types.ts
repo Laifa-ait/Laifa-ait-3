@@ -1,3 +1,6 @@
+import type { StudioChromeTheme } from "../../../../types/studioStyleAst";
+
+export type { StudioChromeTheme };
 export type StudioViewport = "desktop" | "tablet" | "mobile";
 export type SectionSubElement = string;
 
@@ -53,6 +56,11 @@ export interface SectionStepProgressEntry {
 }
 
 export interface StudioStoreState {
+  studioTheme: StudioChromeTheme;
+  canvasWidthPx: number | null;
+  canvasPanEnabled: boolean;
+  isSideBySideMobile: boolean;
+  copiedSectionStyles: Record<string, unknown> | null;
   selectedSectionId: string | null;
   selectedSubElement: string | null;
   hoveredSectionId: string | null;
@@ -73,6 +81,12 @@ export interface StudioStoreState {
   sectionStepProgress: Record<string, SectionStepProgressEntry>;
   activeCustomPageId: string | null;
 
+  setStudioTheme: (theme: StudioChromeTheme) => void;
+  toggleStudioTheme: () => void;
+  setCanvasWidthPx: (widthPx: number | null) => void;
+  setCanvasPanEnabled: (enabled: boolean) => void;
+  toggleSideBySideMobile: () => void;
+  setCopiedSectionStyles: (styles: Record<string, unknown> | null) => void;
   selectSection: (sectionId: string | null, subElement?: string | null) => void;
   setActiveCustomPageId: (pageId: string | null) => void;
   hoverElement: (sectionId: string | null, subElement?: string | null) => void;

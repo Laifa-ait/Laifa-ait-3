@@ -154,8 +154,8 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
       </div>
 
       {/* 2 onglets unifiés : Contenu | Style */}
-      <div className="px-3 py-2 border-b border-[#E3E5E8] bg-[#F8FAFC] shrink-0">
-        <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#E9ECEF]" data-testid="inspector-unified-2-tabs">
+      <div className="px-3 py-2 border-b border-[var(--studio-border)] bg-[var(--studio-white)] shrink-0">
+        <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)]" data-testid="inspector-unified-2-tabs">
           {[
             { id: "content" as const, testId: "inspector-tab-content", label: "Contenu", icon: Type },
             { id: "style" as const, testId: "inspector-tab-style", label: "Style", icon: Palette },
@@ -167,7 +167,9 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
                 key={tab.id} type="button" data-testid={tab.testId}
                 onClick={() => setActiveTab(tab.id)}
                 className={`h-8 px-2 rounded-md text-[12px] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  isAct ? "bg-white text-[#111827] font-semibold shadow-2xs" : "text-slate-600 hover:text-[#111827] font-medium"
+                  isAct
+                    ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs border border-[var(--studio-border)]"
+                    : "text-[var(--studio-muted)] hover:text-[var(--studio-black)] font-medium border border-transparent"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />

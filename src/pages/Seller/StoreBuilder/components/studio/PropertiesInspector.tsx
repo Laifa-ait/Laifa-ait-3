@@ -64,11 +64,11 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
   onReplaceSections, onSaveDraft,
 }) => {
   return (
-    <aside className="w-full bg-white border-s border-[#E3E5E8] flex flex-col h-full flex-1 shrink-0 overflow-y-auto min-w-0 min-h-0">
+    <aside className="w-full bg-[var(--studio-white)] text-[var(--studio-black)] border-s border-[var(--studio-border)] flex flex-col h-full flex-1 shrink-0 overflow-y-auto min-w-0 min-h-0">
       {onReturnToCanvas && (
-        <div className="md:hidden px-3 py-1.5 border-b border-[#E3E5E8] bg-[#F6F7F9] flex items-center justify-between gap-2 shrink-0">
+        <div className="md:hidden px-3 py-1.5 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-[11px] font-semibold text-slate-700 truncate">
+            <span className="text-[11px] font-semibold text-[var(--studio-text)] truncate">
               {mobileSplitPreviewOpen ? "Aperçu direct en haut" : "Édition plein écran"}
             </span>
           </div>
@@ -77,7 +77,9 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
               <button
                 type="button" data-testid="mobile-toggle-split-preview-btn" onClick={onToggleMobileSplitPreview}
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10.5px] font-semibold transition-colors cursor-pointer ${
-                  mobileSplitPreviewOpen ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+                  mobileSplitPreviewOpen
+                    ? "bg-[var(--studio-primary)] border-[var(--studio-primary)] text-[var(--studio-white)]"
+                    : "bg-[var(--studio-surface-elevated)] border-[var(--studio-border)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                 }`}
               >
                 {mobileSplitPreviewOpen ? (<><EyeOff className="w-3 h-3" /><span>Masquer aperçu</span></>) : (<><Eye className="w-3 h-3" /><span>Aperçu direct</span></>)}
@@ -85,9 +87,9 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             )}
             <button
               type="button" data-testid="mobile-return-to-canvas-btn" onClick={onReturnToCanvas}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-[10.5px] font-semibold text-slate-800 shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--studio-surface-elevated)] border border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)] text-[10.5px] font-semibold text-[var(--studio-black)] cursor-pointer"
             >
-              <Maximize2 className="w-3 h-3 text-slate-600" />
+              <Maximize2 className="w-3 h-3 text-[var(--studio-muted)]" />
               <span>Retour à l&apos;aperçu</span>
             </button>
           </div>

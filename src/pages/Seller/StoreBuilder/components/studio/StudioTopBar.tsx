@@ -121,55 +121,58 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
 
   return (
     <>
-      <header className="h-[54px] bg-white border-b border-[#E3E5E8] px-3 sm:px-4 flex items-center justify-between gap-3 sticky top-0 z-30 shrink-0">
+      <header
+        data-testid="studio-topbar"
+        className="h-[48px] bg-[var(--studio-white)] border-b border-[var(--studio-border)] px-3 flex items-center justify-between gap-3 sticky top-0 z-30 shrink-0"
+      >
         <div className="flex items-center gap-2 min-w-0">
           {onExitStudio && (
             <button
               type="button" data-testid="topbar-exit-dashboard-btn" onClick={onExitStudio} aria-label="Retour au tableau de bord" title="Retour au tableau de bord marchand"
-              className="h-8 px-2 rounded-lg border border-[#E3E5E8] hover:bg-[#F6F7F9] text-slate-600 hover:text-[#111827] flex items-center gap-1.5 text-[11.5px] font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              className="h-7 px-2 rounded-md border border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] hover:text-[var(--studio-black)] flex items-center gap-1.5 text-[11.5px] font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Tableau de bord</span>
             </button>
           )}
           <div className="min-w-0 flex items-baseline gap-2">
-            <h1 className="text-[13.5px] font-semibold tracking-tight text-slate-900 truncate max-w-[160px] lg:max-w-[220px]">
+            <h1 className="text-[13px] font-semibold tracking-tight text-[var(--studio-black)] truncate max-w-[160px] lg:max-w-[220px]">
               {shopName || "Ma Boutique"}
             </h1>
-            <span className="hidden xl:inline-flex items-center gap-1.5 text-[11.5px] text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+            <span className="hidden xl:inline-flex items-center gap-1.5 text-[11.5px] text-[var(--studio-muted)] whitespace-nowrap shrink-0 tabular-nums">
               <span aria-hidden="true">·</span>
-              <span className={isPublished ? "text-emerald-700 font-medium" : "text-slate-600 font-medium"}>
+              <span className={isPublished ? "text-[var(--studio-green)] font-medium" : "text-[var(--studio-text)] font-medium"}>
                 {isPublished ? `Publié v${versionNumber}` : "Brouillon"}
               </span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center bg-[var(--studio-surface-subtle)] p-0.5 rounded-lg border border-[var(--studio-border)]" role="group" aria-label="Historique">
             <button
               type="button" onClick={onUndo} disabled={!canUndo} title="Annuler (Ctrl+Z)" aria-label="Annuler"
-              className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-6.5 h-6.5 flex items-center justify-center rounded-md text-[var(--studio-text)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-elevated)] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <Undo2 className="w-3.5 h-3.5" />
             </button>
             <button
               type="button" onClick={onRedo} disabled={!canRedo} title="Rétablir (Ctrl+Y)" aria-label="Rétablir"
-              className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-6.5 h-6.5 flex items-center justify-center rounded-md text-[var(--studio-text)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-elevated)] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <Redo2 className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg" data-testid="topbar-viewport-switcher">
+          <div className="hidden md:flex items-center bg-[var(--studio-surface-subtle)] p-0.5 rounded-lg border border-[var(--studio-border)]" data-testid="topbar-viewport-switcher" role="group" aria-label="Taille d'écran">
             {VIEWPORT_OPTIONS.map((vp) => {
               const Icon = vp.icon;
               const active = !isFullWidthCanvas && viewport === vp.id;
               return (
                 <button
-                  key={vp.id} type="button" data-testid={`topbar-vp-${vp.id}`} title={vp.title} onClick={() => handleViewport(vp.id)}
-                  className={`h-7 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                    active ? "bg-white text-slate-900 shadow-2xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                  key={vp.id} type="button" data-testid={`topbar-vp-${vp.id}`} aria-pressed={active} title={vp.title} onClick={() => handleViewport(vp.id)}
+                  className={`h-6.5 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                    active ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-2xs font-semibold" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" /><span className="hidden lg:inline">{vp.label}</span>
@@ -178,9 +181,9 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
             })}
             {onSetFullWidthCanvas && (
               <button
-                type="button" data-testid="topbar-vp-full" title="Pleine largeur" onClick={() => { setViewport?.("desktop"); onViewportChange?.("desktop"); onSetFullWidthCanvas(true); }}
-                className={`h-7 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isFullWidthCanvas ? "bg-white text-slate-900 shadow-2xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                type="button" data-testid="topbar-vp-full" aria-pressed={isFullWidthCanvas} title="Pleine largeur" onClick={() => { setViewport?.("desktop"); onViewportChange?.("desktop"); onSetFullWidthCanvas(true); }}
+                className={`h-6.5 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  isFullWidthCanvas ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-2xs font-semibold" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
                 }`}
               >
                 <Maximize2 className="w-3.5 h-3.5" /><span className="hidden xl:inline">Plein</span>
@@ -190,9 +193,11 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
 
           {onPreviewModeChange && (
             <button
-              type="button" onClick={() => onPreviewModeChange(previewMode === "edit" ? "preview" : "edit")}
-              className={`h-8 px-2.5 rounded-lg text-[11.5px] font-medium border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                previewMode === "preview" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              type="button" aria-pressed={previewMode === "preview"} onClick={() => onPreviewModeChange(previewMode === "edit" ? "preview" : "edit")}
+              className={`h-7 px-2.5 rounded-lg text-[11.5px] font-medium border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                previewMode === "preview"
+                  ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
+                  : "bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
               }`}
             >
               {previewMode === "preview" ? <Pencil className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}

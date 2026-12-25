@@ -1,7 +1,8 @@
 import { create } from "zustand";
-import { StudioStoreState, type StudioPreviewDir } from "./studioStore.types";
+import { StudioStoreState, type StudioChromeTheme, type StudioPreviewDir } from "./studioStore.types";
 
 export type {
+  StudioChromeTheme,
   StudioViewport,
   SectionSubElement,
   StudioInspectorTab,
@@ -16,10 +17,39 @@ export type {
   StudioStoreState,
 } from "./studioStore.types";
 
+const STUDIO_THEME_STORAGE_KEY = "olmart_studio_chrome_theme";
+
 const getInitialPreviewDir = (): StudioPreviewDir =>
   typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "rtl" : "ltr";
 
+const getInitialStudioTheme = (): StudioChromeTheme => {
+  if (typeof window === "undefined") return "light";
+  try {
+    const saved = window.localStorage.getItem(STUDIO_THEME_STORAGE_KEY);
+    return saved === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+};
+
+const persistStudioTheme = (theme: StudioChromeTheme): void => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STUDIO_THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage quota/privacy restrictions; UI state still updates.
+  }
+};
+
+export const STUDIO_CANVAS_MIN_WIDTH = 320;
+export const STUDIO_CANVAS_MAX_WIDTH = 1600;
+
 export const useStudioStore = create<StudioStoreState>((set, get) => ({
+  studioTheme: getInitialStudioTheme(),
+  canvasWidthPx: null,
+  canvasPanEnabled: false,
+  isSideBySideMobile: false,
+  copiedSectionStyles: null,
   selectedSectionId: null,
   selectedSubElement: null,
   hoveredSectionId: null,
@@ -39,6 +69,35 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
   completedStudioSteps: [],
   sectionStepProgress: {},
   activeCustomPageId: null,
+
+  setStudioTheme: (studioTheme) => {
+    persistStudioTheme(studioTheme);
+    set((state) => (state.studioTheme === studioTheme ? state : { studioTheme }));
+  },
+
+  toggleStudioTheme: () =>
+    set((state) => {
+      const next: StudioChromeTheme = state.studioTheme === "light" ? "dark" : "light";
+      persistStudioTheme(next);
+      return { studioTheme: next };
+    }),
+
+  setCanvasWidthPx: (widthPx) =>
+    set((state) => {
+      const next =
+        widthPx === null
+          ? null
+          : Math.round(Math.min(STUDIO_CANVAS_MAX_WIDTH, Math.max(STUDIO_CANVAS_MIN_WIDTH, widthPx)));
+      return state.canvasWidthPx === next ? state : { canvasWidthPx: next };
+    }),
+
+  setCanvasPanEnabled: (canvasPanEnabled) =>
+    set((state) => (state.canvasPanEnabled === canvasPanEnabled ? state : { canvasPanEnabled })),
+
+  toggleSideBySideMobile: () =>
+    set((state) => ({ isSideBySideMobile: !state.isSideBySideMobile })),
+
+  setCopiedSectionStyles: (copiedSectionStyles) => set({ copiedSectionStyles }),
 
   setActiveCustomPageId: (pageId) =>
     set((state) => (state.activeCustomPageId === pageId ? state : { activeCustomPageId: pageId })),
@@ -65,7 +124,10 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
         : { hoveredSectionId: null, hoveredSubElement: null }
     ),
 
-  setViewport: (viewport) => set((state) => (state.viewport === viewport ? state : { viewport })),
+  setViewport: (viewport) =>
+    set((state) =>
+      state.viewport === viewport && state.canvasWidthPx === null ? state : { viewport, canvasWidthPx: null }
+    ),
   setPreviewDir: (previewDir) => set((state) => (state.previewDir === previewDir ? state : { previewDir })),
   togglePreviewDir: () => set((state) => ({ previewDir: state.previewDir === "ltr" ? "rtl" : "ltr" })),
 
@@ -85,7 +147,7 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
 
   setZoom: (zoom) =>
     set((state) => {
-      const clamped = Math.min(1.5, Math.max(0.5, zoom));
+      const clamped = Math.min(2, Math.max(0.4, zoom));
       return state.zoom === clamped ? state : { zoom: clamped };
     }),
 

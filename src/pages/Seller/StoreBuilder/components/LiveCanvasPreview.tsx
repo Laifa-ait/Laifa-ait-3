@@ -1,4 +1,4 @@
-import React, { Suspense, useState, useEffect, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useMemo, useRef } from "react";
 import { CategoryItem, CollectionPageDesignConfig, CustomPageSection, CustomPageTheme, SellerStoreConfig, StoreCustomPageItem } from "../../../../domains/seller/customPage.types";
 import { Product } from "../../../../domains/product/product.types";
 import { StoreSectionRenderer } from "../../../../components/Store/sections/StoreSectionRenderer";
@@ -6,11 +6,13 @@ import { StoreCollectionPageView } from "../../../../components/Store/StoreColle
 import { StoreCustomHeaderBar } from "../../../../components/Store/StoreCustomHeaderBar";
 import { ArtisticAtmosphereLayer } from "../../../../components/Store/ArtisticAtmosphereLayer";
 import { useStoreFontLoader, buildStoreThemeCssVariables, resolveThemeDataAttributes } from "../../../../components/Store/useStoreFontLoader";
-import { Sparkles } from "lucide-react";
 import { PreviewControlToolbar, PreviewDevice, PreviewOrientation } from "./preview/PreviewControlToolbar";
 import { CanvasGridOverlay } from "./preview/CanvasGridOverlay";
 import { CanvasPageSwitcherBar } from "./preview/CanvasPageSwitcherBar";
 import { CanvasSectionInsertBar } from "./preview/CanvasSectionInsertBar";
+import { CanvasCustomPageBanner, CanvasEmptyState } from "./preview/CanvasStatusBanners";
+import { StudioCanvasStage } from "./preview/StudioCanvasStage";
+import { SideBySideMobileMirror } from "./preview/SideBySideMobileMirror";
 import { getPreviewContainerWidthClass } from "./preview/previewContainerClass";
 import { useStudioStore } from "../store/useStudioStore";
 import { useCanvasPreviewEvents } from "../hooks/useCanvasPreviewEvents";
@@ -53,17 +55,26 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const storeSetViewport = useStudioStore((s) => s.setViewport);
   const zoom = useStudioStore((s) => s.zoom);
   const setZoom = useStudioStore((s) => s.setZoom);
+  const canvasWidthPx = useStudioStore((s) => s.canvasWidthPx);
+  const setCanvasWidthPx = useStudioStore((s) => s.setCanvasWidthPx);
+  const canvasPanEnabled = useStudioStore((s) => s.canvasPanEnabled);
+  const setCanvasPanEnabled = useStudioStore((s) => s.setCanvasPanEnabled);
+  const isSideBySideMobile = useStudioStore((s) => s.isSideBySideMobile);
+  const toggleSideBySideMobile = useStudioStore((s) => s.toggleSideBySideMobile);
   const storeSelectedSectionId = useStudioStore((s) => s.selectedSectionId);
   const selectSectionInStore = useStudioStore((s) => s.selectSection);
   const setActiveCustomPageId = useStudioStore((s) => s.setActiveCustomPageId);
   const isInteractiveMode = useStudioStore((s) => s.isInteractiveMode);
   const setIsInteractiveMode = useStudioStore((s) => s.setIsInteractiveMode);
-  const device: PreviewDevice = propViewport ?? storeViewport;
-  const selectedSectionId = storeSelectedSectionId ?? propSelectedSectionId;
-
   const previewDir = useStudioStore((s) => s.previewDir);
   const togglePreviewDir = useStudioStore((s) => s.togglePreviewDir);
   const requestOpenInspector = useStudioStore((s) => s.requestOpenInspector);
+
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const device: PreviewDevice = propViewport ?? storeViewport;
+  const effectiveViewport: PreviewDevice = canvasWidthPx !== null ? (canvasWidthPx < 640 ? "mobile" : canvasWidthPx < 1024 ? "tablet" : "desktop") : device;
+  const selectedSectionId = storeSelectedSectionId ?? propSelectedSectionId;
+
   const [orientation, setOrientation] = useState<PreviewOrientation>("portrait");
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
@@ -112,7 +123,18 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
     setLiveCollectionConfig, setIsAuditModalOpen, setIsQrModalOpen, setIsInteractiveMode,
   });
 
-  const canvasStyle = useMemo(() => ({ isolation: "isolate" as const, ...buildStoreThemeCssVariables(theme, isDarkMode, previewDir) }), [theme, isDarkMode, previewDir]);
+  const canvasStyle = useMemo<React.CSSProperties>(
+    () => ({
+      isolation: "isolate",
+      ...buildStoreThemeCssVariables(theme, isDarkMode, previewDir),
+      ...(canvasWidthPx !== null ? { width: `${canvasWidthPx}px`, maxWidth: "100%" } : {}),
+    }),
+    [theme, isDarkMode, previewDir, canvasWidthPx]
+  );
+  const mirrorStyle = useMemo<React.CSSProperties>(
+    () => ({ isolation: "isolate", ...buildStoreThemeCssVariables(theme, isDarkMode, previewDir) }),
+    [theme, isDarkMode, previewDir]
+  );
   const themeDataAttrs = useMemo(() => resolveThemeDataAttributes(theme, isDarkMode), [theme, isDarkMode]);
   const handleSelectSectionOnCanvas = React.useCallback((id: string) => { selectSectionInStore(id); onSelectSection(id); }, [selectSectionInStore, onSelectSection]);
   const sectionGapPx = typeof theme.spacingYPx === "number" ? theme.spacingYPx : DEFAULT_MODERN_THEME.spacingYPx;
@@ -125,17 +147,18 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
     <div className={`flex flex-col min-h-0 min-w-0 flex-1 overflow-hidden ${isFullscreen ? "fixed inset-0 z-50 bg-[var(--studio-background)]" : "relative h-full"}`}>
       <div className={isMobileSplitCompact ? "hidden md:block shrink-0" : "shrink-0"}>
         <PreviewControlToolbar
-          device={device} setDevice={(next) => { storeSetViewport(next); onViewportChange?.(next); }}
+          device={effectiveViewport} setDevice={(next) => { storeSetViewport(next); onViewportChange?.(next); }}
           orientation={orientation} toggleOrientation={() => setOrientation((p) => (p === "portrait" ? "landscape" : "portrait"))}
           zoom={zoom} setZoom={(val) => setZoom(typeof val === "function" ? val(zoom) : val)}
           isInteractiveMode={isInteractiveMode} setIsInteractiveMode={setIsInteractiveMode}
-          isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}
-          previewDir={previewDir} onTogglePreviewDir={togglePreviewDir}
-          showGrid={showGrid} setShowGrid={setShowGrid}
-          isFullscreen={isFullscreen} toggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+          isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} previewDir={previewDir} onTogglePreviewDir={togglePreviewDir}
+          showGrid={showGrid} setShowGrid={setShowGrid} isFullscreen={isFullscreen} toggleFullscreen={() => setIsFullscreen(!isFullscreen)}
           onOpenQrModal={() => setIsQrModalOpen(true)} onOpenAuditModal={() => setIsAuditModalOpen(true)}
           showLeftSidebar={showLeftSidebar} onToggleLeftSidebar={onToggleLeftSidebar}
           showRightSidebar={showRightSidebar} onToggleRightSidebar={onToggleRightSidebar}
+          canvasPanEnabled={canvasPanEnabled} onToggleCanvasPan={() => setCanvasPanEnabled(!canvasPanEnabled)}
+          isSideBySideMobile={isSideBySideMobile} onToggleSideBySideMobile={toggleSideBySideMobile}
+          canvasWidthPx={canvasWidthPx}
           pageSwitcherSlot={
             <CanvasPageSwitcherBar
               canvasViewMode={canvasViewMode} activeCategorySlug={activeCategorySlug} allCategories={allCategories}
@@ -151,94 +174,71 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
       <div
         data-testid="studio-canvas-scroll-container"
-        className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative flex flex-col items-center ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-4 pb-10 px-3 sm:px-6"}`}
+        className={`min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative flex items-start justify-center gap-6 ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-5 pb-12 px-4 sm:px-10"}`}
       >
         <CanvasGridOverlay showGrid={showGrid} />
-        <div
-          className={`shrink-0 transition-transform duration-200 origin-top flex justify-center w-full ${zoom !== 1 ? "will-change-transform" : ""}`}
-          style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
-        >
-          <div
-            dir={previewDir}
-            className={`olmart-store-canvas-scope @container/store @container transition-[width,border-radius] duration-200 relative overflow-hidden bg-white ${getPreviewContainerWidthClass(device, orientation, isFullWidthCanvas)}`}
-            {...themeDataAttrs}
-            data-studio-preview-dir={previewDir}
-            data-canvas-width-mode={isFullWidthCanvas && device === "desktop" ? "full" : device}
-            data-studio-preview-viewport={device} data-studio-interactive={isInteractiveMode ? "true" : undefined} style={canvasStyle}
+        <div className="flex items-start justify-center gap-6 w-full min-w-0">
+          <StudioCanvasStage
+            zoom={zoom} setZoom={setZoom} canvasPanEnabled={canvasPanEnabled} isInteractiveMode={isInteractiveMode}
+            showResizeHandles={!isMobileSplitCompact && !isFullWidthCanvas} frameRef={frameRef}
+            onWidthChange={setCanvasWidthPx} onResetWidth={() => setCanvasWidthPx(null)}
           >
-            <ArtisticAtmosphereLayer theme={theme} isDarkMode={isDarkMode} />
-            <div className="relative z-10">
-              <StoreCustomHeaderBar
-                storeConfig={storeConfig} theme={theme} shopName={shopName} isEditable={!isInteractiveMode}
-                onSelectHeader={() => requestOpenInspector({ navMode: "header" })}
-                onNavigateView={(mode) => { setCanvasViewMode(mode); setActiveCategorySlug(null); setActiveCustomPage(null); }}
-              />
-
-              {isCollectionView ? (
-                <StoreCollectionPageView
-                  activeCategory={activeCategory} allCategories={allCategories} products={products} theme={theme}
-                  config={liveCollectionConfig || storeConfig?.collectionPageConfig}
-                  pageBannerUrl={storeConfig?.bannerUrl}
-                  isStudioPreview={!isInteractiveMode} previewViewport={device}
-                  onSelectCategory={(cat) => { if (cat) { setCanvasViewMode("category"); setActiveCategorySlug(cat.slug); } else { setCanvasViewMode("collection"); setActiveCategorySlug(null); } }}
-                  onBackToHome={() => { setCanvasViewMode("home"); setActiveCategorySlug(null); }}
+            <div
+              ref={frameRef} dir={previewDir}
+              className={`olmart-store-canvas-scope @container/store @container transition-[border-radius] duration-200 relative overflow-hidden bg-white ${canvasWidthPx !== null ? "studio-storefront-frame rounded-[var(--studio-radius)]" : getPreviewContainerWidthClass(device, orientation, isFullWidthCanvas)}`}
+              {...themeDataAttrs} data-studio-preview-dir={previewDir}
+              data-canvas-width-mode={canvasWidthPx !== null ? "custom" : isFullWidthCanvas && device === "desktop" ? "full" : device}
+              data-studio-preview-viewport={effectiveViewport} data-studio-interactive={isInteractiveMode ? "true" : undefined} style={canvasStyle}
+            >
+              <ArtisticAtmosphereLayer theme={theme} isDarkMode={isDarkMode} />
+              <div className="relative z-10">
+                <StoreCustomHeaderBar
+                  storeConfig={storeConfig} theme={theme} shopName={shopName} isEditable={!isInteractiveMode}
+                  onSelectHeader={() => requestOpenInspector({ navMode: "header" })}
+                  onNavigateView={(mode) => { setCanvasViewMode(mode); setActiveCategorySlug(null); setActiveCustomPage(null); }}
                 />
-              ) : !showPuckEditorCanvas && displayedSections.length === 0 ? (
-                <div className="p-14 text-center text-[var(--studio-muted)] space-y-3" data-testid="canvas-empty-state">
-                  <Sparkles className="w-8 h-8 text-slate-400 mx-auto" />
-                  <p className="font-bold text-sm text-[var(--studio-black)]">Votre page ne contient aucune section</p>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">Ajoutez votre première section pour construire l&apos;aperçu de votre vitrine en direct.</p>
-                  {!isInteractiveMode && (
-                    <button
-                      type="button" data-testid="canvas-empty-add-section-btn"
-                      onClick={() => window.dispatchEvent(new CustomEvent("studio:open-add-section-modal"))}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
-                    >+ Ajouter une première section</button>
-                  )}
-                </div>
-              ) : (
-                <div
-                  className="flex flex-col"
-                  style={
-                    showPuckEditorCanvas
-                      ? { paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }
-                      : { gap: `${sectionGapPx}px`, paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }
-                  }
-                >
-                  {canvasViewMode === "custom-page" && activeCustomPage && (
-                    <div className="mx-3 mt-3 px-4 py-3 rounded-xl border border-slate-200 bg-white/95 flex items-center justify-between gap-2" data-testid="canvas-custom-page-banner">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-medium text-[#005BD3]">Studio 3.1 · /store/{shopSlug || "boutique"}/p/{activeCustomPage.slug}</span>
-                        <h2 className="text-base font-bold text-slate-900 truncate">{activeCustomPage.title}</h2>
-                      </div>
-                      <button type="button" onClick={() => { setCanvasViewMode("home"); setActiveCustomPage(null); }} className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap shrink-0">Retour Accueil</button>
-                    </div>
-                  )}
-                  <StudioPuckCanvasArea
-                    isInteractiveMode={isInteractiveMode} sections={displayedSections}
-                    puckData={showPuckEditorCanvas ? puckData : null}
-                    theme={theme} products={products} storeConfig={storeConfig}
-                    previewViewport={device} sectionGapPx={sectionGapPx}
-                    fallbackCanvas={displayedSections.map((section, idx) => (
-                      <React.Fragment key={section.id}>
-                        <StoreSectionRenderer
-                          section={section} theme={theme} products={products}
-                          isEditable={!isInteractiveMode} isSelected={!isInteractiveMode && section.id === selectedSectionId}
-                          sectionIndex={idx} totalSections={displayedSections.length} previewViewport={device}
-                          onSelectSection={isInteractiveMode ? undefined : handleSelectSectionOnCanvas}
-                        />
-                        {!isInteractiveMode && (
-                          <div className="px-3">
-                            <CanvasSectionInsertBar afterIndex={idx} insertAtIndex={idx + 1} sectionTitle={section.title} />
-                          </div>
-                        )}
-                      </React.Fragment>
-                    ))}
+                {isCollectionView ? (
+                  <StoreCollectionPageView
+                    activeCategory={activeCategory} allCategories={allCategories} products={products} theme={theme}
+                    config={liveCollectionConfig || storeConfig?.collectionPageConfig} pageBannerUrl={storeConfig?.bannerUrl}
+                    isStudioPreview={!isInteractiveMode} previewViewport={effectiveViewport}
+                    onSelectCategory={(cat) => { if (cat) { setCanvasViewMode("category"); setActiveCategorySlug(cat.slug); } else { setCanvasViewMode("collection"); setActiveCategorySlug(null); } }}
+                    onBackToHome={() => { setCanvasViewMode("home"); setActiveCategorySlug(null); }}
                   />
-                </div>
-              )}
+                ) : !showPuckEditorCanvas && displayedSections.length === 0 ? (
+                  <CanvasEmptyState isInteractiveMode={isInteractiveMode} />
+                ) : (
+                  <div className="flex flex-col" style={showPuckEditorCanvas ? { paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` } : { gap: `${sectionGapPx}px`, paddingBottom: `${Math.round(sectionGapPx * 0.75)}px` }}>
+                    {canvasViewMode === "custom-page" && activeCustomPage && (
+                      <CanvasCustomPageBanner
+                        shopSlug={shopSlug}
+                        pageSlug={activeCustomPage.slug}
+                        title={activeCustomPage.title}
+                        onReturnHome={() => { setCanvasViewMode("home"); setActiveCustomPage(null); }}
+                      />
+                    )}
+                    <StudioPuckCanvasArea
+                      isInteractiveMode={isInteractiveMode} sections={displayedSections} puckData={showPuckEditorCanvas ? puckData : null}
+                      theme={theme} products={products} storeConfig={storeConfig} previewViewport={effectiveViewport} sectionGapPx={sectionGapPx}
+                      fallbackCanvas={displayedSections.map((section, idx) => (
+                        <React.Fragment key={section.id}>
+                          <StoreSectionRenderer section={section} theme={theme} products={products} isEditable={!isInteractiveMode} isSelected={!isInteractiveMode && section.id === selectedSectionId} sectionIndex={idx} totalSections={displayedSections.length} previewViewport={effectiveViewport} onSelectSection={isInteractiveMode ? undefined : handleSelectSectionOnCanvas} />
+                          {!isInteractiveMode && (<div className="px-3"><CanvasSectionInsertBar afterIndex={idx} insertAtIndex={idx + 1} sectionTitle={section.title} /></div>)}
+                        </React.Fragment>
+                      ))}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          </StudioCanvasStage>
+
+          {isSideBySideMobile && effectiveViewport === "desktop" && !isMobileSplitCompact && (
+            <SideBySideMobileMirror
+              sections={displayedSections} theme={theme} products={products} storeConfig={storeConfig} shopName={shopName}
+              previewDir={previewDir} isDarkMode={isDarkMode} canvasStyle={mirrorStyle} themeDataAttrs={themeDataAttrs} sectionGapPx={sectionGapPx}
+            />
+          )}
         </div>
       </div>
       {isInteractiveMode && <Suspense fallback={null}><InteractiveCartSimulator isInteractiveMode={isInteractiveMode} cartItems={simulatedCart} onClearCart={() => setSimulatedCart([])} /></Suspense>}

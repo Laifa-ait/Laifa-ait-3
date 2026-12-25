@@ -39,6 +39,10 @@ describe("Phase 2 — Espace de travail, Navigation et Expérience Guidée", () 
   let root: Root;
 
   beforeEach(() => {
+    if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = vi.fn();
+    if (typeof globalThis.ResizeObserver === "undefined") {
+      globalThis.ResizeObserver = class ResizeObserver { observe() {} unobserve() {} disconnect() {} };
+    }
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);

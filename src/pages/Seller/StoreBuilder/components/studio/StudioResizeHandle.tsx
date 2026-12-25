@@ -72,9 +72,9 @@ export const StudioResizeHandle: React.FC<StudioResizeHandleProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
-      className="hidden md:flex items-center justify-center w-1.5 shrink-0 bg-transparent hover:bg-slate-200/80 active:bg-slate-300 cursor-col-resize transition-colors focus-visible:outline-none focus-visible:bg-slate-300"
+      className="hidden md:flex items-center justify-center w-1.5 shrink-0 bg-transparent hover:bg-[var(--studio-accent-soft)] active:bg-[var(--studio-border-strong)] cursor-col-resize transition-colors focus-visible:outline-none focus-visible:bg-[var(--studio-accent-soft)]"
     >
-      <span className="w-px h-8 bg-[#E3E5E8] rounded-full" aria-hidden="true" />
+      <span className="w-px h-8 bg-[var(--studio-border)] rounded-full" aria-hidden="true" />
     </div>
   );
 };

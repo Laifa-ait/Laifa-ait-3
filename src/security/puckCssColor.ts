@@ -1,5 +1,5 @@
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-const FUNC_COLOR_RE = /^(?:rgba?|hsla?)\(\s*[0-9.%\s,/+-]+\s*\)$/i;
+const FUNC_COLOR_RE = /^(?:rgba?|hsla?|oklch)\(\s*[0-9.%\s,/+-]+\s*\)$/i;
 const SIMPLE_KEYWORD_RE = /^(?:transparent|currentcolor|inherit)$/i;
 const STORE_VAR_NAME_RE = /^--store-[a-z0-9-]+$/i;
 

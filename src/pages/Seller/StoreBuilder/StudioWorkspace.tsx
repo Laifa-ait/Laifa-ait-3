@@ -16,6 +16,9 @@ import { applyMediaToSection } from "./utils/studioMediaHandler";
 import { replaceMediaUrlInSections } from "./utils/studioMediaValidation";
 import { StudioMediaProvider } from "./context/StudioMediaContext";
 import { useStudioStore } from "./store/useStudioStore";
+import { CanvasContextMenu } from "./components/studio/CanvasContextMenu";
+import { useCanvasContextMenu } from "./hooks/useCanvasContextMenu";
+import { copySectionStyleToClipboard, pasteStyleOntoSection } from "./hooks/studioKeyboardShortcuts";
 import {
   CustomPageSection, CustomPageSectionType, CustomPageTheme,
   SellerStoreConfig, StoreLayoutVersion, StoreHistoryEntry, MediaFolderCategory, MediaGalleryItem,
@@ -69,6 +72,10 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
 
   const viewport = useStudioStore((s) => s.viewport);
   const setViewport = useStudioStore((s) => s.setViewport);
+  const studioTheme = useStudioStore((s) => s.studioTheme);
+  const hasCopiedStyles = useStudioStore((s) => Boolean(s.copiedSectionStyles));
+  const triggerSectionAction = useStudioStore((s) => s.triggerSectionAction);
+  const { menuSection, menuPosition, canMoveUp, canMoveDown, handleContextMenu, closeMenu } = useCanvasContextMenu(sections);
   const isInteractiveMode = useStudioStore((s) => s.isInteractiveMode);
   const setIsInteractiveMode = useStudioStore((s) => s.setIsInteractiveMode);
   const toggleInteractiveMode = useStudioStore((s) => s.toggleInteractiveMode);
@@ -145,7 +152,12 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
 
   return (
     <StudioMediaProvider value={mediaContextValue}>
-      <div className="flex flex-col flex-1 h-full bg-[var(--studio-background)] text-[var(--studio-black)] overflow-hidden select-none min-w-0 min-h-0">
+      <div
+        data-studio-theme={studioTheme}
+        data-testid="studio-workspace-root"
+        onContextMenu={handleContextMenu}
+        className="flex flex-col flex-1 h-full bg-[var(--studio-background)] text-[var(--studio-black)] overflow-hidden select-none min-w-0 min-h-0"
+      >
         <div className="hidden md:block shrink-0">
           <StudioTopBar
             viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
@@ -205,8 +217,24 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
             onToggleInteractiveMode={toggleInteractiveMode} isInteractiveMode={isInteractiveMode}
             onOpenAuditModal={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenQrModal={() => window.dispatchEvent(new CustomEvent("studio:open-qr"))}
             onPublish={() => { void handleUnifiedPublish(); }} onUndo={handleUndo} onRedo={handleRedo} canUndo={canUndo} canRedo={canRedo} onSelectNavMode={handleSelectNavMode}
+            onDuplicateSelected={selectedSection && duplicateSection ? () => duplicateSection(selectedSection.id) : undefined}
+            onCopySelectedStyle={selectedSection ? () => copySectionStyleToClipboard(selectedSection) : undefined}
+            onPasteSelectedStyle={selectedSection ? () => pasteStyleOntoSection(selectedSection.id, sections, updateSection) : undefined}
           /></Suspense>
         )}
+        <CanvasContextMenu
+          section={menuSection} position={menuPosition} hasCopiedStyles={hasCopiedStyles}
+          canMoveUp={canMoveUp} canMoveDown={canMoveDown} onClose={closeMenu}
+          onEdit={(id) => { handleSelectSection(id); setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector"); }}
+          onDuplicate={duplicateSection}
+          onCopyStyle={copySectionStyleToClipboard}
+          onPasteStyle={(id) => pasteStyleOntoSection(id, sections, updateSection)}
+          onMoveUp={(id) => triggerSectionAction(id, "move-up")}
+          onMoveDown={(id) => triggerSectionAction(id, "move-down")}
+          onToggleVisibility={toggleVisibility}
+          onToggleLock={(id) => triggerSectionAction(id, "toggle-lock")}
+          onDelete={(id) => window.dispatchEvent(new CustomEvent("studio:request-delete-section", { detail: { sectionId: id } }))}
+        />
       </div>
     </StudioMediaProvider>
   );

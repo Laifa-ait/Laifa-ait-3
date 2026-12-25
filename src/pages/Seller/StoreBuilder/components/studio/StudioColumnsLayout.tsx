@@ -153,7 +153,7 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
           mobileColumn === "canvas"
             ? "flex flex-col w-full flex-1 h-full"
             : isMobileSplitActive
-            ? "flex flex-col w-full h-[38vh] min-h-[210px] max-h-[310px] shrink-0 border-b-2 border-slate-300 shadow-xs md:h-full md:max-h-none md:min-h-0 md:flex-1 md:border-b-0 md:shadow-none"
+            ? "flex flex-col w-full h-[38vh] min-h-[210px] max-h-[310px] shrink-0 border-b-2 border-[var(--studio-border)] shadow-xs md:h-full md:max-h-none md:min-h-0 md:flex-1 md:border-b-0 md:shadow-none"
             : "hidden md:flex md:flex-col md:h-full md:flex-1"
         }`}
       >
