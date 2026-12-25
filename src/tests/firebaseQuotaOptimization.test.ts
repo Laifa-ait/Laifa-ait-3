@@ -41,20 +41,26 @@ describe("Firebase Quota & Token Optimization Guards", () => {
     vi.useRealTimers();
   });
 
-  it("require2FA reuses authProfileCache without making extra Firestore reads", async () => {
-    const { require2FA, setUserProfileInCache, clearUserProfileCache } = await import("../middlewares/auth");
+  it("require2FA reads fresh Firestore state (fail-closed) and refreshes authProfileCache", async () => {
+    const {
+      require2FA,
+      getUserProfileFromCache,
+      clearUserProfileCache,
+    } = await import("../middlewares/auth");
     clearUserProfileCache();
 
     const authTimeSec = Math.floor(Date.now() / 1000);
-    setUserProfileInCache("admin_uid_1", {
-      uid: "admin_uid_1",
-      role: "admin",
-      status: "active",
-      is2FAEnabled: true,
-      verification: {
-        verified: true,
-        verifiedAt: { toMillis: () => (authTimeSec + 5) * 1000 },
-      },
+    mockGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        role: "admin",
+        status: "active",
+        is2FAEnabled: true,
+        verification: {
+          verified: true,
+          verifiedAt: { toMillis: () => (authTimeSec + 5) * 1000 },
+        },
+      }),
     });
 
     const req = {
@@ -69,7 +75,62 @@ describe("Firebase Quota & Token Optimization Guards", () => {
     await require2FA(req, res, next);
 
     expect(next).toHaveBeenCalledTimes(1);
-    expect(mockCollection).not.toHaveBeenCalled();
+    expect(mockCollection).toHaveBeenCalledWith("users");
+    expect(mockDoc).toHaveBeenCalledWith("admin_uid_1");
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(getUserProfileFromCache("admin_uid_1")).toMatchObject({
+      uid: "admin_uid_1",
+      role: "admin",
+      is2FAEnabled: true,
+    });
+  });
+
+  it("require2FA rejects revoked MFA with 403 MFA_REQUIRED even when authProfileCache is stale", async () => {
+    const {
+      require2FA,
+      setUserProfileInCache,
+      clearUserProfileCache,
+    } = await import("../middlewares/auth");
+    clearUserProfileCache();
+
+    const authTimeSec = Math.floor(Date.now() / 1000);
+    setUserProfileInCache("admin_uid_1", {
+      uid: "admin_uid_1",
+      role: "admin",
+      status: "active",
+      is2FAEnabled: true,
+      verification: {
+        verified: true,
+        verifiedAt: { toMillis: () => (authTimeSec + 5) * 1000 },
+      },
+    });
+
+    mockGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        role: "admin",
+        status: "active",
+        is2FAEnabled: false,
+        verification: { verified: false },
+      }),
+    });
+
+    const req = {
+      user: { uid: "admin_uid_1", role: "admin", auth_time: authTimeSec },
+    } as unknown as Request;
+    const res = {
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn().mockReturnThis(),
+    } as unknown as Response;
+    const next = vi.fn() as unknown as NextFunction;
+
+    await require2FA(req, res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({ error: "MFA_REQUIRED" })
+    );
   });
 
   it("SettingsService.getCachedOrFetch deduplicates concurrent cold fetches into a single Firestore call", async () => {
