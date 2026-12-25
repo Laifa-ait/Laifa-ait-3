@@ -106,7 +106,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
 
   useStudioWorkspaceEvents({
     sections, currentTheme, reorderSections, updateSection, duplicateSection, toggleVisibility,
-    deleteSection, addSection, setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection: handleSelectSection,
+    deleteSection, addSection, onReplaceSections, setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection: handleSelectSection,
   });
 
   const isPublished = Boolean(publishedLayout && publishedLayout.sections?.length > 0);

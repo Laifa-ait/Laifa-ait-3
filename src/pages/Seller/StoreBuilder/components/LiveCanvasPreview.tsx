@@ -61,11 +61,11 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const device: PreviewDevice = propViewport ?? storeViewport;
   const selectedSectionId = storeSelectedSectionId ?? propSelectedSectionId;
 
+  const previewDir = useStudioStore((s) => s.previewDir);
+  const togglePreviewDir = useStudioStore((s) => s.togglePreviewDir);
+  const requestOpenInspector = useStudioStore((s) => s.requestOpenInspector);
   const [orientation, setOrientation] = useState<PreviewOrientation>("portrait");
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [previewDir, setPreviewDir] = useState<"ltr" | "rtl">(() =>
-    typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "rtl" : "ltr"
-  );
   const [showGrid, setShowGrid] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -130,7 +130,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
           zoom={zoom} setZoom={(val) => setZoom(typeof val === "function" ? val(zoom) : val)}
           isInteractiveMode={isInteractiveMode} setIsInteractiveMode={setIsInteractiveMode}
           isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}
-          previewDir={previewDir} onTogglePreviewDir={() => setPreviewDir((d) => (d === "ltr" ? "rtl" : "ltr"))}
+          previewDir={previewDir} onTogglePreviewDir={togglePreviewDir}
           showGrid={showGrid} setShowGrid={setShowGrid}
           isFullscreen={isFullscreen} toggleFullscreen={() => setIsFullscreen(!isFullscreen)}
           onOpenQrModal={() => setIsQrModalOpen(true)} onOpenAuditModal={() => setIsAuditModalOpen(true)}
@@ -170,7 +170,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
             <div className="relative z-10">
               <StoreCustomHeaderBar
                 storeConfig={storeConfig} theme={theme} shopName={shopName} isEditable={!isInteractiveMode}
-                onSelectHeader={() => window.dispatchEvent(new CustomEvent("studio:select-nav-mode", { detail: { mode: "header" } }))}
+                onSelectHeader={() => requestOpenInspector({ navMode: "header" })}
                 onNavigateView={(mode) => { setCanvasViewMode(mode); setActiveCategorySlug(null); setActiveCustomPage(null); }}
               />
 
@@ -243,7 +243,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
       </div>
       {isInteractiveMode && <Suspense fallback={null}><InteractiveCartSimulator isInteractiveMode={isInteractiveMode} cartItems={simulatedCart} onClearCart={() => setSimulatedCart([])} /></Suspense>}
       {isQrModalOpen && <Suspense fallback={null}><PreviewQrModal isOpen={isQrModalOpen} onClose={() => setIsQrModalOpen(false)} shopSlug={shopSlug} shopName={shopName} /></Suspense>}
-      {isAuditModalOpen && <Suspense fallback={null}><PreviewAuditModal isOpen={isAuditModalOpen} onClose={() => setIsAuditModalOpen(false)} sections={sections} theme={theme} products={products} catalogStatus={catalogStatus} storeConfig={storeConfig} shopName={shopName} shopSlug={shopSlug} /></Suspense>}
+      {isAuditModalOpen && <Suspense fallback={null}><PreviewAuditModal isOpen={isAuditModalOpen} onClose={() => setIsAuditModalOpen(false)} sections={sections} puckData={puckData} theme={theme} products={products} catalogStatus={catalogStatus} storeConfig={storeConfig} shopName={shopName} shopSlug={shopSlug} /></Suspense>}
     </div>
   );
 };

@@ -23,6 +23,7 @@ import {
 import { puckDataToOlmartSections } from "./puck.migrations";
 import { olmartPuckOverrides } from "./puckOverrides";
 import { areStudioValuesEqual } from "../hooks/studioBackupStorage";
+import { useStudioStore } from "../store/useStudioStore";
 import type { OlmartPuckData } from "./puck.types";
 
 import {
@@ -180,8 +181,13 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
     []
   );
 
+  const previewDir = useStudioStore((s) => s.previewDir);
   const editorLang =
-    typeof document !== "undefined" ? document.documentElement.lang : "fr";
+    previewDir === "rtl"
+      ? "ar"
+      : typeof document !== "undefined"
+        ? document.documentElement.lang
+        : "fr";
   const resolvedDictionary = useMemo(
     () => resolveOlmartPuckDictionary(editorLang),
     [editorLang]
@@ -195,6 +201,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
         storeConfig={storeConfig}
         isEditable={!isInteractiveMode}
         previewViewport={viewport}
+        previewDir={previewDir}
         selectedSectionId={selectedSectionId}
         onSelectSection={(id) => onSelectSection(id)}
         orderedSectionIds={orderedSectionIds}

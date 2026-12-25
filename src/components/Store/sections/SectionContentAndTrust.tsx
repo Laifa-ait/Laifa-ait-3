@@ -14,14 +14,11 @@ import { EditorialHeading, EditorialDropCapParagraph } from "../EditorialHeading
 import { SectionTrustAndContact } from "./SectionTrustAndContact";
 import { handleSmartLinkClick, safeNavigationHref } from "./safeNavigationHref";
 import { doesProductMatchCategoryFilter, isCatalogProductPubliclyActive } from "../../../domains/seller/studioCatalogResolver";
+import { resolveObjectPositionCss } from "../../../pages/Seller/StoreBuilder/utils/imageRatioCheck";
 
 interface SectionContentAndTrustProps {
-  section: CustomPageSection;
-  theme: CustomPageTheme;
-  products?: Product[];
-  isEditable?: boolean;
-  isSelected?: boolean;
-  onSelect?: () => void;
+  section: CustomPageSection; theme: CustomPageTheme; products?: Product[];
+  isEditable?: boolean; isSelected?: boolean; onSelect?: () => void;
 }
 
 function handleImgFallback(e: React.SyntheticEvent<HTMLImageElement>): void {
@@ -68,7 +65,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   const imgFilterCss = resolveSectionImageFilterCss(styles, rawSettings);
   const btnInlineStyle = resolveSectionButtonInlineStyle(styles, theme, rawSettings);
 
-  const wrapperClass = `transition-all relative select-none ${radiusClass} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)} ${
+  const wrapperClass = `transition-[box-shadow,transform] relative select-none ${radiusClass} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)} ${
     isEditable && isSelected ? "ring-2 ring-[var(--store-primary,#0F172A)] shadow-xl z-10"
     : isEditable ? "hover:ring-2 hover:ring-[var(--store-primary,#0F172A)]/50 cursor-pointer" : ""
   }`;
@@ -112,7 +109,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
                   }));
                 };
                 return (
-                  <div key={col.id || idx} data-testid={`curated-collection-card-${idx}`} onClick={handleCardClick} className={`group cursor-pointer transition-all ${isSubActive(`collection-${idx}`) ? "ring-2 ring-[#2563EB] rounded-2xl" : ""}`}>
+                  <div key={col.id || idx} data-testid={`curated-collection-card-${idx}`} onClick={handleCardClick} className={`group cursor-pointer transition-[box-shadow,transform] ${isSubActive(`collection-${idx}`) ? "ring-2 ring-[#2563EB] rounded-2xl" : ""}`}>
                     <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={col.title} fallbackRadiusClass={radiusClass} className={`border ${cardShadowClass} hover:shadow-md overflow-hidden`} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
                       <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
                         <img src={coverImg} alt={col.title} style={{ filter: imgFilterCss }} onError={handleImgFallback} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -145,7 +142,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
           {Boolean(rawSettings.imageUrl) && (
             <div className="w-full @md:w-5/12 shrink-0" onClick={(e) => handleSubElementClick("background", e)}>
               <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={String(rawSettings.signature || rawSettings.heading || "Notre Studio")} fallbackRadiusClass={radiusClass} className={cardShadowClass} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
-                <img src={String(rawSettings.imageUrl)} alt={String(rawSettings.heading || "Histoire")} style={{ filter: imgFilterCss }} onError={handleImgFallback} className="w-full h-64 @md:h-72 object-cover" />
+                <img src={String(rawSettings.imageUrl)} alt={String(rawSettings.heading || "Histoire")} data-testid="brand-story-image" style={{ filter: imgFilterCss, objectPosition: resolveObjectPositionCss(rawSettings.mediaFocalPosition as string | undefined) }} onError={handleImgFallback} className="w-full h-64 @md:h-72 object-cover" />
               </ArtisticFrameWrapper>
             </div>
           )}

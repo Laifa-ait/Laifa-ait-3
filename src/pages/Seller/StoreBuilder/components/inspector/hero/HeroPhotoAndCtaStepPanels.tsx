@@ -61,6 +61,7 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
               value={(s[imageFieldForDevice] as string) || s.imageUrl || ""}
               onChange={(val) => onSettingsChange(imageFieldForDevice, val)}
               products={products}
+              expectedAspectRatio={16 / 9}
             />
 
             {caps.maxImages >= 2 && (

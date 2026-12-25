@@ -24,6 +24,27 @@ export interface PendingSectionAction {
 }
 
 export type StudioExperienceMode = "guided" | "expert";
+export type StudioPreviewDir = "ltr" | "rtl";
+export type StudioAuditAutoFixType =
+  | "add-hero"
+  | "add-categories"
+  | "add-products"
+  | "add-trust"
+  | "fix-contrast"
+  | "harmonize-theme"
+  | "open-seo";
+
+export interface PendingAuditAutoFix {
+  fixType: StudioAuditAutoFixType;
+  timestamp: number;
+}
+
+export interface PendingInspectorOpen {
+  sectionId?: string;
+  tab?: StudioInspectorTab;
+  navMode?: string;
+  timestamp: number;
+}
 
 export interface SectionStepProgressEntry {
   activeStep: number;
@@ -37,11 +58,14 @@ export interface StudioStoreState {
   hoveredSectionId: string | null;
   hoveredSubElement: string | null;
   viewport: StudioViewport;
+  previewDir: StudioPreviewDir;
   isInteractiveMode: boolean;
   isDraggingSection: boolean;
   zoom: number;
   activeInspectorTab: StudioInspectorTab;
   pendingSectionAction: PendingSectionAction | null;
+  pendingAuditAutoFix: PendingAuditAutoFix | null;
+  pendingInspectorOpen: PendingInspectorOpen | null;
   studioExperienceMode: StudioExperienceMode;
   activeStudioStep: 1 | 2 | 3 | 4;
   unlockedStudioStep: 1 | 2 | 3 | 4;
@@ -54,6 +78,8 @@ export interface StudioStoreState {
   hoverElement: (sectionId: string | null, subElement?: string | null) => void;
   clearHover: () => void;
   setViewport: (viewport: StudioViewport) => void;
+  setPreviewDir: (dir: StudioPreviewDir) => void;
+  togglePreviewDir: () => void;
   setIsInteractiveMode: (isInteractive: boolean | ((prev: boolean) => boolean)) => void;
   toggleInteractiveMode: () => void;
   setIsDraggingSection: (isDragging: boolean) => void;
@@ -61,6 +87,10 @@ export interface StudioStoreState {
   setActiveInspectorTab: (tab: StudioInspectorTab) => void;
   triggerSectionAction: (sectionId: string, action: StudioSectionActionType) => void;
   clearPendingSectionAction: () => void;
+  requestAuditAutoFix: (fixType: StudioAuditAutoFixType) => void;
+  clearPendingAuditAutoFix: () => void;
+  requestOpenInspector: (payload: Omit<PendingInspectorOpen, "timestamp">) => void;
+  clearPendingInspectorOpen: () => void;
   setStudioExperienceMode: (mode: StudioExperienceMode) => void;
   setActiveStudioStep: (step: 1 | 2 | 3 | 4) => void;
   completeAndAdvanceStudioStep: (step: 1 | 2 | 3 | 4) => 1 | 2 | 3 | 4;

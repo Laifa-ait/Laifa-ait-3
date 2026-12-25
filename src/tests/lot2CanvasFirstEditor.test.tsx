@@ -85,7 +85,7 @@ describe("Studio Olmart — Lot 2 : Éditeur Canvas-First & Puck v0.24 unifié",
     expect(container.querySelector('[data-testid="studio-guided-sidebar"]')).toBeNull();
   });
 
-  it("2. Colonnes redimensionnables, largeurs Canvas-First (>=55% à 1280px) et viewports 360/768/1280/Plein", async () => {
+  it("2. Colonnes redimensionnables, largeurs Canvas-First (>=55% à 1280px) et viewports 390/768/1280/Plein", async () => {
     const onSetFullWidth = vi.fn();
     await act(async () => {
       root.render(
@@ -106,51 +106,29 @@ describe("Studio Olmart — Lot 2 : Éditeur Canvas-First & Puck v0.24 unifié",
             onExitStudio={() => undefined}
           />
           <StudioColumnsLayout
-            navMode="sections"
-            showLeftSidebar
-            showRightSidebar
-            viewport="desktop"
-            setViewport={() => undefined}
-            setShowLeftSidebar={() => undefined}
-            setShowRightSidebar={() => undefined}
-            setNavMode={() => undefined}
-            setSelectedSectionId={() => undefined}
-            mobileColumn="canvas"
-            storeConfig={null}
-            sections={SAMPLE_SECTIONS}
-            products={[]}
-            selectedSectionId="sec_hero_lot2"
-            selectedSection={SAMPLE_SECTIONS[0]}
-            currentTheme={DEFAULT_STUDIO_THEME}
-            mediaGallery={[]}
-            handleSelectMediaUrl={() => undefined}
-            onSelectNavMode={() => undefined}
-            reorderSections={() => undefined}
-            toggleVisibility={() => undefined}
-            deleteSection={() => undefined}
-            addSection={() => undefined}
-            updateSection={() => undefined}
-            handleSaveTheme={async () => undefined}
-            setLiveThemeOverride={() => undefined}
-            saveStoreConfig={async () => undefined}
-            handleApplyFullArchetype={async () => undefined}
-            setMobileColumn={() => undefined}
+            navMode="sections" showLeftSidebar showRightSidebar viewport="desktop"
+            setViewport={() => undefined} setShowLeftSidebar={() => undefined} setShowRightSidebar={() => undefined}
+            setNavMode={() => undefined} setSelectedSectionId={() => undefined} mobileColumn="canvas"
+            storeConfig={null} sections={SAMPLE_SECTIONS} products={[]} selectedSectionId="sec_hero_lot2"
+            selectedSection={SAMPLE_SECTIONS[0]} currentTheme={DEFAULT_STUDIO_THEME} mediaGallery={[]}
+            handleSelectMediaUrl={() => undefined} onSelectNavMode={() => undefined}
+            reorderSections={() => undefined} toggleVisibility={() => undefined} deleteSection={() => undefined}
+            addSection={() => undefined} updateSection={() => undefined} handleSaveTheme={async () => undefined}
+            setLiveThemeOverride={() => undefined} saveStoreConfig={async () => undefined}
+            handleApplyFullArchetype={async () => undefined} setMobileColumn={() => undefined}
           />
         </MemoryRouter>
       );
     });
-
     expect(container.querySelector('[data-testid="topbar-exit-dashboard-btn"]')?.textContent).toContain("Tableau de bord");
     expect(container.querySelector('[data-testid="studio-resize-left"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="studio-resize-right"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="topbar-vp-full"]')).not.toBeNull();
-
     const canvasCol = container.querySelector('[data-testid="studio-canvas-column"]');
     expect(canvasCol?.getAttribute("data-left-width")).toBe("228");
     expect(canvasCol?.getAttribute("data-right-width")).toBe("296");
-
     const widths = OLMART_PUCK_VIEWPORTS.map((v) => v.width);
-    expect(widths).toEqual([360, 768, 1280]);
+    expect(widths).toEqual([390, 768, 1280]);
 
     await act(async () => {
       (container.querySelector('[data-testid="topbar-vp-full"]') as HTMLButtonElement).click();
@@ -205,7 +183,7 @@ describe("Studio Olmart — Lot 2 : Éditeur Canvas-First & Puck v0.24 unifié",
     expect((components.RichEditorialText.fields?.heading as { contentEditable?: boolean }).contentEditable).toBe(true);
     expect((components.RichEditorialText.fields?.ctaLabel as { contentEditable?: boolean }).contentEditable).toBe(true);
     expect((components.SectionContainer.fields?.label as { contentEditable?: boolean }).contentEditable).toBeUndefined();
-    expect((components.HeroBannerBlock.fields?.title as { contentEditable?: boolean }).contentEditable).toBeUndefined();
+    expect(components.HeroBannerBlock.fields).toBeUndefined();
     expect(parseEditorialHeadingTokens({} as unknown as string)).toEqual([]);
 
     const frDict = resolveOlmartPuckDictionary("fr");

@@ -21,11 +21,13 @@ import {
   buildStoreQualityReport,
 } from "../../utils/storeQualityAuditor";
 import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
+import { useStudioStore } from "../../store/useStudioStore";
 
 interface PreviewAuditModalProps {
   isOpen: boolean;
   onClose: () => void;
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   theme: CustomPageTheme;
   products?: Product[];
   catalogStatus?: CatalogLoadStatus;
@@ -38,6 +40,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
   isOpen,
   onClose,
   sections,
+  puckData,
   theme,
   products = [],
   catalogStatus = "loaded",
@@ -49,6 +52,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
     if (!isOpen) return null;
     return buildStoreQualityReport({
       sections,
+      puckData,
       theme,
       products,
       catalogStatus,
@@ -56,32 +60,23 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
       shopName,
       shopSlug,
     });
-  }, [isOpen, sections, theme, products, catalogStatus, storeConfig, shopName, shopSlug]);
+  }, [isOpen, sections, puckData, theme, products, catalogStatus, storeConfig, shopName, shopSlug]);
 
   if (!isOpen || !report) return null;
 
   const triggerAutoFix = (fixType: AuditAutoFixType) => {
-    window.dispatchEvent(
-      new CustomEvent("studio:audit-autofix", { detail: { fixType } })
-    );
+    useStudioStore.getState().requestAuditAutoFix(fixType);
     if (fixType === "open-seo" || fixType === "fix-contrast") {
       onClose();
     }
   };
 
   const handleNavigateToPanel = (check: StoreQualityCheckResult) => {
+    const store = useStudioStore.getState();
     if (check.targetSectionId) {
-      window.dispatchEvent(
-        new CustomEvent("studio:open-inspector-tab", {
-          detail: { sectionId: check.targetSectionId, tab: "content" },
-        })
-      );
+      store.requestOpenInspector({ sectionId: check.targetSectionId, tab: "content" });
     } else if (check.targetNav) {
-      window.dispatchEvent(
-        new CustomEvent("studio:select-nav-mode", {
-          detail: { mode: check.targetNav },
-        })
-      );
+      store.requestOpenInspector({ navMode: check.targetNav });
     }
     onClose();
   };

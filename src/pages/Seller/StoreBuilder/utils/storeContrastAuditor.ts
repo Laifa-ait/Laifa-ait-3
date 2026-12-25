@@ -61,10 +61,19 @@ export function resolveAuditableColor(
       "--store-badge-text": theme.badgeTextColor,
       "--store-scheme-light-bg": preset.schemes.light.bg,
       "--store-scheme-light-ink": preset.schemes.light.ink,
+      "--store-scheme-light-muted": preset.schemes.light.muted,
+      "--store-scheme-light-accent": preset.schemes.light.accent,
+      "--store-scheme-light-accent-text": preset.schemes.light.accentText,
       "--store-scheme-sand-bg": preset.schemes.sand.bg,
       "--store-scheme-sand-ink": preset.schemes.sand.ink,
+      "--store-scheme-sand-muted": preset.schemes.sand.muted,
+      "--store-scheme-sand-accent": preset.schemes.sand.accent,
+      "--store-scheme-sand-accent-text": preset.schemes.sand.accentText,
       "--store-scheme-dark-bg": preset.schemes.dark.bg,
       "--store-scheme-dark-ink": preset.schemes.dark.ink,
+      "--store-scheme-dark-muted": preset.schemes.dark.muted,
+      "--store-scheme-dark-accent": preset.schemes.dark.accent,
+      "--store-scheme-dark-accent-text": preset.schemes.dark.accentText,
     };
     const resolved = tokenMap[token];
     if (resolved && isValidThemeColor(resolved)) return resolved;
@@ -215,7 +224,7 @@ export function hasFlatConsecutiveBackgrounds(
   const body = visibleSections.filter(
     (s) => s.type !== "hero_banner" && s.type !== "contact_footer" && s.type !== "return_policy"
   );
-  if (body.length < 3) return false;
+  if (body.length < 4) return false;
   const fallback = theme.canvasColor || DEFAULT_MODERN_THEME.canvasColor;
   const resolved = body.map((s) => (resolveAuditableColor(s.styles?.backgroundColor, theme) || fallback).toLowerCase());
   return resolved.every((bg) => bg === resolved[0]);

@@ -24,10 +24,19 @@ const TOKEN_LABELS: Record<string, string> = {
   "--store-price": "Prix (Thème)",
   "--store-scheme-light-bg": "Fond clair (Thème)",
   "--store-scheme-light-ink": "Encre claire (Thème)",
+  "--store-scheme-light-muted": "Texte discret clair (Thème)",
+  "--store-scheme-light-accent": "Accent clair (Thème)",
+  "--store-scheme-light-accent-text": "Texte accent clair (Thème)",
   "--store-scheme-sand-bg": "Fond sable (Thème)",
   "--store-scheme-sand-ink": "Encre sable (Thème)",
+  "--store-scheme-sand-muted": "Texte discret sable (Thème)",
+  "--store-scheme-sand-accent": "Accent sable (Thème)",
+  "--store-scheme-sand-accent-text": "Texte accent sable (Thème)",
   "--store-scheme-dark-bg": "Fond sombre (Thème)",
   "--store-scheme-dark-ink": "Encre sombre (Thème)",
+  "--store-scheme-dark-muted": "Texte discret sombre (Thème)",
+  "--store-scheme-dark-accent": "Accent sombre (Thème)",
+  "--store-scheme-dark-accent-text": "Texte accent sombre (Thème)",
 };
 
 const SWATCH_TO_TOKEN: Record<string, string> = {

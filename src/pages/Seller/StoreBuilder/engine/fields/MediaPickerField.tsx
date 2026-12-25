@@ -1,13 +1,15 @@
 import React, { useRef, useState } from "react";
-import { Image as ImageIcon, Upload, X, FolderOpen, Loader2 } from "lucide-react";
+import { AlertTriangle, Image as ImageIcon, Upload, X, FolderOpen, Loader2 } from "lucide-react";
 import { useStudioMediaContext } from "../../context/StudioMediaContext";
 import { isSafeClientPuckUrl } from "../puck.data";
+import { evaluateImageRatioMismatch } from "../../utils/imageRatioCheck";
 
 export interface MediaPickerFieldProps {
   label?: string;
   value?: string;
   onChange: (nextUrl: string) => void;
   allowVideo?: boolean;
+  expectedAspectRatio?: number;
 }
 
 export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
@@ -15,11 +17,13 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
   value = "",
   onChange,
   allowVideo = false,
+  expectedAspectRatio,
 }) => {
   const { mediaGallery, onUploadMedia, isUploading, uploadProgress, uploadError } =
     useStudioMediaContext();
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [ratioWarning, setRatioWarning] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const safeValue = value && isSafeClientPuckUrl(value) ? value : "";
@@ -32,6 +36,7 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
     e.target.value = "";
     if (!file || !onUploadMedia) return;
     setUrlError(null);
+    setRatioWarning(null);
     try {
       const uploaded = await onUploadMedia(file, {
         folder: "images",
@@ -46,6 +51,7 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
   };
 
   const handleManualUrlChange = (next: string) => {
+    setRatioWarning(null);
     if (!next.trim() || isSafeClientPuckUrl(next)) {
       setUrlError(null);
       onChange(next);
@@ -61,7 +67,7 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
         {safeValue && (
           <button
             type="button"
-            onClick={() => onChange("")}
+            onClick={() => { setRatioWarning(null); onChange(""); }}
             className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 hover:text-rose-700 cursor-pointer"
           >
             <X className="w-3 h-3" />
@@ -76,6 +82,11 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
             src={safeValue}
             alt={label}
             referrerPolicy="no-referrer"
+            onLoad={(e) => {
+              if (!expectedAspectRatio) return;
+              const advice = evaluateImageRatioMismatch(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, expectedAspectRatio);
+              setRatioWarning(advice.hasMismatch ? advice.message : null);
+            }}
             className="w-full h-full object-cover"
           />
         </div>
@@ -134,6 +145,15 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
 
       {(urlError || uploadError) && (
         <p className="text-[11px] text-rose-600">{urlError || uploadError}</p>
+      )}
+      {ratioWarning && (
+        <p
+          data-testid="media-picker-ratio-warning"
+          className="flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800"
+        >
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600" />
+          <span>{ratioWarning}</span>
+        </p>
       )}
 
       {galleryOpen && (

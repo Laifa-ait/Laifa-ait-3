@@ -99,6 +99,7 @@ export interface RichEditorialTextProps {
   accentColor?: string;
   featuredProductIds?: string[];
   mediaUrl?: string;
+  mediaFocalPosition?: string;
   visibility?: ResponsiveVisibilityValue;
 }
 
@@ -150,6 +151,7 @@ export interface PuckStoreRuntimeContextValue {
   storeConfig?: SellerStoreConfig | null;
   isEditable: boolean;
   previewViewport?: "mobile" | "tablet" | "desktop";
+  previewDir?: "ltr" | "rtl";
   selectedSectionId: string | null;
   onSelectSection?: (sectionId: string) => void;
   totalTopLevelSections: number;

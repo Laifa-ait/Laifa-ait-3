@@ -78,7 +78,8 @@ export function buildStoreQualityReport(params: {
     primaryContrast,
     ...allLocalViolations.map((v) => v.ratio)
   );
-  const firstBadContrastSecId = localViolations[0]?.targetId;
+  const firstBadContrastSecId = localViolations[0]?.targetId || puckViolations[0]?.targetId;
+  const isPuckContrastTarget = !localViolations[0]?.targetId && Boolean(puckViolations[0]?.targetId);
   const hasGlobalContrastIssue = textContrast < 4.5 || primaryContrast < 3.0;
 
   let contrastStatus: AuditCheckStatus = "pass";
@@ -190,7 +191,7 @@ export function buildStoreQualityReport(params: {
             ? `Surcharge illisible détectée : ${allLocalViolations[0].pairLabel} (${allLocalViolations[0].ratio.toFixed(1)}:1).`
             : `Échec de lisibilité : ratio texte ${textContrast.toFixed(1)}:1 (seuil AA 4.5:1) / primaire ${primaryContrast.toFixed(1)}:1.`,
         targetNav: firstBadContrastSecId ? "sections" : "theme",
-        targetLabel: firstBadContrastSecId ? "Inspecter la section" : "Ouvrir Thème & Couleurs",
+        targetLabel: isPuckContrastTarget ? "Inspecter le bloc" : firstBadContrastSecId ? "Inspecter la section" : "Ouvrir Thème & Couleurs",
         targetSectionId: firstBadContrastSecId,
         autoFixActions: contrastStatus !== "pass"
           ? [
@@ -216,7 +217,7 @@ export function buildStoreQualityReport(params: {
         badgeText: mobileStatus === "pass" ? "Mobile-First (Conforme)" : mobileStatus === "fail" ? `Échec (${hiddenCriticalOnMobile + emptyCustomPagesCount} blocage)` : `${latinFontCount > 2 ? `${latinFontCount} polices latines` : isFlatRhythm ? "Fond uniforme" : `${emptySectionsCount} vide / ${bodySize}px`}`,
         summary: mobileStatus === "pass"
           ? `Sections clés visibles sur smartphone, ${latinFontCount} famille(s) latine(s) et texte (${bodySize}px) lisible.`
-          : "Vérifiez la taille de texte (>= 13px), la limite de 2 polices latines et l'alternance Clair / Sable / Sombre des sections.",
+          : "Vérifiez la taille de texte (>= 13px), la limite de 2 polices latines et l'alternance Clair / Sable / Sombre (alerte dès 4 sections consécutives identiques).",
         targetNav: emptyCustomPagesCount > 0 ? "pages" : latinFontCount > 2 || isFlatRhythm ? "theme" : "sections",
         targetLabel: emptyCustomPagesCount > 0 ? "Ouvrir les Pages" : latinFontCount > 2 || isFlatRhythm ? "Ouvrir Design System" : "Vérifier les Sections",
         targetSectionId: firstEmptySectionId,

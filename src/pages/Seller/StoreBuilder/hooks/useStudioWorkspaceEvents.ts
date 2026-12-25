@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
-import { SECTION_CATALOG } from "../constants/sectionCatalog";
 import {
   CustomPageSection,
   CustomPageSectionType,
@@ -8,8 +7,9 @@ import {
 } from "../../../../domains/seller/customPage.types";
 import { StudioNavMode } from "../components/studio/studio.types";
 import { MobileStudioColumn } from "../components/studio/MobileStudioNavigation";
-import { useStudioStore } from "../store/useStudioStore";
+import { useStudioStore, type StudioAuditAutoFixType } from "../store/useStudioStore";
 import { buildHarmoniousColorSchemes } from "../components/inspector/controls/ColorSchemePicker";
+import { applyStudioAuditAutoFix } from "./studioAuditAutoFix";
 
 interface UseStudioWorkspaceEventsProps {
   sections: CustomPageSection[];
@@ -24,6 +24,7 @@ interface UseStudioWorkspaceEventsProps {
     defaultSettings: Record<string, unknown>,
     defaultTitle?: string
   ) => void;
+  onReplaceSections?: (sections: CustomPageSection[]) => void;
   setShowRightSidebar: (show: boolean) => void;
   setNavMode: (mode: StudioNavMode) => void;
   setMobileColumn: (col: MobileStudioColumn) => void;
@@ -32,24 +33,18 @@ interface UseStudioWorkspaceEventsProps {
 }
 
 export function useStudioWorkspaceEvents({
-  sections,
-  currentTheme,
-  reorderSections,
-  updateSection,
-  duplicateSection,
-  toggleVisibility,
-  deleteSection,
-  addSection,
-  setShowRightSidebar,
-  setNavMode,
-  setMobileColumn,
-  setIsCommandPaletteOpen,
-  onSelectSection,
+  sections, currentTheme, reorderSections, updateSection, duplicateSection,
+  toggleVisibility, deleteSection, addSection, onReplaceSections,
+  setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection,
 }: UseStudioWorkspaceEventsProps) {
   const selectedSectionId = useStudioStore((s) => s.selectedSectionId);
   const selectedSubElement = useStudioStore((s) => s.selectedSubElement);
   const pendingSectionAction = useStudioStore((s) => s.pendingSectionAction);
   const clearPendingSectionAction = useStudioStore((s) => s.clearPendingSectionAction);
+  const pendingAuditAutoFix = useStudioStore((s) => s.pendingAuditAutoFix);
+  const clearPendingAuditAutoFix = useStudioStore((s) => s.clearPendingAuditAutoFix);
+  const pendingInspectorOpen = useStudioStore((s) => s.pendingInspectorOpen);
+  const clearPendingInspectorOpen = useStudioStore((s) => s.clearPendingInspectorOpen);
 
   useEffect(() => {
     if (selectedSectionId && selectedSubElement) {
@@ -69,10 +64,7 @@ export function useStudioWorkspaceEvents({
     if (action === "toggle-lock" && targetSec && updateSection) {
       const nextLocked = !isLocked;
       updateSection(sectionId, {
-        settings: {
-          ...((targetSec.settings as unknown as Record<string, unknown>) || {}),
-          isLocked: nextLocked,
-        } as unknown as CustomPageSection["settings"],
+        settings: { ...((targetSec.settings as unknown as Record<string, unknown>) || {}), isLocked: nextLocked } as unknown as CustomPageSection["settings"],
       });
       toast.success(nextLocked ? "Section verrouillée" : "Section déverrouillée");
     } else if ((action === "move-up" || action === "move-down" || action === "delete") && isLocked) {
@@ -83,8 +75,7 @@ export function useStudioWorkspaceEvents({
       reorderSections(idx, idx + 1);
     } else if (action === "cycle-color-scheme" && targetSec && updateSection) {
       const schemes = buildHarmoniousColorSchemes(currentTheme);
-      const currentSchemeId = targetSec.styles?.colorScheme;
-      const currentIdx = schemes.findIndex((s) => s.id === currentSchemeId);
+      const currentIdx = schemes.findIndex((s) => s.id === targetSec.styles?.colorScheme);
       const nextScheme = schemes[(currentIdx + 1) % schemes.length];
       updateSection(sectionId, {
         styles: {
@@ -101,9 +92,7 @@ export function useStudioWorkspaceEvents({
     } else if (action === "toggle-visibility") {
       toggleVisibility(sectionId);
     } else if (action === "delete") {
-      window.dispatchEvent(
-        new CustomEvent("studio:request-delete-section", { detail: { sectionId } })
-      );
+      window.dispatchEvent(new CustomEvent("studio:request-delete-section", { detail: { sectionId } }));
     }
     clearPendingSectionAction();
   }, [
@@ -111,37 +100,47 @@ export function useStudioWorkspaceEvents({
     updateSection, duplicateSection, toggleVisibility, deleteSection, clearPendingSectionAction,
   ]);
 
+  useEffect(() => {
+    if (!pendingAuditAutoFix) return;
+    applyStudioAuditAutoFix(pendingAuditAutoFix.fixType, {
+      sections, addSection, onReplaceSections, setShowRightSidebar, setNavMode, setMobileColumn,
+    });
+    clearPendingAuditAutoFix();
+  }, [pendingAuditAutoFix, sections, addSection, onReplaceSections, setShowRightSidebar, setNavMode, setMobileColumn, clearPendingAuditAutoFix]);
+
+  useEffect(() => {
+    if (!pendingInspectorOpen) return;
+    if (pendingInspectorOpen.sectionId) {
+      useStudioStore.getState().selectSection(pendingInspectorOpen.sectionId, null);
+      onSelectSection?.(pendingInspectorOpen.sectionId);
+    }
+    if (pendingInspectorOpen.tab) {
+      useStudioStore.getState().setActiveInspectorTab(pendingInspectorOpen.tab);
+    }
+    const targetMode = (pendingInspectorOpen.navMode as StudioNavMode | undefined) || "sections";
+    setShowRightSidebar(true);
+    setNavMode(targetMode);
+    setMobileColumn(targetMode === "sections" && !pendingInspectorOpen.sectionId && !pendingInspectorOpen.tab ? "tree" : "inspector");
+    clearPendingInspectorOpen();
+  }, [pendingInspectorOpen, onSelectSection, setShowRightSidebar, setNavMode, setMobileColumn, clearPendingInspectorOpen]);
+
   const latestRef = useRef({
-    sections,
-    updateSection,
-    addSection,
-    setShowRightSidebar,
-    setNavMode,
-    setMobileColumn,
-    setIsCommandPaletteOpen,
-    onSelectSection,
+    sections, updateSection, addSection, onReplaceSections,
+    setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection,
   });
   latestRef.current = {
-    sections,
-    updateSection,
-    addSection,
-    setShowRightSidebar,
-    setNavMode,
-    setMobileColumn,
-    setIsCommandPaletteOpen,
-    onSelectSection,
+    sections, updateSection, addSection, onReplaceSections,
+    setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection,
   };
 
   useEffect(() => {
     const navPageHandler = (event: Event) => {
-      const custom = event as CustomEvent<{ openCustomizer?: boolean }>;
-      if (custom.detail?.openCustomizer) {
+      if ((event as CustomEvent<{ openCustomizer?: boolean }>).detail?.openCustomizer) {
         latestRef.current.setShowRightSidebar(true);
         latestRef.current.setNavMode("pages");
         latestRef.current.setMobileColumn("inspector");
       }
     };
-
     const selectNavModeHandler = (event: Event) => {
       const mode = (event as CustomEvent<{ mode?: StudioNavMode }>).detail?.mode;
       if (!mode) return;
@@ -149,73 +148,34 @@ export function useStudioWorkspaceEvents({
       latestRef.current.setNavMode(mode);
       latestRef.current.setMobileColumn(mode === "sections" ? "tree" : "inspector");
     };
-
     const cmdHandler = () => latestRef.current.setIsCommandPaletteOpen(true);
-
     const autoFixHandler = (event: Event) => {
-      const custom = event as CustomEvent<{
-        fixType: "add-hero" | "add-categories" | "add-products" | "add-trust" | "fix-contrast" | "open-seo";
-      }>;
-      const fixType = custom.detail?.fixType;
-      if (fixType === "fix-contrast") {
-        latestRef.current.setShowRightSidebar(true);
-        latestRef.current.setNavMode("theme");
-        latestRef.current.setMobileColumn("inspector");
-        return;
-      }
-      if (fixType === "open-seo") {
-        latestRef.current.setShowRightSidebar(true);
-        latestRef.current.setNavMode("settings");
-        latestRef.current.setMobileColumn("inspector");
-        return;
-      }
-      const typeMap: Record<string, CustomPageSectionType> = {
-        "add-hero": "hero_banner",
-        "add-categories": "featured_categories",
-        "add-products": "featured_products",
-        "add-trust": "delivery_info",
-      };
-      const targetType = typeMap[fixType || ""];
-      if (!targetType) return;
-      const found = SECTION_CATALOG.find((s) => s.type === targetType);
-      if (found) latestRef.current.addSection(found.type, found.defaultSettings, found.title);
+      const fixType = (event as CustomEvent<{ fixType?: StudioAuditAutoFixType }>).detail?.fixType;
+      if (fixType) applyStudioAuditAutoFix(fixType, latestRef.current);
     };
-
     const patchSettingsHandler = (event: Event) => {
       const { updateSection: updateSec, sections: currentSecs } = latestRef.current;
       if (!updateSec) return;
-      const custom = event as CustomEvent<{ sectionId: string; patch: Record<string, unknown> }>;
-      const { sectionId, patch } = custom.detail || {};
-      if (!sectionId || !patch) return;
-      const targetSec = currentSecs.find((s) => s.id === sectionId);
+      const { sectionId, patch } = (event as CustomEvent<{ sectionId: string; patch: Record<string, unknown> }>).detail || {};
+      const targetSec = sectionId && patch ? currentSecs.find((s) => s.id === sectionId) : undefined;
       if (!targetSec) return;
       const { __sectionTitle, ...cleanPatch } = patch;
       updateSec(sectionId, {
         ...(typeof __sectionTitle === "string" ? { title: __sectionTitle } : {}),
-        settings: {
-          ...((targetSec.settings as unknown as Record<string, unknown>) || {}),
-          ...cleanPatch,
-        } as unknown as CustomPageSection["settings"],
+        settings: { ...((targetSec.settings as unknown as Record<string, unknown>) || {}), ...cleanPatch } as unknown as CustomPageSection["settings"],
       });
     };
-
     const openInspectorTabHandler = (event: Event) => {
-      const custom = event as CustomEvent<{
-        sectionId?: string;
-        tab?: "content" | "style" | "layout" | "responsive" | "advanced";
-      }>;
-      if (custom.detail?.sectionId) {
-        useStudioStore.getState().selectSection(custom.detail.sectionId, null);
-        latestRef.current.onSelectSection?.(custom.detail.sectionId);
+      const detail = (event as CustomEvent<{ sectionId?: string; tab?: "content" | "style" | "layout" | "responsive" | "advanced" }>).detail;
+      if (detail?.sectionId) {
+        useStudioStore.getState().selectSection(detail.sectionId, null);
+        latestRef.current.onSelectSection?.(detail.sectionId);
       }
-      if (custom.detail?.tab) {
-        useStudioStore.getState().setActiveInspectorTab(custom.detail.tab);
-      }
+      if (detail?.tab) useStudioStore.getState().setActiveInspectorTab(detail.tab);
       latestRef.current.setShowRightSidebar(true);
       latestRef.current.setNavMode("sections");
       latestRef.current.setMobileColumn("inspector");
     };
-
     const keyDownHandler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -230,7 +190,6 @@ export function useStudioWorkspaceEvents({
     window.addEventListener("studio:patch-section-settings", patchSettingsHandler);
     window.addEventListener("studio:open-inspector-tab", openInspectorTabHandler);
     window.addEventListener("keydown", keyDownHandler);
-
     return () => {
       window.removeEventListener("studio:navigate-page", navPageHandler);
       window.removeEventListener("studio:select-nav-mode", selectNavModeHandler);

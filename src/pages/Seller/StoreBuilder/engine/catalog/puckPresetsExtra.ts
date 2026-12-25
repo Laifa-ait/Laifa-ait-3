@@ -1,0 +1,129 @@
+import type { ComponentData } from "@puckeditor/core";
+import { OLMART_PUCK_SCHEMA_VERSION } from "../puck.types";
+import type { OlmartMultiColumnPreset } from "./puckPresets31";
+
+function makeRichBlock(id: string, kicker: string, heading: string, body: string, ctaLabel: string): ComponentData {
+  return {
+    type: "RichEditorialText",
+    props: {
+      id, kicker, heading, body, ctaLabel, ctaUrl: "#catalogue",
+      featuredProductIds: [], mediaFocalPosition: "center", visibility: { textAlign: "left" },
+    },
+  };
+}
+
+function makeDomainBlock(
+  type: string, id: string, sectionType: string, title: string, settings: Record<string, unknown> = {}, order = 0
+): ComponentData {
+  return {
+    type,
+    props: { id, sectionType, title, isVisible: true, isLocked: false, order, settings, schemaVersion: OLMART_PUCK_SCHEMA_VERSION },
+  };
+}
+
+export const OLMART_PUCK_PRESETS_EXTRA: readonly OlmartMultiColumnPreset[] = [
+  {
+    id: "lookbook-editorial-50-50",
+    label: "Lookbook Éditorial 50/50",
+    sector: "Mode & Luxe",
+    description: "Composition équilibrée 50/50 : histoire de collection et vitrine mosaïque",
+    buildBlock: (seedId) => ({
+      type: "SectionContainer",
+      props: {
+        id: `preset_lb50_${seedId}`, label: "Lookbook Éditorial 50/50",
+        maxWidth: "contained", paddingY: "lg", paddingX: "md",
+        backgroundColor: "var(--store-scheme-light-bg, var(--store-surface, #FFFFFF))",
+        borderRadius: "none", visibility: {},
+        children: [{
+          type: "ColumnsGrid",
+          props: {
+            id: `cols_lb50_${seedId}`, columns: "2", gap: "lg", verticalAlign: "center", stackOnMobile: true, visibility: {},
+            columnOne: [makeRichBlock(
+              `edit_lb50_${seedId}`, "Silhouette & Matières", "Des coupes pensées pour chaque instant",
+              "<p>Une ligne sobre et durable, présentée dans les proportions de votre direction artistique avec livraison partout en Algérie.</p>",
+              "Découvrir la capsule"
+            )],
+            columnTwo: [makeDomainBlock("EditorialMosaicBlock", `mos_lb50_${seedId}`, "editorial_mosaic", "Mosaïque Lookbook")],
+            columnThree: [],
+          },
+        }],
+      },
+    }),
+  },
+  {
+    id: "offre-phare-cod-69",
+    label: "Offre Phare & Garantie COD 69 Wilayas",
+    sector: "Conversion DZ",
+    description: "Sélection vedette couplée au paiement à la livraison et vérification à réception",
+    buildBlock: (seedId) => ({
+      type: "SectionContainer",
+      props: {
+        id: `preset_cod69_${seedId}`, label: "Offre Phare & COD 69 Wilayas",
+        maxWidth: "wide", paddingY: "lg", paddingX: "md",
+        backgroundColor: "var(--store-scheme-sand-bg, var(--store-canvas, #F5F2ED))",
+        borderRadius: "md", visibility: {},
+        children: [{
+          type: "ColumnsGrid",
+          props: {
+            id: `cols_cod69_${seedId}`, columns: "2-1", gap: "md", verticalAlign: "stretch", stackOnMobile: true, visibility: {},
+            columnOne: [makeDomainBlock("BestSellersBlock", `best_cod69_${seedId}`, "best_sellers", "Nos meilleures ventes", { maxItems: 4, columnsDesktop: 2 })],
+            columnTwo: [makeDomainBlock("DeliveryInfoBlock", `deliv_cod69_${seedId}`, "delivery_info", "Paiement à la livraison 69 Wilayas", { codAvailable: true })],
+            columnThree: [],
+          },
+        }],
+      },
+    }),
+  },
+  {
+    id: "categories-coup-de-coeur",
+    label: "Sélection Catégories + Coup de Cœur",
+    sector: "Catalogue",
+    description: "Navigation par rayons en colonne principale et sélection vedette à côté",
+    buildBlock: (seedId) => ({
+      type: "SectionContainer",
+      props: {
+        id: `preset_catcc_${seedId}`, label: "Catégories & Coup de Cœur",
+        maxWidth: "contained", paddingY: "md", paddingX: "md",
+        backgroundColor: "var(--store-scheme-light-bg, var(--store-canvas, #FAF9F6))",
+        borderRadius: "lg", visibility: {},
+        children: [{
+          type: "ColumnsGrid",
+          props: {
+            id: `cols_catcc_${seedId}`, columns: "1-2", gap: "lg", verticalAlign: "start", stackOnMobile: true, visibility: {},
+            columnOne: [makeDomainBlock("FeaturedCategoriesBlock", `cat_cc_${seedId}`, "featured_categories", "Explorer par rayon")],
+            columnTwo: [makeDomainBlock("NewArrivalsBlock", `new_cc_${seedId}`, "new_arrivals", "Nouveautés Coup de Cœur", { maxItems: 4, columnsDesktop: 2 })],
+            columnThree: [],
+          },
+        }],
+      },
+    }),
+  },
+  {
+    id: "manifeste-marque-faq",
+    label: "Manifeste Marque & FAQ Conversion",
+    sector: "Réassurance",
+    description: "Identité de marque et réponses aux questions fréquentes avant commande",
+    buildBlock: (seedId) => ({
+      type: "SectionContainer",
+      props: {
+        id: `preset_faq_${seedId}`, label: "Manifeste & FAQ",
+        maxWidth: "contained", paddingY: "lg", paddingX: "md",
+        backgroundColor: "var(--store-scheme-sand-bg, var(--store-surface, #F4F2EE))",
+        borderRadius: "md", visibility: {},
+        children: [{
+          type: "ColumnsGrid",
+          props: {
+            id: `cols_faq_${seedId}`, columns: "2", gap: "lg", verticalAlign: "start", stackOnMobile: true, visibility: {},
+            columnOne: [makeRichBlock(
+              `edit_faq_${seedId}`, "Notre engagement", "Transparence, délai clair et suivi humain",
+              "<p>Retrouvez nos réponses sur les délais par wilaya, les échanges de taille et le paiement à la livraison.</p>",
+              "Voir le catalogue"
+            )],
+            columnTwo: [makeDomainBlock("FaqAccordionBlock", `faq_m_${seedId}`, "faq_accordion", "Questions fréquentes")],
+            columnThree: [],
+          },
+        }],
+      },
+    }),
+  },
+];

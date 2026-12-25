@@ -11,6 +11,10 @@ import {
 } from "./catalog/editorialComponents";
 import { buildDomainSectionPuckComponents } from "./catalog/domainSectionFactory";
 import { usePuckStoreRuntime } from "./puck.runtimeContext";
+import {
+  buildStoreThemeCssVariables,
+  resolveThemeDataAttributes,
+} from "../../../../components/Store/storeThemeVars";
 import type {
   OlmartPuckComponentPropsMap,
   OlmartPuckRootProps,
@@ -20,14 +24,20 @@ import { OLMART_PUCK_SCHEMA_VERSION } from "./puck.types";
 const domainComponents = buildDomainSectionPuckComponents();
 
 const PuckRootContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { sectionGapPx = 0 } = usePuckStoreRuntime();
-  const containerStyle =
-    sectionGapPx > 0
+  const { theme, sectionGapPx = 0, previewDir = "ltr" } = usePuckStoreRuntime();
+  const themeVars = buildStoreThemeCssVariables(theme, false, previewDir);
+  const themeDataAttrs = resolveThemeDataAttributes(theme, false);
+  const containerStyle: React.CSSProperties = {
+    ...themeVars,
+    ...(sectionGapPx > 0
       ? ({ gap: `${sectionGapPx}px`, "--store-root-section-gap": `${sectionGapPx}px` } as React.CSSProperties)
-      : undefined;
+      : {}),
+  };
   return (
     <div
       data-testid="puck-root-sections-container"
+      dir={previewDir}
+      {...themeDataAttrs}
       className="flex flex-col w-full"
       style={containerStyle}
     >

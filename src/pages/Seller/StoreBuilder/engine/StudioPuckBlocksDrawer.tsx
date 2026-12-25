@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import { useIsInsidePuckEditor } from "./PuckEditorAdapter";
 import { useOlmartPuck } from "./puck.config";
 import { OLMART_PUCK_PRESETS_31, type OlmartMultiColumnPreset } from "./catalog/puckPresets31";
+import { useStudioStore } from "../store/useStudioStore";
 import type { OlmartPuckData, OlmartStructuralComponentType } from "./puck.types";
 
 const QUICK_STRUCTURAL_BLOCKS: ReadonlyArray<{
@@ -39,7 +40,7 @@ const PuckBlocksDrawerInner: React.FC = () => {
         },
       },
     });
-    window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: {} }));
+    useStudioStore.getState().requestOpenInspector({ navMode: "sections", tab: "content" });
     toast.success(`Bloc « ${label} » ajouté`);
   };
 
@@ -61,7 +62,7 @@ const PuckBlocksDrawerInner: React.FC = () => {
         },
       },
     });
-    window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: {} }));
+    useStudioStore.getState().requestOpenInspector({ navMode: "sections", tab: "content" });
     toast.success(`Preset « ${preset.label} » inséré`);
   };
 

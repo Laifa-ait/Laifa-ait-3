@@ -8,44 +8,36 @@ export const DEFAULT_GLOBAL_DESIGN_SYSTEM: CustomPageTheme = {
   ...DEFAULT_MODERN_THEME,
 };
 
-export function stripHardcodedSectionColors(sections: CustomPageSection[]): CustomPageSection[] {
+function shouldStripColorValue(value: unknown, preserveSchemeTokens: boolean): boolean {
+  if (!preserveSchemeTokens) return true;
+  if (typeof value !== "string") return false;
+  return !value.trim().toLowerCase().startsWith("var(--store-scheme-");
+}
+
+export function stripHardcodedSectionColors(
+  sections: CustomPageSection[],
+  options?: { preserveSchemeTokens?: boolean }
+): CustomPageSection[] {
+  const preserve = Boolean(options?.preserveSchemeTokens);
   return sections.map((sec) => {
     const rawSettings = { ...((sec.settings || {}) as Record<string, unknown>) };
-    delete rawSettings.ctaBgColor;
-    delete rawSettings.ctaTextColor;
-    delete rawSettings.ctaBorderColor;
-    delete rawSettings.badgeBgColor;
-    delete rawSettings.badgeTextColor;
-    delete rawSettings.cardAccentColor;
-    delete rawSettings.bannerBgColor;
-    delete rawSettings.bannerBgGradient;
-    delete rawSettings.bannerBorderColor;
-    delete rawSettings.titleColor;
-    delete rawSettings.subtitleColor;
+    for (const key of SECTION_SETTING_COLOR_KEYS) {
+      if (key in rawSettings && shouldStripColorValue(rawSettings[key], preserve)) {
+        delete rawSettings[key];
+      }
+    }
 
-    const rawStyles = { ...(sec.styles || {}) };
-    delete rawStyles.backgroundColor;
-    delete rawStyles.textColor;
-    delete rawStyles.headingColor;
-    delete rawStyles.subtitleColor;
-    delete rawStyles.kickerColor;
-    delete rawStyles.cardBgColor;
-    delete rawStyles.cardTextColor;
-    delete rawStyles.cardBorderColor;
-    delete rawStyles.priceColor;
-    delete rawStyles.badgeBgColor;
-    delete rawStyles.badgeTextColor;
-    delete rawStyles.iconColor;
-    delete rawStyles.dividerColor;
-    delete rawStyles.sectionBorderColor;
-    delete rawStyles.buttonBgColor;
-    delete rawStyles.buttonTextColor;
-    delete rawStyles.buttonBorderColor;
+    const rawStyles = { ...((sec.styles || {}) as Record<string, unknown>) };
+    for (const key of SECTION_STYLE_COLOR_KEYS) {
+      if (key in rawStyles && shouldStripColorValue(rawStyles[key], preserve)) {
+        delete rawStyles[key];
+      }
+    }
 
     return {
       ...sec,
       settings: rawSettings as unknown as CustomPageSection["settings"],
-      styles: rawStyles,
+      styles: rawStyles as CustomPageSection["styles"],
     };
   });
 }

@@ -116,8 +116,8 @@ export function buildSchemeCssTokenPatch(
     backgroundColor: `var(--store-scheme-${scheme}-bg, ${tokens.bg})`,
     textColor: `var(--store-scheme-${scheme}-ink, ${tokens.ink})`,
     headingColor: `var(--store-scheme-${scheme}-ink, ${tokens.ink})`,
-    subtitleColor: tokens.muted,
-    buttonBgColor: tokens.accent,
-    buttonTextColor: tokens.accentText,
+    subtitleColor: `var(--store-scheme-${scheme}-muted, ${tokens.muted})`,
+    buttonBgColor: `var(--store-scheme-${scheme}-accent, ${tokens.accent})`,
+    buttonTextColor: `var(--store-scheme-${scheme}-accent-text, ${tokens.accentText})`,
   };
 }

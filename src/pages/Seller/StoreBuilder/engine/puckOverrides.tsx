@@ -50,10 +50,7 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
   const openInspectorTab = (tab: StudioInspectorTab, e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (!itemId) return;
-    const store = useStudioStore.getState();
-    store.selectSection(itemId, null);
-    store.setActiveInspectorTab(tab);
-    window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: { sectionId: itemId, tab } }));
+    useStudioStore.getState().requestOpenInspector({ sectionId: itemId, tab });
   };
 
   const handleMove = (delta: -1 | 1, e: React.SyntheticEvent) => {

@@ -15,6 +15,7 @@ const DEFAULT_RUNTIME_VALUE: PuckStoreRuntimeContextValue = {
   storeConfig: null,
   isEditable: false,
   previewViewport: "desktop",
+  previewDir: "ltr",
   selectedSectionId: null,
   totalTopLevelSections: 0,
   sectionOrderIndexMap: EMPTY_INDEX_MAP,
@@ -30,6 +31,7 @@ export interface PuckStoreRuntimeProviderProps {
   storeConfig?: SellerStoreConfig | null;
   isEditable: boolean;
   previewViewport?: "mobile" | "tablet" | "desktop";
+  previewDir?: "ltr" | "rtl";
   selectedSectionId: string | null;
   onSelectSection?: (sectionId: string) => void;
   orderedSectionIds?: string[];
@@ -45,6 +47,7 @@ export const PuckStoreRuntimeProvider: React.FC<
   storeConfig,
   isEditable,
   previewViewport,
+  previewDir,
   selectedSectionId,
   onSelectSection,
   orderedSectionIds = [],
@@ -64,6 +67,10 @@ export const PuckStoreRuntimeProvider: React.FC<
         ? theme.spacingYPx
         : DEFAULT_MODERN_THEME.spacingYPx;
 
+  const resolvedPreviewDir: "ltr" | "rtl" =
+    previewDir ||
+    (typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "rtl" : "ltr");
+
   const value = useMemo<PuckStoreRuntimeContextValue>(
     () => ({
       theme,
@@ -71,6 +78,7 @@ export const PuckStoreRuntimeProvider: React.FC<
       storeConfig,
       isEditable,
       previewViewport,
+      previewDir: resolvedPreviewDir,
       selectedSectionId,
       onSelectSection,
       totalTopLevelSections: orderedSectionIds.length,
@@ -83,6 +91,7 @@ export const PuckStoreRuntimeProvider: React.FC<
       storeConfig,
       isEditable,
       previewViewport,
+      resolvedPreviewDir,
       selectedSectionId,
       onSelectSection,
       orderedSectionIds.length,

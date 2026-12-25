@@ -222,7 +222,7 @@ describe("Search API Contract & GlobalSearchModal Integration Suite", () => {
       // Verify DOM reflects live payload from Express server
       expect(document.body.textContent).toContain("Perceuse Bosch Pro 18V");
       expect(document.body.textContent).toContain("Quincaillerie Moderne Oran");
-      expect(document.body.textContent).toContain("28,000");
+      expect(document.body.textContent).toMatch(/28[\s\u00a0\u202f,]000/);
 
       performSearchSpy.mockRestore();
     });

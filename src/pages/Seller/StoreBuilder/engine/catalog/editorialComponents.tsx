@@ -10,36 +10,15 @@ import { ThemeColorField } from "../fields/ThemeColorField";
 import { ProductSelectorField } from "../fields/ProductSelectorField";
 import { ResponsiveVisibilityField } from "../fields/ResponsiveVisibilityField";
 import { SafeRichHtmlRenderer } from "./safeRichHtmlRenderer";
-import type { RichEditorialTextProps, SpacerBlockProps } from "../puck.types";
+import { SpacerBlockConfig } from "./spacerBlockConfig";
+import { FocalPointControl } from "../../components/inspector/controls/FocalPointControl";
+import { resolveObjectPositionCss } from "../../utils/imageRatioCheck";
+import type { RichEditorialTextProps } from "../puck.types";
 
-const SpacerBlockView: React.FC<WithPuckProps<SpacerBlockProps> & { id?: string }> = ({
-  id, heightPx = 32, showDivider = false, dividerColor, visibility, puck,
-}) => {
-  const { isEditable, previewViewport, theme } = usePuckStoreRuntime();
-  const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
-  if (vis.hiddenInPublic && !isEditable) return null;
-  const clampedHeight = Math.max(8, Math.min(200, Number(heightPx) || 32));
-
-  return (
-    <div
-      ref={puck?.dragRef}
-      id={`studio-section-${id || "spacer"}`}
-      data-puck-structural="SpacerBlock"
-      className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 flex items-center ${vis.className}`.trim()}
-      style={{ height: `${clampedHeight}px` }}
-    >
-      {showDivider && (
-        <hr
-          className="w-full border-0 h-px"
-          style={{ backgroundColor: dividerColor || theme.borderColor || "#E2E8F0" }}
-        />
-      )}
-    </div>
-  );
-};
+export { SpacerBlockConfig };
 
 const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { id?: string }> = ({
-  id, kicker, heading, body, ctaLabel, ctaUrl, accentColor, featuredProductIds, mediaUrl, visibility, puck,
+  id, kicker, heading, body, ctaLabel, ctaUrl, accentColor, featuredProductIds, mediaUrl, mediaFocalPosition, visibility, puck,
 }) => {
   const { isEditable, previewViewport, theme, products } = usePuckStoreRuntime();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
@@ -48,7 +27,8 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
   const safeMedia = mediaUrl && isSafeClientPuckUrl(mediaUrl) ? mediaUrl : "";
   const safeCtaUrl = ctaUrl && isSafeClientPuckUrl(ctaUrl) ? ctaUrl : "";
   const alignClass = resolveTextAlignClass(visibility?.textAlign);
-  const resolvedAccent = accentColor || theme.primaryColor || "#0F172A";
+  const resolvedAccent = accentColor || theme.primaryColor || "var(--store-primary, #0F172A)";
+  const objectPosition = resolveObjectPositionCss(mediaFocalPosition);
   const linkedProducts =
     Array.isArray(featuredProductIds) && featuredProductIds.length > 0
       ? resolveLiveProductsForBlock(products, { productIds: featuredProductIds, maxItems: 4 })
@@ -59,28 +39,54 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
       ref={puck?.dragRef}
       id={`studio-section-${id || "editorial"}`}
       data-puck-structural="RichEditorialText"
-      className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 py-6 ${vis.className}`.trim()}
+      className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 py-6 text-start ${vis.className}`.trim()}
     >
       <div className={`grid gap-6 items-center ${safeMedia ? "grid-cols-1 @md/store:grid-cols-12" : "grid-cols-1"}`}>
         <div className={`flex flex-col gap-3 ${alignClass} ${safeMedia ? "@md/store:col-span-7" : "max-w-3xl"}`}>
           {Boolean(kicker && kicker.trim()) && (
-            <span className="text-[13px] font-medium" style={{ color: resolvedAccent }}>{kicker}</span>
+            <span
+              className="text-[13px] font-medium"
+              style={{
+                color: resolvedAccent,
+                fontFamily: "var(--store-font-body, inherit)",
+              }}
+            >
+              {kicker}
+            </span>
           )}
-          <h2 className="text-2xl @md/store:text-3xl font-bold tracking-tight text-balance" style={{ color: theme.textColor || "#0F172A" }}>
+          <h2
+            className="tracking-tight text-balance"
+            style={{
+              color: theme.textColor || "var(--store-text, #0F172A)",
+              fontFamily: "var(--store-font-heading, inherit)",
+              fontWeight: "var(--store-heading-weight, 700)",
+              fontSize: "clamp(1.375rem, 1.05rem + 1.5vw, 2.25rem)",
+              lineHeight: "var(--store-line-height, 1.18)",
+            }}
+          >
             {heading || "Titre éditorial de votre boutique"}
           </h2>
           {body && (
-            <SafeRichHtmlRenderer content={body} className="text-[15px] leading-relaxed max-w-[65ch]" style={{ color: theme.mutedTextColor || "#475569" }} />
+            <SafeRichHtmlRenderer
+              content={body}
+              className="max-w-[65ch]"
+              style={{
+                color: theme.mutedTextColor || "var(--store-muted-text, #475569)",
+                fontFamily: "var(--store-font-body, inherit)",
+                fontSize: "clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem)",
+                lineHeight: "1.6",
+              }}
+            />
           )}
           {ctaLabel && (
             <div className="pt-1">
               <a
                 href={safeCtaUrl || "#"}
                 onClick={isEditable ? (e) => e.preventDefault() : undefined}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-lg text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: resolvedAccent }}
               >
-                <span>{ctaLabel}</span><ArrowRight className="w-4 h-4" />
+                <span>{ctaLabel}</span><ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </a>
             </div>
           )}
@@ -89,7 +95,14 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
         {safeMedia && (
           <div className="@md/store:col-span-5">
             <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-black/10 bg-slate-100">
-              <img src={safeMedia} alt={typeof heading === "string" ? heading : "Visuel éditorial"} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+              <img
+                src={safeMedia}
+                alt={typeof heading === "string" ? heading : "Visuel éditorial"}
+                referrerPolicy="no-referrer"
+                data-testid="editorial-media-image"
+                style={{ objectPosition }}
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         )}
@@ -102,9 +115,9 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
               <div className="aspect-square bg-slate-100 overflow-hidden">
                 {product.image && <img src={product.image} alt={product.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />}
               </div>
-              <div className="p-2.5">
-                <p className="text-xs font-semibold text-slate-900 truncate">{product.name}</p>
-                <p className="text-xs font-bold mt-0.5 tabular-nums" style={{ color: resolvedAccent }}>{formatProductPriceDzd(product.promoPrice ?? product.price)}</p>
+              <div className="p-2.5 text-start">
+                <p className="text-[13px] font-semibold text-slate-900 truncate">{product.name}</p>
+                <p dir="ltr" className="text-[13px] font-bold mt-0.5 tabular-nums" style={{ color: resolvedAccent }}>{formatProductPriceDzd(product.promoPrice ?? product.price)}</p>
               </div>
             </div>
           ))}
@@ -112,53 +125,6 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
       )}
     </article>
   );
-};
-
-export const SpacerBlockConfig: ComponentConfig<SpacerBlockProps> = {
-  label: "Espacement & Séparateur",
-  inline: true,
-  defaultProps: { heightPx: 36, showDivider: true, dividerColor: "", visibility: {} },
-  fields: {
-    heightPx: { type: "number", label: "Hauteur (px)", min: 8, max: 200 },
-    showDivider: {
-      type: "radio", label: "Ligne de séparation",
-      options: [{ label: "Afficher", value: true }, { label: "Espace vide", value: false }],
-    },
-    dividerColor: {
-      type: "custom", label: "Couleur de ligne",
-      render: ({ value, onChange }) => <ThemeColorField label="Couleur du filet" value={value} onChange={onChange} />,
-    },
-    visibility: {
-      type: "custom", label: "Visibilité",
-      render: ({ value, onChange }) => <ResponsiveVisibilityField value={value} onChange={onChange} showAlignment={false} />,
-    },
-  },
-  resolveFields: (data, { fields }) => {
-    if (!data.props.showDivider) {
-      const { dividerColor: _hidden, ...rest } = fields;
-      return rest;
-    }
-    return fields;
-  },
-  renderFields: ({ fields }) => (
-    <div className="space-y-3">
-      <FieldTab label="Contenu">
-        <FieldGroup label="Ligne de séparation" defaultExpanded>
-          <FieldGroup.Item>{fields.showDivider}</FieldGroup.Item>
-        </FieldGroup>
-      </FieldTab>
-      <FieldTab label="Style">
-        <FieldGroup label="Hauteur & Couleur" defaultExpanded>
-          <FieldGroup.Item>{fields.heightPx}</FieldGroup.Item>
-          {fields.dividerColor && <FieldGroup.Item>{fields.dividerColor}</FieldGroup.Item>}
-        </FieldGroup>
-        <FieldGroup label="Affichage par écran" defaultExpanded={false}>
-          <FieldGroup.Item>{fields.visibility}</FieldGroup.Item>
-        </FieldGroup>
-      </FieldTab>
-    </div>
-  ),
-  render: (props) => <SpacerBlockView {...props} />,
 };
 
 export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = {
@@ -173,22 +139,15 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
     accentColor: "",
     featuredProductIds: [],
     mediaUrl: "",
+    mediaFocalPosition: "center",
     visibility: { textAlign: "left" },
   },
   fields: {
     kicker: { type: "text", label: "Sur-titre", contentEditable: true },
     heading: { type: "text", label: "Titre principal", contentEditable: true },
     body: {
-      type: "richtext",
-      label: "Texte éditorial enrichi",
-      contentEditable: true,
-      initialHeight: 150,
-      options: {
-        heading: { levels: [2, 3, 4] },
-        textAlign: {},
-        code: false,
-        codeBlock: false,
-      },
+      type: "richtext", label: "Texte éditorial enrichi", contentEditable: true, initialHeight: 150,
+      options: { heading: { levels: [2, 3, 4] }, textAlign: {}, code: false, codeBlock: false },
     },
     ctaLabel: { type: "text", label: "Texte du bouton", contentEditable: true },
     ctaUrl: { type: "text", label: "Lien du bouton" },
@@ -198,13 +157,19 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
     },
     mediaUrl: {
       type: "custom", label: "Image d'accompagnement",
-      render: ({ value, onChange }) => <MediaPickerField label="Image d'accompagnement" value={value} onChange={onChange} />,
+      render: ({ value, onChange }) => (
+        <MediaPickerField label="Image d'accompagnement" value={value} onChange={onChange} expectedAspectRatio={4 / 3} />
+      ),
+    },
+    mediaFocalPosition: {
+      type: "custom", label: "Point focal",
+      render: ({ value, onChange }) => (
+        <FocalPointControl label="Cadrage (point focal)" value={value} onChange={onChange} testIdPrefix="editorial-focal" />
+      ),
     },
     featuredProductIds: {
       type: "custom", label: "Produits liés (catalogue live)",
-      render: ({ value, onChange }) => (
-        <ProductSelectorField label="Produits mis en avant" value={value} onChange={onChange} maxSelection={4} />
-      ),
+      render: ({ value, onChange }) => <ProductSelectorField label="Produits mis en avant" value={value} onChange={onChange} maxSelection={4} />,
     },
     visibility: {
       type: "custom", label: "Visibilité & Alignement",
@@ -212,12 +177,14 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
     },
   },
   resolveFields: (data, { fields }) => {
-    const hasCta = typeof data.props.ctaLabel === "string" && data.props.ctaLabel.trim().length > 0;
-    if (!hasCta) {
-      const { ctaUrl: _hiddenUrl, ...rest } = fields;
-      return rest;
+    const next = { ...fields };
+    if (!(typeof data.props.ctaLabel === "string" && data.props.ctaLabel.trim().length > 0)) {
+      delete next.ctaUrl;
     }
-    return fields;
+    if (!(typeof data.props.mediaUrl === "string" && data.props.mediaUrl.trim().length > 0)) {
+      delete next.mediaFocalPosition;
+    }
+    return next;
   },
   renderFields: ({ fields }) => (
     <div className="space-y-3">
@@ -229,6 +196,7 @@ export const RichEditorialTextConfig: ComponentConfig<RichEditorialTextProps> = 
         </FieldGroup>
         <FieldGroup label="Visuel & Produits liés" defaultExpanded>
           <FieldGroup.Item>{fields.mediaUrl}</FieldGroup.Item>
+          {fields.mediaFocalPosition && <FieldGroup.Item>{fields.mediaFocalPosition}</FieldGroup.Item>}
           <FieldGroup.Item>{fields.featuredProductIds}</FieldGroup.Item>
         </FieldGroup>
         <FieldGroup label="Bouton d'action" defaultExpanded={false}>

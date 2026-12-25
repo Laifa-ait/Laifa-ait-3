@@ -2,6 +2,7 @@ import React from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, Layers, Loader2, PackageCheck, UploadCloud, X } from "lucide-react";
 import { PublishCheckIssue, PublishReadinessReport } from "../../utils/publishReadinessChecks";
 import { StudioNavMode } from "../studio/studio.types";
+import { useStudioStore } from "../../store/useStudioStore";
 
 interface StudioDirectPublishModalProps {
   isOpen: boolean;
@@ -36,12 +37,12 @@ export const StudioDirectPublishModal: React.FC<StudioDirectPublishModalProps> =
     handleSafeClose();
     if (issue.targetSectionId) {
       if (onSelectSectionToFix) onSelectSectionToFix(issue.targetSectionId);
-      else window.dispatchEvent(new CustomEvent("studio:open-inspector-tab", { detail: { sectionId: issue.targetSectionId, tab: "content" } }));
+      else useStudioStore.getState().requestOpenInspector({ sectionId: issue.targetSectionId, tab: "content" });
       return;
     }
     if (issue.targetNav) {
       if (onNavigateToFix) onNavigateToFix(issue.targetNav);
-      else window.dispatchEvent(new CustomEvent("studio:select-nav-mode", { detail: { mode: issue.targetNav } }));
+      else useStudioStore.getState().requestOpenInspector({ navMode: issue.targetNav });
     }
   };
 

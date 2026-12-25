@@ -6,27 +6,17 @@ import {
   buildAutoFixedThemeColors,
 } from "../../../../../components/Store/sections/themeColorUtils";
 import { UNIFIED_THEME_PRESETS } from "../../constants/unifiedThemePresets";
+import {
+  OFFICIAL_FONT_SELECT_OPTIONS,
+  buildFontStackPreservingArabic,
+  resolveFontSelectValue,
+} from "../../constants/fontStackHelper";
 
 interface ThemeAdvancedAccordionProps {
   theme: CustomPageTheme;
   onUpdateTheme: (patch: Partial<CustomPageTheme>) => void;
   onErrorChange: (err: string | null) => void;
 }
-
-const ADVANCED_FONT_OPTIONS = [
-  { value: "'Instrument Serif', serif", label: "Instrument Serif (Éditorial)" },
-  { value: "'Cormorant Garamond', serif", label: "Cormorant Garamond (Luxe)" },
-  { value: "'DM Serif Display', serif", label: "DM Serif Display (Studio)" },
-  { value: "'Playfair Display', serif", label: "Playfair Display (Galerie)" },
-  { value: "'Manrope', sans-serif", label: "Manrope (Moderne)" },
-  { value: "'Montserrat', sans-serif", label: "Montserrat (Structuré)" },
-  { value: "'DM Sans', sans-serif", label: "DM Sans (Minimal)" },
-  { value: "'Plus Jakarta Sans', sans-serif", label: "Plus Jakarta Sans (Digital)" },
-  { value: "'Inter', sans-serif", label: "Inter (Conversion)" },
-  { value: "'IBM Plex Sans Arabic', sans-serif", label: "IBM Plex Sans Arabic (Arabe)" },
-  { value: "'Cairo', sans-serif", label: "Cairo (Arabe / FR)" },
-  { value: "'Tajawal', sans-serif", label: "Tajawal (Arabe moderne)" },
-];
 
 const CURATED_DUOS = UNIFIED_THEME_PRESETS.slice(0, 6).map((p) => ({
   id: p.id,
@@ -45,6 +35,8 @@ export const ThemeAdvancedAccordion: React.FC<ThemeAdvancedAccordionProps> = ({
   const failingPairs = contrastPairs.filter((p) => !p.passes);
   const headingFont = theme.headingFontFamily || theme.fontFamily || "'Instrument Serif', serif";
   const bodyFont = theme.bodyFontFamily || theme.fontFamily || "'Manrope', sans-serif";
+  const headingSelectValue = resolveFontSelectValue(headingFont, "'Instrument Serif', serif");
+  const bodySelectValue = resolveFontSelectValue(bodyFont, "'Manrope', sans-serif");
   const buttonStyle = theme.buttonStyle === "outline" ? "outline" : "solid";
   const cardShadow = theme.cardShadow === "floating" ? "floating" : theme.cardShadow === "sm" ? "sm" : "none";
 
@@ -143,11 +135,12 @@ export const ThemeAdvancedAccordion: React.FC<ThemeAdvancedAccordionProps> = ({
             <label className="space-y-1 text-[10.5px] font-medium text-slate-700">
               <span>Police titres</span>
               <select
-                value={headingFont}
-                onChange={(e) => onUpdateTheme({ headingFontFamily: e.target.value })}
+                data-testid="advanced-heading-font-select"
+                value={headingSelectValue}
+                onChange={(e) => onUpdateTheme({ headingFontFamily: buildFontStackPreservingArabic(e.target.value, theme) })}
                 className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] text-slate-900"
               >
-                {ADVANCED_FONT_OPTIONS.map((opt) => (
+                {OFFICIAL_FONT_SELECT_OPTIONS.map((opt) => (
                   <option key={`ah-${opt.value}`} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
@@ -155,11 +148,15 @@ export const ThemeAdvancedAccordion: React.FC<ThemeAdvancedAccordionProps> = ({
             <label className="space-y-1 text-[10.5px] font-medium text-slate-700">
               <span>Police corps</span>
               <select
-                value={bodyFont}
-                onChange={(e) => onUpdateTheme({ bodyFontFamily: e.target.value, fontFamily: e.target.value })}
+                data-testid="advanced-body-font-select"
+                value={bodySelectValue}
+                onChange={(e) => {
+                  const nextStack = buildFontStackPreservingArabic(e.target.value, theme);
+                  onUpdateTheme({ bodyFontFamily: nextStack, fontFamily: nextStack });
+                }}
                 className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] text-slate-900"
               >
-                {ADVANCED_FONT_OPTIONS.map((opt) => (
+                {OFFICIAL_FONT_SELECT_OPTIONS.map((opt) => (
                   <option key={`ab-${opt.value}`} value={opt.value}>{opt.label}</option>
                 ))}
               </select>

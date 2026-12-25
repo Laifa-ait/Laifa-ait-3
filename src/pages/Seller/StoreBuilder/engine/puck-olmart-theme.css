@@ -94,12 +94,12 @@
 }
 
 .olmart-puck-inspector-host [class*="PuckFields"] {
-  padding: 12px !important;
+  padding: 12px;
   background: #ffffff;
 }
 
 .olmart-puck-blocks-drawer [class*="ComponentList"] {
-  padding: 0 !important;
+  padding: 0;
 }
 
 /* Studio 3.1 — Unified Olmart ActionBar inside Puck overlay */
@@ -122,29 +122,29 @@
 }
 
 .olmart-unified-actionbar [class*="ActionBar_"] {
-  background: transparent !important;
-  color: #0f172a !important;
-  box-shadow: none !important;
-  border: 0 !important;
-  padding: 0 !important;
-  min-height: 30px !important;
+  background: transparent;
+  color: #0f172a;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  min-height: 30px;
 }
 
 .olmart-unified-actionbar [class*="ActionBar-group"] {
-  display: flex !important;
-  align-items: center !important;
+  display: flex;
+  align-items: center;
   gap: 2px;
-  border-inline-start-color: #e2e8f0 !important;
-  padding-inline: 3px !important;
+  border-inline-start-color: #e2e8f0;
+  padding-inline: 3px;
 }
 
 .olmart-unified-actionbar [class*="ActionBar-label"] {
-  color: #0f172a !important;
-  opacity: 1 !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  padding-inline: 6px !important;
-  margin-inline: 0 !important;
+  color: #0f172a;
+  opacity: 1;
+  font-size: 11px;
+  font-weight: 700;
+  padding-inline: 6px;
+  margin-inline: 0;
   max-width: 136px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -152,32 +152,32 @@
 }
 
 .olmart-unified-actionbar [class*="ActionBarAction"] {
-  color: #334155 !important;
-  opacity: 1 !important;
+  color: #334155;
+  opacity: 1;
   min-width: 28px;
   min-height: 28px;
-  margin-inline: 0 !important;
-  border-radius: 8px !important;
+  margin-inline: 0;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
 .olmart-unified-actionbar [class*="ActionBarAction"] svg {
-  width: 14px !important;
-  height: 14px !important;
+  width: 14px;
+  height: 14px;
 }
 
 .olmart-unified-actionbar [class*="ActionBarAction--disabled"] {
-  color: #94a3b8 !important;
-  opacity: 0.42 !important;
+  color: #94a3b8;
+  opacity: 0.42;
 }
 
 .olmart-unified-actionbar [class*="ActionBarAction"]:hover:not(:disabled) {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 .olmart-unified-actionbar [class*="ActionBar-separator"] {
-  background: #e2e8f0 !important;
+  background: #e2e8f0;
 }
 
 /* Studio 3.1 — Rich Editorial TipTap prose typography */

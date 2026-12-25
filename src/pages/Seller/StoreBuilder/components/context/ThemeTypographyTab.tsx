@@ -1,26 +1,16 @@
 import React from "react";
 import { Type, Box, Sparkles, MousePointerClick } from "lucide-react";
 import { CustomPageTheme } from "../../../../../domains/seller/customPage.types";
+import {
+  OFFICIAL_FONT_SELECT_OPTIONS,
+  buildFontStackPreservingArabic,
+  resolveFontSelectValue,
+} from "../../constants/fontStackHelper";
 
 interface ThemeTypographyTabProps {
   theme: CustomPageTheme;
   onUpdateTheme: (patch: Partial<CustomPageTheme>) => void;
 }
-
-const FONT_OPTIONS = [
-  { value: "'Instrument Serif', serif", label: "Instrument Serif · Éditorial Haute Couture" },
-  { value: "'Cormorant Garamond', serif", label: "Cormorant Garamond · Maison Luxe Serif" },
-  { value: "'DM Serif Display', serif", label: "DM Serif Display · Titre Studio Contemporain" },
-  { value: "'Playfair Display', serif", label: "Playfair Display · Classique & Galerie" },
-  { value: "'Manrope', sans-serif", label: "Manrope · Géométrique Moderne & Pro" },
-  { value: "'Montserrat', sans-serif", label: "Montserrat · Structuré & Luxe" },
-  { value: "'DM Sans', sans-serif", label: "DM Sans · Minimal & E-Commerce" },
-  { value: "'Plus Jakarta Sans', sans-serif", label: "Plus Jakarta Sans · Équilibré & Digital" },
-  { value: "'Inter', sans-serif", label: "Inter · Haute Lisibilité Conversion" },
-  { value: "'IBM Plex Sans Arabic', sans-serif", label: "IBM Plex Sans Arabic · Arabe Éditorial" },
-  { value: "'Cairo', sans-serif", label: "Cairo · Bilingue Arabe / Français" },
-  { value: "'Tajawal', sans-serif", label: "Tajawal · Arabe Moderne Conversion" },
-];
 
 const CURATED_FONT_DUOS = [
   { id: "couture", label: "Atelier Couture", subtitle: "Instrument Serif + Manrope", heading: "'Instrument Serif', 'IBM Plex Sans Arabic', serif", body: "'Manrope', 'IBM Plex Sans Arabic', sans-serif" },
@@ -36,6 +26,8 @@ const SPACING_SCALE = [4, 8, 12, 16, 24, 32, 48, 64];
 export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, onUpdateTheme }) => {
   const headingFont = theme.headingFontFamily || theme.fontFamily || "'Instrument Serif', serif";
   const bodyFont = theme.bodyFontFamily || theme.fontFamily || "'Manrope', sans-serif";
+  const headingSelectValue = resolveFontSelectValue(headingFont, "'Instrument Serif', serif");
+  const bodySelectValue = resolveFontSelectValue(bodyFont, "'Manrope', sans-serif");
   const headingWeight = typeof theme.headingFontWeight === "number" ? theme.headingFontWeight : 700;
   const lineHeight = typeof theme.lineHeight === "number" ? theme.lineHeight : 1.2;
   const buttonStyle = theme.buttonStyle || "solid";
@@ -81,15 +73,26 @@ export const ThemeTypographyTab: React.FC<ThemeTypographyTabProps> = ({ theme, o
 
         <div className="space-y-1">
           <label className="text-[11.5px] font-semibold text-[var(--studio-text)]">Police des Titres</label>
-          <select value={headingFont} onChange={(e) => onUpdateTheme({ headingFontFamily: e.target.value })} className="h-9 w-full rounded-xl border border-[var(--studio-border)] bg-[var(--studio-white)] px-2.5 text-[12px] text-[var(--studio-black)]">
-            {FONT_OPTIONS.map((opt) => <option key={`h-${opt.value}`} value={opt.value}>{opt.label}</option>)}
+          <select
+            value={headingSelectValue}
+            onChange={(e) => onUpdateTheme({ headingFontFamily: buildFontStackPreservingArabic(e.target.value, theme) })}
+            className="h-9 w-full rounded-xl border border-[var(--studio-border)] bg-[var(--studio-white)] px-2.5 text-[12px] text-[var(--studio-black)]"
+          >
+            {OFFICIAL_FONT_SELECT_OPTIONS.map((opt) => <option key={`h-${opt.value}`} value={opt.value}>{opt.label}</option>)}
           </select>
         </div>
 
         <div className="space-y-1">
           <label className="text-[11.5px] font-semibold text-[var(--studio-text)]">Police du Contenu</label>
-          <select value={bodyFont} onChange={(e) => onUpdateTheme({ bodyFontFamily: e.target.value, fontFamily: e.target.value })} className="h-9 w-full rounded-xl border border-[var(--studio-border)] bg-[var(--studio-white)] px-2.5 text-[12px] text-[var(--studio-black)]">
-            {FONT_OPTIONS.map((opt) => <option key={`b-${opt.value}`} value={opt.value}>{opt.label}</option>)}
+          <select
+            value={bodySelectValue}
+            onChange={(e) => {
+              const nextStack = buildFontStackPreservingArabic(e.target.value, theme);
+              onUpdateTheme({ bodyFontFamily: nextStack, fontFamily: nextStack });
+            }}
+            className="h-9 w-full rounded-xl border border-[var(--studio-border)] bg-[var(--studio-white)] px-2.5 text-[12px] text-[var(--studio-black)]"
+          >
+            {OFFICIAL_FONT_SELECT_OPTIONS.map((opt) => <option key={`b-${opt.value}`} value={opt.value}>{opt.label}</option>)}
           </select>
         </div>
 

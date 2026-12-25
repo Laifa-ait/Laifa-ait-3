@@ -1,5 +1,6 @@
 import type { ComponentData } from "@puckeditor/core";
 import { OLMART_PUCK_SCHEMA_VERSION } from "../puck.types";
+import { OLMART_PUCK_PRESETS_EXTRA } from "./puckPresetsExtra";
 
 export interface OlmartMultiColumnPreset {
   id: string;
@@ -133,4 +134,5 @@ export const OLMART_PUCK_PRESETS_31: readonly OlmartMultiColumnPreset[] = [
       },
     }),
   },
+  ...OLMART_PUCK_PRESETS_EXTRA,
 ];

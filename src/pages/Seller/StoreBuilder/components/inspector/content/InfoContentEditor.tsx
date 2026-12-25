@@ -7,6 +7,7 @@ import { AlgeriaEcommercePresets } from "../controls/AlgeriaEcommercePresets";
 import { useStudioStore } from "../../../store/useStudioStore";
 import { useSectionStepProgress } from "../../../hooks/useSectionStepProgress";
 import { StepWizardBar, StepWizardFooter, StepDefinition } from "../controls/StepWizardControls";
+import { FocalPointControl } from "../controls/FocalPointControl";
 import { ContactFooterContentEditor } from "./ContactFooterContentEditor";
 
 interface InfoContentEditorProps {
@@ -87,7 +88,10 @@ export const InfoContentEditor: React.FC<InfoContentEditorProps> = ({
         {activeStep === 1 && (
           <div className="space-y-3">
             <AlgeriaEcommercePresets sectionType="brand_story" onApplyPreset={(patch) => onSettingsChange(patch)} />
-            <StudioImagePicker label="Photo éditoriale de marque" value={typeof settings.imageUrl === "string" ? settings.imageUrl : ""} onChange={(newUrl) => onSettingsChange("imageUrl", newUrl)} products={products} />
+            <StudioImagePicker label="Photo éditoriale de marque" value={typeof settings.imageUrl === "string" ? settings.imageUrl : ""} onChange={(newUrl) => onSettingsChange("imageUrl", newUrl)} products={products} expectedAspectRatio={4 / 3} />
+            {typeof settings.imageUrl === "string" && settings.imageUrl.trim().length > 0 && (
+              <FocalPointControl label="Cadrage (point focal)" value={typeof settings.mediaFocalPosition === "string" ? settings.mediaFocalPosition : "center"} onChange={(pos) => onSettingsChange("mediaFocalPosition", pos)} testIdPrefix="brand-story-focal" />
+            )}
             <div className="grid grid-cols-2 gap-2">
               {(["left", "right"] as const).map((pos) => (
                 <button key={pos} type="button" onClick={() => onSettingsChange("imagePosition", pos)} className={`h-8 rounded-lg border text-xs font-semibold cursor-pointer ${(settings.imagePosition || "left") === pos ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-primary)] font-bold" : "border-slate-200 bg-white text-slate-600"}`}>
