@@ -93,7 +93,6 @@ export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
           allowMiddleClickPan: true,
           allowRightClickPan: false,
           velocityDisabled: true,
-          suppressClickAfterPan: true,
         }}
         wheel={{
           step: 0.1,

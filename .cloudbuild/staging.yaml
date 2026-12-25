@@ -57,7 +57,7 @@ steps:
           --project="$${STAGING_FIREBASE_PROJECT_ID}" \
           --region=europe-west2 \
           --image="europe-west2-docker.pkg.dev/olmart-staging-e2e/cloud-run-source-deploy/olmart-staging:$COMMIT_SHA" \
-          --update-secrets=CSRF_SECRET=CSRF_SECRET:latest \
+          --update-secrets=CSRF_SECRET=CSRF_SECRET:latest,OTP_SECRET=OTP_SECRET:latest \
           --update-env-vars="DEPLOYED_COMMIT_SHA=$COMMIT_SHA,FIREBASE_DATABASE_ID=$${STAGING_FIREBASE_DATABASE_ID}" \
           --quiet
 images:

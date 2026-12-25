@@ -1,7 +1,7 @@
 import express from "express";
 import request from "supertest";
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
-import { db } from "../config/firebase-admin";
+import { admin, db } from "../config/firebase-admin";
 import { getTestAuthHeader } from "./helpers/firebaseAuthHelper";
 import workspaceRouter from "../domains/workspace/workspace.routes";
 import adminWorkspaceRouter from "../domains/workspace/controllers/adminWorkspace.controller";
@@ -69,38 +69,13 @@ describe.skipIf(!hasEmulator)("Workspace Google Sheets Export Premium Adversaria
   const sellerAUid = "seller_a_sheets_uid_101";
   const sellerBUid = "seller_b_sheets_uid_202";
   const adminUid = "admin_sheets_uid_999";
+  const adminNo2faUid = "admin_no2fa_sheets_uid_998";
 
   let sellerAAuthHeader: string;
   let adminAuthHeader: string;
+  let adminNo2faAuthHeader: string;
 
   beforeAll(async () => {
-    // Seed users in Firestore so auth & role checks succeed
-    if (db) {
-      await db.collection("users").doc(sellerAUid).set({
-        role: "seller",
-        email: "sellerA@olmart.dz",
-        shopName: "Boutique Seller A",
-      });
-      await db.collection("users").doc(sellerBUid).set({
-        role: "seller",
-        email: "sellerB@olmart.dz",
-        shopName: "Boutique Seller B",
-      });
-      await db.collection("users").doc(adminUid).set({
-        role: "admin",
-        email: "admin@olmart.dz",
-      });
-
-      // Seed order for seller B in orders collection
-      await db.collection("orders").doc("order_seller_b_100").set({
-        sellerId: sellerBUid,
-        sellerIds: [sellerBUid],
-        total: 25000,
-        status: "DELIVERED",
-        createdAt: new Date().toISOString(),
-      });
-    }
-
     sellerAAuthHeader = await getTestAuthHeader({
       uid: sellerAUid,
       email: "sellerA_sheets@olmart.dz",
@@ -112,6 +87,51 @@ describe.skipIf(!hasEmulator)("Workspace Google Sheets Export Premium Adversaria
       email: "admin_sheets@olmart.dz",
       role: "admin",
     });
+
+    adminNo2faAuthHeader = await getTestAuthHeader({
+      uid: adminNo2faUid,
+      email: "admin_no2fa_sheets@olmart.dz",
+      role: "admin",
+    });
+
+    // Seed users in Firestore so auth, role & fail-closed 2FA session checks are tested authentically
+    if (db) {
+      await db.collection("users").doc(sellerAUid).set({
+        role: "seller",
+        status: "active",
+        email: "sellerA@olmart.dz",
+        shopName: "Boutique Seller A",
+      });
+      await db.collection("users").doc(sellerBUid).set({
+        role: "seller",
+        status: "active",
+        email: "sellerB@olmart.dz",
+        shopName: "Boutique Seller B",
+      });
+      await db.collection("users").doc(adminUid).set({
+        role: "admin",
+        status: "active",
+        email: "admin@olmart.dz",
+        verification: {
+          verified: true,
+          verifiedAt: admin.firestore.Timestamp.fromMillis(Date.now() + 60_000),
+        },
+      });
+      await db.collection("users").doc(adminNo2faUid).set({
+        role: "admin",
+        status: "active",
+        email: "admin_no2fa@olmart.dz",
+      });
+
+      // Seed order for seller B in orders collection
+      await db.collection("orders").doc("order_seller_b_100").set({
+        sellerId: sellerBUid,
+        sellerIds: [sellerBUid],
+        total: 25000,
+        status: "DELIVERED",
+        createdAt: new Date().toISOString(),
+      });
+    }
   });
 
   afterAll(async () => {
@@ -119,6 +139,7 @@ describe.skipIf(!hasEmulator)("Workspace Google Sheets Export Premium Adversaria
       await db.collection("users").doc(sellerAUid).delete();
       await db.collection("users").doc(sellerBUid).delete();
       await db.collection("users").doc(adminUid).delete();
+      await db.collection("users").doc(adminNo2faUid).delete();
       await db.collection("orders").doc("order_seller_b_100").delete();
     }
   });
@@ -180,7 +201,18 @@ describe.skipIf(!hasEmulator)("Workspace Google Sheets Export Premium Adversaria
     expect(maskedRow[3]).toBe("05***56");
   });
 
-  // C. ADMIN LÉGITIME (Admin Exception)
+  // C0. ADMIN SANS 2FA (Fail-Closed MFA Enforcement)
+  it("C0. FAIL-CLOSED 2FA: admin without fresh 2FA verification is rejected -> HTTP 403 MFA_REQUIRED", async () => {
+    const getRes = await request(app)
+      .get("/api/v1/admin/workspace/orders")
+      .query({ targetSeller: sellerBUid })
+      .set("Authorization", adminNo2faAuthHeader);
+
+    expect(getRes.status).toBe(403);
+    expect(getRes.body.error).toBe("MFA_REQUIRED");
+  });
+
+  // C. ADMIN LÉGITIME (Admin Exception with Fresh 2FA)
   it("C. LEGITIMATE ADMIN EXPORT: admin fetches sellerB workspace data & exports -> HTTP 200 OK", async () => {
     mockSpreadsheetCreate.mockClear();
 

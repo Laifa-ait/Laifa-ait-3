@@ -40,6 +40,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'production',
       CSRF_SECRET: process.env.CSRF_SECRET || crypto.randomBytes(32).toString('hex'),
+      OTP_SECRET: process.env.OTP_SECRET || crypto.randomBytes(32).toString('hex'),
       VITE_FIREBASE_API_KEY: process.env.VITE_FIREBASE_API_KEY || 'E2E_NO_REAL_API_KEY',
       VITE_FIREBASE_AUTH_DOMAIN: process.env.VITE_FIREBASE_AUTH_DOMAIN || 'olmart-staging-e2e.firebaseapp.com',
       VITE_FIREBASE_PROJECT_ID: process.env.VITE_FIREBASE_PROJECT_ID || 'olmart-staging-e2e',

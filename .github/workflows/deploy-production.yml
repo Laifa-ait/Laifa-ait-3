@@ -154,6 +154,17 @@ jobs:
             --region="${PROD_REGION}" \
             --service="${PROD_SERVICE}"
 
+          for secret_name in CSRF_SECRET OTP_SECRET; do
+            if ! gcloud secrets describe "${secret_name}" \
+              --project="${PROD_PROJECT}" \
+              --format='value(name)' --quiet >/dev/null 2>&1; then
+              echo "ERROR: Required Secret Manager secret '${secret_name}' is missing or inaccessible in project '${PROD_PROJECT}'." >&2
+              echo "Create it (min 32 random bytes, e.g. openssl rand -hex 32) and grant secretAccessor to the Cloud Run runtime SA before deploying." >&2
+              exit 1
+            fi
+          done
+          echo "PASS: Required Secret Manager secrets (CSRF_SECRET, OTP_SECRET) exist."
+
       - name: Configure Docker Authentication for Artifact Registry
         run: gcloud auth configure-docker "${AR_HOSTNAME}" --quiet
 
@@ -221,7 +232,7 @@ jobs:
             --project="${PROD_PROJECT}" \
             --region="${PROD_REGION}" \
             --image="${image_ref}" \
-            --update-secrets=CSRF_SECRET=CSRF_SECRET:latest \
+            --update-secrets=CSRF_SECRET=CSRF_SECRET:latest,OTP_SECRET=OTP_SECRET:latest \
             --update-env-vars="DEPLOYED_COMMIT_SHA=${TARGET_SHA},FIREBASE_DATABASE_ID=${PROD_DATABASE_ID}" \
             --update-labels="managed-by=github-actions-wif-deploy,commit-sha=${TARGET_SHA},gh-run-id=${GH_RUN_ID}" \
             --quiet
@@ -248,6 +259,13 @@ jobs:
             --flatten="spec.template.spec.containers[0].env" \
             --format='value(spec.template.spec.containers[0].env.name)')"
           printf '%s\n' "${env_names}"
+
+          for required_secret in CSRF_SECRET OTP_SECRET; do
+            if ! printf '%s\n' "${env_names}" | grep -qx "${required_secret}"; then
+              echo "ERROR: Required secret env '${required_secret}' is not bound on ${PROD_SERVICE}. Rollback candidate: ${PREVIOUS_REVISION}" >&2
+              exit 1
+            fi
+          done
 
           if printf '%s\n' "${env_names}" | grep -qx 'FIREBASE_SERVICE_ACCOUNT_KEY'; then
             echo "INFO: FIREBASE_SERVICE_ACCOUNT_KEY present -> /api/v1/health/ready executes live Firestore ping."

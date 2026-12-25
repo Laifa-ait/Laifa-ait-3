@@ -89,6 +89,14 @@ describe.skipIf(!hasEmulator)("P0 Firestore Security Rules Hardening (Emulator)"
         role: "seller",
         status: "active",
       });
+      await db.collection("users").doc("seller_new").set({
+        role: "seller",
+        status: "active",
+      });
+      await db.collection("users").doc("buyer_no_seller").set({
+        role: "buyer",
+        status: "active",
+      });
       await db.collection("pushTokens").doc("userA").set({
         userId: "userA",
         token: "token_a",
@@ -127,6 +135,14 @@ describe.skipIf(!hasEmulator)("P0 Firestore Security Rules Hardening (Emulator)"
           ownerId: "seller_new",
           shopName: "Nouvelle Boutique",
           description: "Ma boutique",
+        })
+      );
+
+      const buyerDb = testEnv.authenticatedContext("buyer_no_seller").firestore();
+      await assertFails(
+        buyerDb.collection("shops").doc("buyer_no_seller").set({
+          ownerId: "buyer_no_seller",
+          shopName: "Non Seller Shop",
         })
       );
 

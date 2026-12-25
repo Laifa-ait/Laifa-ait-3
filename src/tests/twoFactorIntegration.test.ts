@@ -1,9 +1,11 @@
+import crypto from "crypto";
 import express from "express";
 import request from "supertest";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { admin, db } from "../config/firebase-admin";
 import { getTestAuthHeader } from "./helpers/firebaseAuthHelper";
 import router from "../domains/auth/auth2fa.routes";
+import { computeOtpHash } from "../domains/auth/services/twoFactor.service";
 
 const app = express();
 app.use(express.json());
@@ -14,8 +16,23 @@ const hasEmulator = process.env.FIREBASE_EMULATOR_ACTIVE === "true";
 describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integration & Security Suite", () => {
   const testUserUid = "test_2fa_user_999";
   let userAuthHeader: string;
+  let previousOtpSecret: string | undefined;
+
+  const seedOtpSecret = async (code: string, expiresAtMs: number, attempts = 0) => {
+    const salt = crypto.randomBytes(16).toString("hex");
+    const otpHash = computeOtpHash(testUserUid, code, salt);
+    await db.collection("user_secrets").doc(testUserUid).set({
+      otpHash,
+      salt,
+      attempts,
+      expiresAt: admin.firestore.Timestamp.fromMillis(expiresAtMs),
+    });
+  };
 
   beforeAll(async () => {
+    previousOtpSecret = process.env.OTP_SECRET;
+    process.env.OTP_SECRET = crypto.randomBytes(32).toString("hex");
+
     userAuthHeader = await getTestAuthHeader({
       uid: testUserUid,
       email: "test2fa@olmart.dz",
@@ -31,9 +48,15 @@ describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integr
   });
 
   afterAll(async () => {
+    if (previousOtpSecret === undefined) {
+      delete process.env.OTP_SECRET;
+    } else {
+      process.env.OTP_SECRET = previousOtpSecret;
+    }
     // Clean up
     await db.collection("users").doc(testUserUid).delete().catch(() => null);
     await db.collection("user_secrets").doc(testUserUid).delete().catch(() => null);
+    await db.collection("user_secrets_backup").doc(testUserUid).delete().catch(() => null);
   });
 
   // TEST 1: Request 2FA code - Unauthenticated -> 401
@@ -124,14 +147,7 @@ describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integr
 
   // TEST 6: Verify 2FA code - Mismatch code -> 403
   it("TEST 6: rejects verification if code does not match the stored code in database", async () => {
-    const crypto = await import("crypto");
-    const otpHash = crypto.createHash("sha256").update(`${testUserUid}:888888`).digest("hex");
-
-    await db.collection("user_secrets").doc(testUserUid).set({
-      otpHash,
-      attempts: 0,
-      expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + 10 * 60 * 1000)
-    });
+    await seedOtpSecret("888888", Date.now() + 10 * 60 * 1000, 0);
 
     const res = await request(app)
       .post("/api/v1/auth/2fa/verify")
@@ -144,14 +160,7 @@ describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integr
 
   // TEST 7: Verify 2FA code - Expired code -> 403
   it("TEST 7: rejects verification if correct code is sent but is expired", async () => {
-    const crypto = await import("crypto");
-    const otpHash = crypto.createHash("sha256").update(`${testUserUid}:777777`).digest("hex");
-
-    await db.collection("user_secrets").doc(testUserUid).set({
-      otpHash,
-      attempts: 0,
-      expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() - 5 * 60 * 1000)
-    });
+    await seedOtpSecret("777777", Date.now() - 5 * 60 * 1000, 0);
 
     const res = await request(app)
       .post("/api/v1/auth/2fa/verify")
@@ -164,14 +173,7 @@ describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integr
 
   // TEST 8: Verify 2FA code - Bypass codes blocked completely -> 403
   it("TEST 8: strictly blocks hardcoded mock bypass codes such as 123456", async () => {
-    const crypto = await import("crypto");
-    const otpHash = crypto.createHash("sha256").update(`${testUserUid}:999888`).digest("hex");
-
-    await db.collection("user_secrets").doc(testUserUid).set({
-      otpHash,
-      attempts: 0,
-      expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + 10 * 60 * 1000)
-    });
+    await seedOtpSecret("999888", Date.now() + 10 * 60 * 1000, 0);
 
     const res = await request(app)
       .post("/api/v1/auth/2fa/verify")
@@ -185,14 +187,7 @@ describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integr
   // TEST 9: Verify 2FA code - Success and purge verified secrets
   it("TEST 9: completes verification successfully, writes session markers and purges secret code", async () => {
     const correctCode = "555555";
-    const crypto = await import("crypto");
-    const otpHash = crypto.createHash("sha256").update(`${testUserUid}:${correctCode}`).digest("hex");
-
-    await db.collection("user_secrets").doc(testUserUid).set({
-      otpHash,
-      attempts: 0,
-      expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + 10 * 60 * 1000)
-    });
+    await seedOtpSecret(correctCode, Date.now() + 10 * 60 * 1000, 0);
 
     const res = await request(app)
       .post("/api/v1/auth/2fa/verify")
@@ -217,14 +212,7 @@ describe.skipIf(!hasEmulator)("OLMART — Two-Factor Authentication Route Integr
 
   // TEST 10: Rate limiting after 5 failed attempts -> 429
   it("TEST 10: blocks verification with 429 if trial count exceeds maximum allowed attempts (5/5)", async () => {
-    const crypto = await import("crypto");
-    const otpHash = crypto.createHash("sha256").update(`${testUserUid}:111222`).digest("hex");
-
-    await db.collection("user_secrets").doc(testUserUid).set({
-      otpHash,
-      attempts: 5, // Already reached maximum attempts
-      expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + 10 * 60 * 1000)
-    });
+    await seedOtpSecret("111222", Date.now() + 10 * 60 * 1000, 5);
 
     const res = await request(app)
       .post("/api/v1/auth/2fa/verify")

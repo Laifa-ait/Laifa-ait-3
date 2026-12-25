@@ -85,7 +85,14 @@ describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator S
 
     await namedDb.collection('users').doc('seller_S').set({
       role: 'seller',
+      status: 'active',
       email: 'sellerS@olmart.dz'
+    });
+
+    await namedDb.collection('users').doc('seller_pending').set({
+      role: 'seller',
+      status: 'pending',
+      email: 'sellerPending@olmart.dz'
     });
 
     await namedDb.collection('supportTickets').doc('ticket_A').set({
@@ -375,6 +382,15 @@ describe.skipIf(!hasEmulator)('Firebase Storage Security Rules - Real Emulator S
           userStorage
             .ref('users/user_A/avatar/profile.jpg')
             .put(dummyImageBytes, { contentType: 'image/jpeg' })
+        )
+      );
+
+      const pendingSellerStorage = testEnv.authenticatedContext('seller_pending', { role: 'seller' }).storage();
+      await assertFails(
+        upload(
+          pendingSellerStorage
+            .ref('products/seller_pending/images/pending.webp')
+            .put(dummyImageBytes, { contentType: 'image/webp' })
         )
       );
     });
