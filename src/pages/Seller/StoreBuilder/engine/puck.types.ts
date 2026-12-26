@@ -8,6 +8,10 @@ import type {
 } from "../../../../domains/seller/customPage.types";
 import type { Product } from "../../../../domains/product/product.types";
 import type { NodeResponsiveStyleMap } from "../../../../types/studioStyleAst";
+import type {
+  OlmartAtomicComponentPropsMap,
+  OlmartAtomicComponentType,
+} from "./puckAtomic.types";
 
 export const OLMART_PUCK_SCHEMA_VERSION = 3 as const;
 export const OLMART_STUDIO_VERSION = "3.1.0.0" as const;
@@ -20,7 +24,8 @@ export type OlmartStructuralComponentType =
   | "ArtboardOverlay"
   | "OverlayItem"
   | "SpacerBlock"
-  | "RichEditorialText";
+  | "RichEditorialText"
+  | OlmartAtomicComponentType;
 
 export type OlmartDomainComponentType =
   | "HeroBannerBlock"
@@ -178,7 +183,7 @@ export interface OlmartPuckRootProps {
   pageSlug?: string;
 }
 
-export type OlmartPuckComponentPropsMap = {
+export type OlmartPuckComponentPropsMap = OlmartAtomicComponentPropsMap & {
   SectionContainer: SectionContainerProps;
   ColumnsGrid: ColumnsGridProps;
   Frame: FrameProps;

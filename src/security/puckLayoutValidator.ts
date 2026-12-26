@@ -54,12 +54,14 @@ function sanitizeValue(
 
   if (typeof value === "string") {
     if (URL_PROP_KEYS.has(key)) {
-      if (value.trim() && !isSafeStudioUrl(value)) {
+      const trimmed = value.trim();
+      const isSafeBindingToken = /^\{\{\s*(?:product\.image|store\.(?:logoUrl|bannerUrl))\s*\}\}$/.test(trimmed);
+      if (trimmed && !isSafeBindingToken && !isSafeStudioUrl(trimmed)) {
         throw new Error(`URL non autorisée dans le champ Puck '${key}'.`);
       }
-      return value.trim().slice(0, 4000);
+      return trimmed.slice(0, 4000);
     }
-    if (key === "spotlightProductId" || key === "ctaTargetProductId" || key === "productId") {
+    if (key === "spotlightProductId" || key === "ctaTargetProductId" || key === "productId" || key === "boundProductId") {
       if (value.trim()) state.productIds.add(value.trim());
     }
     if (RICH_TEXT_PROP_KEYS.has(key)) return sanitizePuckRichTextHtml(value, 20_000);

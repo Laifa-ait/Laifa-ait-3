@@ -15,6 +15,10 @@ import {
   ArtboardOverlayConfig,
   OverlayItemConfig,
 } from "./catalog/atelierOverlayContainers";
+import {
+  OLMART_ATOMIC_COMPONENT_TYPES,
+  OLMART_ATOMIC_COMPONENTS,
+} from "./catalog/atomicCatalogRegistry";
 import { buildDomainSectionPuckComponents } from "./catalog/domainSectionFactory";
 import { usePuckStoreRuntime } from "./puck.runtimeContext";
 import {
@@ -84,6 +88,11 @@ export const olmartPuckConfig: OlmartPuckConfig = {
         "SpacerBlock",
       ],
     },
+    atoms: {
+      title: "Briques Atomiques (Atelier)",
+      defaultExpanded: false,
+      components: [...OLMART_ATOMIC_COMPONENT_TYPES],
+    },
     commerce: {
       title: "Commerce & Produits",
       defaultExpanded: true,
@@ -130,6 +139,7 @@ export const olmartPuckConfig: OlmartPuckConfig = {
     ColumnsGrid: ColumnsGridConfig,
     SpacerBlock: SpacerBlockConfig,
     RichEditorialText: RichEditorialTextConfig,
+    ...OLMART_ATOMIC_COMPONENTS,
     ...domainComponents,
   },
 };

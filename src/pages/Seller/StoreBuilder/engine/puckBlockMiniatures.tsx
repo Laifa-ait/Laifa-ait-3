@@ -1,6 +1,7 @@
 import React from "react";
 import { EDITORIAL_PUCK_MINIATURES } from "./editorialPuckMeta";
 import { ATELIER_PUCK_MINIATURES } from "./atelierBlockMiniatures";
+import { ATOMIC_PUCK_MINIATURES } from "./atomicBlockMiniatures";
 
 export interface PuckBlockVisualMeta { title: string; subtitle: string; renderSvg: () => React.ReactNode; }
 
@@ -242,4 +243,5 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
   },
   ...EDITORIAL_PUCK_MINIATURES,
   ...ATELIER_PUCK_MINIATURES,
+  ...ATOMIC_PUCK_MINIATURES,
 };

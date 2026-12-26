@@ -5,6 +5,7 @@ import type {
   OlmartStructuralComponentType,
 } from "../puck.types";
 import { EDITORIAL_PUCK_DOMAIN_REGISTRY } from "../editorialPuckMeta";
+import { OLMART_ATOMIC_COMPONENT_TYPES } from "../catalog/atomicCatalogRegistry";
 
 export const OLMART_SECTION_TO_PUCK_TYPE: Record<
   CustomPageSectionType,
@@ -57,6 +58,7 @@ export const PUCK_TYPE_TO_OLMART_SECTION: Record<
 export const OLMART_STRUCTURAL_COMPONENT_TYPES: readonly OlmartStructuralComponentType[] = [
   "SectionContainer", "ColumnsGrid", "Frame", "Grid",
   "ArtboardOverlay", "OverlayItem", "SpacerBlock", "RichEditorialText",
+  ...OLMART_ATOMIC_COMPONENT_TYPES,
 ];
 
 export const OLMART_DOMAIN_COMPONENT_TYPES: readonly OlmartDomainComponentType[] =

@@ -11,6 +11,7 @@ import { SectionInspectorPanel } from "../components/inspector/SectionInspectorP
 import { useIsInsidePuckEditor } from "./PuckEditorAdapter";
 import { useOlmartPuck } from "./puck.config";
 import { isStructuralPuckComponentType } from "./adapters/section.adapter";
+import { OLMART_ATOMIC_LABELS } from "./catalog/atomicCatalogRegistry";
 
 const STRUCTURAL_BLOCK_LABELS: Record<string, string> = {
   Frame: "Frame (Auto-Layout Flexbox)",
@@ -21,6 +22,7 @@ const STRUCTURAL_BLOCK_LABELS: Record<string, string> = {
   ColumnsGrid: "Grille multi-colonnes",
   SpacerBlock: "Séparateur & Espaceur",
   RichEditorialText: "Texte éditorial",
+  ...OLMART_ATOMIC_LABELS,
 };
 
 export interface StudioPuckInspectorBridgeProps {

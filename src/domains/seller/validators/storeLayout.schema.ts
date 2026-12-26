@@ -59,8 +59,11 @@ function isUnsafePuckNode(node: unknown, depth: number): string | null {
       if (PUCK_UNSAFE_STRING_REGEX.test(val)) {
         return `Contenu non sécurisé détecté dans puckData (${key}).`;
       }
-      if (PUCK_URL_KEY_REGEX.test(key) && val.trim().length > 0 && !isSafeStudioUrl(val)) {
-        return `URL non sécurisée détectée dans puckData (${key}).`;
+      if (PUCK_URL_KEY_REGEX.test(key) && val.trim().length > 0) {
+        const isSafeBinding = /^\{\{\s*(?:product\.image|store\.(?:logoUrl|bannerUrl))\s*\}\}$/.test(val.trim());
+        if (!isSafeBinding && !isSafeStudioUrl(val)) {
+          return `URL non sécurisée détectée dans puckData (${key}).`;
+        }
       }
     } else {
       const nestedErr = isUnsafePuckNode(val, depth + 1);

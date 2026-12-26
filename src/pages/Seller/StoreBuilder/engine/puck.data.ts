@@ -27,6 +27,7 @@ const RICH_TEXT_PROP_KEYS = new Set(["body", "richBody", "richContent", "storyHt
 export function isSafeClientPuckUrl(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return true;
+  if (/^\{\{\s*(?:product\.image|store\.(?:logoUrl|bannerUrl))\s*\}\}$/.test(trimmed)) return true;
   if (UNSAFE_URL_RE.test(trimmed)) return false;
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
   if (trimmed.startsWith("#")) return true;
