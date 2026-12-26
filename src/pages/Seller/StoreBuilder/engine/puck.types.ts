@@ -7,6 +7,7 @@ import type {
   SellerStoreConfig,
 } from "../../../../domains/seller/customPage.types";
 import type { Product } from "../../../../domains/product/product.types";
+import type { NodeResponsiveStyleMap } from "../../../../types/studioStyleAst";
 
 export const OLMART_PUCK_SCHEMA_VERSION = 3 as const;
 export const OLMART_STUDIO_VERSION = "3.1.0.0" as const;
@@ -14,6 +15,10 @@ export const OLMART_STUDIO_VERSION = "3.1.0.0" as const;
 export type OlmartStructuralComponentType =
   | "SectionContainer"
   | "ColumnsGrid"
+  | "Frame"
+  | "Grid"
+  | "ArtboardOverlay"
+  | "OverlayItem"
   | "SpacerBlock"
   | "RichEditorialText";
 
@@ -83,6 +88,69 @@ export interface ColumnsGridProps {
   columnThree?: Slot;
 }
 
+export interface FrameProps {
+  label?: string;
+  direction: "row" | "column";
+  wrap: "nowrap" | "wrap";
+  gapPx: number;
+  justify: "flex-start" | "center" | "flex-end" | "space-between" | "space-around" | "space-evenly";
+  align: "stretch" | "flex-start" | "center" | "flex-end" | "baseline";
+  paddingX: number;
+  paddingY: number;
+  minHeightPx: number;
+  maxWidth: "full" | "wide" | "contained" | "narrow";
+  overflow: "visible" | "clip" | "auto";
+  sticky: boolean;
+  backgroundColor?: string;
+  borderRadiusPx: number;
+  visibility?: ResponsiveVisibilityValue;
+  styleAst?: NodeResponsiveStyleMap;
+  children: Slot;
+}
+
+export interface GridProps {
+  label?: string;
+  colsDesktop: number;
+  colsTablet: number;
+  colsMobile: number;
+  gapX: number;
+  gapY: number;
+  alignItems: "stretch" | "start" | "center" | "end";
+  justifyItems: "stretch" | "start" | "center" | "end";
+  subgrid: boolean;
+  paddingX: number;
+  paddingY: number;
+  backgroundColor?: string;
+  borderRadiusPx: number;
+  visibility?: ResponsiveVisibilityValue;
+  styleAst?: NodeResponsiveStyleMap;
+  children: Slot;
+}
+
+export interface ArtboardOverlayProps {
+  label?: string;
+  heightPx: number;
+  backgroundColor?: string;
+  borderRadiusPx: number;
+  overflow: "clip" | "visible";
+  visibility?: ResponsiveVisibilityValue;
+  styleAst?: NodeResponsiveStyleMap;
+  children: Slot;
+}
+
+export interface OverlayItemProps {
+  label?: string;
+  insetInlineStartPct: number;
+  topPct: number;
+  widthPct: number;
+  zIndex: number;
+  rotateDeg: number;
+  opacity: number;
+  visibility?: ResponsiveVisibilityValue;
+  styleAst?: NodeResponsiveStyleMap;
+  children: Slot;
+}
+
 export interface SpacerBlockProps {
   heightPx: number;
   showDivider: boolean;
@@ -113,6 +181,10 @@ export interface OlmartPuckRootProps {
 export type OlmartPuckComponentPropsMap = {
   SectionContainer: SectionContainerProps;
   ColumnsGrid: ColumnsGridProps;
+  Frame: FrameProps;
+  Grid: GridProps;
+  ArtboardOverlay: ArtboardOverlayProps;
+  OverlayItem: OverlayItemProps;
   SpacerBlock: SpacerBlockProps;
   RichEditorialText: RichEditorialTextProps;
   HeroBannerBlock: DomainSectionPuckProps;

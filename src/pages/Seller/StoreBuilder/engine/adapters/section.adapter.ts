@@ -55,10 +55,8 @@ export const PUCK_TYPE_TO_OLMART_SECTION: Record<
 };
 
 export const OLMART_STRUCTURAL_COMPONENT_TYPES: readonly OlmartStructuralComponentType[] = [
-  "SectionContainer",
-  "ColumnsGrid",
-  "SpacerBlock",
-  "RichEditorialText",
+  "SectionContainer", "ColumnsGrid", "Frame", "Grid",
+  "ArtboardOverlay", "OverlayItem", "SpacerBlock", "RichEditorialText",
 ];
 
 export const OLMART_DOMAIN_COMPONENT_TYPES: readonly OlmartDomainComponentType[] =

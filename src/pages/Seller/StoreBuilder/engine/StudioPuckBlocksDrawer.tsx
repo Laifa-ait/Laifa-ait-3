@@ -1,6 +1,6 @@
 import React from "react";
 import { Puck } from "@puckeditor/core";
-import { Columns2, LayoutGrid, Minus, Sparkles, Type } from "lucide-react";
+import { Box, Columns2, Layers, LayoutGrid, Minus, Move, Sparkles, Type } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useIsInsidePuckEditor } from "./PuckEditorAdapter";
 import { useOlmartPuck } from "./puck.config";
@@ -13,6 +13,10 @@ const QUICK_STRUCTURAL_BLOCKS: ReadonlyArray<{
   label: string;
   Icon: React.FC<{ className?: string }>;
 }> = [
+  { type: "Frame", label: "Frame Flex", Icon: Box },
+  { type: "Grid", label: "Grid CSS", Icon: LayoutGrid },
+  { type: "ArtboardOverlay", label: "Calque Libre", Icon: Layers },
+  { type: "OverlayItem", label: "Élément Libre", Icon: Move },
   { type: "SectionContainer", label: "Conteneur", Icon: LayoutGrid },
   { type: "ColumnsGrid", label: "Colonnes", Icon: Columns2 },
   { type: "RichEditorialText", label: "Éditorial", Icon: Type },

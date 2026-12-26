@@ -345,3 +345,32 @@ html[dir="rtl"] textarea {
 [style*="--section-image-filter"] img {
   filter: var(--section-image-filter, none);
 }
+
+/* Olmart Atelier Canvas V2.1 — Container-query responsive Grid & Subgrid */
+.ol-atelier-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ol-cols-mobile, 1), minmax(0, 1fr));
+}
+
+@container store (inline-size >= 640px) {
+  .ol-atelier-grid {
+    grid-template-columns: repeat(var(--ol-cols-tablet, 2), minmax(0, 1fr));
+  }
+}
+
+@container store (inline-size >= 1024px) {
+  .ol-atelier-grid {
+    grid-template-columns: repeat(var(--ol-cols-desktop, 3), minmax(0, 1fr));
+  }
+}
+
+.ol-atelier-subgrid > * {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .ol-atelier-subgrid > * {
+    grid-template-rows: subgrid;
+  }
+}

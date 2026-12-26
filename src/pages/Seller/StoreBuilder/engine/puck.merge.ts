@@ -7,6 +7,7 @@ import {
   OLMART_STUDIO_VERSION,
   OlmartPuckData,
 } from "./puck.types";
+import { PUCK_MAX_NESTING_DEPTH } from "../../../../security/puckComponentAllowlist";
 
 export const SLOT_PROP_KEYS = ["children", "columnOne", "columnTwo", "columnThree"] as const;
 
@@ -53,7 +54,7 @@ function collectExistingNodeIds(
   usedIds: Set<string>,
   depth = 0
 ): void {
-  if (depth > 6) return;
+  if (depth > PUCK_MAX_NESTING_DEPTH) return;
   for (const node of nodes) {
     const rawId = typeof node.props?.id === "string" ? node.props.id.trim() : "";
     if (rawId) usedIds.add(rawId);
@@ -82,7 +83,7 @@ function updateDomainNodesRecursively(
   usedIds: Set<string>,
   depth = 0
 ): ComponentData[] {
-  if (depth > 6) return [];
+  if (depth > PUCK_MAX_NESTING_DEPTH) return [];
   const nextNodes: ComponentData[] = [];
 
   for (const node of nodes) {

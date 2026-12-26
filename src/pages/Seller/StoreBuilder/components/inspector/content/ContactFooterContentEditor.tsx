@@ -102,6 +102,20 @@ export const ContactFooterContentEditor: React.FC<ContactFooterContentEditorProp
           {renderField("title", "Titre du bloc d'assistance", "Ex: Service Client & Horaires")}
           {renderField("subtitle", "Engagement service", "Ex: Suivi de commande en temps réel via votre espace Olmart")}
           {renderField("workingHours", "Horaires de préparation & réponse", "Ex: Sam - Jeu, 9h00 - 18h00")}
+          <div className="pt-2 border-t border-slate-200 space-y-2">
+            <label className="flex items-center gap-2 text-[11.5px] font-medium text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                data-testid="contact-footer-toggle-internal-badge"
+                checked={settings.showInternalChannelBadge !== false}
+                onChange={(e) => onSettingsChange("showInternalChannelBadge", e.target.checked)}
+                className="rounded border-slate-300 accent-slate-900"
+              />
+              <span>Afficher le badge canal Olmart</span>
+            </label>
+            {settings.showInternalChannelBadge !== false &&
+              renderField("internalChannelLabel", "Texte du badge", "Notifications internes Olmart")}
+          </div>
         </div>
       )}
 

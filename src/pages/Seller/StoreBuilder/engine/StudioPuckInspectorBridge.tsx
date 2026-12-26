@@ -13,6 +13,10 @@ import { useOlmartPuck } from "./puck.config";
 import { isStructuralPuckComponentType } from "./adapters/section.adapter";
 
 const STRUCTURAL_BLOCK_LABELS: Record<string, string> = {
+  Frame: "Frame (Auto-Layout Flexbox)",
+  Grid: "Grid (CSS / Subgrid)",
+  ArtboardOverlay: "Calque Libre (Overlay)",
+  OverlayItem: "Élément Libre (Overlay)",
   SectionContainer: "Conteneur de section",
   ColumnsGrid: "Grille multi-colonnes",
   SpacerBlock: "Séparateur & Espaceur",

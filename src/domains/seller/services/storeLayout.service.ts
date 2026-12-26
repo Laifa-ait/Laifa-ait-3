@@ -142,7 +142,7 @@ export class StoreLayoutService {
     const cleanSections = stripUndefinedDeep(sanitizeStudioPayloadDeep(sections));
     const validatedPuck = options?.puckData ? validateAndSanitizePuckLayout(options.puckData) : null;
     const incomingPuck = validatedPuck ? (validatedPuck.puckData as unknown as Record<string, unknown>) : undefined;
-    const { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes } = prepareDraftPayload(cleanSections, incomingPuck);
+    const { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri } = prepareDraftPayload(cleanSections, incomingPuck);
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, cleanSections, undefined, validatedPuck?.referencedProductIds), STUDIO_OWNERSHIP_DEADLINE_MS, "studio.draftOwnership");
     const layoutRef = db.collection("store_layouts").doc(sellerId);
     const outcome = await runStudioTransaction("studio.saveDraft", sellerId, async (t, tx) => {
@@ -171,7 +171,7 @@ export class StoreLayoutService {
       tx.setPhase("write");
       t.set(layoutRef, { sellerId, draft: draftVersion, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
       return { draft: draftVersion, changed: true };
-    }, { retryOnTimeout: true, meta: { sectionsBytes, puckBytes } });
+    }, { retryOnTimeout: true, meta: { sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri } });
     if (outcome.changed) invalidatePublicStorefrontCache(sellerId);
     return outcome.draft;
   }

@@ -12,6 +12,7 @@ import {
   PuckMigrationResult,
 } from "./puck.types";
 import { sanitizePuckRichTextHtml } from "../../../../security/puckRichTextSanitizer";
+import { PUCK_MAX_NESTING_DEPTH } from "../../../../security/puckComponentAllowlist";
 import { SLOT_PROP_KEYS } from "./puck.merge";
 
 export { mergeOlmartSectionsIntoPuckData } from "./puck.merge";
@@ -41,7 +42,7 @@ function sanitizePropsRecord(
   props: Record<string, unknown>,
   depth: number
 ): Record<string, unknown> {
-  if (depth > 8) return {};
+  if (depth > PUCK_MAX_NESTING_DEPTH + 4) return {};
   const clean: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(props)) {
     if (key === "__proto__" || key === "constructor" || key === "prototype") {
@@ -69,7 +70,7 @@ function sanitizePropsRecord(
 }
 
 function sanitizeNodesArray(nodes: readonly unknown[], depth: number): ComponentData[] {
-  if (depth > 6 || !Array.isArray(nodes)) return [];
+  if (depth > PUCK_MAX_NESTING_DEPTH || !Array.isArray(nodes)) return [];
   const cleanNodes: ComponentData[] = [];
   for (const raw of nodes) {
     if (!raw || typeof raw !== "object") continue;
@@ -78,7 +79,7 @@ function sanitizeNodesArray(nodes: readonly unknown[], depth: number): Component
       continue;
     }
     const rawProps = node.props && typeof node.props === "object" ? node.props : {};
-    const sanitizedProps = sanitizePropsRecord(rawProps, depth + 1);
+    const sanitizedProps = sanitizePropsRecord(rawProps, depth);
     const id =
       typeof sanitizedProps.id === "string" && sanitizedProps.id.trim()
         ? sanitizedProps.id.trim()

@@ -13,6 +13,7 @@ import {
   OLMART_PUCK_SCHEMA_VERSION,
   OlmartPuckData,
 } from "./puck.types";
+import { PUCK_MAX_NESTING_DEPTH } from "../../../../security/puckComponentAllowlist";
 
 const SLOT_PROP_KEYS = ["children", "columnOne", "columnTwo", "columnThree"] as const;
 
@@ -68,7 +69,7 @@ function collectDomainSectionsFromNodes(
   out: CustomPageSection[],
   depth = 0
 ): void {
-  if (depth > 6 || !Array.isArray(nodes)) return;
+  if (depth > PUCK_MAX_NESTING_DEPTH || !Array.isArray(nodes)) return;
 
   for (const node of nodes) {
     if (!node || typeof node !== "object" || typeof node.type !== "string") continue;

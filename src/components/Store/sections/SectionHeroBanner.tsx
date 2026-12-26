@@ -1,4 +1,5 @@
 import React from "react";
+import { resolveHeroRenderEngine } from "./hero/heroLayoutModels";
 import { CustomPageSection, CustomPageTheme, HeroBannerSettings, HeroSubElement } from "../../../domains/seller/customPage.types";
 import { HeroArch } from "./hero/HeroArch";
 import { HeroDiptych } from "./hero/HeroDiptych";
@@ -209,19 +210,17 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
       : "max-w-7xl mx-auto px-0 sm:px-6";
 
   const renderArchitecturalStyle = (): React.ReactNode => {
-    switch (profile.heroLayout as string) {
+    switch (resolveHeroRenderEngine(profile.heroLayout as string)) {
       case "minimal":
         return <HeroMinimal {...sharedStyleProps} />;
-      case "cinema-full":
       case "full-bleed":
         return <HeroFullBleed {...sharedStyleProps} />;
-      case "arch-palace":
+      case "arch":
         return <HeroArch {...sharedStyleProps} />;
-      case "atelier-collage":
+      case "gallery":
         return <HeroGallery {...sharedStyleProps} />;
-      case "bento-hero":
+      case "diptych":
         return <HeroDiptych {...sharedStyleProps} />;
-      case "editorial-split":
       case "split":
       default:
         return <HeroSplit {...sharedStyleProps} />;
@@ -232,6 +231,7 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     <section
       onClick={isEditable ? onSelect : undefined}
       data-testid="section-hero-banner-root"
+      data-hero-layout={profile.heroLayout}
       data-banner-presentation={isFullWidthContainer ? "full-bleed" : (profile.heroLayout as string) === "minimal" ? "minimal" : "contained"}
       data-scheme={heroSchemeId}
       className="@container relative w-full overflow-visible transition-colors duration-300 motion-reduce:transition-none"

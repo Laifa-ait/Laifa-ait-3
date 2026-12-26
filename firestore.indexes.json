@@ -362,5 +362,16 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "store_layouts",
+      "fieldPath": "draft",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "store_layouts",
+      "fieldPath": "published",
+      "indexes": []
+    }
+  ]
 }

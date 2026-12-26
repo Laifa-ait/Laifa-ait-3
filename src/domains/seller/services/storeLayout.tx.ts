@@ -4,7 +4,7 @@ import { safeLogger } from "../../../utils/logger";
 import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
 
 export const STUDIO_TX_DEADLINE_MS = 15_000;
-export const STUDIO_TX_ATTEMPT_TIMEOUT_MS = 7_500;
+export const STUDIO_TX_ATTEMPT_TIMEOUT_MS = 10_500;
 export const STUDIO_OWNERSHIP_DEADLINE_MS = 4_000;
 export const STUDIO_TX_MAX_ATTEMPTS = 2;
 export const MAX_DRAFT_PAYLOAD_BYTES = 800_000;
@@ -49,10 +49,24 @@ export function prepareDraftPayload(cleanSections: unknown, incomingPuck: Record
   const incomingPuckJson = stableStringify(incomingPuck ?? null);
   const sectionsBytes = Buffer.byteLength(incomingSectionsJson, "utf8");
   const puckBytes = Buffer.byteLength(incomingPuckJson, "utf8");
+  let largestSectionBytes = 0;
+  let largestSectionType: string | undefined;
+  if (Array.isArray(cleanSections)) {
+    for (const sec of cleanSections) {
+      const size = Buffer.byteLength(stableStringify(sec), "utf8");
+      if (size > largestSectionBytes) {
+        largestSectionBytes = size;
+        largestSectionType = typeof (sec as { type?: unknown })?.type === "string"
+          ? String((sec as { type: string }).type)
+          : undefined;
+      }
+    }
+  }
+  const hasInlineDataUri = incomingSectionsJson.includes("data:image/");
   if (sectionsBytes + puckBytes > MAX_DRAFT_PAYLOAD_BYTES) {
     throw new Error(`Le brouillon dépasse la taille maximale autorisée (${Math.round(MAX_DRAFT_PAYLOAD_BYTES / 1000)} Ko). Allégez vos sections ou supprimez les images intégrées.`);
   }
-  return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes };
+  return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri };
 }
 
 /** Guards the full store_layouts/{sellerId} document (draft + published) under Firestore's 1 MiB limit. */
@@ -85,7 +99,7 @@ export async function runStudioTransaction<T>(
   let activeAttemptId = 0;
   let lastPhase: StudioTxPhase = "begin";
 
-  const runAttempt = async (budgetMs: number): Promise<{ ok: true; value: T } | { ok: false; timedOut: true }> => {
+  const runAttempt = async (budgetMs: number): Promise<{ ok: true; value: T } | { ok: false; timedOut: true; phase: StudioTxPhase }> => {
     const attemptId = ++activeAttemptId;
     let aborted = false;
     let phase: StudioTxPhase = "begin";
@@ -112,12 +126,12 @@ export async function runStudioTransaction<T>(
       { maxAttempts }
     );
 
-    const timerPromise = new Promise<{ ok: false; timedOut: true }>((resolve) => {
+    const timerPromise = new Promise<{ ok: false; timedOut: true; phase: StudioTxPhase }>((resolve) => {
       timer = setTimeout(() => {
         if (attemptId === activeAttemptId) lastPhase = phase;
         aborted = true;
         txPromise.catch(() => undefined);
-        resolve({ ok: false, timedOut: true });
+        resolve({ ok: false, timedOut: true, phase });
       }, budgetMs);
     });
 
@@ -143,7 +157,7 @@ export async function runStudioTransaction<T>(
       finalResult = first.value;
     } else {
       const remainingMs = totalTimeoutMs - (Date.now() - startedAt);
-      if (!retryOnTimeout || remainingMs < MIN_RETRY_BUDGET_MS) {
+      if (!retryOnTimeout || first.phase === "commit" || remainingMs < MIN_RETRY_BUDGET_MS) {
         throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
       }
       safeLogger.warn(`⚠️ [StoreStudio] Transaction attempt timed out, retrying once (${operationLabel})`, {

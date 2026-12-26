@@ -78,7 +78,7 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
   const safeCustomClasses = sanitizeControlledCssClasses((settingsRecord.customCssClasses as string) || "");
   const ariaLabel = typeof settingsRecord.ariaLabel === "string" && settingsRecord.ariaLabel.trim() ? settingsRecord.ariaLabel.trim() : undefined;
   const ariaRole = typeof settingsRecord.ariaRole === "string" && settingsRecord.ariaRole.trim() ? settingsRecord.ariaRole.trim() : undefined;
-  const sectionOpacity = typeof settingsRecord.sectionOpacity === "number" ? Math.min(100, Math.max(50, settingsRecord.sectionOpacity)) / 100 : 1;
+  const sectionOpacity = typeof settingsRecord.sectionOpacity === "number" ? Math.min(100, Math.max(0, settingsRecord.sectionOpacity)) / 100 : 1;
 
   const responsiveVals = React.useMemo(
     () => resolveResponsiveSectionValues(section, theme, activeViewport),

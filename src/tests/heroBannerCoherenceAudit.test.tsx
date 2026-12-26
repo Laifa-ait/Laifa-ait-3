@@ -190,7 +190,7 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
       (container.querySelector('[data-testid="hero-scheme-dark"]') as HTMLButtonElement).click();
     });
     expect((settings as Record<string, unknown>).colorScheme).toBe("dark");
-    expect(settings.bannerShadowEnabled).toBe(false);
+    expect(settings.bannerShadowEnabled).toBeUndefined();
 
     // Puis revient sur Clair avant d'inverser vers sombre à l'étape 2
     await renderEditor();

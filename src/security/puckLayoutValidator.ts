@@ -2,35 +2,15 @@ import { isSafeStudioUrl, sanitizeStudioText } from "./studioCyberSecurity";
 import { sanitizePuckRichTextHtml } from "./puckRichTextSanitizer";
 import { PUCK_COLOR_PROP_KEYS, sanitizePuckCssColor } from "./puckCssColor";
 import { sanitizeStyleAst } from "./styleAstValidator";
+import {
+  PUCK_MAX_NESTING_DEPTH,
+  SERVER_ALLOWED_PUCK_COMPONENT_TYPES,
+} from "./puckComponentAllowlist";
+
+export { PUCK_MAX_NESTING_DEPTH, SERVER_ALLOWED_PUCK_COMPONENT_TYPES };
 
 export const PUCK_MAX_PAYLOAD_BYTES = 750_000;
 export const PUCK_MAX_NODES_TOTAL = 250;
-export const PUCK_MAX_NESTING_DEPTH = 8;
-
-export const SERVER_ALLOWED_PUCK_COMPONENT_TYPES: ReadonlySet<string> = new Set([
-  "SectionContainer",
-  "ColumnsGrid",
-  "SpacerBlock",
-  "RichEditorialText",
-  "HeroBannerBlock",
-  "PromoCarouselBlock",
-  "KineticMarqueeBlock",
-  "FeaturedCategoriesBlock",
-  "CuratedCollectionsBlock",
-  "NewArrivalsBlock",
-  "FeaturedProductsBlock",
-  "BestSellersBlock",
-  "ProductGridBlock",
-  "BrandStoryBlock",
-  "ShowcaseVideoBlock",
-  "LookbookHotspotsBlock",
-  "EditorialMosaicBlock",
-  "VerifiedReviewsBlock",
-  "DeliveryInfoBlock",
-  "ReturnPolicyBlock",
-  "FaqAccordionBlock",
-  "ContactFooterBlock",
-]);
 
 const SLOT_KEYS = new Set(["children", "columnOne", "columnTwo", "columnThree"]);
 const URL_PROP_KEYS = new Set([
@@ -87,7 +67,10 @@ function sanitizeValue(
     return sanitizeStudioText(value).slice(0, 10_000);
   }
 
-  if (typeof value === "number" || typeof value === "boolean") {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
+  }
+  if (typeof value === "boolean") {
     return value;
   }
 
@@ -130,6 +113,7 @@ function validateNodeArray(
   depth: number,
   state: ValidationState
 ): Array<{ type: string; props: Record<string, unknown> }> {
+  if (nodes.length === 0) return [];
   if (depth > PUCK_MAX_NESTING_DEPTH) {
     throw new Error(`Profondeur d'imbrication Puck maximale (${PUCK_MAX_NESTING_DEPTH}) dépassée.`);
   }
@@ -156,7 +140,7 @@ function validateNodeArray(
     const cleanProps: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(rawProps)) {
       if (FORBIDDEN_KEYS.has(k)) continue;
-      cleanProps[k] = sanitizeValue(k, v, depth + 1, state);
+      cleanProps[k] = sanitizeValue(k, v, depth, state);
     }
     if (typeof cleanProps.id !== "string" || !cleanProps.id.trim()) {
       cleanProps.id = `${node.type}_${state.nodeCount}`;

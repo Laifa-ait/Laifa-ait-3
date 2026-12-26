@@ -221,10 +221,16 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap gap-3 text-xs font-semibold">
-          <span data-testid="contact-footer-internal-channel" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/[0.04]">
-            <Bell className="w-3.5 h-3.5" style={{ color: accentColor }} />
-            <span>Notifications internes Olmart</span>
-          </span>
+          {rawSettings.showInternalChannelBadge !== false && (
+            <span data-testid="contact-footer-internal-channel" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/[0.04]">
+              <Bell className="w-3.5 h-3.5" style={{ color: accentColor }} />
+              <span>
+                {typeof rawSettings.internalChannelLabel === "string" && rawSettings.internalChannelLabel.trim()
+                  ? rawSettings.internalChannelLabel.trim()
+                  : "Notifications internes Olmart"}
+              </span>
+            </span>
+          )}
           {Boolean(rawSettings.workingHours) && (
             <span onClick={(e) => handleSubClick(e, "card-0")} className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/[0.04] ${subRing("card-0")}`}>
               <Clock className="w-3.5 h-3.5" style={{ color: accentColor }} />

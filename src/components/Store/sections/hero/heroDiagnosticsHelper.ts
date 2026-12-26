@@ -1,6 +1,7 @@
 import type { CustomPageTheme, HeroBannerSettings, HeroLayoutModelId } from "../../../../domains/seller/customPage.types";
 import { getWcagContrastRatio } from "../../../../pages/Seller/StoreBuilder/utils/storeQualityAuditor";
 import { DEFAULT_MODERN_THEME } from "../../../../pages/Seller/StoreBuilder/constants/studioThemeDefaults";
+import { isKnownHeroLayoutModel } from "./heroLayoutModels";
 
 export interface HeroContrastDiagnostics {
   level: "HIGH" | "MEDIUM" | "LOW";
@@ -14,10 +15,8 @@ export interface HeroTextDensityDiagnostics {
   warnings: string[];
 }
 
-const VALID_MODELS: HeroLayoutModelId[] = ["cinema-full", "editorial-split", "arch-palace", "atelier-collage", "bento-hero"];
-
 function normalizeLayout(val?: unknown): HeroLayoutModelId {
-  return typeof val === "string" && VALID_MODELS.includes(val as HeroLayoutModelId) ? (val as HeroLayoutModelId) : "editorial-split";
+  return isKnownHeroLayoutModel(val) ? val : "editorial-split";
 }
 
 function clampInt(val: unknown, min: number, max: number, fallback: number): number {

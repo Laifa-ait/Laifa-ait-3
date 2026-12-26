@@ -21,6 +21,7 @@ import {
   resolveEffectivePuckData,
 } from "./puck.data";
 import { puckDataToOlmartSections } from "./puck.migrations";
+import { buildAtomicPuckSyncAction } from "./puckAtomicSync";
 import { olmartPuckOverrides } from "./puckOverrides";
 import { areStudioValuesEqual } from "../hooks/studioBackupStorage";
 import { useStudioStore } from "../store/useStudioStore";
@@ -76,13 +77,12 @@ const PuckSyncBridge: React.FC<PuckSyncBridgeProps> = ({
       return;
     }
     if (externalSig === lastAppliedExternalSigRef.current) return;
+    const prevData = lastEmittedDataRef.current;
     lastAppliedExternalSigRef.current = externalSig;
     lastEmittedSignatureRef.current = externalSig;
     lastEmittedDataRef.current = externalData;
-    dispatch({
-      type: "setData",
-      data: externalData,
-    });
+    const action = buildAtomicPuckSyncAction(prevData, externalData);
+    if (action) dispatch(action);
   }, [dispatch, externalData, externalSig, lastEmittedDataRef, lastEmittedSignatureRef]);
 
   // One-way directional sync: Olmart selection -> Puck canvas (only when selectedSectionId changed externally)

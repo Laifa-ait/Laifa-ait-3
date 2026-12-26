@@ -3,6 +3,13 @@ import { Check, Monitor, Smartphone, Tablet } from "lucide-react";
 import type { CustomPageTheme, HeroBannerSettings, HeroDeviceMeasureConfig, HeroLayoutModelId } from "../../../../../../domains/seller/customPage.types";
 import type { ResolvedHeroDeviceProfile } from "../../../../../../components/Store/sections/hero/heroResponsiveHelper";
 import { LOCKED_THEME_PRESETS, type ThemeColorSchemeId, resolveActiveLockedThemePreset } from "../../../constants/lockedThemePresets";
+import {
+  EXTENDED_HERO_VARIANTS,
+  QUICK_START_HERO_VARIANTS,
+  resolveHeroVariantDefinition,
+  type HeroVariantDefinition,
+} from "./heroVariantCatalog";
+import { HeroFreeFrameControls } from "./HeroFreeFrameControls";
 
 interface HeroStep1ShapePanelProps {
   deviceTab: "desktop" | "tablet" | "mobile";
@@ -22,14 +29,6 @@ interface HeroStep1ShapePanelProps {
   onDeviceConfigChange: (patch: Partial<HeroDeviceMeasureConfig>, rootSettingsPatch?: Record<string, unknown>) => void;
 }
 
-type LockedHeroVariantId = "full-bleed" | "split" | "minimal";
-
-const LOCKED_VARIANTS: Array<{ id: LockedHeroVariantId; layoutId: HeroLayoutModelId; label: string; description: string; testId: string }> = [
-  { id: "full-bleed", layoutId: "cinema-full", label: "Plein bord", description: "Image bord à bord avec voile AA/AAA automatique et CTA unique.", testId: "hero-variant-full-bleed" },
-  { id: "split", layoutId: "editorial-split", label: "Split 50/50", description: "Photo éditoriale nette d'un côté, typographie épurée de l'autre.", testId: "hero-variant-split" },
-  { id: "minimal", layoutId: "minimal", label: "Minimal typographique", description: "Fond de thème, titre Serif centré et respiration maximale.", testId: "hero-variant-minimal" },
-];
-
 const SEMANTIC_HEIGHTS: Array<{ id: "sm" | "md" | "lg"; label: string; hint: string }> = [
   { id: "sm", label: "S", hint: "Compacte" },
   { id: "md", label: "M", hint: "Équilibrée" },
@@ -42,16 +41,18 @@ const SCHEME_CHOICES: Array<{ id: ThemeColorSchemeId; label: string }> = [
   { id: "dark", label: "Sombre" },
 ];
 
-function resolveActiveVariant(layout: HeroLayoutModelId): LockedHeroVariantId {
-  if (layout === "cinema-full" || layout === "full-bleed") return "full-bleed";
-  if (layout === "minimal") return "minimal";
-  return "split";
-}
-
 export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
-  deviceTab, profile, typedSettings, storeTheme, inputClass, onChangeDeviceTab, onSelectModel, onSettingsChange, onDeviceConfigChange,
+  deviceTab,
+  profile,
+  typedSettings,
+  storeTheme,
+  inputClass,
+  onChangeDeviceTab,
+  onSelectModel,
+  onSettingsChange,
+  onDeviceConfigChange,
 }) => {
-  const activeVariant = resolveActiveVariant(profile.heroLayout);
+  const activeDef = resolveHeroVariantDefinition(profile.heroLayout);
   const currentHeight: "sm" | "md" | "lg" =
     typedSettings.bannerHeight === "sm" || typedSettings.bannerHeight === "lg" ? typedSettings.bannerHeight : "md";
   const rawScheme = (typedSettings as unknown as Record<string, unknown>).colorScheme;
@@ -59,19 +60,17 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
     rawScheme === "dark" || rawScheme === "sand" || rawScheme === "light" ? rawScheme : "light";
   const activePreset = resolveActiveLockedThemePreset(storeTheme || LOCKED_THEME_PRESETS[0].theme);
 
-  const handleVariantPick = (variant: (typeof LOCKED_VARIANTS)[number]) => {
-    const isFull = variant.id === "full-bleed";
+  const handleVariantPick = (variant: HeroVariantDefinition) => {
     onSettingsChange({
-      heroLayout: variant.layoutId,
-      containerMode: isFull ? "full" : "contained",
-      fullTopWidth: isFull,
+      heroLayout: variant.id,
+      containerMode: variant.isFullBleed ? "full" : "contained",
+      fullTopWidth: variant.isFullBleed,
       bannerFloating: false,
-      bannerShadow: "none",
-      bannerShadowEnabled: false,
-      borderRadiusPx: 0,
-      ...(isFull ? { overlayEnabled: true, overlayOpacity: Math.max(35, Number(typedSettings.overlayOpacity || 0)) } : {}),
+      ...(variant.isFullBleed
+        ? { overlayEnabled: true, overlayOpacity: Math.max(35, Number(typedSettings.overlayOpacity || 0)) }
+        : {}),
     });
-    if (variant.id !== "minimal") onSelectModel(variant.layoutId);
+    if (variant.id !== "minimal") onSelectModel(variant.id);
   };
 
   const handleHeightPick = (size: "sm" | "md" | "lg") => {
@@ -88,11 +87,10 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
       subtitleColor: tokens.muted,
       ctaBgColor: schemeId === "dark" ? tokens.ink : activePreset.theme.buttonColor,
       ctaTextColor: schemeId === "dark" ? tokens.bg : activePreset.theme.buttonTextColor,
-      bannerFloating: false,
-      bannerShadow: "none",
-      bannerShadowEnabled: false,
     });
   };
+
+  const currentShadow = typedSettings.bannerShadow || "none";
 
   return (
     <div className="space-y-4 select-none" data-testid="hero-step-panel-1">
@@ -105,22 +103,26 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
             { id: "mobile" as const, label: "Mobile", icon: Smartphone },
           ]).map(({ id, label, icon: Icon }) => (
             <button
-              key={id} type="button" data-testid={`hero-device-tab-${id}`} onClick={() => onChangeDeviceTab(id)}
+              key={id}
+              type="button"
+              data-testid={`hero-device-tab-${id}`}
+              onClick={() => onChangeDeviceTab(id)}
               className={`h-8 px-2 rounded-md text-[11.5px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 deviceTab === id ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 font-medium"
               }`}
             >
-              <Icon className="w-3.5 h-3.5 shrink-0" /><span>{label}</span>
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{label}</span>
             </button>
           ))}
         </div>
       </div>
 
       <div className="space-y-2 pt-3 border-t border-slate-200">
-        <span className="block text-[12px] font-semibold text-slate-900">Variante de mise en page (3 choix verrouillés)</span>
+        <span className="block text-[12px] font-semibold text-slate-900">Variantes de mise en page (16 débloquées)</span>
         <div className="grid grid-cols-1 gap-1.5" data-testid="hero-locked-variants-group">
-          {LOCKED_VARIANTS.map((variant) => {
-            const isSelected = activeVariant === variant.id;
+          {QUICK_START_HERO_VARIANTS.map((variant) => {
+            const isSelected = profile.heroLayout === variant.id;
             return (
               <button
                 key={variant.id} type="button" data-testid={variant.testId} aria-pressed={isSelected}
@@ -138,14 +140,42 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
             );
           })}
         </div>
+        <span className="block text-[11px] font-medium text-slate-500 pt-1">
+          Atelier créatif ({EXTENDED_HERO_VARIANTS.length} variantes supplémentaires)
+        </span>
+        <div className="grid grid-cols-2 gap-1.5" data-testid="hero-all-variants-grid">
+          {EXTENDED_HERO_VARIANTS.map((variant) => {
+            const isSelected = profile.heroLayout === variant.id;
+            return (
+              <button
+                key={variant.id} type="button" data-testid={variant.testId} aria-pressed={isSelected}
+                onClick={() => handleVariantPick(variant)} title={variant.description}
+                className={`px-2 py-2 rounded-lg border text-start transition-colors cursor-pointer ${
+                  isSelected ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-900 hover:border-slate-400"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 text-[11px] font-semibold leading-tight">
+                  <span className="truncate">{variant.label}</span>
+                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                </div>
+                <span className={`block text-[9.5px] mt-0.5 uppercase tracking-wide ${isSelected ? "text-slate-300" : "text-slate-400"}`}>
+                  {variant.category}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-2 pt-3 border-t border-slate-200">
-        <span className="block text-[12px] font-semibold text-slate-900">Hauteur sémantique</span>
+        <span className="block text-[12px] font-semibold text-slate-900">Hauteur rapide</span>
         <div className="grid grid-cols-3 gap-1.5" data-testid="hero-semantic-height-group">
           {SEMANTIC_HEIGHTS.map((h) => (
             <button
-              key={h.id} type="button" data-testid={`hero-height-semantic-${h.id}`} aria-pressed={currentHeight === h.id}
+              key={h.id}
+              type="button"
+              data-testid={`hero-height-semantic-${h.id}`}
+              aria-pressed={currentHeight === h.id}
               onClick={() => handleHeightPick(h.id)}
               className={`py-2 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
                 currentHeight === h.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
@@ -158,6 +188,15 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
         </div>
       </div>
 
+      <HeroFreeFrameControls
+        currentHeightPx={profile.heightPx}
+        currentRadiusPx={Number(typedSettings.borderRadiusPx ?? profile.borderRadiusPx ?? 0)}
+        currentShadow={currentShadow}
+        inputClass={inputClass}
+        onDeviceConfigChange={onDeviceConfigChange}
+        onSettingsChange={onSettingsChange}
+      />
+
       <div className="space-y-2 pt-3 border-t border-slate-200">
         <span className="block text-[12px] font-semibold text-slate-900">Schéma colorimétrique (dérivé du thème)</span>
         <div className="grid grid-cols-3 gap-1.5" data-testid="hero-scheme-group">
@@ -166,7 +205,10 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
             const active = activeScheme === s.id;
             return (
               <button
-                key={s.id} type="button" data-testid={`hero-scheme-${s.id}`} aria-pressed={active}
+                key={s.id}
+                type="button"
+                data-testid={`hero-scheme-${s.id}`}
+                aria-pressed={active}
                 onClick={() => handleSchemePick(s.id)}
                 className={`py-2 px-2 rounded-lg border flex flex-col items-center gap-1.5 cursor-pointer transition-colors ${
                   active ? "border-slate-900 ring-1 ring-slate-900/20 bg-white" : "border-slate-200 bg-white hover:border-slate-400"
@@ -180,7 +222,7 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
         </div>
       </div>
 
-      {activeVariant === "split" && (
+      {activeDef.isSplitLike && (
         <div className="space-y-2 pt-3 border-t border-slate-200">
           <span className="block text-[12px] font-semibold text-slate-900">Position de la photo</span>
           <div className="grid grid-cols-2 gap-1.5">
@@ -195,10 +237,6 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
           </div>
         </div>
       )}
-
-      <p className="text-[10.5px] text-slate-500 leading-snug pt-2 border-t border-slate-200">
-        Contraste AA/AAA, marges internes et rendu sans cadre flottant sont garantis automatiquement. Limitez le titre à ~48 caractères pour zéro troncature.
-      </p>
     </div>
   );
 };

@@ -234,4 +234,37 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
     expect(setMock).not.toHaveBeenCalled();
     expect(invalidateCacheMock).not.toHaveBeenCalled();
   });
+
+  it("never launches an overlapping retry when timeout occurs during phase=commit", async () => {
+    const { runStudioTransaction, prepareDraftPayload } = await import("../../domains/seller/services/storeLayout.tx");
+    let callCount = 0;
+
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      callCount += 1;
+      await cb({ get: async () => ({ exists: true, data: () => ({}) }), set: vi.fn() });
+      return await new Promise(() => undefined); // simulate stalled commit RPC
+    });
+
+    await expect(
+      runStudioTransaction(
+        "studio.saveDraft",
+        "seller_1",
+        async (_t, tx) => {
+          tx.setPhase("write");
+          return "queued";
+        },
+        { retryOnTimeout: true, attemptTimeoutMs: 30, timeoutMs: 2_500 }
+      )
+    ).rejects.toBeInstanceOf(FirestoreTimeoutError);
+
+    expect(callCount).toBe(1);
+
+    const diag = prepareDraftPayload(
+      [{ id: "h1", type: "hero_banner", settings: { imageUrl: "data:image/png;base64,AAAA" } }],
+      undefined
+    );
+    expect(diag.hasInlineDataUri).toBe(true);
+    expect(diag.largestSectionType).toBe("hero_banner");
+    expect(diag.largestSectionBytes).toBeGreaterThan(0);
+  });
 });

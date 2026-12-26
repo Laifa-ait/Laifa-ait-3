@@ -8,6 +8,7 @@ import {
 } from "../../../../domains/seller/customPage.types";
 import { StudioViewportDevice } from "../responsiveInheritanceHelper";
 import { safeNavigationHref } from "../safeNavigationHref";
+import { isKnownHeroLayoutModel } from "./heroLayoutModels";
 
 export {
   computeHeroContrastDiagnostics,
@@ -32,19 +33,8 @@ export interface ResolvedHeroDeviceProfile {
   diptychGapPx: number; overlayOpacity: number;
 }
 
-const VALID_MODELS: HeroLayoutModelId[] = [
-  "cinema-full",
-  "editorial-split",
-  "arch-palace",
-  "atelier-collage",
-  "bento-hero",
-  "full-bleed",
-  "split",
-  "minimal",
-];
-
 function isValidHeroModel(val: unknown): val is HeroLayoutModelId {
-  return typeof val === "string" && VALID_MODELS.includes(val as HeroLayoutModelId);
+  return isKnownHeroLayoutModel(val);
 }
 
 export function normalizeHeroLayoutModelId(val?: unknown): HeroLayoutModelId {

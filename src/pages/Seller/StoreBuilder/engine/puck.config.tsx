@@ -9,6 +9,12 @@ import {
   RichEditorialTextConfig,
   SpacerBlockConfig,
 } from "./catalog/editorialComponents";
+import { FrameConfig } from "./catalog/atelierFrameContainer";
+import { GridConfig } from "./catalog/atelierGridContainer";
+import {
+  ArtboardOverlayConfig,
+  OverlayItemConfig,
+} from "./catalog/atelierOverlayContainers";
 import { buildDomainSectionPuckComponents } from "./catalog/domainSectionFactory";
 import { usePuckStoreRuntime } from "./puck.runtimeContext";
 import {
@@ -68,6 +74,10 @@ export const olmartPuckConfig: OlmartPuckConfig = {
       title: "Structure & Mise en page",
       defaultExpanded: true,
       components: [
+        "Frame",
+        "Grid",
+        "ArtboardOverlay",
+        "OverlayItem",
         "SectionContainer",
         "ColumnsGrid",
         "RichEditorialText",
@@ -112,6 +122,10 @@ export const olmartPuckConfig: OlmartPuckConfig = {
     },
   },
   components: {
+    Frame: FrameConfig,
+    Grid: GridConfig,
+    ArtboardOverlay: ArtboardOverlayConfig,
+    OverlayItem: OverlayItemConfig,
     SectionContainer: SectionContainerConfig,
     ColumnsGrid: ColumnsGridConfig,
     SpacerBlock: SpacerBlockConfig,

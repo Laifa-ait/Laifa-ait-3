@@ -1,16 +1,10 @@
 import React from "react";
 import { EDITORIAL_PUCK_MINIATURES } from "./editorialPuckMeta";
+import { ATELIER_PUCK_MINIATURES } from "./atelierBlockMiniatures";
 
-export interface PuckBlockVisualMeta {
-  title: string;
-  subtitle: string;
-  renderSvg: () => React.ReactNode;
-}
+export interface PuckBlockVisualMeta { title: string; subtitle: string; renderSvg: () => React.ReactNode; }
 
-const STROKE = "#0F172A";
-const ACCENT = "#005BD3";
-const MUTED = "#CBD5E1";
-const SOFT = "#EFF6FF";
+const STROKE = "#0F172A"; const ACCENT = "#005BD3"; const MUTED = "#CBD5E1"; const SOFT = "#EFF6FF";
 
 export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
   SectionContainer: {
@@ -247,4 +241,5 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   ...EDITORIAL_PUCK_MINIATURES,
+  ...ATELIER_PUCK_MINIATURES,
 };

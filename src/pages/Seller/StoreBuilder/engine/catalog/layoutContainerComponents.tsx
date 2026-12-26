@@ -2,12 +2,8 @@ import React from "react";
 import { FieldGroup, FieldTab, type ComponentConfig } from "@puckeditor/core";
 import { usePuckStoreRuntime } from "../puck.runtimeContext";
 import {
-  resolveBorderRadiusClass,
-  resolveColumnsGridClass,
-  resolveContainerMaxWidthClass,
-  resolvePaddingXClass,
-  resolvePaddingYClass,
-  resolveVisibilityClasses,
+  resolveBorderRadiusClass, resolveColumnsGridClass, resolveContainerMaxWidthClass,
+  resolvePaddingXClass, resolvePaddingYClass, resolveVisibilityClasses,
 } from "../adapters/theme.adapter";
 import { isSafeClientPuckUrl } from "../puck.data";
 import { MediaPickerField } from "../fields/MediaPickerField";
@@ -24,7 +20,7 @@ type ColumnsGridRenderProps = Parameters<
 >[0];
 
 const CONTAINER_SLOT_DISALLOW = ["ContactFooterBlock"];
-const COLUMN_SLOT_DISALLOW = ["ContactFooterBlock", "HeroBannerBlock", "ColumnsGrid"];
+const COLUMN_SLOT_DISALLOW = ["ContactFooterBlock"];
 
 const SectionContainerView: React.FC<SectionContainerRenderProps> = ({
   id, label, maxWidth = "contained", paddingY = "md", paddingX = "md",

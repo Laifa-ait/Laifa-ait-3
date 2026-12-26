@@ -170,7 +170,10 @@ describe("Olmart Studio 3.1.0.0 — Full Puck Capabilities & Security Suite", ()
     expect("ctaUrl" in richNoCta).toBe(false);
 
     expect((SectionContainerConfig.fields!.children as { disallow?: string[] }).disallow).toContain("ContactFooterBlock");
-    expect((ColumnsGridConfig.fields!.columnOne as { disallow?: string[] }).disallow).toContain("ColumnsGrid");
+    const colOneDisallow = (ColumnsGridConfig.fields!.columnOne as { disallow?: string[] }).disallow || [];
+    expect(colOneDisallow).toContain("ContactFooterBlock");
+    expect(colOneDisallow).not.toContain("ColumnsGrid");
+    expect(colOneDisallow).not.toContain("HeroBannerBlock");
   });
 
   it("supports unified puckData Undo/Redo even when only structural Puck blocks change", () => {

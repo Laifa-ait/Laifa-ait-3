@@ -98,13 +98,20 @@ describe("Phase 5 — Hero Atelier Premium & Responsive Avancé (5 Compositions)
   });
 
   it("2. Normalise les anciens modèles, préserve les titres vendeurs, et borne strictement le point focal et le zoom", () => {
-    const legacyNormalized = normalizeHeroSettingsAdapter({
+    const unlockedFlash = normalizeHeroSettingsAdapter({
       title: "L'Univers Casbah — Savoir-Faire Authentique",
       imageUrl: "https://example.com/old.jpg",
       heroLayout: "flash-offer",
     });
+    expect(unlockedFlash.heroLayout).toBe("flash-offer");
+    expect(unlockedFlash.title).toBe("L'Univers Casbah — Savoir-Faire Authentique");
+
+    const legacyNormalized = normalizeHeroSettingsAdapter({
+      title: "L'Univers Casbah — Savoir-Faire Authentique",
+      imageUrl: "https://example.com/old.jpg",
+      heroLayout: "unknown-obsolete-model" as HeroBannerSettings["heroLayout"],
+    });
     expect(legacyNormalized.heroLayout).toBe("editorial-split");
-    expect(legacyNormalized.title).toBe("L'Univers Casbah — Savoir-Faire Authentique");
 
     const settings: HeroBannerSettings = {
       title: "Boutique Multi-Écrans",
