@@ -268,8 +268,15 @@ describe("Olmart Studio 3.0 — Puck Engine, Migrations & Security Validator", (
 
     expect(() =>
       validateAndSanitizePuckLayout({
-        root: { props: { title: "Deep" } },
+        root: { props: { title: "ValidMaxDepth" } },
         content: [buildDeepNode(8)],
+      })
+    ).not.toThrow();
+
+    expect(() =>
+      validateAndSanitizePuckLayout({
+        root: { props: { title: "Deep" } },
+        content: [buildDeepNode(9)],
       })
     ).toThrow(/profondeur/i);
   });
