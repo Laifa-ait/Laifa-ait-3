@@ -79,7 +79,7 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
       existingHeroSettings?.imageUrl || existingHeroSettings?.backgroundImage || ""
     ).trim();
     const isCustomUserPhoto =
-      Boolean(rawExistingUrl) && !rawExistingUrl.startsWith("data:image/svg+xml");
+      Boolean(rawExistingUrl) && !rawExistingUrl.startsWith("data:image/svg+xml") && rawExistingUrl.length <= 4096;
 
     if (onApplyFullArchetype) {
       await onApplyFullArchetype(

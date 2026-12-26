@@ -60,6 +60,12 @@ export function isOversizedInlineDataUri(value: string): boolean {
   return trimmed.length > maxChars;
 }
 
+/** Returns fallback whenever a candidate URL is an oversized inline Base64 data URI. */
+export function pickSafeStudioMediaUrl(candidate: string | undefined, fallback = ""): string {
+  const trimmed = (candidate || "").trim();
+  return !trimmed || isOversizedInlineDataUri(trimmed) ? fallback : trimmed;
+}
+
 export function inspectSectionsInlineMedia(sections: unknown): InlineMediaDiagnostics {
   const oversizedFields: OversizedInlineMediaField[] = [];
   const seenOversized = new Set<string>();

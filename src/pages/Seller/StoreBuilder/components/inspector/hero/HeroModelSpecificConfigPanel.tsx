@@ -62,16 +62,10 @@ export const HeroModelSpecificConfigPanel: React.FC<HeroModelSpecificConfigPanel
       paletteId: p.id, bannerBgColor: p.bannerBgColor, bannerBgGradient: p.bannerBgGradient,
       titleColor: p.titleColor, subtitleColor: p.subtitleColor, ctaBgColor: p.ctaBgColor,
       ctaTextColor: p.ctaTextColor, useCornerColors: false,
-      ...(activeModel === "cinema-full"
-        ? {
-            overlayEnabled: true,
-            overlayColor: isLightPalette ? p.bannerBgColor : "#0A0C10",
-            overlayOpacity: Math.max(45, s.overlayOpacity ?? 45),
-          }
-        : {}),
+      ...(s.textFrame ? { textFrame: { ...s.textFrame, bgColor: p.bannerBgColor, gradientColor2: undefined, borderColor: isLightPalette ? "#0F172A" : "#FFFFFF" } } : {}),
+      ...(activeModel === "cinema-full" ? { overlayEnabled: true, overlayColor: isLightPalette ? p.bannerBgColor : "#0A0C10", overlayOpacity: Math.max(45, s.overlayOpacity ?? 45) } : {}),
     });
   };
-
   const resetToTheme = (): void => {
     const tp = buildThemeHeroPalette(theme);
     onSettingsChange({
@@ -79,9 +73,8 @@ export const HeroModelSpecificConfigPanel: React.FC<HeroModelSpecificConfigPanel
       bannerBorderWidthPx: undefined, bannerShadowColor: undefined, overlayColor: undefined,
       titleColor: undefined, subtitleColor: undefined, badgeBgColor: undefined, badgeTextColor: undefined,
       ctaBgColor: undefined, ctaTextColor: undefined, ctaBorderColor: undefined, useCornerColors: false,
-      ...(activeModel === "cinema-full"
-        ? { titleColor: "#FFFFFF", subtitleColor: "#F4F4F5", ctaBgColor: tp.ctaBgColor, ctaTextColor: tp.ctaTextColor }
-        : {}),
+      ...(s.textFrame ? { textFrame: { ...s.textFrame, bgColor: undefined, gradientColor2: undefined, borderColor: undefined } } : {}),
+      ...(activeModel === "cinema-full" ? { titleColor: "#FFFFFF", subtitleColor: "#F4F4F5", ctaBgColor: tp.ctaBgColor, ctaTextColor: tp.ctaTextColor } : {}),
     });
   };
 

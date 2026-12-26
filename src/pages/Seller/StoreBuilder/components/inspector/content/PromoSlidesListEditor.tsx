@@ -5,6 +5,7 @@ import {
   CustomPageSection,
 } from "../../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../../domains/product/product.types";
+import { pickSafeStudioMediaUrl } from "../../../../../../security/studioInlineMediaGuard";
 import { CarouselDesignAndPresetTab } from "../carousel/CarouselDesignAndPresetTab";
 import { PromoActiveSlideForm } from "../carousel/PromoActiveSlideForm";
 import { useStudioStore } from "../../../store/useStudioStore";
@@ -69,7 +70,7 @@ export const PromoSlidesListEditor: React.FC<PromoSlidesListEditorProps> = ({
     const prod = products[(nextNum - 1) % Math.max(1, products.length)];
     const newSlide = {
       id: `slide_${Date.now()}`,
-      imageUrl: prod?.images?.[0] || prod?.image || ELEGANT_HERO_FALLBACK_IMG,
+      imageUrl: pickSafeStudioMediaUrl(prod?.images?.[0] || prod?.image, ELEGANT_HERO_FALLBACK_IMG),
       badge: `OFFRE SPÉCIALE #${nextNum}`,
       title: prod?.name || `Offre Spéciale #${nextNum}`,
       subtitle: "Profitez de notre sélection exclusive avec livraison rapide 69 Wilayas.",

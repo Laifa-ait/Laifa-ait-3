@@ -124,6 +124,14 @@ export function syncHeroSettingsFromStylesPatch(
       useCornerColors: false,
       paletteId: isResettingScheme ? undefined : "custom",
     });
+    if (currentSettings.textFrame && typeof currentSettings.textFrame === "object") {
+      syncedSettings.textFrame = {
+        ...(currentSettings.textFrame as Record<string, unknown>),
+        bgColor: isResettingScheme ? undefined : (patch.backgroundColor ?? undefined),
+        gradientColor2: undefined,
+        borderColor: undefined,
+      };
+    }
     if (currentSettings.heroLayout === "cinema-full") {
       if (isResettingScheme) {
         syncedSettings.overlayColor = undefined;

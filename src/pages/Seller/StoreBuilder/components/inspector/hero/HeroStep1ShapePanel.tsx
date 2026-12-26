@@ -87,6 +87,9 @@ export const HeroStep1ShapePanel: React.FC<HeroStep1ShapePanelProps> = ({
       subtitleColor: tokens.muted,
       ctaBgColor: schemeId === "dark" ? tokens.ink : activePreset.theme.buttonColor,
       ctaTextColor: schemeId === "dark" ? tokens.bg : activePreset.theme.buttonTextColor,
+      ...(typedSettings.textFrame
+        ? { textFrame: { ...typedSettings.textFrame, bgColor: tokens.bg, gradientColor2: undefined, borderColor: schemeId === "dark" ? "#FFFFFF" : "#0F172A" } }
+        : {}),
     });
   };
 

@@ -3,6 +3,7 @@ import { Product } from "../../../../domains/product/product.types";
 import { isCatalogProductPubliclyActive } from "../../../../domains/seller/studioCatalogResolver";
 import { normalizeHeroLayoutModelId } from "../../../../components/Store/sections/hero/heroResponsiveHelper";
 import { DEFAULT_MODERN_SECTOR, DEFAULT_MODERN_THEME } from "./studioThemeDefaults";
+import { pickSafeStudioMediaUrl } from "../../../../security/studioInlineMediaGuard";
 
 export interface HeroModelCapabilities {
   supportsOverlayControls: boolean;
@@ -220,10 +221,9 @@ export function buildSmartHeroFromCatalog(
   const p1 = activeProducts[0];
   const p2 = activeProducts[1] || p1;
   const p3 = activeProducts[2];
-  const img1 = p1?.images?.[0] || p1?.image || "";
-  const img2 = p2?.images?.[0] || p2?.image || img1;
-  const img3 = p3?.images?.[0] || p3?.image || "";
-
+  const img1 = pickSafeStudioMediaUrl(p1?.images?.[0] || p1?.image);
+  const img2 = pickSafeStudioMediaUrl(p2?.images?.[0] || p2?.image, img1);
+  const img3 = pickSafeStudioMediaUrl(p3?.images?.[0] || p3?.image);
   return {
     ...(targetModel ? { heroLayout: normalizeHeroLayoutModelId(targetModel) || targetModel } : {}),
     overlayOpacity: targetModel === "cinema-full" ? 35 : 0,

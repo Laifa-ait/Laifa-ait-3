@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { CustomPageSection } from "../../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../../domains/product/product.types";
+import { pickSafeStudioMediaUrl } from "../../../../../../security/studioInlineMediaGuard";
 import { PromoSlidesListEditor } from "./PromoSlidesListEditor";
 import { FaqListStepPanel } from "./FaqListStepPanel";
 import { CuratedCollectionsStepPanel } from "./CuratedCollectionsStepPanel";
@@ -128,7 +129,7 @@ export const ListContentEditor: React.FC<ListContentEditorProps> = ({
                 {
                   id: `collection_${Date.now()}`,
                   title: `Collection #${collections.length + 1}`,
-                  imageUrl: products[0]?.images?.[0] || products[0]?.image || "",
+                  imageUrl: pickSafeStudioMediaUrl(products[0]?.images?.[0] || products[0]?.image),
                   productIds: [],
                 },
               ])
