@@ -2,6 +2,7 @@ import type { Transaction } from "firebase-admin/firestore";
 import { db } from "../../../config/firebase-admin";
 import { safeLogger } from "../../../utils/logger";
 import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
+import { inspectSectionsInlineMedia } from "../../../security/studioInlineMediaGuard";
 
 export const STUDIO_TX_DEADLINE_MS = 15_000;
 export const STUDIO_TX_ATTEMPT_TIMEOUT_MS = 10_500;
@@ -62,11 +63,23 @@ export function prepareDraftPayload(cleanSections: unknown, incomingPuck: Record
       }
     }
   }
-  const hasInlineDataUri = incomingSectionsJson.includes("data:image/");
+  const mediaDiag = inspectSectionsInlineMedia(cleanSections);
+  const mediaMeta = {
+    hasInlineDataUri: mediaDiag.hasInlineDataUri || incomingSectionsJson.includes("data:image/"),
+    hasOversizedInlineDataUri: mediaDiag.hasOversizedInlineDataUri,
+    inlineDataUriCount: mediaDiag.inlineDataUriCount,
+    oversizedDataUriCount: mediaDiag.oversizedDataUriCount,
+    inlineDataUriBytes: mediaDiag.inlineDataUriBytes,
+    duplicateOversizedFieldCount: mediaDiag.duplicateOversizedFieldCount,
+    ...(mediaDiag.largestFieldKey ? { largestFieldKey: mediaDiag.largestFieldKey } : {}),
+    ...(mediaDiag.largestFieldPath ? { largestFieldPath: mediaDiag.largestFieldPath } : {}),
+    ...(mediaDiag.largestFieldBytes > 0 ? { largestFieldBytes: mediaDiag.largestFieldBytes } : {}),
+    ...(mediaDiag.largestFieldMime ? { largestFieldMime: mediaDiag.largestFieldMime } : {}),
+  };
   if (sectionsBytes + puckBytes > MAX_DRAFT_PAYLOAD_BYTES) {
     throw new Error(`Le brouillon dépasse la taille maximale autorisée (${Math.round(MAX_DRAFT_PAYLOAD_BYTES / 1000)} Ko). Allégez vos sections ou supprimez les images intégrées.`);
   }
-  return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri };
+  return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri: mediaMeta.hasInlineDataUri, mediaMeta };
 }
 
 /** Guards the full store_layouts/{sellerId} document (draft + published) under Firestore's 1 MiB limit. */

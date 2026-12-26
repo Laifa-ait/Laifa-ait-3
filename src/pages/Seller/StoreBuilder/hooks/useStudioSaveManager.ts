@@ -10,6 +10,7 @@ import {
   isConflictSaveError, isNonRetryableSaveError, isQuotaErrorMatch,
   LOCAL_BACKUP_DEBOUNCE_MS, parseServerRev, QUOTA_COOLDOWN_MS, QUOTA_ERROR_MSG,
 } from "./studioSaveErrors";
+import { deduplicateOversizedHeroMedia } from "../../../../security/studioInlineMediaGuard";
 
 export type { StudioLocalBackupData };
 export type SaveStatus = "idle" | "unsaved" | "saving" | "retrying" | "saved" | "offline" | "error" | "conflict";
@@ -143,7 +144,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
       setRetryCount(currentRetry); setLastSaveError(null); setSaveStatus(currentRetry > 0 ? "retrying" : "saving");
       const puckSnapshot = latestPuckDataRef.current ? fastDeepClone(latestPuckDataRef.current) : null;
       const payload = {
-        sections: sanitizeStudioSections(targetSections),
+        sections: deduplicateOversizedHeroMedia(sanitizeStudioSections(targetSections)).sections,
         ...(puckSnapshot ? { puckData: puckSnapshot, puckSchemaVersion: 3 } : {}),
         ...(typeof confirmedServerRevisionRef.current === "number" ? { expectedRevision: confirmedServerRevisionRef.current } : {}),
         ...(forceOverwrite ? { forceOverwrite: true } : {}),

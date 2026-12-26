@@ -6,12 +6,11 @@ import { STUDIO_BACKDROP_PRESETS } from "./studioStockPhotos";
 import { useStudioMediaContext } from "../../../context/StudioMediaContext";
 import { validateMediaFile } from "../../../utils/studioMediaValidation";
 import { evaluateImageRatioMismatch } from "../../../utils/imageRatioCheck";
-
+import { isOversizedInlineDataUri } from "../../../../../../security/studioInlineMediaGuard";
 interface StudioImagePickerProps {
   label: string; value: string; onChange: (newUrl: string) => void;
   products?: Product[]; placeholder?: string; compact?: boolean; expectedAspectRatio?: number;
 }
-
 export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
   label, value, onChange, products = [], placeholder = "https://...", compact = false, expectedAspectRatio,
 }) => {
@@ -22,13 +21,19 @@ export const StudioImagePicker: React.FC<StudioImagePickerProps> = ({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [brokenPreviewUrl, setBrokenPreviewUrl] = useState<string | null>(null);
   const [ratioWarning, setRatioWarning] = useState<string | null>(null);
-
   const libraryPhotos = mediaGallery.filter((m) => m.type === "image");
   const productPhotos = products
     .map((p) => ({ id: p.id, title: p.name, url: Array.isArray(p.images) && p.images[0] ? p.images[0] : p.image || "" }))
     .filter((p) => Boolean(p.url));
-
-  const applyUrl = (nextUrl: string) => { setBrokenPreviewUrl(null); setRatioWarning(null); onChange(nextUrl); };
+  const applyUrl = (nextUrl: string) => {
+    if (isOversizedInlineDataUri(nextUrl)) {
+      const msg = "Image Base64 trop volumineuse bloquée. Importez la photo via « Importer une photo » ou utilisez une URL HTTPS.";
+      setUploadError(msg);
+      toast.error(msg);
+      return;
+    }
+    setUploadError(null); setBrokenPreviewUrl(null); setRatioWarning(null); onChange(nextUrl);
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

@@ -181,6 +181,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
         />
         <StudioRecoveryAndConflictBar
           saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={sections.length} serverRevision={draftLayout?.draftRevision}
+          sections={sections} onUploadMedia={onUploadMedia} onReplaceSections={onReplaceSections}
           recoverableBackup={recoverableBackup} onRestoreBackup={onRestoreBackup} onDismissBackup={onDismissBackup}
           onReloadServerVersion={onReloadServerVersion} onForceOverwriteDraft={onForceOverwriteDraft}
           onRetrySave={() => { void handleUnifiedSaveDraft(); }}

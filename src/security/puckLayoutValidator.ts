@@ -6,6 +6,10 @@ import {
   PUCK_MAX_NESTING_DEPTH,
   SERVER_ALLOWED_PUCK_COMPONENT_TYPES,
 } from "./puckComponentAllowlist";
+import {
+  isOversizedInlineDataUri,
+  OVERSIZED_INLINE_MEDIA_ERROR_MSG,
+} from "./studioInlineMediaGuard";
 
 export { PUCK_MAX_NESTING_DEPTH, SERVER_ALLOWED_PUCK_COMPONENT_TYPES };
 
@@ -58,6 +62,9 @@ function sanitizeValue(
       const isSafeBindingToken = /^\{\{\s*(?:product\.image|store\.(?:logoUrl|bannerUrl))\s*\}\}$/.test(trimmed);
       if (trimmed && !isSafeBindingToken && !isSafeStudioUrl(trimmed)) {
         throw new Error(`URL non autorisée dans le champ Puck '${key}'.`);
+      }
+      if (isOversizedInlineDataUri(trimmed)) {
+        throw new Error(OVERSIZED_INLINE_MEDIA_ERROR_MSG);
       }
       return trimmed.slice(0, 4000);
     }

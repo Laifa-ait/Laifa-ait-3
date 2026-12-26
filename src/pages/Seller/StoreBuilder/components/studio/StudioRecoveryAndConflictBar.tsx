@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { AlertTriangle, RefreshCw, ShieldAlert, UploadCloud } from "lucide-react";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
 import { StudioLocalBackupData } from "../../hooks/studioBackupStorage";
+import type { CustomPageSection, MediaFolderCategory, MediaGalleryItem } from "../../../../../domains/seller/customPage.types";
+import { StudioInlineMediaBanner } from "./StudioInlineMediaBanner";
 
 interface StudioRecoveryAndConflictBarProps {
   saveStatus: SaveStatus;
@@ -9,6 +11,9 @@ interface StudioRecoveryAndConflictBarProps {
   recoverableBackup?: StudioLocalBackupData | null;
   localSectionCount?: number;
   serverRevision?: number;
+  sections?: CustomPageSection[];
+  onUploadMedia?: (file: File, options?: { folder?: MediaFolderCategory; allowVideo?: boolean }) => Promise<MediaGalleryItem>;
+  onReplaceSections?: (sections: CustomPageSection[]) => void;
   onRestoreBackup?: () => void;
   onDismissBackup?: () => void;
   onReloadServerVersion?: () => void | Promise<void>;
@@ -17,19 +22,15 @@ interface StudioRecoveryAndConflictBarProps {
 }
 
 export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBarProps> = ({
-  saveStatus,
-  lastSaveError,
-  recoverableBackup,
-  localSectionCount,
-  serverRevision,
-  onRestoreBackup,
-  onDismissBackup,
-  onReloadServerVersion,
-  onForceOverwriteDraft,
-  onRetrySave,
+  saveStatus, lastSaveError, recoverableBackup, localSectionCount, serverRevision,
+  sections, onUploadMedia, onReplaceSections, onRestoreBackup, onDismissBackup,
+  onReloadServerVersion, onForceOverwriteDraft, onRetrySave,
 }) => {
   const [isResolving, setIsResolving] = useState(false);
   const [confirmingOverwrite, setConfirmingOverwrite] = useState(false);
+  const inlineMediaBanner = (
+    <StudioInlineMediaBanner sections={sections} onUploadMedia={onUploadMedia} onReplaceSections={onReplaceSections} />
+  );
 
   if (saveStatus === "conflict") {
     const handleReload = async () => {
@@ -55,7 +56,9 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
     };
 
     return (
-      <div
+      <>
+        {inlineMediaBanner}
+        <div
         role="alert"
         data-testid="studio-conflict-banner"
         className="shrink-0 bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex flex-col gap-2 text-xs text-amber-950"
@@ -126,45 +129,49 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </>
     );
   }
 
   if (recoverableBackup && onRestoreBackup) {
     return (
-      <div
-        role="status"
-        data-testid="studio-backup-recovery-banner"
-        className="shrink-0 bg-sky-50 border-b border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950"
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-sky-600 shrink-0" />
-          <span className="font-medium truncate">
-            Brouillon local plus récent détecté ({recoverableBackup.sections.length} section{recoverableBackup.sections.length > 1 ? "s" : ""}). Souhaitez-vous le restaurer ?
-          </span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {onDismissBackup && (
+      <>
+        {inlineMediaBanner}
+        <div
+          role="status"
+          data-testid="studio-backup-recovery-banner"
+          className="shrink-0 bg-sky-50 border-b border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-sky-600 shrink-0" />
+            <span className="font-medium truncate">
+              Brouillon local plus récent détecté ({recoverableBackup.sections.length} section{recoverableBackup.sections.length > 1 ? "s" : ""}). Souhaitez-vous le restaurer ?
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {onDismissBackup && (
+              <button
+                type="button"
+                data-testid="studio-dismiss-backup-btn"
+                onClick={onDismissBackup}
+                className="h-7 px-2.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100/60 text-sky-900 font-semibold transition-colors cursor-pointer"
+              >
+                Ignorer
+              </button>
+            )}
             <button
               type="button"
-              data-testid="studio-dismiss-backup-btn"
-              onClick={onDismissBackup}
-              className="h-7 px-2.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100/60 text-sky-900 font-semibold transition-colors cursor-pointer"
+              data-testid="studio-restore-backup-btn"
+              onClick={onRestoreBackup}
+              className="h-7 px-2.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              Ignorer
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Restaurer le brouillon</span>
             </button>
-          )}
-          <button
-            type="button"
-            data-testid="studio-restore-backup-btn"
-            onClick={onRestoreBackup}
-            className="h-7 px-2.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Restaurer le brouillon</span>
-          </button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -180,32 +187,35 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
     };
 
     return (
-      <div
-        role="alert"
-        data-testid="studio-save-error-banner"
-        className="shrink-0 bg-rose-50 border-b border-rose-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-950"
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-          <span className="font-medium truncate">
-            {lastSaveError?.trim() || "Erreur lors de l'enregistrement des modifications."}
-          </span>
+      <>
+        {inlineMediaBanner}
+        <div
+          role="alert"
+          data-testid="studio-save-error-banner"
+          className="shrink-0 bg-rose-50 border-b border-rose-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-950"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span className="font-medium truncate">
+              {lastSaveError?.trim() || "Erreur lors de l'enregistrement des modifications."}
+            </span>
+          </div>
+          {onRetrySave && (
+            <button
+              type="button"
+              disabled={isResolving}
+              data-testid="studio-retry-save-btn"
+              onClick={() => void handleRetry()}
+              className="h-7 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Réessayer</span>
+            </button>
+          )}
         </div>
-        {onRetrySave && (
-          <button
-            type="button"
-            disabled={isResolving}
-            data-testid="studio-retry-save-btn"
-            onClick={() => void handleRetry()}
-            className="h-7 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Réessayer</span>
-          </button>
-        )}
-      </div>
+      </>
     );
   }
 
-  return null;
+  return inlineMediaBanner;
 };

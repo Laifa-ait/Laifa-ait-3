@@ -1,14 +1,19 @@
 import { z } from "zod";
 import { isSafeStudioUrl, sanitizeStudioText } from "../../../security/studioCyberSecurity";
+import {
+  isOversizedInlineDataUri,
+  OVERSIZED_INLINE_MEDIA_ERROR_MSG,
+} from "../../../security/studioInlineMediaGuard";
 
 const HEX_OR_TRANSPARENT_REGEX = /^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|transparent)$/i;
 const SAFE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Safe URL validator ensuring no javascript:, data:text/html, or poisoned data:image/svg+xml is permitted
+// Safe URL validator ensuring no javascript:, data:text/html, poisoned SVG, or oversized inline base64 is permitted
 const safeMediaUrl = z
   .string()
   .max(500000)
-  .refine((val) => isSafeStudioUrl(val), "L'URL du média doit être un lien sécurisé HTTPS ou un chemin valide sans script");
+  .refine((val) => isSafeStudioUrl(val), "L'URL du média doit être un lien sécurisé HTTPS ou un chemin valide sans script")
+  .refine((val) => !isOversizedInlineDataUri(val), OVERSIZED_INLINE_MEDIA_ERROR_MSG);
 
 const optionalSafeMediaUrl = z
   .union([safeMediaUrl, z.literal(""), z.null()])

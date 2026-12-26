@@ -7,6 +7,7 @@ import { sanitizeStudioPayloadDeep, sanitizePixelId } from "../../../security/st
 import { extractAllReferencedProductIds } from "../../../security/storeVipAccessGuard";
 import { validateAndSanitizePuckLayout, validateCustomPagesPuckLayouts } from "../../../security/puckLayoutValidator";
 import { withFirestoreDeadline } from "../../../utils/firestoreDeadline";
+import { deduplicateOversizedHeroMedia, OVERSIZED_INLINE_MEDIA_ERROR_MSG } from "../../../security/studioInlineMediaGuard";
 import { assertTotalLayoutDocSize, prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
 
 const MAX_HISTORY_RETENTION = 10;
@@ -139,10 +140,14 @@ export class StoreLayoutService {
     sellerId: string, sections: CustomPageSection[],
     options?: { puckData?: Record<string, unknown>; puckSchemaVersion?: number; expectedRevision?: number; expectedUpdatedAt?: string; forceOverwrite?: boolean }
   ): Promise<StoreLayoutVersion> {
-    const cleanSections = stripUndefinedDeep(sanitizeStudioPayloadDeep(sections));
+    const cleanSections = deduplicateOversizedHeroMedia(stripUndefinedDeep(sanitizeStudioPayloadDeep(sections))).sections;
     const validatedPuck = options?.puckData ? validateAndSanitizePuckLayout(options.puckData) : null;
     const incomingPuck = validatedPuck ? (validatedPuck.puckData as unknown as Record<string, unknown>) : undefined;
-    const { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri } = prepareDraftPayload(cleanSections, incomingPuck);
+    const { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, mediaMeta } = prepareDraftPayload(cleanSections, incomingPuck);
+    if (mediaMeta.hasOversizedInlineDataUri) {
+      safeLogger.warn("⚠️ [StoreStudio] Draft rejected: oversized inline data URI", { sellerId, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, ...mediaMeta });
+      throw new Error(`${OVERSIZED_INLINE_MEDIA_ERROR_MSG} (${mediaMeta.largestFieldPath || "section"} • ~${Math.round((mediaMeta.largestFieldBytes ?? 0) / 1024)} Ko)`);
+    }
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, cleanSections, undefined, validatedPuck?.referencedProductIds), STUDIO_OWNERSHIP_DEADLINE_MS, "studio.draftOwnership");
     const layoutRef = db.collection("store_layouts").doc(sellerId);
     const outcome = await runStudioTransaction("studio.saveDraft", sellerId, async (t, tx) => {
@@ -151,27 +156,20 @@ export class StoreLayoutService {
       tx.assertActive();
       const currentData = layoutDoc.data() as StoreLayoutDocument | undefined;
       const currentDraftRev = currentData?.draft?.draftRevision ?? 0;
-      if (!options?.forceOverwrite && currentData?.draft && stableStringify(currentData.draft.sections ?? []) === incomingSectionsJson && stableStringify(currentData.draft.puckData ?? null) === incomingPuckJson) {
-        return { draft: currentData.draft, changed: false };
-      }
+      if (!options?.forceOverwrite && currentData?.draft && stableStringify(currentData.draft.sections ?? []) === incomingSectionsJson && stableStringify(currentData.draft.puckData ?? null) === incomingPuckJson) return { draft: currentData.draft, changed: false };
       if (!options?.forceOverwrite) {
-        if (typeof options?.expectedRevision === "number" && currentDraftRev > 0 && options.expectedRevision !== currentDraftRev) {
-          throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) : serveur rév. #${currentDraftRev} vs locale #${options.expectedRevision}.`);
-        }
-        if (options?.expectedUpdatedAt && currentData?.draft?.updatedAt && options.expectedUpdatedAt !== currentData.draft.updatedAt) {
-          throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) : modifié (${currentData.draft.updatedAt}).`);
-        }
+        if (typeof options?.expectedRevision === "number" && currentDraftRev > 0 && options.expectedRevision !== currentDraftRev) throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) : serveur rév. #${currentDraftRev} vs locale #${options.expectedRevision}.`);
+        if (options?.expectedUpdatedAt && currentData?.draft?.updatedAt && options.expectedUpdatedAt !== currentData.draft.updatedAt) throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) : modifié (${currentData.draft.updatedAt}).`);
       }
       const draftVersion: StoreLayoutVersion = stripUndefinedDeep({
-        versionNumber: currentData?.currentVersion || 1, draftRevision: currentDraftRev + 1,
-        sections: cleanSections, status: "draft" as const, updatedAt: new Date().toISOString(),
+        versionNumber: currentData?.currentVersion || 1, draftRevision: currentDraftRev + 1, sections: cleanSections, status: "draft" as const, updatedAt: new Date().toISOString(),
         ...(incomingPuck ? { puckData: incomingPuck, puckSchemaVersion: options?.puckSchemaVersion ?? validatedPuck?.puckData.root.props.schemaVersion } : {}),
       });
       assertTotalLayoutDocSize(draftVersion, currentData?.published);
       tx.setPhase("write");
       t.set(layoutRef, { sellerId, draft: draftVersion, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
       return { draft: draftVersion, changed: true };
-    }, { retryOnTimeout: true, meta: { sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri } });
+    }, { retryOnTimeout: true, meta: { sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, ...mediaMeta } });
     if (outcome.changed) invalidatePublicStorefrontCache(sellerId);
     return outcome.draft;
   }
