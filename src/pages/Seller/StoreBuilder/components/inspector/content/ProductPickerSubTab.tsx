@@ -1,7 +1,10 @@
 import React, { useState, useMemo } from "react";
+import { toast } from "react-hot-toast";
 import { Search, ArrowUp, ArrowDown, CheckSquare, Square, X, AlertTriangle } from "lucide-react";
 import { Product } from "../../../../../../domains/product/product.types";
 import { classifyCatalogProductStatus, resolveProductFeedItems } from "../../../../../../domains/seller/studioCatalogResolver";
+
+const MAX_SECTION_PRODUCT_IDS = 48;
 
 interface ProductPickerSubTabProps {
   sectionType?: string;
@@ -78,7 +81,13 @@ export const ProductPickerSubTab: React.FC<ProductPickerSubTabProps> = ({
       onSettingsChange("productIds", productIds.filter((id) => !filteredSet.has(id)));
     } else {
       const next = [...productIds];
-      for (const p of filteredProducts) if (!next.includes(p.id)) next.push(p.id);
+      let capped = false;
+      for (const p of filteredProducts) {
+        if (next.includes(p.id)) continue;
+        if (next.length >= MAX_SECTION_PRODUCT_IDS) { capped = true; break; }
+        next.push(p.id);
+      }
+      if (capped) toast.error(`Maximum ${MAX_SECTION_PRODUCT_IDS} produits sélectionnables par section.`);
       onSettingsChange("productIds", next);
     }
   };
@@ -100,7 +109,7 @@ export const ProductPickerSubTab: React.FC<ProductPickerSubTabProps> = ({
         </button>
         <button type="button" data-testid="picker-mode-manual-btn" onClick={() => onSettingsChange("selectionMode", "manual")}
           className={`py-1.5 px-2 rounded-md cursor-pointer ${resolution.effectiveMode === "manual" ? "bg-white text-slate-900 shadow-2xs font-semibold" : "text-slate-600"}`}>
-          Manuel ({productIds.length})
+          Manuel ({productIds.length}/{MAX_SECTION_PRODUCT_IDS})
         </button>
       </div>
 
@@ -179,6 +188,10 @@ export const ProductPickerSubTab: React.FC<ProductPickerSubTabProps> = ({
                 <label key={product.id} className={`flex cursor-pointer items-center justify-between gap-2 px-2.5 py-2 text-xs ${isChecked ? "bg-slate-50 font-medium" : "hover:bg-slate-50/70"}`}>
                   <span className="flex items-center gap-2 min-w-0">
                     <input type="checkbox" checked={isChecked} onChange={(e) => {
+                      if (e.target.checked && productIds.length >= MAX_SECTION_PRODUCT_IDS) {
+                        toast.error(`Maximum ${MAX_SECTION_PRODUCT_IDS} produits sélectionnables par section.`);
+                        return;
+                      }
                       onSettingsChange("selectionMode", "manual");
                       onSettingsChange("productIds", e.target.checked ? [...productIds, product.id] : productIds.filter((id) => id !== product.id));
                     }} className="accent-slate-900 shrink-0" />

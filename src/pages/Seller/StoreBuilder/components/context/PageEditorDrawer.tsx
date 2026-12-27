@@ -102,6 +102,7 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
     if (!title.trim()) return;
     const finalSlug = slugifyPagePath(slug || title) || `page-${Date.now()}`;
     await onSave({
+      ...(initialPage || {}),
       id: initialPage?.id || `page_${Date.now()}`,
       title: title.trim(),
       slug: finalSlug,

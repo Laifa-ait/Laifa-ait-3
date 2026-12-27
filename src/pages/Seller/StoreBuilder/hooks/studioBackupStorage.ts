@@ -30,6 +30,7 @@ export interface StudioLocalBackupData {
   localRevision: number;
   updatedAt: number;
   theme?: CustomPageTheme;
+  puckData?: Record<string, unknown> | null;
 }
 
 export function isValidStudioBackupSection(candidate: unknown): candidate is CustomPageSection {
@@ -61,47 +62,30 @@ export function writeLocalStudioBackup(
   backupKey: string,
   sections: CustomPageSection[],
   localRevision: number,
-  theme?: CustomPageTheme
+  theme?: CustomPageTheme,
+  puckData?: Record<string, unknown> | null
 ) {
   if (typeof window === "undefined" || !window.localStorage) return;
+  const existing = readLocalStudioBackup(backupKey);
+  const nextTheme = theme ?? existing?.theme;
+  const nextPuck = puckData !== undefined ? puckData : existing?.puckData;
+  const basePayload = { sections, localRevision, updatedAt: Date.now(), ...(nextTheme ? { theme: nextTheme } : {}) };
   try {
-    const existing = readLocalStudioBackup(backupKey);
-    const nextTheme = theme ?? existing?.theme;
-    window.localStorage.setItem(
-      backupKey,
-      JSON.stringify({
-        sections,
-        localRevision,
-        updatedAt: Date.now(),
-        ...(nextTheme ? { theme: nextTheme } : {}),
-      })
-    );
+    window.localStorage.setItem(backupKey, JSON.stringify({ ...basePayload, ...(nextPuck ? { puckData: nextPuck } : {}) }));
   } catch {
-    /* Quota ignored */
+    try { window.localStorage.setItem(backupKey, JSON.stringify(basePayload)); } catch { /* Quota ignored */ }
   }
 }
 
-export function writeLocalStudioThemeBackup(
-  backupKey: string,
-  theme: CustomPageTheme,
-  fallbackSections: CustomPageSection[]
-) {
+export function writeLocalStudioThemeBackup(backupKey: string, theme: CustomPageTheme, fallbackSections: CustomPageSection[]) {
   if (typeof window === "undefined" || !window.localStorage) return;
+  const existing = readLocalStudioBackup(backupKey);
+  const sections = existing?.sections?.length ? existing.sections : fallbackSections;
+  const basePayload = { sections, localRevision: (existing?.localRevision ?? 0) + 1, updatedAt: Date.now(), theme };
   try {
-    const existing = readLocalStudioBackup(backupKey);
-    const sections = existing?.sections && existing.sections.length > 0 ? existing.sections : fallbackSections;
-    const localRevision = (existing?.localRevision ?? 0) + 1;
-    window.localStorage.setItem(
-      backupKey,
-      JSON.stringify({
-        sections,
-        localRevision,
-        updatedAt: Date.now(),
-        theme,
-      })
-    );
+    window.localStorage.setItem(backupKey, JSON.stringify({ ...basePayload, ...(existing?.puckData ? { puckData: existing.puckData } : {}) }));
   } catch {
-    /* Quota ignored */
+    try { window.localStorage.setItem(backupKey, JSON.stringify(basePayload)); } catch { /* Quota ignored */ }
   }
 }
 
@@ -115,22 +99,23 @@ export function readLocalStudioBackup(backupKey: string): StudioLocalBackupData 
       !Array.isArray(parsed?.sections) ||
       parsed.sections.length === 0 ||
       typeof parsed.updatedAt !== "number" ||
-      !Number.isFinite(parsed.updatedAt)
-    ) {
-      return null;
-    }
-    if (!parsed.sections.every(isValidStudioBackupSection)) {
-      return null;
-    }
+      !Number.isFinite(parsed.updatedAt) ||
+      !parsed.sections.every(isValidStudioBackupSection)
+    ) return null;
     const validTheme =
       parsed.theme && typeof parsed.theme === "object" && !Array.isArray(parsed.theme)
         ? (parsed.theme as CustomPageTheme)
+        : undefined;
+    const validPuck =
+      parsed.puckData && typeof parsed.puckData === "object" && !Array.isArray(parsed.puckData)
+        ? (parsed.puckData as Record<string, unknown>)
         : undefined;
     return {
       sections: parsed.sections,
       localRevision: typeof parsed.localRevision === "number" ? parsed.localRevision : 1,
       updatedAt: parsed.updatedAt,
       ...(validTheme ? { theme: validTheme } : {}),
+      ...(validPuck ? { puckData: validPuck } : {}),
     };
   } catch {
     return null;

@@ -26,6 +26,7 @@ interface UseStudioPublishActionsParams {
   clearLocalBackup?: () => void;
   pushState: (newSections: CustomPageSection[], newTheme?: CustomPageTheme, label?: string) => void;
   currentTheme?: CustomPageTheme;
+  onRollbackApplied?: (restored: StoreLayoutVersion) => void;
   onSubscriptionRequired?: () => void;
   refreshData: (
     discardLocalBackup?: boolean,
@@ -63,6 +64,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
     clearLocalBackup,
     pushState,
     currentTheme,
+    onRollbackApplied,
     onSubscriptionRequired,
     refreshData,
   } = params;
@@ -142,7 +144,8 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         }
         if (Array.isArray(res?.data?.sections)) {
           setDraftLayout(res.data);
-          pushState(res.data.sections, currentTheme, `Restauration v${versionNumber}`);
+          if (onRollbackApplied) onRollbackApplied(res.data);
+          else pushState(res.data.sections, currentTheme, `Restauration v${versionNumber}`);
         }
         setSaveStatus("saved");
         setHasUnsavedChanges(false);
@@ -172,6 +175,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       clearLocalBackup,
       confirmedServerRevision,
       currentTheme,
+      onRollbackApplied,
       onSubscriptionRequired,
       pushState,
       refreshData,

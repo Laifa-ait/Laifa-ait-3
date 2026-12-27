@@ -24,6 +24,7 @@ export function useStudioCustomPageAutoSave({
   persistCustomPages,
 }: UseStudioCustomPageAutoSaveParams) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPagesRef = useRef<StoreCustomPageItem[] | undefined>(undefined);
   const persistRef = useRef(persistCustomPages);
   persistRef.current = persistCustomPages;
   const pendingFlagRef = useRef(hasPendingConfigChanges);
@@ -36,14 +37,28 @@ export function useStudioCustomPageAutoSave({
     }
   }, []);
 
+  useEffect(() => () => {
+    if (!timerRef.current) return;
+    clearTimeout(timerRef.current);
+    timerRef.current = null;
+    const toFlush = pendingPagesRef.current;
+    pendingPagesRef.current = undefined;
+    if (toFlush && toFlush.length > 0 && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+      void persistRef.current(toFlush).catch(() => undefined);
+    }
+  }, []);
+
   useEffect(() => {
     cancelPendingCustomPageAutoSave();
+    pendingPagesRef.current = pendingCustomPages;
     if (!pendingCustomPages || pendingCustomPages.length === 0) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
 
     timerRef.current = setTimeout(() => {
       timerRef.current = null;
-      void persistRef.current(pendingCustomPages).catch(() => undefined);
+      const toFlush = pendingPagesRef.current;
+      pendingPagesRef.current = undefined;
+      if (toFlush && toFlush.length > 0) void persistRef.current(toFlush).catch(() => undefined);
     }, debounceMs);
 
     return cancelPendingCustomPageAutoSave;
@@ -114,12 +129,18 @@ export function useStudioLiveConfigSync({
 
   const persistStoreConfig = useCallback(async (payload: Partial<SellerStoreConfig>, options?: { skipUndoPush?: boolean; silent?: boolean }) => {
     const seqAtStart = patchSeqRef.current;
+    const savedKeys = Object.keys(payload) as Array<keyof SellerStoreConfig>;
     setConfigSaveError(null);
     try {
       await saveStoreConfig(payload, options);
       if (patchSeqRef.current === seqAtStart) {
-        setLiveStorePatch(null);
-        setLiveThemeOverride(null);
+        setLiveStorePatch((prev) => {
+          if (!prev) return null;
+          const next = { ...prev };
+          for (const k of savedKeys) delete next[k];
+          return Object.keys(next).length > 0 ? next : null;
+        });
+        if (savedKeys.includes("theme")) setLiveThemeOverride(null);
       }
     } catch (err: unknown) {
       setConfigSaveError(extractSaveErrorMessage(err, "Échec de l'enregistrement de la configuration."));
@@ -130,7 +151,7 @@ export function useStudioLiveConfigSync({
   const { cancelPendingCustomPageAutoSave } = useStudioCustomPageAutoSave({
     pendingCustomPages: liveStorePatch?.customPages,
     hasPendingConfigChanges,
-    persistCustomPages: (pages) => persistStoreConfig({ customPages: pages }, { skipUndoPush: true, silent: true }),
+    persistCustomPages: (pages) => persistStoreConfig({ ...pendingStorePatch, customPages: pages }, { skipUndoPush: true, silent: true }),
   });
 
   const handleSaveStoreConfig = useCallback(async (updatedConfig: Partial<SellerStoreConfig>) => {

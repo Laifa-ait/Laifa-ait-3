@@ -156,14 +156,17 @@ export class StoreLayoutService {
       tx.assertActive();
       const currentData = layoutDoc.data() as StoreLayoutDocument | undefined;
       const currentDraftRev = currentData?.draft?.draftRevision ?? 0;
-      if (!options?.forceOverwrite && currentData?.draft && stableStringify(currentData.draft.sections ?? []) === incomingSectionsJson && stableStringify(currentData.draft.puckData ?? null) === incomingPuckJson) return { draft: currentData.draft, changed: false };
+      const preservedPuckData = incomingPuck ?? currentData?.draft?.puckData;
+      const preservedPuckVersion = incomingPuck ? (options?.puckSchemaVersion ?? validatedPuck?.puckData.root.props.schemaVersion) : currentData?.draft?.puckSchemaVersion;
+      const puckUnchanged = incomingPuck === undefined || stableStringify(currentData?.draft?.puckData ?? null) === incomingPuckJson;
+      if (!options?.forceOverwrite && currentData?.draft && stableStringify(currentData.draft.sections ?? []) === incomingSectionsJson && puckUnchanged) return { draft: currentData.draft, changed: false };
       if (!options?.forceOverwrite) {
         if (typeof options?.expectedRevision === "number" && currentDraftRev > 0 && options.expectedRevision !== currentDraftRev) throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) : serveur rév. #${currentDraftRev} vs locale #${options.expectedRevision}.`);
         if (options?.expectedUpdatedAt && currentData?.draft?.updatedAt && options.expectedUpdatedAt !== currentData.draft.updatedAt) throw new Error(`Conflit de version (CONFLICT_NEWER_VERSION) : modifié (${currentData.draft.updatedAt}).`);
       }
       const draftVersion: StoreLayoutVersion = stripUndefinedDeep({
         versionNumber: currentData?.currentVersion || 1, draftRevision: currentDraftRev + 1, sections: cleanSections, status: "draft" as const, updatedAt: new Date().toISOString(),
-        ...(incomingPuck ? { puckData: incomingPuck, puckSchemaVersion: options?.puckSchemaVersion ?? validatedPuck?.puckData.root.props.schemaVersion } : {}),
+        ...(preservedPuckData ? { puckData: preservedPuckData, ...(preservedPuckVersion !== undefined ? { puckSchemaVersion: preservedPuckVersion } : {}) } : {}),
       });
       assertTotalLayoutDocSize(draftVersion, currentData?.published);
       tx.setPhase("write");
@@ -199,6 +202,7 @@ export class StoreLayoutService {
         publishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         changeSummary: changeSummary || "Mise en ligne de l'agencement",
       });
+      assertTotalLayoutDocSize(data.draft, nextPublished);
       t.update(layoutRef, { published: nextPublished, currentVersion: newVersionNumber, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
       t.set(layoutRef.collection("history").doc(String(newVersionNumber)), {
         versionNumber: newVersionNumber, sellerId, snapshot: nextPublished,
@@ -234,6 +238,7 @@ export class StoreLayoutService {
         ...(snapshot.puckData ? { puckData: snapshot.puckData, puckSchemaVersion: snapshot.puckSchemaVersion ?? 3 } : {}),
         changeSummary: `Restauration depuis la version #${versionNumber} par ${sellerId}`,
       });
+      assertTotalLayoutDocSize(nextDraft, currentData?.published);
       t.set(layoutRef, { sellerId, draft: nextDraft, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
       return nextDraft;
     });

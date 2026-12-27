@@ -37,7 +37,7 @@ function hasExplicitCustomOg(cfg?: SellerStoreConfig | null): boolean {
 }
 
 function buildConfigSig(cfg?: SellerStoreConfig | null): string {
-  return `${cfg?.updatedAt || ""}|${cfg?.sellerId || ""}|${cfg?.shopName || ""}|${cfg?.shopSlug || ""}|${cfg?.logoUrl || ""}|${cfg?.bannerUrl || ""}|${cfg?.seo?.ogImage || ""}`;
+  return `${cfg?.sellerId || ""}|${cfg?.shopName || ""}|${cfg?.shopSlug || ""}|${cfg?.shopDescription || ""}|${cfg?.wilaya || ""}|${cfg?.commune || ""}|${cfg?.logoUrl || ""}|${cfg?.bannerUrl || ""}|${cfg?.seo?.ogImage || ""}`;
 }
 
 export const StoreIdentityEditor: React.FC<StoreIdentityEditorProps> = ({

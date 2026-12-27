@@ -10,6 +10,7 @@ import {
 } from "../validators/storeLayout.schema";
 import { safeLogger } from "../../../utils/logger";
 import { isSafeStudioUrl, sanitizeStudioPayloadDeep } from "../../../security/studioCyberSecurity";
+import { isOversizedInlineDataUri, OVERSIZED_INLINE_MEDIA_ERROR_MSG } from "../../../security/studioInlineMediaGuard";
 import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
 
 const router = Router();
@@ -120,11 +121,11 @@ router.patch(
       const cleanBody = sanitizeStudioPayloadDeep(req.body || {}) as Record<string, unknown>;
       const { shopName, shopDescription, wilaya, commune, logoUrl, bannerUrl, legalStatus, avgPreparationTime, returnPolicy } = cleanBody;
 
-      if (typeof logoUrl === "string" && logoUrl.trim() && !isSafeStudioUrl(logoUrl)) {
-        return res.status(400).json({ error: "L'URL du logo n'est pas sécurisée." });
+      if (typeof logoUrl === "string" && logoUrl.trim() && (!isSafeStudioUrl(logoUrl) || isOversizedInlineDataUri(logoUrl))) {
+        return res.status(400).json({ error: isOversizedInlineDataUri(logoUrl) ? OVERSIZED_INLINE_MEDIA_ERROR_MSG : "L'URL du logo n'est pas sécurisée." });
       }
-      if (typeof bannerUrl === "string" && bannerUrl.trim() && !isSafeStudioUrl(bannerUrl)) {
-        return res.status(400).json({ error: "L'URL de la bannière n'est pas sécurisée." });
+      if (typeof bannerUrl === "string" && bannerUrl.trim() && (!isSafeStudioUrl(bannerUrl) || isOversizedInlineDataUri(bannerUrl))) {
+        return res.status(400).json({ error: isOversizedInlineDataUri(bannerUrl) ? OVERSIZED_INLINE_MEDIA_ERROR_MSG : "L'URL de la bannière n'est pas sécurisée." });
       }
 
       const updatedConfig = await StoreLayoutService.updateStoreConfig(sellerId, {

@@ -17,6 +17,13 @@ interface StoreSettingsInspectorPanelProps {
 
 type SettingsTab = "general" | "commerce" | "status_pixels";
 
+const buildSettingsSig = (cfg: StoreConfig | null): string =>
+  cfg ? JSON.stringify({
+    id: cfg.sellerId || "", n: cfg.shopName || "", s: cfg.shopSlug || "", d: cfg.shopDescription || "",
+    w: cfg.wilaya || "", c: cfg.commune || "", m: cfg.seo?.metaTitle || "",
+    cc: cfg.commerceConfig ?? null, st: cfg.storeStatus ?? null, px: cfg.pixelsConfig ?? null,
+  }) : "";
+
 export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelProps> = ({
   storeConfig, onLiveChange, onSaveConfig,
 }) => {
@@ -24,7 +31,7 @@ export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelPr
   refs.current = { onLiveChange, fallbackSlug: storeConfig?.shopSlug, existingOgImage: storeConfig?.seo?.ogImage };
   const hasMountedRef = useRef(false);
   const skipNextEmitRef = useRef(false);
-  const lastSyncSigRef = useRef(`${storeConfig?.updatedAt || ""}|${storeConfig?.sellerId || ""}|${storeConfig?.shopName || ""}|${storeConfig?.shopSlug || ""}`);
+  const lastSyncSigRef = useRef(buildSettingsSig(storeConfig));
 
   const initial = buildStoreSettingsFormDefaults(storeConfig);
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
@@ -42,7 +49,7 @@ export const StoreSettingsInspectorPanel: React.FC<StoreSettingsInspectorPanelPr
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
-    const nextSig = `${storeConfig?.updatedAt || ""}|${storeConfig?.sellerId || ""}|${storeConfig?.shopName || ""}|${storeConfig?.shopSlug || ""}`;
+    const nextSig = buildSettingsSig(storeConfig);
     if (!storeConfig || nextSig === lastSyncSigRef.current) return;
     lastSyncSigRef.current = nextSig;
     skipNextEmitRef.current = true;

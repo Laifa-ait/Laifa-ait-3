@@ -131,7 +131,7 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
           markSyncedFromServer(loadedSections, loadedPuck);
           setSectionsDirectly(loadedSections, data.storeConfig?.theme, preserveUndoHistory, loadedPuck);
           if (discardLocalBackup) clearLocalBackup();
-          else checkRecoverableBackup(data.draftLayout?.updatedAt, loadedSections);
+          else checkRecoverableBackup(data.draftLayout?.updatedAt, loadedSections, loadedPuck);
           if (loadedSections.length > 0) {
             setSelectedSectionIdState((prev) => {
               if (!prev) { selectSectionInStore(loadedSections[0].id); return loadedSections[0].id; }
@@ -168,10 +168,11 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   const applyRecoveredBackup = useCallback(() => {
     if (!recoverableBackup?.sections) return;
     if (recoverableBackup.theme) void persistThemeRestore(recoverableBackup.theme);
-    pushState(recoverableBackup.sections, recoverableBackup.theme || storeConfig?.theme);
+    if (recoverableBackup.puckData !== undefined) restorePuckSnapshot(recoverableBackup.puckData);
+    pushState(recoverableBackup.sections, recoverableBackup.theme || storeConfig?.theme, "Récupération locale", recoverableBackup.puckData);
     dismissRecoveryBanner();
     toast.success("Modifications locales restaurées");
-  }, [recoverableBackup, pushState, storeConfig?.theme, persistThemeRestore, dismissRecoveryBanner]);
+  }, [recoverableBackup, pushState, restorePuckSnapshot, storeConfig?.theme, persistThemeRestore, dismissRecoveryBanner]);
 
   const dismissRecoveredBackup = useCallback(() => {
     clearLocalBackup();
@@ -209,14 +210,19 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   // Stable callback identities across renders so React.memo on sections & panels remains effective
   const sectionMutations = useMemo(() => createStableSectionMutationHandlers(latestMutationCtxRef), []);
 
-  const mediaManager = useStudioMediaManager({
-    userId: currentUser?.uid, mediaGallery, setMediaGallery, setStoreConfig,
-  });
+  const mediaManager = useStudioMediaManager({ userId: currentUser?.uid, mediaGallery, setMediaGallery, setStoreConfig });
+
+  const handleRollbackApplied = useCallback((restored: StoreLayoutVersion) => {
+    const restoredPuck = (restored.puckData as Record<string, unknown> | undefined) ?? null;
+    puckDataRef.current = restoredPuck; setPuckData(restoredPuck);
+    markSyncedFromServer(restored.sections, restoredPuck);
+    setSectionsDirectly(restored.sections, undefined, true, restoredPuck);
+  }, [markSyncedFromServer, setSectionsDirectly]);
 
   const { isPublishing, publishStudio, rollbackVersion } = useStudioPublishActions({
     sectionsRef: latestMutationCtxRef, saveDraft, confirmedServerRevision: confirmedServerRevision ?? null,
     syncServerDraftRevision, setPublishedLayout, setDraftLayout, setSaveStatus, setHasUnsavedChanges,
-    setLastSaveError, clearLocalBackup, pushState, currentTheme: storeConfig?.theme,
+    setLastSaveError, clearLocalBackup, pushState, currentTheme: storeConfig?.theme, onRollbackApplied: handleRollbackApplied,
     onSubscriptionRequired: options?.onSubscriptionRequired, refreshData,
   });
 
@@ -224,22 +230,18 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   const forceOverwriteDraft = useCallback(() => saveDraft(latestMutationCtxRef.current.sections, true), [saveDraft]);
 
   const handlePuckDataChange = useCallback((nextPuckData: OlmartPuckData, derivedSections: CustomPageSection[]) => {
-    isSyncingFromPuckRef.current = true;
-    puckDataRef.current = nextPuckData;
-    setPuckData(nextPuckData);
+    isSyncingFromPuckRef.current = true; puckDataRef.current = nextPuckData; setPuckData(nextPuckData);
     setLatestPuckData(nextPuckData as unknown as Record<string, unknown>);
-    pushState(derivedSections, storeConfig?.theme, "Édition visuelle Puck", nextPuckData as unknown as Record<string, unknown>);
-  }, [pushState, setLatestPuckData, storeConfig?.theme]);
+    pushState(derivedSections, undefined, "Édition visuelle Puck", nextPuckData as unknown as Record<string, unknown>);
+  }, [pushState, setLatestPuckData]);
 
   return {
     loading, saveStatus, isPublishing, hasUnsavedChanges, retryCount, lastSaveError, recoverableBackup,
     applyRecoveredBackup, dismissRecoveredBackup, storeConfig, draftLayout, publishedLayout,
     sections, puckData, handlePuckDataChange, historyList, mediaGallery, products, catalogStatus, catalogError, catalogTruncated, reloadCatalog,
-    selectedSectionId, setSelectedSectionId, ...sectionMutations, saveStoreConfig,
-    saveDraftNow, forceOverwriteDraft,
-    uploadMedia: mediaManager.uploadMedia, deleteMedia: mediaManager.deleteMedia,
-    isMediaUploading: mediaManager.isUploading, mediaUploadProgress: mediaManager.uploadProgress,
-    mediaUploadError: mediaManager.uploadError, publishStudio, rollbackVersion, refreshData,
+    selectedSectionId, setSelectedSectionId, ...sectionMutations, saveStoreConfig, saveDraftNow, forceOverwriteDraft,
+    uploadMedia: mediaManager.uploadMedia, deleteMedia: mediaManager.deleteMedia, isMediaUploading: mediaManager.isUploading,
+    mediaUploadProgress: mediaManager.uploadProgress, mediaUploadError: mediaManager.uploadError, publishStudio, rollbackVersion, refreshData,
     undo, redo, canUndo, canRedo, resetHistory, pushThemeState, currentActionLabel, historyDepth, futureDepth,
   };
 }

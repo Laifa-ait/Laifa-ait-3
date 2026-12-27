@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
+import { toast } from "react-hot-toast";
 import {
-  SellerStoreConfig,
-  StoreAnnouncementBarConfig,
-  StoreHeaderNavConfig,
-  StoreNavMenuLink,
+  SellerStoreConfig, StoreAnnouncementBarConfig, StoreHeaderNavConfig, StoreNavMenuLink,
 } from "../../../../../domains/seller/customPage.types";
 import { Plus, Trash2, Check, RefreshCw, AlertCircle, ArrowUp, ArrowDown } from "lucide-react";
 import { HeaderAnnouncementAndLayoutForm } from "./HeaderAnnouncementAndLayoutForm";
 import { buildHeaderNavDefaults, extractSaveErrorMessage } from "../../utils/studioConfigSanitizers";
+
+const MAX_HEADER_NAV_LINKS = 10;
+const buildHeaderSig = (cfg?: SellerStoreConfig | null): string =>
+  cfg ? JSON.stringify({ id: cfg.sellerId || "", a: cfg.announcementBar ?? null, h: cfg.headerConfig ?? null }) : "";
 
 interface HeaderNavigationInspectorPanelProps {
   storeConfig?: SellerStoreConfig | null;
@@ -16,19 +18,14 @@ interface HeaderNavigationInspectorPanelProps {
 }
 
 const SYSTEM_LINK_TARGETS: Array<{ value: StoreNavMenuLink["target"]; label: string }> = [
-  { value: "home", label: "Page d'Accueil" },
-  { value: "collection", label: "Catalogue & Collections" },
-  { value: "about", label: "À propos / Notre Histoire" },
-  { value: "delivery", label: "Livraison 69 Wilayas" },
-  { value: "returns", label: "Politique de Retours" },
-  { value: "faq", label: "Questions Fréquentes (FAQ)" },
+  { value: "home", label: "Page d'Accueil" }, { value: "collection", label: "Catalogue & Collections" },
+  { value: "about", label: "À propos / Notre Histoire" }, { value: "delivery", label: "Livraison 69 Wilayas" },
+  { value: "returns", label: "Politique de Retours" }, { value: "faq", label: "Questions Fréquentes (FAQ)" },
   { value: "contact", label: "Contact & Coordonnées" },
 ];
 
 export const HeaderNavigationInspectorPanel: React.FC<HeaderNavigationInspectorPanelProps> = ({
-  storeConfig,
-  onLiveChange,
-  onSaveConfig,
+  storeConfig, onLiveChange, onSaveConfig,
 }) => {
   const customPages = storeConfig?.customPages || [];
   const onLiveChangeRef = useRef(onLiveChange);
@@ -44,10 +41,10 @@ export const HeaderNavigationInspectorPanel: React.FC<HeaderNavigationInspectorP
   const [saveError, setSaveError] = useState<string | null>(null);
   const hasMountedRef = useRef(false);
   const skipNextEmitRef = useRef(false);
-  const lastSyncSigRef = useRef(storeConfig?.updatedAt || "");
+  const lastSyncSigRef = useRef(buildHeaderSig(storeConfig));
 
   useEffect(() => {
-    const nextSig = storeConfig?.updatedAt || "";
+    const nextSig = buildHeaderSig(storeConfig);
     if (!storeConfig || nextSig === lastSyncSigRef.current) return;
     lastSyncSigRef.current = nextSig;
     skipNextEmitRef.current = true;
@@ -78,6 +75,10 @@ export const HeaderNavigationInspectorPanel: React.FC<HeaderNavigationInspectorP
   const handleAddLink = () => {
     const clean = newLabel.trim();
     if (!clean) return;
+    if (headerCfg.navLinks.length >= MAX_HEADER_NAV_LINKS) {
+      toast.error(`Maximum ${MAX_HEADER_NAV_LINKS} liens dans le menu principal.`);
+      return;
+    }
     const isCustomPage = selectedTargetOption.startsWith("page:");
     const newItem: StoreNavMenuLink = isCustomPage
       ? { id: `nav-${Date.now()}`, label: clean, target: "page", pageSlug: selectedTargetOption.replace("page:", "") }
@@ -142,7 +143,7 @@ export const HeaderNavigationInspectorPanel: React.FC<HeaderNavigationInspectorP
         <section className="pt-3 border-t border-slate-200 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-slate-900">Menu principal</span>
-            <span className="text-[11px] text-slate-400 tabular-nums">{headerCfg.navLinks.length} liens</span>
+            <span className="text-[11px] text-slate-400 tabular-nums">{headerCfg.navLinks.length}/{MAX_HEADER_NAV_LINKS} liens</span>
           </div>
 
           <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg bg-white overflow-hidden">
@@ -208,8 +209,9 @@ export const HeaderNavigationInspectorPanel: React.FC<HeaderNavigationInspectorP
               <button
                 type="button"
                 onClick={handleAddLink}
+                disabled={headerCfg.navLinks.length >= MAX_HEADER_NAV_LINKS}
                 data-testid="header-nav-add-link-btn"
-                className="px-3 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                className="px-3 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-3.5 h-3.5" /> Ajouter
               </button>

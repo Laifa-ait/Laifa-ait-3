@@ -14,11 +14,9 @@ const DANGEROUS_OBJECT_KEYS = new Set([
   "twoFactorSecret",
 ]);
 
-const XSS_DANGEROUS_PATTERNS =
-  /<\s*\/?\s*(script|iframe|object|embed|applet|meta|link|style|base|form|svg|foreignobject)\b|on[a-z]{2,}\s*=|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|xlink:href\s*=\s*["']?\s*javascript:/gi;
-
-const SVG_POISON_PATTERNS =
-  /<\s*script\b|onload\s*=|onerror\s*=|onclick\s*=|onmouseover\s*=|foreignobject|javascript\s*:|vbscript\s*:/i;
+const DOM_EVENTS = "abort|auxclick|beforeinput|blur|cancel|change|click|close|contextmenu|copy|cut|dblclick|drag(?:end|enter|leave|over|start)?|drop|ended|error|focus(?:in|out)?|fullscreenchange|input|invalid|key(?:down|press|up)|load(?:eddata|edmetadata|start)?|mouse(?:down|enter|leave|move|out|over|up)|paste|pause|play|playing|pointer(?:cancel|down|enter|leave|move|out|over|up)|reset|resize|scroll|search|seeked|select|show|submit|toggle|touch(?:cancel|end|move|start)|transition(?:end|run|start)|animation(?:end|iteration|start)|volumechange|wheel";
+const XSS_DANGEROUS_PATTERNS = new RegExp(`<\\s*\\/?\\s*(?:script|iframe|object|embed|applet|meta|link|style|base|form|svg|foreignobject)\\b|\\bon(?:${DOM_EVENTS})\\s*=|javascript\\s*:|vbscript\\s*:|data\\s*:\\s*text\\/html|xlink:href\\s*=\\s*["']?\\s*javascript:`, "gi");
+const SVG_POISON_PATTERNS = /<\s*script\b|onload\s*=|onerror\s*=|onclick\s*=|onmouseover\s*=|foreignobject|javascript\s*:|vbscript\s*:/i;
 
 const SAFE_CSS_POSITION_REGEX = /^[0-9a-zA-Z%\s.-]{1,40}$/;
 const SAFE_PIXEL_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -36,7 +34,7 @@ const ALLOWED_ANALYTICS_EVENTS = new Set([
 ]);
 
 /** Supprime récursivement les clés de Prototype Pollution et les vecteurs XSS. */
-export function sanitizeStudioPayloadDeep<T>(input: T, depth = 0): T {
+export function sanitizeStudioPayloadDeep<T>(input: T, depth = 0, parentKey?: string): T {
   if (depth > 12 || input === null || input === undefined) return input;
 
   if (typeof input === "string") {
@@ -44,7 +42,8 @@ export function sanitizeStudioPayloadDeep<T>(input: T, depth = 0): T {
   }
 
   if (Array.isArray(input)) {
-    return input.slice(0, 150).map((item) => sanitizeStudioPayloadDeep(item, depth + 1)) as unknown as T;
+    const maxLen = parentKey === "mediaGallery" ? 500 : 150;
+    return input.slice(0, maxLen).map((item) => sanitizeStudioPayloadDeep(item, depth + 1, parentKey)) as unknown as T;
   }
 
   if (typeof input === "object") {
@@ -53,7 +52,7 @@ export function sanitizeStudioPayloadDeep<T>(input: T, depth = 0): T {
       if (DANGEROUS_OBJECT_KEYS.has(key) || key.startsWith("__") || key.startsWith("$")) {
         continue;
       }
-      cleanObj[key] = sanitizeStudioPayloadDeep(value, depth + 1);
+      cleanObj[key] = sanitizeStudioPayloadDeep(value, depth + 1, key);
     }
     return { ...cleanObj } as T;
   }

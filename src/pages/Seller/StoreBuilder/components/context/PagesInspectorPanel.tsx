@@ -81,7 +81,7 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
 
   const handleSavePage = async (page: StoreCustomPageItem) => {
     const exists = customPages.some((p) => p.id === page.id);
-    const ok = await persistPages(exists ? customPages.map((p) => (p.id === page.id ? page : p)) : [...customPages, page]);
+    const ok = await persistPages(exists ? customPages.map((p) => (p.id === page.id ? { ...p, ...page } : p)) : [...customPages, page]);
     if (!ok) return;
     setShowEditor(false); setEditingPage(null);
     navigateCanvasTo({ viewMode: "custom-page", customPage: page });

@@ -153,7 +153,7 @@ export const SectionSubBlocksTree: React.FC<SectionSubBlocksTreeProps> = ({
             </div>
           );
         })}
-        {onUpdateSection && items.length < 24 && (
+        {onUpdateSection && items.length < (isCat ? 24 : 16) && (
           <button
             type="button"
             onClick={(e) => {
@@ -168,7 +168,7 @@ export const SectionSubBlocksTree: React.FC<SectionSubBlocksTreeProps> = ({
             className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <Plus className="w-3 h-3" />
-            <span>Ajouter une catégorie</span>
+            <span>{isCat ? "Ajouter une catégorie" : "Ajouter une collection"}</span>
           </button>
         )}
       </div>

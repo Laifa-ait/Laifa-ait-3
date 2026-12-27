@@ -21,6 +21,7 @@ const URL_PROP_KEYS = new Set([
   "backgroundImageUrl", "mediaUrl", "ctaUrl", "imageUrl", "tabletImageUrl", "mobileImageUrl",
   "backgroundImage", "backgroundImageMobile", "backgroundVideoUrl", "secondaryImageUrl",
   "tertiaryImageUrl", "videoUrl", "posterUrl", "ctaLink", "secondaryCtaLink", "link", "url",
+  "href", "bentoTopCardImage", "bentoBottomCardImage", "spotlightProductImage", "logoUrl", "bannerUrl",
 ]);
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const RICH_TEXT_PROP_KEYS = new Set(["body", "richBody", "richContent", "storyHtml"]);
@@ -66,7 +67,7 @@ function sanitizeValue(
       if (isOversizedInlineDataUri(trimmed)) {
         throw new Error(OVERSIZED_INLINE_MEDIA_ERROR_MSG);
       }
-      return trimmed.slice(0, 4000);
+      return trimmed.slice(0, trimmed.startsWith("data:image/svg+xml") ? 16_384 : 4000);
     }
     if (key === "spotlightProductId" || key === "ctaTargetProductId" || key === "productId" || key === "boundProductId") {
       if (value.trim()) state.productIds.add(value.trim());
@@ -98,7 +99,8 @@ function sanitizeValue(
       }
       return cleanIds;
     }
-    return value.slice(0, 60).map((entry) => sanitizeValue(key, entry, depth + 1, state));
+    const maxItems = key === "customTariffs" ? 69 : 60;
+    return value.slice(0, maxItems).map((entry) => sanitizeValue(key, entry, depth + 1, state));
   }
 
   if (typeof value === "object") {

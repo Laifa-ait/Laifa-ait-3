@@ -267,4 +267,40 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
     expect(diag.largestSectionType).toBe("hero_banner");
     expect(diag.largestSectionBytes).toBeGreaterThan(0);
   });
+
+  it("preserves existing draft.puckData and puckSchemaVersion when omitted from saveDraftLayout", async () => {
+    const existingPuck = {
+      root: { props: { title: "Ma Boutique", schemaVersion: 3 } },
+      content: [{ type: "HeadingBlock", props: { id: "h_1", text: "Bienvenue" } }],
+    };
+    const setMock = vi.fn();
+    runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      const tx = {
+        get: async () => ({
+          exists: true,
+          data: () => ({
+            currentVersion: 1,
+            draft: {
+              draftRevision: 2,
+              sections: [],
+              puckData: existingPuck,
+              puckSchemaVersion: 3,
+              status: "draft",
+              updatedAt: "2026-12-26T00:00:00.000Z",
+            },
+          }),
+        }),
+        set: setMock,
+      };
+      return await cb(tx);
+    });
+
+    const saved = await StoreLayoutService.saveDraftLayout("seller_1", [SAMPLE_SECTION], {
+      expectedRevision: 2,
+    });
+
+    expect(saved.draftRevision).toBe(3);
+    expect(saved.puckData).toEqual(existingPuck);
+    expect(saved.puckSchemaVersion).toBe(3);
+  });
 });

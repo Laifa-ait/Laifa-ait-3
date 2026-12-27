@@ -24,7 +24,7 @@ const MAX_PUCK_DATA_BYTES = 750_000;
 const MAX_PUCK_DATA_DEPTH = 12;
 const PUCK_DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const PUCK_UNSAFE_STRING_REGEX =
-  /javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|data\s*:\s*image\/svg\+xml|<\s*script\b|\bon[a-z]+\s*=/i;
+  /javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|data\s*:\s*image\/svg\+xml|<\s*script\b|\bon(?:abort|blur|change|click|contextmenu|dblclick|drag(?:end|enter|leave|over|start)?|drop|error|focus(?:in|out)?|input|invalid|key(?:down|press|up)|load(?:eddata|edmetadata|start)?|mouse(?:down|enter|leave|move|out|over|up)|paste|pointer(?:cancel|down|enter|leave|move|out|over|up)|reset|resize|scroll|select|submit|toggle|touch(?:cancel|end|move|start)|wheel)\s*=/i;
 const PUCK_URL_KEY_REGEX =
   /^(?:url|href|src|link|website|image|video|poster|banner|logo|ogImage|backgroundImage(?:Mobile|Tablet|Desktop)?|bentoTopCardImage|bentoBottomCardImage|spotlightProductImage)$|(?:Url|Href|Src|Link|Uri|(?:image|video|poster|media|banner|logo)Source)$/i;
 
@@ -227,7 +227,7 @@ const commonSectionSettings = {
 
 const productCardDesignSchemaFields = {
   cardStyle: z.enum(["modern", "minimal", "bordered", "elevated"]).nullable().optional().transform((v) => v ?? undefined),
-  cardAspectRatio: z.enum(["1/1", "4/5", "4/3"]).nullable().optional().transform((v) => v ?? undefined),
+  cardAspectRatio: z.enum(["1/1", "4/5", "4/3", "16/9"]).nullable().optional().transform((v) => v ?? undefined),
   cardImagePosition: z.enum(["top", "center", "bottom"]).nullable().optional().transform((v) => v ?? undefined),
   cardImageFit: z.enum(["cover", "contain"]).nullable().optional().transform((v) => v ?? undefined),
   columnsDesktop: z.union([z.literal(2), z.literal(3), z.literal(4), z.number().int().min(1).max(6)]).nullable().optional().transform((v) => v ?? undefined),
@@ -288,6 +288,7 @@ const heroLayoutModelEnum = z.enum([
   "arch",
   "gallery",
   "diptych",
+  "minimal",
 ]);
 
 const heroHotspotSchema = z
@@ -981,7 +982,7 @@ const collectionPageConfigSchema = z
     showCategoryPills: z.boolean().optional(),
     columnsDesktop: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
     cardStyle: z.enum(["modern", "minimal", "bordered", "elevated"]).optional(),
-    cardAspectRatio: z.enum(["1/1", "4/5", "4/3"]).optional(),
+    cardAspectRatio: z.enum(["1/1", "4/5", "4/3", "16/9"]).optional(),
     showStockBadge: z.boolean().optional(),
     showCtaButton: z.boolean().optional(),
     ctaLabel: optStr(60),

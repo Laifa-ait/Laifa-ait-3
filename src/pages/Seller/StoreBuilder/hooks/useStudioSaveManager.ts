@@ -33,21 +33,17 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
   const [lastSaveError, setLastSaveError] = useState<string | null>(null);
   const [recoverableBackup, setRecoverableBackup] = useState<StudioLocalBackupData | null>(null);
   const [confirmedServerRevision, setConfirmedServerRevision] = useState<number | undefined>(undefined);
-
-  const latestRequestedRevisionRef = useRef(0);
-  const lastSavedRevisionRef = useRef(0);
+  const latestRequestedRevisionRef = useRef(0); const lastSavedRevisionRef = useRef(0);
   const confirmedServerRevisionRef = useRef<number | undefined>(undefined);
   const lastSavedSectionsRef = useRef<CustomPageSection[] | null>(null);
   const latestPuckDataRef = useRef<Record<string, unknown> | null>(null);
   const lastSavedPuckDataRef = useRef<Record<string, unknown> | null>(null);
   const pendingSectionsRef = useRef<CustomPageSection[] | null>(null);
-  const pendingBackupRef = useRef<{ sections: CustomPageSection[]; rev: number } | null>(null);
+  const pendingBackupRef = useRef<{ sections: CustomPageSection[]; rev: number; puckData?: Record<string, unknown> | null } | null>(null);
   const localBackupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isSavingRef = useRef(false);
-  const hasUnsavedChangesRef = useRef(false);
-  const quotaCooldownUntilRef = useRef(0);
+  const isSavingRef = useRef(false); const hasUnsavedChangesRef = useRef(false); const quotaCooldownUntilRef = useRef(0);
   const waitersRef = useRef<Array<(rev: number | null) => void>>([]);
   const retryResolveRef = useRef<((cancelled: boolean) => void) | null>(null);
 
@@ -63,7 +59,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
     const pending = pendingBackupRef.current;
     if (!pending) return;
     pendingBackupRef.current = null;
-    writeLocalStudioBackup(backupKey, pending.sections, pending.rev);
+    writeLocalStudioBackup(backupKey, pending.sections, pending.rev, undefined, pending.puckData);
   }, [backupKey]);
 
   const clearLocalBackup = useCallback(() => {
@@ -73,12 +69,13 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
 
   const dismissRecoveryBanner = useCallback(() => setRecoverableBackup(null), []);
 
-  const checkRecoverableBackup = useCallback((serverUpdatedAtIso?: string, serverSections?: CustomPageSection[]): StudioLocalBackupData | null => {
+  const checkRecoverableBackup = useCallback((serverUpdatedAtIso?: string, serverSections?: CustomPageSection[], serverPuckData?: Record<string, unknown> | null): StudioLocalBackupData | null => {
     const backup = readLocalBackup();
     if (!backup) { setRecoverableBackup(null); return null; }
     const serverMs = serverUpdatedAtIso ? new Date(serverUpdatedAtIso).getTime() : 0;
     const isNewerThanServer = Number.isNaN(serverMs) || backup.updatedAt > serverMs;
-    const isDifferent = Boolean(backup.theme) || !serverSections || !areStudioValuesEqual(backup.sections, serverSections);
+    const puckDiff = backup.puckData !== undefined && !areStudioValuesEqual(backup.puckData, serverPuckData ?? null);
+    const isDifferent = Boolean(backup.theme) || puckDiff || !serverSections || !areStudioValuesEqual(backup.sections, serverSections);
     if (isNewerThanServer && isDifferent) { setRecoverableBackup(backup); return backup; }
     clearLocalBackup(); return null;
   }, [clearLocalBackup, readLocalBackup]);
@@ -137,7 +134,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
     const continuePending = async (): Promise<number | null> => {
       if (autoSaveTimerRef.current) { clearTimeout(autoSaveTimerRef.current); autoSaveTimerRef.current = null; }
       const nextSections = pendingSectionsRef.current!; const nextRev = latestRequestedRevisionRef.current; pendingSectionsRef.current = null;
-      handedOff = true; return await executeSave(nextSections, nextRev, 0, forceOverwrite, true);
+      handedOff = true; return await executeSave(nextSections, nextRev, 0, false, true);
     };
 
     try {
@@ -153,7 +150,10 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
       const nextRev = typeof res?.data?.draftRevision === "number" ? res.data.draftRevision : (confirmedServerRevisionRef.current ?? 0) + 1;
       confirmedServerRevisionRef.current = nextRev; setConfirmedServerRevision(nextRev);
       if (res?.data) onDraftSavedCallback?.(res.data);
-      lastSavedRevisionRef.current = targetRevision; lastSavedSectionsRef.current = fastDeepClone(targetSections); lastSavedPuckDataRef.current = puckSnapshot; setRetryCount(0);
+      lastSavedRevisionRef.current = targetRevision;
+      lastSavedSectionsRef.current = fastDeepClone(res?.data?.sections ?? targetSections);
+      lastSavedPuckDataRef.current = res?.data?.puckData !== undefined ? (res.data.puckData ? fastDeepClone(res.data.puckData as Record<string, unknown>) : null) : puckSnapshot;
+      setRetryCount(0);
       if (pendingSectionsRef.current && latestRequestedRevisionRef.current > targetRevision) return await continuePending();
       setSaveStatus("saved"); setHasUnsavedChanges(false); setLastSaveError(null); clearLocalBackup();
       finalOutcome = confirmedServerRevisionRef.current ?? 1;
@@ -192,7 +192,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
     latestRequestedRevisionRef.current += 1;
     const targetRevision = latestRequestedRevisionRef.current;
     if (localBackupTimerRef.current) { clearTimeout(localBackupTimerRef.current); localBackupTimerRef.current = null; }
-    pendingBackupRef.current = null; writeLocalStudioBackup(backupKey, sectionsToSave, targetRevision);
+    pendingBackupRef.current = null; writeLocalStudioBackup(backupKey, sectionsToSave, targetRevision, undefined, latestPuckDataRef.current);
     if (autoSaveTimerRef.current) { clearTimeout(autoSaveTimerRef.current); autoSaveTimerRef.current = null; }
     return await executeSave(sectionsToSave, targetRevision, 0, forceOverwrite);
   }, [backupKey, executeSave]);
@@ -207,7 +207,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
     latestRequestedRevisionRef.current += 1;
     const thisRevision = latestRequestedRevisionRef.current;
     pendingSectionsRef.current = updatedSections; setHasUnsavedChanges(true);
-    pendingBackupRef.current = { sections: updatedSections, rev: thisRevision };
+    pendingBackupRef.current = { sections: updatedSections, rev: thisRevision, puckData: latestPuckDataRef.current };
     if (localBackupTimerRef.current) clearTimeout(localBackupTimerRef.current);
     localBackupTimerRef.current = setTimeout(() => flushPendingLocalBackup(), LOCAL_BACKUP_DEBOUNCE_MS);
     if (!isSavingRef.current) setSaveStatus(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "unsaved");
@@ -236,7 +236,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
       window.removeEventListener("beforeunload", handleBeforeUnload); window.removeEventListener("pagehide", handlePageHide);
     };
   }, [executeSave, flushPendingLocalBackup]);
-  useEffect(() => () => { clearAllTimers(); isSavingRef.current = false; notifyWaiters(null); }, [clearAllTimers, notifyWaiters]);
+  useEffect(() => () => { flushPendingLocalBackup(); clearAllTimers(); isSavingRef.current = false; notifyWaiters(null); }, [clearAllTimers, flushPendingLocalBackup, notifyWaiters]);
 
   return {
     saveStatus, setSaveStatus, hasUnsavedChanges: hasUnsavedChanges || isSavingRef.current,
