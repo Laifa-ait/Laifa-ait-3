@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./studio-tokens.css";
 import { useSellerStudio } from "./hooks/useSellerStudio";
 import { StudioWorkspace } from "./StudioWorkspace";
-import { StudioSubscriptionModal } from "./components/topbar/StudioSubscriptionModal";
+import { lazyWithRetry } from "../../../utils/lazyWithRetry";
 import { subscriptionApi } from "../../../services/api/subscription.api";
 import {
   SubscriptionPlan,
@@ -12,6 +12,11 @@ import {
   SubscriptionStatusSummary,
 } from "../../../domains/seller/subscription.types";
 import { Loader2 } from "lucide-react";
+
+const StudioSubscriptionModal = lazyWithRetry(
+  () => import("./components/topbar/StudioSubscriptionModal").then((m) => ({ default: m.StudioSubscriptionModal })),
+  "StudioSubscriptionModal"
+);
 
 interface StoreBuilderActiveProps {
   subscription?: SellerSubscription | null;
@@ -176,12 +181,16 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
         canRedo={canRedo}
       />
 
-      <StudioSubscriptionModal
-        isOpen={isSubscriptionModalOpen}
-        onClose={() => setIsSubscriptionModalOpen(false)}
-        statusSummary={subscriptionStatus}
-        onStatusUpdated={refreshSubscriptionStatus}
-      />
+      {isSubscriptionModalOpen && (
+        <Suspense fallback={null}>
+          <StudioSubscriptionModal
+            isOpen={isSubscriptionModalOpen}
+            onClose={() => setIsSubscriptionModalOpen(false)}
+            statusSummary={subscriptionStatus}
+            onStatusUpdated={refreshSubscriptionStatus}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

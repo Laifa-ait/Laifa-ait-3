@@ -4,7 +4,7 @@ import { toast } from "react-hot-toast";
 import { MediaFolderCategory, MediaGalleryItem } from "../../../../../domains/seller/customPage.types";
 import { useStudioMediaContext } from "../../context/StudioMediaContext";
 import { validateMediaFile } from "../../utils/studioMediaValidation";
-import { isSafeStudioUrl } from "../../../../../security/studioCyberSecurity";
+import { isSafeStudioUrl } from "../../../../../security/studioUrlSecurity";
 
 export type BrandSlotKey = "logo" | "banner" | "og";
 

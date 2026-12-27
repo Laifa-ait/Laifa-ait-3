@@ -1,7 +1,6 @@
 import React, { Suspense } from "react";
 import { Eye, EyeOff, Maximize2 } from "lucide-react";
 import { StudioPuckInspectorBridge } from "../../engine/StudioPuckInspectorBridge";
-import { StoreIdentityEditor } from "../identity/StoreIdentityEditor";
 import { StudioNavMode } from "./studio.types";
 import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
 import {
@@ -11,6 +10,10 @@ import {
 import { Product } from "../../../../../domains/product/product.types";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
 
+const StoreIdentityEditor = lazyWithRetry(
+  () => import("../identity/StoreIdentityEditor").then((m) => ({ default: m.StoreIdentityEditor })),
+  "StoreIdentityEditor"
+);
 const ThemeInspectorPanel = lazyWithRetry(() => import("../context/ThemeInspectorPanel"), "ThemeInspectorPanel");
 const MediaInspectorPanel = lazyWithRetry(() => import("../context/MediaInspectorPanel"), "MediaInspectorPanel");
 const StoreSettingsInspectorPanel = lazyWithRetry(() => import("../context/StoreSettingsInspectorPanel"), "StoreSettingsInspectorPanel");
@@ -101,7 +104,9 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           currentTheme={currentTheme} onUpdateSection={onUpdateSection} onSelectSection={onSelectSection} onSaveStep={onSaveDraft}
         />
       ) : navMode === "identity" ? (
-        <StoreIdentityEditor storeConfig={storeConfig} onLiveChange={onLiveStorePatch} onThemeChangeLive={onThemeChangeLive} onSave={onSaveConfig} />
+        <Suspense fallback={<div className="p-6 text-center text-xs text-slate-400">Chargement de l&apos;identité…</div>}>
+          <StoreIdentityEditor storeConfig={storeConfig} onLiveChange={onLiveStorePatch} onThemeChangeLive={onThemeChangeLive} onSave={onSaveConfig} />
+        </Suspense>
       ) : (
         <Suspense fallback={<div className="p-6 text-center text-xs text-slate-400">Chargement du panneau…</div>}>
           {navMode === "launchpad" ? (

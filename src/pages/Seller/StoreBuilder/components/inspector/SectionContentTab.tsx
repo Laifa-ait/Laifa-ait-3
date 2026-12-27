@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Sparkles } from "lucide-react";
 import { CustomPageSection, CustomPageTheme, SellerStoreConfig } from "../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../domains/product/product.types";
@@ -7,9 +7,22 @@ import { ProductSelectionEditor } from "./content/ProductSelectionEditor";
 import { ListContentEditor } from "./content/ListContentEditor";
 import { InfoContentEditor } from "./content/InfoContentEditor";
 import { CategoryContentEditor } from "./content/CategoryContentEditor";
-import { KineticMarqueeContentEditor } from "./content/KineticMarqueeContentEditor";
-import { LookbookHotspotsEditor } from "./content/LookbookHotspotsEditor";
-import { EditorialMosaicEditor } from "./content/EditorialMosaicEditor";
+import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+
+const KineticMarqueeContentEditor = lazyWithRetry(
+  () => import("./content/KineticMarqueeContentEditor").then((m) => ({ default: m.KineticMarqueeContentEditor })),
+  "KineticMarqueeContentEditor"
+);
+const LookbookHotspotsEditor = lazyWithRetry(
+  () => import("./content/LookbookHotspotsEditor").then((m) => ({ default: m.LookbookHotspotsEditor })),
+  "LookbookHotspotsEditor"
+);
+const EditorialMosaicEditor = lazyWithRetry(
+  () => import("./content/EditorialMosaicEditor").then((m) => ({ default: m.EditorialMosaicEditor })),
+  "EditorialMosaicEditor"
+);
+
+const EDITOR_FALLBACK = <div className="p-4 text-center text-xs text-slate-400">Chargement de l&apos;éditeur…</div>;
 
 interface SectionContentTabProps {
   sectionId?: string;
@@ -43,37 +56,43 @@ export const SectionContentTab: React.FC<SectionContentTabProps> = ({
 }) => {
   if (sectionType === "kinetic_marquee") {
     return (
-      <KineticMarqueeContentEditor
-        settings={settings}
-        onSettingsChange={onSettingsChange}
-        inputClass={inputClass}
-        labelClass={labelClass}
-      />
+      <Suspense fallback={EDITOR_FALLBACK}>
+        <KineticMarqueeContentEditor
+          settings={settings}
+          onSettingsChange={onSettingsChange}
+          inputClass={inputClass}
+          labelClass={labelClass}
+        />
+      </Suspense>
     );
   }
 
   if (sectionType === "lookbook_hotspots") {
     return (
-      <LookbookHotspotsEditor
-        sectionId={sectionId}
-        settings={settings}
-        products={products}
-        onSettingsChange={onSettingsChange}
-        inputClass={inputClass}
-        labelClass={labelClass}
-      />
+      <Suspense fallback={EDITOR_FALLBACK}>
+        <LookbookHotspotsEditor
+          sectionId={sectionId}
+          settings={settings}
+          products={products}
+          onSettingsChange={onSettingsChange}
+          inputClass={inputClass}
+          labelClass={labelClass}
+        />
+      </Suspense>
     );
   }
 
   if (sectionType === "editorial_mosaic") {
     return (
-      <EditorialMosaicEditor
-        settings={settings}
-        products={products}
-        onSettingsChange={onSettingsChange}
-        inputClass={inputClass}
-        labelClass={labelClass}
-      />
+      <Suspense fallback={EDITOR_FALLBACK}>
+        <EditorialMosaicEditor
+          settings={settings}
+          products={products}
+          onSettingsChange={onSettingsChange}
+          inputClass={inputClass}
+          labelClass={labelClass}
+        />
+      </Suspense>
     );
   }
 
