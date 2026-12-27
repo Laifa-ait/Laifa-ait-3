@@ -76,7 +76,7 @@ const ColumnsGridView: React.FC<ColumnsGridRenderProps> = ({
       ref={puck?.dragRef}
       id={`studio-section-${id}`}
       data-puck-structural="ColumnsGrid"
-      className={`relative w-full max-w-7xl mx-auto px-4 @md/store:px-6 ${vis.className}`.trim()}
+      className={`relative w-full max-w-7xl mx-auto px-4 @3xl/store:px-6 ${vis.className}`.trim()}
     >
       {vis.hiddenLabel && isEditable && (
         <span className="absolute top-1 end-4 z-20 px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-semibold">

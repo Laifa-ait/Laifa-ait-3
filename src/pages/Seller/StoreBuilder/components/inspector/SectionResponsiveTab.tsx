@@ -219,7 +219,7 @@ export const SectionResponsiveTab: React.FC<SectionResponsiveTabProps> = ({
             {renderSourceBadge("textAlignment")}
           </div>
           <div className="grid grid-cols-3 gap-1.5">
-            {([{ id: "left", label: "Gauche" }, { id: "center", label: "Centre" }, { id: "right", label: "Droite" }] as const).map((al) => (
+            {([{ id: "left", label: "Début" }, { id: "center", label: "Centre" }, { id: "right", label: "Fin" }] as const).map((al) => (
               <button key={al.id} type="button" onClick={() => updateDeviceOverride({ textAlignment: al.id })} className={`h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${resolved.textAlignment === al.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>{al.label}</button>
             ))}
           </div>

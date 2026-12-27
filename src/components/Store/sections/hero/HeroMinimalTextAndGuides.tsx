@@ -113,7 +113,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
   const isOutline = ctaStyle === "outline";
   const isMinimal = ctaStyle === "minimal";
   const ctaSize = settings.ctaButtonSize || "md";
-  const ctaSizeClass = ctaSize === "sm" ? "px-4 py-2 text-[11px]" : ctaSize === "lg" ? "px-8 py-4 text-sm" : "px-6 py-3 text-xs sm:text-sm";
+  const ctaSizeClass = ctaSize === "sm" ? "px-4 py-2 text-[11px]" : ctaSize === "lg" ? "px-8 py-4 text-sm" : "px-6 py-3 text-xs @3xl/store:text-sm";
   const ctaRadiusPx =
     isMinimal ? 0
     : typeof settings.ctaBorderRadiusPx === "number"
@@ -154,7 +154,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
           data-sub-element="subtitle" onClick={(e) => selectSub(e, "subtitle")}
           data-puck-overlay-portal={isEditable ? "true" : undefined} data-studio-interactive-control={isEditable ? "true" : undefined}
           style={{ ...subtitleStyle, color: subtitleColor }}
-          className={`${profile.customSubtitleFontSizePx ? "" : "text-xs sm:text-sm"} ${settings.subtitleFontWeight ? "" : "font-medium"} leading-relaxed opacity-90 break-words ${getSubRing("subtitle")}`}
+          className={`${profile.customSubtitleFontSizePx ? "" : "text-xs @3xl/store:text-sm"} ${settings.subtitleFontWeight ? "" : "font-medium"} leading-relaxed opacity-90 break-words ${getSubRing("subtitle")}`}
         >
           {settings.subtitle}
         </p>
@@ -185,7 +185,7 @@ export const HeroMinimalTextBlock: React.FC<HeroMinimalTextBlockProps> = ({
               className={`inline-flex items-center justify-center gap-2 font-bold tracking-wide transition-transform transition-colors duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${ctaSizeClass} ${getSubRing("ctaPrimary")}`}
             >
               <span>{settings.ctaText || "Découvrir"}</span>
-              {settings.ctaShowArrow !== false && <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
+              {settings.ctaShowArrow !== false && <ArrowRight className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" />}
             </a>
           )}
 
@@ -241,7 +241,7 @@ export const HeroPurePhoto: React.FC<{
           transform: safeZoom > 1 ? `scale(${safeZoom})` : undefined,
           transformOrigin: `${focalX}% ${focalY}%`, filter: filterCss,
         }}
-        className={`w-full h-full ${fit === "contain" ? "object-contain p-2.5 sm:p-4" : "object-cover"} transition-transform duration-500`}
+        className={`w-full h-full ${fit === "contain" ? "object-contain p-2.5 @3xl/store:p-4" : "object-cover"} transition-transform duration-500`}
       />
     </div>
   );

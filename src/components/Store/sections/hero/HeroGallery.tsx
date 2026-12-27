@@ -174,7 +174,7 @@ export const HeroGallery: React.FC<HeroArchitecturalStyleProps> = ({
               <div
                 data-testid="hero-gallery-floating-plaque"
                 className={`relative z-10 w-full flex ${posFlex} ${
-                  layout.isTablet ? "p-4 sm:p-5" : "p-5 sm:p-7"
+                  layout.isTablet ? "p-4 @3xl/store:p-5" : "p-5 @3xl/store:p-7"
                 } pointer-events-none`}
               >
                 <div

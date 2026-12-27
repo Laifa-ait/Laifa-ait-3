@@ -206,8 +206,8 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
   const wrapperClass = isFullWidthContainer
     ? "w-full px-0"
     : styles.containerWidth === "narrow"
-      ? "max-w-3xl mx-auto px-3 sm:px-6"
-      : "max-w-7xl mx-auto px-0 sm:px-6";
+      ? "max-w-3xl mx-auto px-3 @3xl/store:px-6"
+      : "max-w-7xl mx-auto px-0 @3xl/store:px-6";
 
   const renderArchitecturalStyle = (): React.ReactNode => {
     switch (resolveHeroRenderEngine(profile.heroLayout as string)) {

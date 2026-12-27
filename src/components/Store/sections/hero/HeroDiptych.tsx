@@ -122,7 +122,7 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
                 : textFirstOnMobile
                   ? "order-1"
                   : "order-2"
-            } flex ${posFlex} p-2 sm:p-4`}
+            } flex ${posFlex} p-2 @3xl/store:p-4`}
           >
             <div
               data-testid={textFrame.enabled ? "hero-text-frame-card" : undefined}
@@ -152,18 +152,18 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
           className={`${
             !isMobile
               ? isCenteredOverlay
-                ? "@2xl:col-span-2"
+                ? "@3xl/store:col-span-2"
                 : settings.hideAllText
-                  ? "@2xl:col-span-12"
-                  : "@2xl:col-span-8 @2xl:order-2"
+                  ? "@3xl/store:col-span-12"
+                  : "@3xl/store:col-span-8 @3xl/store:order-2"
               : textFirstOnMobile
                 ? "order-2"
                 : "order-1"
           } relative ${
             hasSecondPhoto
               ? isMobile
-                ? "grid grid-cols-1 sm:grid-cols-2"
-                : "grid grid-cols-2 @2xl:grid-cols-12"
+                ? "grid grid-cols-1"
+                : "grid grid-cols-2 @3xl/store:grid-cols-12"
               : "grid grid-cols-1"
           } w-full`}
           style={{ gap: `${gapPx}px` }}
@@ -218,9 +218,9 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
           {isCenteredOverlay && !settings.hideAllText && (
             <div
               data-testid="hero-diptych-center-wrapper"
-              className={`${hasSecondPhoto ? "sm:col-span-2 @2xl:col-span-12" : "col-span-1"} ${
+              className={`${hasSecondPhoto && !isMobile ? "@3xl/store:col-span-12" : "col-span-1"} ${
                 isMobile ? (textFirstOnMobile ? "order-first" : "order-last") : ""
-              } @2xl:absolute @2xl:inset-0 z-10 flex ${posFlex} p-4 pointer-events-none`}
+              } ${!isMobile ? "@3xl/store:absolute @3xl/store:inset-0" : ""} z-10 flex ${posFlex} p-4 pointer-events-none`}
             >
               <div
                 data-testid="hero-diptych-center-cartouche"

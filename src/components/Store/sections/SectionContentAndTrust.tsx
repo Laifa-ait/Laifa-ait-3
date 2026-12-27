@@ -19,14 +19,13 @@ import { resolveObjectPositionCss } from "../../../pages/Seller/StoreBuilder/uti
 interface SectionContentAndTrustProps {
   section: CustomPageSection; theme: CustomPageTheme; products?: Product[];
   isEditable?: boolean; isSelected?: boolean; onSelect?: () => void;
+  previewViewport?: "mobile" | "tablet" | "desktop";
 }
-
 function handleImgFallback(e: React.SyntheticEvent<HTMLImageElement>): void {
   if (e.currentTarget.dataset.fb) return;
   e.currentTarget.dataset.fb = "1";
   e.currentTarget.src = ELEGANT_HERO_FALLBACK_IMG;
 }
-
 export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   section, theme, products = [], isEditable, isSelected, onSelect,
 }) => {
@@ -75,6 +74,11 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
       ? (rawSettings.collections as Array<{ id: string; title: string; imageUrl?: string; productIds?: string[]; categoryFilter?: string }>) : [];
     const ctaText = typeof rawSettings.ctaText === "string" && rawSettings.ctaText.trim() ? rawSettings.ctaText : "Explorer →";
     const activeCatalog = products.filter(isCatalogProductPubliclyActive);
+    const colsStyle = {
+      "--ol-cols-mobile": String(Math.min(3, Math.max(1, Number(rawSettings.columnsMobile || 1)))),
+      "--ol-cols-tablet": String(Math.min(4, Math.max(1, Number(rawSettings.columnsTablet || 2)))),
+      "--ol-cols-desktop": String(Math.min(6, Math.max(1, Number(rawSettings.columnsDesktop || 3)))),
+    } as React.CSSProperties;
     return (
       <div onClick={isEditable ? onSelect : undefined} className={wrapperClass} style={buildSectionContainerStyle(styles, "transparent", "var(--store-secondary, #17191C)", theme)}>
         <div className={widthClass}>
@@ -84,7 +88,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
               sectionStyles={styles} accentColorOverride={styles.kickerColor || accentColor} isEditable={isEditable}
               editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
               onClick={(e) => handleSubElementClick("title", e)} style={{ color: headingColor }}
-              className={`text-xl @md:text-2xl font-extrabold inline-block rounded px-1 break-words ${isSubActive("title") ? "ring-2 ring-[#2563EB]" : ""}`}
+              className={`text-xl @3xl/store:text-2xl font-extrabold inline-block rounded px-1 break-words ${isSubActive("title") ? "ring-2 ring-[#2563EB]" : ""}`}
             />
           </div>
           {collections.length === 0 ? (
@@ -92,7 +96,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
               Aucune collection configurée. Ajoutez une collection depuis le panneau de droite.
             </div>
           ) : (
-            <div className="grid grid-cols-1 @sm:grid-cols-2 @md:grid-cols-3 gap-5">
+            <div className="ol-atelier-grid gap-5" style={colsStyle}>
               {collections.map((col, idx) => {
                 const catFilter = col.categoryFilter?.trim();
                 const colProducts = catFilter
@@ -119,7 +123,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
                       </div>
                       <div className="p-4 flex items-center justify-between gap-2" style={{ backgroundColor: cardBgColor }}>
                         <h3 data-testid={`collection-card-title-${idx}`} className="font-bold text-sm break-words min-w-0" style={{ color: cardTextColor }}>{col.title}</h3>
-                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0" style={btnInlineStyle}>{ctaText}</span>
+                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0" style={btnInlineStyle}>{ctaText.endsWith("→") ? (<>{ctaText.slice(0, -1)}<span className="inline-block rtl:-scale-x-100">→</span></>) : ctaText}</span>
                       </div>
                     </ArtisticFrameWrapper>
                   </div>
@@ -138,11 +142,11 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
     const safeBrandHref = safeNavigationHref(String(rawSettings.ctaLink || "#catalog")) || "#catalog";
     return (
       <div onClick={isEditable ? onSelect : undefined} className={wrapperClass} style={buildSectionContainerStyle(styles, "var(--store-surface, #F9FAFB)", "var(--store-secondary, #17191C)", theme)}>
-        <div className={`${widthClass} flex flex-col ${imgPos === "right" ? "@md:flex-row-reverse" : "@md:flex-row"} items-center gap-8`}>
+        <div className={`${widthClass} flex flex-col ${imgPos === "right" ? "@3xl/store:flex-row-reverse" : "@3xl/store:flex-row"} items-center gap-8`}>
           {Boolean(rawSettings.imageUrl) && (
-            <div className="w-full @md:w-5/12 shrink-0" onClick={(e) => handleSubElementClick("background", e)}>
+            <div className="w-full @3xl/store:w-5/12 shrink-0" onClick={(e) => handleSubElementClick("background", e)}>
               <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={String(rawSettings.signature || rawSettings.heading || "Notre Studio")} fallbackRadiusClass={radiusClass} className={cardShadowClass} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
-                <img src={String(rawSettings.imageUrl)} alt={String(rawSettings.heading || "Histoire")} data-testid="brand-story-image" style={{ filter: imgFilterCss, objectPosition: resolveObjectPositionCss(rawSettings.mediaFocalPosition as string | undefined) }} onError={handleImgFallback} className="w-full h-64 @md:h-72 object-cover" />
+                <img src={String(rawSettings.imageUrl)} alt={String(rawSettings.heading || "Histoire")} data-testid="brand-story-image" style={{ filter: imgFilterCss, objectPosition: resolveObjectPositionCss(rawSettings.mediaFocalPosition as string | undefined) }} onError={handleImgFallback} className="w-full h-64 @3xl/store:h-72 object-cover" />
               </ArtisticFrameWrapper>
             </div>
           )}
@@ -158,14 +162,14 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
               accentColorOverride={styles.kickerColor || accentColor} isEditable={isEditable}
               editConfig={{ sectionId: section.id, settingKey: "heading", alsoUpdateSectionTitle: true }}
               onClick={(e) => handleSubElementClick("title", e)} style={{ color: headingColor }}
-              className={`text-2xl @md:text-3xl font-extrabold rounded px-1 break-words ${isSubActive("title") ? "ring-2 ring-[#2563EB]" : ""}`}
+              className={`text-2xl @3xl/store:text-3xl font-extrabold rounded px-1 break-words ${isSubActive("title") ? "ring-2 ring-[#2563EB]" : ""}`}
             />
             <EditorialDropCapParagraph
               text={String(rawSettings.bodyText || "")} dropCap={Boolean(rawSettings.dropCap)}
               accentColor={styles.kickerColor || accentColor} theme={theme} isEditable={isEditable}
               editConfig={{ sectionId: section.id, settingKey: "bodyText", subElement: "subtitle" }}
               onClick={(e) => handleSubElementClick("subtitle", e)} style={{ color: subtitleColor }}
-              className={`text-sm @md:text-base opacity-90 leading-relaxed whitespace-pre-line rounded px-1 break-words ${isSubActive("subtitle") ? "ring-2 ring-[#2563EB]" : ""}`}
+              className={`text-sm @3xl/store:text-base opacity-90 leading-relaxed whitespace-pre-line rounded px-1 break-words ${isSubActive("subtitle") ? "ring-2 ring-[#2563EB]" : ""}`}
             />
             {Boolean(rawSettings.signature) && (
               <p className="pt-2 font-bold italic text-sm break-words" style={{ color: styles.kickerColor || accentColor }}>— {String(rawSettings.signature)}</p>
@@ -205,7 +209,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
               accentColorOverride={styles.kickerColor || accentColor} isEditable={isEditable}
               editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
               onClick={(e) => handleSubElementClick("title", e)} style={{ color: headingColor }}
-              className={`text-xl @md:text-2xl font-extrabold mb-4 break-words ${alignClass} ${isSubActive("title") ? "ring-2 ring-[#2563EB] rounded" : ""}`}
+              className={`text-xl @3xl/store:text-2xl font-extrabold mb-4 break-words ${alignClass} ${isSubActive("title") ? "ring-2 ring-[#2563EB] rounded" : ""}`}
             />
           )}
           <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={String(rawSettings.title || "En Coulisses")} fallbackRadiusClass={radiusClass} className={cardShadowClass} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>

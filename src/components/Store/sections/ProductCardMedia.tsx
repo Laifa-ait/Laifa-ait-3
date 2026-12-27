@@ -61,7 +61,7 @@ export const ProductCardMedia: React.FC<ProductCardMediaProps> = ({
     <div
       className={`relative overflow-hidden bg-neutral-100/80 shrink-0 ${
         isHorizontalList
-          ? `w-28 @sm:w-36 @md:w-40 ${aspectClass} ${mediaRadiusClass}`
+          ? `w-28 @3xl/store:w-36 @5xl/store:w-40 ${aspectClass} ${mediaRadiusClass}`
           : `w-full ${aspectClass} ${mediaRadiusClass}`
       }`}
     >

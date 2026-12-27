@@ -19,7 +19,7 @@ const SpacerBlockView: React.FC<WithPuckProps<SpacerBlockProps> & { id?: string 
       ref={puck?.dragRef}
       id={`studio-section-${id || "spacer"}`}
       data-puck-structural="SpacerBlock"
-      className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 flex items-center ${vis.className}`.trim()}
+      className={`w-full max-w-7xl mx-auto px-4 @3xl/store:px-6 flex items-center ${vis.className}`.trim()}
       style={{ height: `${clampedHeight}px` }}
     >
       {showDivider && (

@@ -352,7 +352,7 @@ html[dir="rtl"] textarea {
   grid-template-columns: repeat(var(--ol-cols-mobile, 1), minmax(0, 1fr));
 }
 
-@container store (inline-size >= 640px) {
+@container store (inline-size >= 768px) {
   .ol-atelier-grid {
     grid-template-columns: repeat(var(--ol-cols-tablet, 2), minmax(0, 1fr));
   }
@@ -362,6 +362,18 @@ html[dir="rtl"] textarea {
   .ol-atelier-grid {
     grid-template-columns: repeat(var(--ol-cols-desktop, 3), minmax(0, 1fr));
   }
+}
+
+@container store (inline-size < 768px) {
+  .olmart-hide-mobile { display: none !important; }
+}
+
+@container store (inline-size >= 768px) and (inline-size < 1024px) {
+  .olmart-hide-tablet { display: none !important; }
+}
+
+@container store (inline-size >= 1024px) {
+  .olmart-hide-desktop { display: none !important; }
 }
 
 .ol-atelier-subgrid > * {

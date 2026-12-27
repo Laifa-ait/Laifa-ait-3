@@ -67,6 +67,7 @@ export interface StudioStoreState {
   hoveredSubElement: string | null;
   viewport: StudioViewport;
   previewDir: StudioPreviewDir;
+  previewIsDarkMode: boolean;
   isInteractiveMode: boolean;
   isDraggingSection: boolean;
   zoom: number;
@@ -94,6 +95,7 @@ export interface StudioStoreState {
   setViewport: (viewport: StudioViewport) => void;
   setPreviewDir: (dir: StudioPreviewDir) => void;
   togglePreviewDir: () => void;
+  setPreviewIsDarkMode: (dark: boolean) => void;
   setIsInteractiveMode: (isInteractive: boolean | ((prev: boolean) => boolean)) => void;
   toggleInteractiveMode: () => void;
   setIsDraggingSection: (isDragging: boolean) => void;

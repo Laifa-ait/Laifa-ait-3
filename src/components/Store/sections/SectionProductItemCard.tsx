@@ -140,7 +140,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       className={`${
         useOverlayQuickAdd
           ? `w-full px-3 text-[13px] font-medium backdrop-blur-md shadow-xs transition-[opacity,transform] duration-200 ${
-              justAdded || isOutOfStock ? "opacity-100 translate-y-0" : "opacity-95 @md:opacity-0 @md:translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0"
+              justAdded || isOutOfStock ? "opacity-100 translate-y-0" : "opacity-95 [@media(hover:hover)]:@5xl/store:opacity-0 [@media(hover:hover)]:@5xl/store:translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0"
             }`
           : "w-full px-3 text-[13px] font-medium transition-[opacity,transform] duration-200"
       } flex items-center justify-center gap-1.5 whitespace-nowrap ${
@@ -159,7 +159,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       data-testid="section-product-card"
       data-artistic-frame={effectiveShape}
       data-card-style={cardStyle}
-      className={`group relative flex text-start ${isHorizontalList ? "flex-row items-center gap-3.5 @sm:gap-5" : "flex-col h-full"} cursor-pointer select-none ${tokens.outer} ${materialClass} ${
+      className={`group relative flex text-start ${isHorizontalList ? "flex-row items-center gap-3.5 @3xl/store:gap-5" : "flex-col h-full"} cursor-pointer select-none ${tokens.outer} ${materialClass} ${
         isGalleryFrame ? "bg-white p-2.5 pb-3 border border-slate-200/80 rounded-sm shadow-2xs" : ""
       }`}
     >
@@ -190,11 +190,11 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
               ) : null}
             </div>
           )}
-          <h4 data-testid="product-card-title" className={`${isHorizontalList ? "text-[14px] @sm:text-[15px]" : "text-[14.5px]"} font-medium line-clamp-2 leading-snug mt-0.5 break-words transition-opacity group-hover:opacity-75`} style={{ color: palette.titleColor }}>
+          <h4 data-testid="product-card-title" className={`${isHorizontalList ? "text-[14px] @3xl/store:text-[15px]" : "text-[14.5px]"} font-medium line-clamp-2 leading-snug mt-0.5 break-words transition-opacity group-hover:opacity-75`} style={{ color: palette.titleColor }}>
             {product.name}
           </h4>
           {isHorizontalList && product.description && (
-            <p className="text-[13px] line-clamp-1 mt-1 hidden @sm:block break-words" style={{ color: palette.mutedColor }}>{product.description}</p>
+            <p className="text-[13px] line-clamp-1 mt-1 hidden @3xl/store:block break-words" style={{ color: palette.mutedColor }}>{product.description}</p>
           )}
           {swatches.length > 0 && (
             <div className="flex items-center gap-1.5 mt-2" aria-label="Coloris disponibles">

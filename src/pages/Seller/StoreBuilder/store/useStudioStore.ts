@@ -56,6 +56,7 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
   hoveredSubElement: null,
   viewport: "desktop",
   previewDir: getInitialPreviewDir(),
+  previewIsDarkMode: false,
   isInteractiveMode: false,
   isDraggingSection: false,
   zoom: 1,
@@ -130,6 +131,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
     ),
   setPreviewDir: (previewDir) => set((state) => (state.previewDir === previewDir ? state : { previewDir })),
   togglePreviewDir: () => set((state) => ({ previewDir: state.previewDir === "ltr" ? "rtl" : "ltr" })),
+  setPreviewIsDarkMode: (previewIsDarkMode) =>
+    set((state) => (state.previewIsDarkMode === previewIsDarkMode ? state : { previewIsDarkMode })),
 
   setIsInteractiveMode: (next) =>
     set((state) => {

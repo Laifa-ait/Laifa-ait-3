@@ -59,12 +59,12 @@ export const PromoSplitMagazineSlide: React.FC<PromoSpecialLayoutProps> = ({
       data-testid="promo-slide-split-magazine"
       onClick={isEditable ? onFocusSlide : undefined}
       style={{ backgroundColor: colors.panelBgColor }}
-      className="grid grid-cols-1 @md:grid-cols-12 w-full overflow-hidden"
+      className="grid grid-cols-1 @3xl/store:grid-cols-12 w-full overflow-hidden"
     >
       <div
         data-testid="promo-split-text-panel"
         style={cardSurfaceStyle}
-        className={`@md:col-span-5 p-6 @sm:p-8 @md:p-10 flex flex-col ${splitVerticalClass} gap-5 border-b @md:border-b-0 @md:border-e ${textAlignClass}`}
+        className={`@3xl/store:col-span-5 p-6 @3xl/store:p-8 @5xl/store:p-10 flex flex-col ${splitVerticalClass} gap-5 border-b @3xl/store:border-b-0 @3xl/store:border-e ${textAlignClass}`}
       >
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -94,7 +94,7 @@ export const PromoSplitMagazineSlide: React.FC<PromoSpecialLayoutProps> = ({
             </p>
           )}
         </div>
-        <div className="space-y-3 pt-2 pb-10 @md:pb-8">
+        <div className="space-y-3 pt-2 pb-10 @3xl/store:pb-8">
           {slide.highlightPrice && (
             <div className={`flex ${ctaJustifyClass}`}>
               <div
@@ -112,7 +112,7 @@ export const PromoSplitMagazineSlide: React.FC<PromoSpecialLayoutProps> = ({
       <div
         data-testid={`promo-slide-image-${slideIndex}`}
         title={isEditable ? "Cliquer pour changer la photo" : undefined}
-        className={`@md:col-span-7 relative ${heightClass} bg-slate-900 overflow-hidden ${isEditable ? "cursor-pointer" : ""}`}
+        className={`@3xl/store:col-span-7 relative ${heightClass} bg-slate-900 overflow-hidden ${isEditable ? "cursor-pointer" : ""}`}
       >
         <img
           src={slideImageSrc} alt={slide.title || "Offre"} referrerPolicy="no-referrer"
@@ -152,16 +152,16 @@ export const PromoLookbookPeekSlide: React.FC<PromoSpecialLayoutProps> = ({
       data-testid="promo-slide-lookbook-peek"
       onClick={isEditable ? onFocusSlide : undefined}
       style={{ backgroundColor: colors.frameBgColor }}
-      className={`grid grid-cols-1 @md:grid-cols-12 gap-3 p-3 ${heightClass}`}
+      className={`grid grid-cols-1 @3xl/store:grid-cols-12 gap-3 p-3 ${heightClass}`}
     >
-      <div style={{ borderColor: colors.panelBorderColor }} className="@md:col-span-9 relative rounded-2xl overflow-hidden bg-slate-900 h-full border">
+      <div style={{ borderColor: colors.panelBorderColor }} className="@3xl/store:col-span-9 relative rounded-2xl overflow-hidden bg-slate-900 h-full border">
         <img
           src={slideImageSrc} alt={slide.title || "Lookbook"} referrerPolicy="no-referrer"
           onError={onImageError} style={{ filter: imgFilter }} className="w-full h-full object-cover"
         />
         <div
           data-testid="promo-slide-scrim"
-          className={`absolute inset-0 p-6 @sm:p-8 pb-16 flex flex-col ${globalPosition.flexContainerClass}`}
+          className={`absolute inset-0 p-6 @3xl/store:p-8 pb-16 flex flex-col ${globalPosition.flexContainerClass}`}
           style={{ background: lookbookBg }}
         >
           <div className={`max-w-xl space-y-2.5 ${textAlignClass}`}>
@@ -197,7 +197,7 @@ export const PromoLookbookPeekSlide: React.FC<PromoSpecialLayoutProps> = ({
       <div
         onClick={(e) => { e.stopPropagation(); onNextSlide?.(); }}
         style={{ borderColor: colors.panelBorderColor }}
-        className="hidden @md:flex @md:col-span-3 relative rounded-2xl overflow-hidden bg-slate-900 h-full cursor-pointer group border"
+        className="hidden @3xl/store:flex @3xl/store:col-span-3 relative rounded-2xl overflow-hidden bg-slate-900 h-full cursor-pointer group border"
       >
         <img
           src={nextSlideImageSrc} alt="" referrerPolicy="no-referrer"
@@ -205,8 +205,8 @@ export const PromoLookbookPeekSlide: React.FC<PromoSpecialLayoutProps> = ({
           className="w-full h-full object-cover opacity-65 group-hover:opacity-90 group-hover:scale-105 transition-all duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent p-4 flex flex-col justify-end">
-          <span data-testid="promo-lookbook-next-label" style={{ color: colors.accentColor }} className="text-[10px] font-mono uppercase tracking-widest font-bold">
-            Suivant →
+          <span data-testid="promo-lookbook-next-label" style={{ color: colors.accentColor }} className="text-[10px] font-mono uppercase tracking-widest font-bold inline-flex items-center gap-1">
+            <span>Suivant</span> <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
           </span>
           <span className="text-xs font-bold text-white line-clamp-2 mt-0.5">
             {nextSlide?.title || "Diapositive suivante"}

@@ -47,7 +47,7 @@ export const ViewportResizeHandles: React.FC<ViewportResizeHandlesProps> = ({
       const rawNext = origin.side === "right" ? origin.startWidth + deltaX * 2 : origin.startWidth - deltaX * 2;
       const next = snapWidth(rawNext);
       onWidthChange(next);
-      const tier = next < 640 ? "Mobile" : next < 1024 ? "Tablette" : "Bureau";
+      const tier = next < 768 ? "Mobile" : next < 1024 ? "Tablette" : "Bureau";
       setLiveLabel(`${next} px · ${tier}`);
     };
 

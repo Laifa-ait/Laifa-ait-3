@@ -49,10 +49,16 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
   const ctaLabel = (config.button.text || "").trim();
   const showCta = !settings.hideAllText && settings.showCta !== false && Boolean(ctaLabel);
 
-  const effectiveTextAlign = profile.textAlign || deviceState.textAlign;
+  const resolvedDir: "ltr" | "rtl" =
+    typeof document !== "undefined" &&
+    ((document.querySelector('[data-studio-preview-dir]') as HTMLElement | null)?.dataset.studioPreviewDir === "rtl" ||
+      document.documentElement.dir === "rtl")
+      ? "rtl"
+      : "ltr";
+  const effectiveTextAlign = config.responsive?.[previewViewport]?.textAlign || deviceState.textAlign || profile.textAlign;
   const posFlex = resolvePosition9FlexClasses(deviceState.textPosition9);
   const alignClass = effectiveTextAlign === "center" ? "items-center text-center" : effectiveTextAlign === "right" ? "items-end text-end" : "items-start text-start";
-  const overlayCss = settings.overlayEnabled === false ? {} : buildCinematicOverlayCss(config.overlay, deviceState.textPosition9, settings.overlayColor || sectionStyles?.overlayColor);
+  const overlayCss = settings.overlayEnabled === false ? {} : buildCinematicOverlayCss(config.overlay, deviceState.textPosition9, settings.overlayColor || sectionStyles?.overlayColor, resolvedDir);
   const filterCss = resolveHeroImageFilterCss(settings);
   const textShadowCss = resolveHeroTextShadowCss(settings.textShadow);
   const bannerShadowCss = resolveBannerEffectiveShadow(settings, theme);
@@ -123,7 +129,7 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
             data-testid="hero-pure-photo" src={resolvedSrc} alt={config.image.alt || cleanTitle || "Image principale de la bannière"}
             referrerPolicy="no-referrer" onError={() => { if (!imgError) setImgError(true); }}
             style={{ objectPosition: `${deviceState.focalX}% ${deviceState.focalY}%`, transform: imgTransform, transformOrigin: `${deviceState.focalX}% ${deviceState.focalY}%`, filter: filterCss }}
-            className={`w-full h-full ${deviceState.imageFit === "contain" ? "object-contain p-2.5 sm:p-4" : "object-cover"} transition-transform duration-500`}
+            className={`w-full h-full ${deviceState.imageFit === "contain" ? "object-contain p-2.5 @3xl/store:p-4" : "object-cover"} transition-transform duration-500`}
           />
         </div>
 

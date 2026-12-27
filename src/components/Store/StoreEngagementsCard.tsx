@@ -51,7 +51,7 @@ export const StoreEngagementsCard: React.FC<StoreEngagementsCardProps> = ({
         fontFamily: "var(--store-font-body, inherit)",
         color: "var(--store-secondary, #0F172A)",
       }}
-      className="border border-slate-200/80 p-6 sm:p-8 space-y-6 shadow-sm"
+      className="border border-slate-200/80 p-6 @3xl/store:p-8 space-y-6 shadow-sm"
     >
       <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
         <div className="flex items-center gap-3">
@@ -130,7 +130,7 @@ export const StoreEngagementsCard: React.FC<StoreEngagementsCardProps> = ({
                 color: "#FFFFFF",
                 borderRadius: "var(--store-border-radius, 12px)",
               }}
-              className="px-8 py-3.5 font-bold text-[11px] uppercase tracking-widest transition-opacity hover:opacity-90 shadow-md flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
+              className="px-8 py-3.5 font-bold text-[11px] uppercase tracking-widest transition-opacity hover:opacity-90 shadow-md flex items-center justify-center gap-2 cursor-pointer w-full @3xl/store:w-auto"
             >
               {savingAbout
                 ? isRTL

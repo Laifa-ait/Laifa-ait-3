@@ -20,7 +20,7 @@ export const StoreTrustBadges: React.FC<StoreTrustBadgesProps> = ({ storeInfo })
   return (
     <div
       style={{ fontFamily: "var(--store-font-body, inherit)" }}
-      className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 py-3 sm:py-4"
+      className="grid grid-cols-2 @3xl/store:grid-cols-4 gap-2.5 @3xl/store:gap-3 py-3 @3xl/store:py-4"
     >
       {badges.map((item) => {
         const Icon = item.icon;
@@ -32,7 +32,7 @@ export const StoreTrustBadges: React.FC<StoreTrustBadgesProps> = ({ storeInfo })
               borderRadius: "var(--store-border-radius, 12px)",
               color: "var(--store-secondary, #0F172A)",
             }}
-            className="flex items-center gap-2.5 p-3 sm:p-3.5 border border-slate-200/80 shadow-2xs transition-colors"
+            className="flex items-center gap-2.5 p-3 @3xl/store:p-3.5 border border-slate-200/80 shadow-2xs transition-colors"
           >
             <div
               style={{

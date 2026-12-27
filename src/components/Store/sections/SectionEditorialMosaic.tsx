@@ -87,16 +87,16 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
 
   const getTileSpanClass = (idx: number): string => {
     if (layout === "staggered-3") {
-      if (idx === 0) return "@md:col-span-5";
-      if (idx === 1) return "@md:col-span-4";
-      return "@md:col-span-3";
+      if (idx === 0) return "@3xl/store:col-span-5";
+      if (idx === 1) return "@3xl/store:col-span-4";
+      return "@3xl/store:col-span-3";
     }
     if (idx === 0) {
       return layout === "hero-right"
-        ? "@md:col-span-7 @md:row-span-2 @md:order-2"
-        : "@md:col-span-7 @md:row-span-2";
+        ? "@3xl/store:col-span-7 @3xl/store:row-span-2 @3xl/store:order-2"
+        : "@3xl/store:col-span-7 @3xl/store:row-span-2";
     }
-    return layout === "hero-right" ? "@md:col-span-5 @md:order-1" : "@md:col-span-5";
+    return layout === "hero-right" ? "@3xl/store:col-span-5 @3xl/store:order-1" : "@3xl/store:col-span-5";
   };
 
   const getTileMediaHeightClass = (idx: number): string => {
@@ -105,8 +105,8 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
       if (idx === 1) return "aspect-square";
       return "aspect-[3/4]";
     }
-    if (idx === 0) return textPlacement === "overlay" ? "min-h-[340px] @md:min-h-[520px] h-full" : "aspect-[4/5] @md:aspect-[4/3]";
-    return textPlacement === "overlay" ? "min-h-[220px] @md:min-h-[248px] h-full" : "aspect-[16/10]";
+    if (idx === 0) return textPlacement === "overlay" ? "min-h-[340px] @3xl/store:min-h-[520px] h-full" : "aspect-[4/5] @3xl/store:aspect-[4/3]";
+    return textPlacement === "overlay" ? "min-h-[220px] @3xl/store:min-h-[248px] h-full" : "aspect-[16/10]";
   };
 
   return (
@@ -118,14 +118,14 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
     >
       <div className={widthClass}>
         {(settings.kicker || settings.title || settings.subtitle) && (
-          <header className="mb-6 @md:mb-8 max-w-2xl space-y-1.5">
+          <header className="mb-6 @3xl/store:mb-8 max-w-2xl space-y-1.5">
             {settings.kicker && <p className="text-xs font-medium tracking-wide opacity-70" style={{ color: subtitleColor }}>{settings.kicker}</p>}
             {settings.title && (
               <EditorialHeading
                 as="h2" text={settings.title} theme={theme} sectionStyles={styles} accentColorOverride={accentColor}
                 isEditable={isEditable} editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
                 onClick={(e) => onSubElementClick?.("title", e)} style={{ color: headingColor }}
-                className={`text-2xl @md:text-3xl font-bold [text-wrap:balance] ${activeSubElement === "title" ? "ring-2 ring-[#2563EB] rounded px-1" : ""}`}
+                className={`text-2xl @3xl/store:text-3xl font-bold [text-wrap:balance] ${activeSubElement === "title" ? "ring-2 ring-[#2563EB] rounded px-1" : ""}`}
               />
             )}
             {settings.subtitle && <p className="text-sm leading-relaxed opacity-80" style={{ color: subtitleColor }}>{settings.subtitle}</p>}
@@ -138,7 +138,7 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
           </div>
         ) : (
           <div
-            className={`grid grid-cols-1 @md:grid-cols-12 gap-4 @md:gap-5 ${
+            className={`grid grid-cols-1 @3xl/store:grid-cols-12 gap-4 @3xl/store:gap-5 ${
               layout === "staggered-3" ? "items-end" : "items-stretch"
             }`}
           >
@@ -180,13 +180,13 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
                     {textPlacement === "overlay" && (
                       <>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
-                        <div className="absolute inset-x-0 bottom-0 p-5 @md:p-6 text-white space-y-1.5">
+                        <div className="absolute inset-x-0 bottom-0 p-5 @3xl/store:p-6 text-white space-y-1.5">
                           {tile.kicker && <p className="text-[11px] font-medium tracking-wide text-white/80">{tile.kicker}</p>}
-                          <h3 className={`font-semibold leading-tight [text-wrap:balance] ${idx === 0 && layout !== "staggered-3" ? "text-xl @md:text-2xl" : "text-base @md:text-lg"}`}>
+                          <h3 className={`font-semibold leading-tight [text-wrap:balance] ${idx === 0 && layout !== "staggered-3" ? "text-xl @3xl/store:text-2xl" : "text-base @3xl/store:text-lg"}`}>
                             {tile.title}
                           </h3>
                           {tile.subtitle && idx === 0 && layout !== "staggered-3" && (
-                            <p className="text-xs @md:text-sm text-white/85 max-w-md line-clamp-2">{tile.subtitle}</p>
+                            <p className="text-xs @3xl/store:text-sm text-white/85 max-w-md line-clamp-2">{tile.subtitle}</p>
                           )}
                           <span className="pt-1 inline-flex items-center gap-1 text-xs font-medium text-white underline-offset-4 group-hover:underline">
                             <span>{tile.ctaText || "Découvrir"}</span>

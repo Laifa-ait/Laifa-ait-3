@@ -91,7 +91,7 @@ export function resolveCardTokens(
     isGallery: false,
     outer: "bg-[var(--store-surface,#FFFFFF)] border border-[var(--store-border,#E2E8F0)] shadow-2xs transition-[transform,border-color] duration-200 hover:-translate-y-0.5 overflow-hidden p-2.5 rounded-xl",
     media: isArch ? "rounded-t-[999px] rounded-b-lg" : "rounded-lg",
-    body: isList ? "py-1 pe-2 flex-1" : "p-3 @sm:p-3.5",
+    body: isList ? "py-1 pe-2 flex-1" : "p-3 @3xl/store:p-3.5",
     outerStyle,
   };
 }

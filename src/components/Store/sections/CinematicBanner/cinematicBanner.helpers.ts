@@ -11,20 +11,14 @@ import {
 import { clampCinematicPan, clampCinematicZoom } from "./cinematicBanner.utils";
 
 function resolvePresetFromPx(px: number, device: StudioViewportDevice): CinematicHeightPreset {
-  const map = CINEMATIC_DEVICE_HEIGHT_PRESETS[device];
-  return px === map.fine ? "fine" : px === map.balanced ? "balanced" : px === map.large ? "large" : px === map.immersive ? "immersive" : "custom";
+  const m = CINEMATIC_DEVICE_HEIGHT_PRESETS[device];
+  return px === m.fine ? "fine" : px === m.balanced ? "balanced" : px === m.large ? "large" : px === m.immersive ? "immersive" : "custom";
 }
-
 function titlePxToToken(px: number): "sm" | "md" | "lg" | "xl" {
   return px <= 28 ? "sm" : px <= 36 ? "md" : px <= 46 ? "lg" : "xl";
 }
-
 function mapShapeToLegacyCtaStyle(shape: CinematicButtonShape): NonNullable<HeroBannerSettings["ctaStyle"]> {
-  if (shape === "rectangle") return "sharp";
-  if (shape === "outline") return "outline";
-  if (shape === "rounded") return "rounded";
-  if (shape === "minimal") return "minimal";
-  return "pill";
+  return shape === "rectangle" ? "sharp" : shape === "outline" ? "outline" : shape === "rounded" ? "rounded" : shape === "minimal" ? "minimal" : "pill";
 }
 
 export function resolveCinematicDeviceState(
@@ -32,72 +26,76 @@ export function resolveCinematicDeviceState(
   viewport: StudioViewportDevice = "desktop"
 ): CinematicResolvedDeviceState {
   const ov: CinematicDeviceOverride = config.responsive?.[viewport] || {};
+  const tOv: CinematicDeviceOverride = viewport === "mobile" ? config.responsive?.tablet || {} : {};
   const hasCustomOverride = viewport !== "desktop" && Object.values(ov).some((v) => v !== undefined && v !== "");
 
   const defaultHeightForDevice =
-    viewport === "mobile" ? Math.max(260, Math.min(460, Math.round(config.layout.heightPx * 0.72)))
+    viewport === "mobile" ? Math.max(260, Math.min(460, Math.round((tOv.heightPx ?? config.layout.heightPx) * 0.72)))
     : viewport === "tablet" ? Math.max(280, Math.min(560, Math.round(config.layout.heightPx * 0.85)))
     : config.layout.heightPx;
-
   const heightPx = clampNumber(
-    ov.heightPx ?? (viewport === "desktop" ? config.layout.heightPx : defaultHeightForDevice),
+    ov.heightPx ?? tOv.heightPx ?? (viewport === "desktop" ? config.layout.heightPx : defaultHeightForDevice),
     viewport === "mobile" ? 240 : 260, 760, defaultHeightForDevice
   );
   const defaultPadding =
-    viewport === "mobile" ? Math.min(24, Math.max(16, Math.round(config.layout.innerPaddingPx * 0.65)))
-    : viewport === "tablet" ? Math.min(36, Math.max(20, Math.round(config.layout.innerPaddingPx * 0.8)))
+    viewport === "mobile" ? Math.min(24, Math.max(14, Math.round((tOv.innerPaddingPx ?? config.layout.innerPaddingPx) * 0.65)))
+    : viewport === "tablet" ? Math.min(36, Math.max(18, Math.round(config.layout.innerPaddingPx * 0.8)))
     : config.layout.innerPaddingPx;
-
   const defaultTitlePx =
-    viewport === "mobile" ? Math.min(32, Math.max(20, Math.round(config.typography.titleSizePx * 0.65)))
+    viewport === "mobile" ? Math.min(32, Math.max(20, Math.round((tOv.titleSizePx ?? config.typography.titleSizePx) * 0.65)))
     : viewport === "tablet" ? Math.min(44, Math.max(24, Math.round(config.typography.titleSizePx * 0.82)))
     : config.typography.titleSizePx;
-
   const titleSizePx = clampNumber(
     ov.titleSizePx ?? (viewport === "desktop" ? config.typography.titleSizePx : defaultTitlePx),
     viewport === "mobile" ? 18 : 22, viewport === "mobile" ? 36 : 68, defaultTitlePx
   );
-  const defaultSubtitlePx = viewport === "mobile" ? Math.min(16, Math.max(12, config.typography.subtitleSizePx - 1)) : config.typography.subtitleSizePx;
+  const defaultSubtitlePx =
+    viewport === "mobile" ? Math.min(16, Math.max(12, (tOv.subtitleSizePx ?? config.typography.subtitleSizePx) - 1))
+    : viewport === "tablet" ? Math.min(18, Math.max(12, Math.round(config.typography.subtitleSizePx * 0.94)))
+    : config.typography.subtitleSizePx;
+  const baseMarginX = tOv.marginHorizontalPx ?? config.layout.marginHorizontalPx;
+  const baseBlockMarginX = tOv.textBlockMarginX ?? config.layout.textBlockMarginX;
+  const baseBlockMarginY = tOv.textBlockMarginY ?? config.layout.textBlockMarginY;
 
   return {
-    viewport,
-    hasCustomOverride,
-    imageSrc: (ov.imageSrc || config.image.src || "").trim(),
+    viewport, hasCustomOverride,
+    imageSrc: (ov.imageSrc || tOv.imageSrc || config.image.src || "").trim(),
     imageFit: config.image.fit,
-    zoom: clampCinematicZoom(ov.zoom ?? config.image.zoom, 1),
-    focalX: clampFocalCoord(ov.focalX ?? config.image.focalX, 50),
-    focalY: clampFocalCoord(ov.focalY ?? config.image.focalY, 50),
-    panOffsetX: clampCinematicPan(ov.panOffsetX ?? config.image.panOffsetX, 0),
-    panOffsetY: clampCinematicPan(ov.panOffsetY ?? config.image.panOffsetY, 0),
-    heightPreset: ov.heightPreset || resolvePresetFromPx(heightPx, viewport),
+    zoom: clampCinematicZoom(ov.zoom ?? tOv.zoom ?? config.image.zoom, 1),
+    focalX: clampFocalCoord(ov.focalX ?? tOv.focalX ?? config.image.focalX, 50),
+    focalY: clampFocalCoord(ov.focalY ?? tOv.focalY ?? config.image.focalY, 50),
+    panOffsetX: clampCinematicPan(ov.panOffsetX ?? tOv.panOffsetX ?? config.image.panOffsetX, 0),
+    panOffsetY: clampCinematicPan(ov.panOffsetY ?? tOv.panOffsetY ?? config.image.panOffsetY, 0),
+    heightPreset: ov.heightPreset || tOv.heightPreset || resolvePresetFromPx(heightPx, viewport),
     heightPx,
-    borderRadiusPx: clampNumber(ov.borderRadiusPx ?? config.layout.borderRadiusPx, 0, 80, config.layout.borderRadiusPx),
-    marginHorizontalPx: clampNumber(ov.marginHorizontalPx ?? (viewport === "mobile" ? Math.min(16, config.layout.marginHorizontalPx) : config.layout.marginHorizontalPx), 0, 64, 0),
-    marginVerticalPx: clampNumber(ov.marginVerticalPx ?? config.layout.marginVerticalPx, 0, 64, 0),
+    borderRadiusPx: clampNumber(ov.borderRadiusPx ?? tOv.borderRadiusPx ?? config.layout.borderRadiusPx, 0, 80, config.layout.borderRadiusPx),
+    marginHorizontalPx: clampNumber(ov.marginHorizontalPx ?? (viewport === "mobile" ? Math.min(16, baseMarginX) : viewport === "tablet" ? Math.min(28, baseMarginX) : baseMarginX), 0, 64, 0),
+    marginVerticalPx: clampNumber(ov.marginVerticalPx ?? tOv.marginVerticalPx ?? config.layout.marginVerticalPx, 0, 64, 0),
     innerPaddingPx: clampNumber(ov.innerPaddingPx ?? defaultPadding, 14, 80, defaultPadding),
-    textPosition9: ov.textPosition9 || config.layout.textPosition9,
-    textAlign: ov.textAlign || config.layout.textAlign,
-    textBlockMarginX: clampNumber(ov.textBlockMarginX ?? (viewport === "mobile" ? Math.min(12, config.layout.textBlockMarginX) : config.layout.textBlockMarginX), 0, 64, 0),
-    textBlockMarginY: clampNumber(ov.textBlockMarginY ?? (viewport === "mobile" ? Math.min(12, config.layout.textBlockMarginY) : config.layout.textBlockMarginY), 0, 64, 0),
-    titleSizePx,
-    titleSizeToken: ov.titleSizeToken || titlePxToToken(titleSizePx),
+    textPosition9: ov.textPosition9 || tOv.textPosition9 || config.layout.textPosition9,
+    textAlign: ov.textAlign || tOv.textAlign || config.layout.textAlign,
+    textBlockMarginX: clampNumber(ov.textBlockMarginX ?? (viewport === "mobile" ? Math.min(12, baseBlockMarginX) : viewport === "tablet" ? Math.min(24, baseBlockMarginX) : baseBlockMarginX), 0, 64, 0),
+    textBlockMarginY: clampNumber(ov.textBlockMarginY ?? (viewport === "mobile" ? Math.min(12, baseBlockMarginY) : viewport === "tablet" ? Math.min(20, baseBlockMarginY) : baseBlockMarginY), 0, 64, 0),
+    titleSizePx, titleSizeToken: ov.titleSizeToken || tOv.titleSizeToken || titlePxToToken(titleSizePx),
     subtitleSizePx: clampNumber(ov.subtitleSizePx ?? defaultSubtitlePx, 12, 24, defaultSubtitlePx),
-    buttonSize: ov.buttonSize || config.button.size,
-    titleMaxWidthPx: viewport === "mobile" ? Math.min(340, config.typography.titleMaxWidthPx) : config.typography.titleMaxWidthPx,
-    subtitleMaxWidthPx: viewport === "mobile" ? Math.min(320, config.typography.subtitleMaxWidthPx) : config.typography.subtitleMaxWidthPx,
-    textVerticalGapPx: viewport === "mobile" ? Math.min(14, config.typography.textVerticalGapPx) : config.typography.textVerticalGapPx,
+    buttonSize: ov.buttonSize || tOv.buttonSize || config.button.size,
+    titleMaxWidthPx: viewport === "mobile" ? Math.min(340, config.typography.titleMaxWidthPx) : viewport === "tablet" ? Math.min(480, config.typography.titleMaxWidthPx) : config.typography.titleMaxWidthPx,
+    subtitleMaxWidthPx: viewport === "mobile" ? Math.min(320, config.typography.subtitleMaxWidthPx) : viewport === "tablet" ? Math.min(440, config.typography.subtitleMaxWidthPx) : config.typography.subtitleMaxWidthPx,
+    textVerticalGapPx: viewport === "mobile" ? Math.min(14, config.typography.textVerticalGapPx) : viewport === "tablet" ? Math.min(18, config.typography.textVerticalGapPx) : config.typography.textVerticalGapPx,
   };
 }
 
 export function buildCinematicOverlayCss(
   overlay: CinematicOverlayConfig,
   textPosition9: HeroTextPosition9,
-  customOverlayColor?: string
+  customOverlayColor?: string,
+  dir: "ltr" | "rtl" = "ltr"
 ): { bannerOverlayBackground?: string; textScrimBackground?: string } {
   const alpha = Number((clampNumber(overlay.intensity, 0, 80, 0) / 100).toFixed(2));
   if (overlay.preset === "none" || alpha <= 0) return {};
 
   const tint = (a: number) => hexToRgba(customOverlayColor, a, [10, 12, 16]);
+  const isRtl = dir === "rtl";
 
   if (overlay.zone === "text-only") {
     const softAlpha = Number((alpha * 0.52).toFixed(2));
@@ -106,18 +104,22 @@ export function buildCinematicOverlayCss(
     };
   }
 
-  const dir = overlay.direction;
+  const overlayDir = overlay.direction;
   const edgeStop = overlay.zone === "directional-edge" ? "58%" : "88%";
   const midAlpha = Number((alpha * 0.45).toFixed(2));
-  if (dir === "radial") {
-    const cx = textPosition9.endsWith("left") ? "22%" : textPosition9.endsWith("right") ? "78%" : "50%";
+  if (overlayDir === "radial") {
+    const cx = textPosition9.endsWith("left") ? (isRtl ? "78%" : "22%") : textPosition9.endsWith("right") ? (isRtl ? "22%" : "78%") : "50%";
     const cy = textPosition9.startsWith("top") ? "22%" : textPosition9.startsWith("bottom") ? "78%" : "50%";
     return {
       bannerOverlayBackground: `radial-gradient(circle at ${cx} ${cy}, ${tint(alpha)} 0%, ${tint(midAlpha)} 42%, ${tint(0)} ${edgeStop})`,
     };
   }
 
-  const angle = dir === "bottom-up" ? "to top" : dir === "top-down" ? "to bottom" : dir === "right-left" ? "to left" : "to right";
+  const angle =
+    overlayDir === "bottom-up" ? "to top"
+    : overlayDir === "top-down" ? "to bottom"
+    : overlayDir === "right-left" ? (isRtl ? "to right" : "to left")
+    : isRtl ? "to left" : "to right";
   return {
     bannerOverlayBackground: `linear-gradient(${angle}, ${tint(alpha)} 0%, ${tint(midAlpha)} 38%, ${tint(0)} ${edgeStop})`,
   };

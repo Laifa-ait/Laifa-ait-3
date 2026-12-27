@@ -18,6 +18,8 @@ export interface PuckPublicRendererProps {
   products: Product[];
   storeConfig?: SellerStoreConfig | null;
   previewViewport?: "mobile" | "tablet" | "desktop";
+  previewDir?: "ltr" | "rtl";
+  isDarkMode?: boolean;
   sectionGapPx?: number;
 }
 
@@ -32,6 +34,8 @@ export const PuckPublicRenderer: React.FC<PuckPublicRendererProps> = ({
   products,
   storeConfig,
   previewViewport,
+  previewDir,
+  isDarkMode = false,
   sectionGapPx,
 }) => {
   const { puckData: effectiveData } = useMemo(
@@ -56,6 +60,8 @@ export const PuckPublicRenderer: React.FC<PuckPublicRendererProps> = ({
       storeConfig={storeConfig}
       isEditable={false}
       previewViewport={previewViewport}
+      previewDir={previewDir}
+      isDarkMode={isDarkMode}
       selectedSectionId={null}
       orderedSectionIds={orderedSectionIds}
       sectionGapPx={sectionGapPx}

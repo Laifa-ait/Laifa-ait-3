@@ -174,22 +174,22 @@ export const SectionLookbookHotspots: React.FC<SectionLookbookHotspotsProps> = (
     >
       <div className={widthClass}>
         {(settings.kicker || settings.title || settings.subtitle) && (
-          <header className="mb-6 @md:mb-8 max-w-2xl space-y-1.5">
+          <header className="mb-6 @3xl/store:mb-8 max-w-2xl space-y-1.5">
             {settings.kicker && <p className="text-xs font-medium tracking-wide opacity-70" style={{ color: subtitleColor }}>{settings.kicker}</p>}
             {settings.title && (
               <EditorialHeading
                 as="h2" text={settings.title} theme={theme} sectionStyles={styles} accentColorOverride={accentColor}
                 isEditable={isEditable} editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
                 onClick={(e) => onSubElementClick?.("title", e)} style={{ color: headingColor }}
-                className={`text-2xl @md:text-3xl font-bold [text-wrap:balance] ${activeSubElement === "title" ? "ring-2 ring-[#2563EB] rounded px-1" : ""}`}
+                className={`text-2xl @3xl/store:text-3xl font-bold [text-wrap:balance] ${activeSubElement === "title" ? "ring-2 ring-[#2563EB] rounded px-1" : ""}`}
               />
             )}
             {settings.subtitle && <p className="text-sm leading-relaxed opacity-80" style={{ color: subtitleColor }}>{settings.subtitle}</p>}
           </header>
         )}
 
-        <div className={layout === "split-side" ? "grid grid-cols-1 @lg:grid-cols-12 gap-6 @lg:gap-8 items-stretch" : "relative"}>
-          <div className={layout === "split-side" ? `@lg:col-span-7 ${imageSide === "end" ? "@lg:order-2" : ""}` : "w-full"}>
+        <div className={layout === "split-side" ? "grid grid-cols-1 @3xl/store:grid-cols-12 gap-6 @3xl/store:gap-8 items-stretch" : "relative"}>
+          <div className={layout === "split-side" ? `@3xl/store:col-span-7 ${imageSide === "end" ? "@3xl/store:order-2" : ""}` : "w-full"}>
             <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={settings.title || "Lookbook"} fallbackRadiusClass={radiusClass} className="h-full overflow-hidden" style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
               <div onClick={handleImageClick} className={`relative w-full h-full ${layout === "split-side" ? "min-h-[340px]" : ""} ${aspectClass} overflow-hidden bg-slate-100`}>
                 {!imgBroken ? (
@@ -225,7 +225,7 @@ export const SectionLookbookHotspots: React.FC<SectionLookbookHotspotsProps> = (
                 })}
 
                 {layout === "overlay-card" && activeDetails && (
-                  <div className="absolute bottom-3 start-3 end-3 @sm:end-auto @sm:w-80 z-20">
+                  <div className="absolute bottom-3 start-3 end-3 @3xl/store:end-auto @3xl/store:w-80 z-20">
                     <LookbookActiveCard details={activeDetails} activeIndex={safeActiveIndex} totalCount={resolvedItems.length} isAdded={addedId === activeDetails.item.id} compact isDarkCanvas={isDarkCanvas} headingColor={headingColor} cardBorderColor={cardBorderColor} btnInlineStyle={btnInlineStyle} theme={theme} onAction={handleActionAdd} />
                   </div>
                 )}
@@ -234,7 +234,7 @@ export const SectionLookbookHotspots: React.FC<SectionLookbookHotspotsProps> = (
           </div>
 
           {layout === "split-side" && (
-            <div className={`@lg:col-span-5 flex flex-col justify-between gap-6 ${imageSide === "end" ? "@lg:order-1" : ""}`}>
+            <div className={`@3xl/store:col-span-5 flex flex-col justify-between gap-6 ${imageSide === "end" ? "@3xl/store:order-1" : ""}`}>
               {activeDetails ? (
                 <LookbookActiveCard details={activeDetails} activeIndex={safeActiveIndex} totalCount={resolvedItems.length} isAdded={addedId === activeDetails.item.id} isDarkCanvas={isDarkCanvas} headingColor={headingColor} cardBorderColor={cardBorderColor} btnInlineStyle={btnInlineStyle} theme={theme} onAction={handleActionAdd} />
               ) : (

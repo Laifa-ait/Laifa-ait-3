@@ -170,7 +170,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
           className="h-8 px-4 text-[11px] font-medium text-center tracking-wide flex items-center justify-center gap-2 relative"
           style={{ backgroundColor: announcementBg, color: announcementText }}
         >
-          <span className="truncate max-w-[85vw]">
+          <span className="truncate max-w-[85%]">
             {announcement?.text || "Livraison rapide 69 Wilayas • Paiement à la livraison (COD)"}
           </span>
           {announcement?.dismissible && !isEditable && (
@@ -184,8 +184,8 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </div>
       )}
 
-      {/* Barre unique compacte 56px mobile / 64px desktop — zones tactiles 44x44px */}
-      <div className="max-w-7xl mx-auto h-14 @md:h-16 px-2 sm:px-6 flex items-center justify-between gap-2">
+      {/* Barre unique compacte 56px mobile / 64px tablette+ — zones tactiles 44x44px */}
+      <div className="max-w-7xl mx-auto h-14 @3xl/store:h-16 px-2 @3xl/store:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 min-w-0">
           {layout !== "minimal" && (
             <button
@@ -194,7 +194,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
               aria-label="Ouvrir le menu"
               aria-expanded={mobileMenuOpen}
               onClick={(e) => { e.stopPropagation(); setMobileMenuOpen((prev) => !prev); }}
-              className="@md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer hover:bg-black/5 shrink-0"
+              className="@3xl/store:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer hover:bg-black/5 shrink-0"
               style={{ color: effectiveTextColor }}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -214,7 +214,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
             )}
             <span
               style={{ color: effectiveTextColor, fontFamily: theme.headingFontFamily || theme.fontFamily || "var(--store-font-heading, inherit)" }}
-              className="text-[16px] @md:text-[19px] font-medium tracking-tight rtl:tracking-normal leading-none truncate"
+              className="text-[16px] @3xl/store:text-[19px] font-medium tracking-tight rtl:tracking-normal leading-none truncate"
             >
               {displayShopName}
             </span>
@@ -222,7 +222,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </div>
 
         {layout !== "minimal" && (
-          <nav aria-label="Navigation de la boutique" className="hidden @md:flex items-center gap-6 text-[13px] font-medium shrink-0">
+          <nav aria-label="Navigation de la boutique" className="hidden @3xl/store:flex items-center gap-6 text-[13px] font-medium shrink-0">
             {navLinks.map((link) => {
               const isActive = !isEditable && isNavLinkActive(link);
               return (
@@ -237,7 +237,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
           </nav>
         )}
 
-        <div className="flex items-center gap-0.5 @md:gap-1.5 shrink-0">
+        <div className="flex items-center gap-0.5 @3xl/store:gap-1.5 shrink-0">
           {showSearch && (
             <button
               type="button"
@@ -253,7 +253,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
             <span
               title={commerce.whatsappNumber || "Commande directe WhatsApp"}
               style={{ color: effectiveTextColor }}
-              className="hidden @md:inline-flex items-center justify-center min-w-[44px] min-h-[44px] opacity-80"
+              className="hidden @3xl/store:inline-flex items-center justify-center min-w-[44px] min-h-[44px] opacity-80"
             >
               <MessageCircle className="w-5 h-5" />
             </span>
@@ -262,11 +262,11 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
             type="button" data-testid="header-cart-btn"
             aria-label="Panier d'achat"
             onClick={(e) => { if (!isEditable) { e.stopPropagation(); uiContext?.setIsCartOpen(true); } }}
-            className="relative min-w-[44px] min-h-[44px] @md:px-3 flex items-center justify-center gap-1.5 cursor-pointer transition-opacity hover:opacity-80"
+            className="relative min-w-[44px] min-h-[44px] @3xl/store:px-3 flex items-center justify-center gap-1.5 cursor-pointer transition-opacity hover:opacity-80"
             style={{ color: effectiveTextColor }}
           >
             <ShoppingBag className="w-5 h-5" />
-            <span className="hidden @md:inline text-[13px] font-medium">Panier</span>
+            <span className="hidden @3xl/store:inline text-[13px] font-medium">Panier</span>
             {itemCount > 0 && (
               <span
                 className="min-w-[18px] h-[18px] px-1 text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums"
@@ -286,7 +286,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         <nav
           aria-label="Menu mobile"
           data-testid="header-mobile-drawer"
-          className="@md:hidden border-t border-black/10 px-4 py-2 flex flex-col"
+          className="@3xl/store:hidden border-t border-black/10 px-4 py-2 flex flex-col"
           style={{ backgroundColor: surfaceColor, color: secondaryColor }}
         >
           {navLinks.map((link) => (
@@ -304,7 +304,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
 
       {/* Bandeau confiance affiché uniquement dès tablette/desktop pour garder le Hero au-dessus de la ligne de flottaison 360px */}
       {showTrustBar && (
-        <div style={{ backgroundColor: canvasColor, color: secondaryColor }} className="hidden @md:flex px-4 py-1.5 border-t border-black/[0.06] flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-normal opacity-80">
+        <div style={{ backgroundColor: canvasColor, color: secondaryColor }} className="hidden @3xl/store:flex px-4 py-1.5 border-t border-black/[0.06] flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-normal opacity-80">
           {(commerce?.codEnabled ?? true) && (
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 opacity-75" />Paiement à la livraison</span>
           )}

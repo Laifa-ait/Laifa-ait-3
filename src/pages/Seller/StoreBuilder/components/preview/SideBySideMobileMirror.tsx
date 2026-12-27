@@ -5,9 +5,11 @@ import type { Product } from "../../../../../domains/product/product.types";
 import { StoreSectionRenderer } from "../../../../../components/Store/sections/StoreSectionRenderer";
 import { StoreCustomHeaderBar } from "../../../../../components/Store/StoreCustomHeaderBar";
 import { ArtisticAtmosphereLayer } from "../../../../../components/Store/ArtisticAtmosphereLayer";
+import { PuckPublicRenderer } from "../../engine/PuckPublicRenderer";
 
 interface SideBySideMobileMirrorProps {
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   theme: CustomPageTheme;
   products: Product[];
   storeConfig?: SellerStoreConfig | null;
@@ -20,11 +22,13 @@ interface SideBySideMobileMirrorProps {
 }
 
 /**
- * Lightweight synchronized 390px mobile preview card rendered beside the Desktop artboard
- * when the seller toggles "Double vue" (zero extra Puck instance overhead).
+ * Synchronized 390px mobile preview card rendered beside the Desktop artboard
+ * when the seller toggles "Double vue". Uses a fixed LTR outer scaling wrapper so
+ * RTL direction never clips the right half of the scaled 390px frame.
  */
 export const SideBySideMobileMirror: React.FC<SideBySideMobileMirrorProps> = ({
   sections,
+  puckData,
   theme,
   products,
   storeConfig,
@@ -35,6 +39,9 @@ export const SideBySideMobileMirror: React.FC<SideBySideMobileMirrorProps> = ({
   themeDataAttrs,
   sectionGapPx,
 }) => {
+  const hasPuckContent = Boolean(
+    puckData && Array.isArray((puckData as { content?: unknown[] }).content) && (puckData as { content: unknown[] }).content.length > 0
+  );
   return (
     <aside
       data-testid="canvas-side-by-side-mobile-mirror"
@@ -48,34 +55,54 @@ export const SideBySideMobileMirror: React.FC<SideBySideMobileMirrorProps> = ({
         </span>
         <span className="font-mono text-[10px] tabular-nums">{previewDir.toUpperCase()}</span>
       </div>
-      <div className="relative h-[560px] rounded-[24px] overflow-hidden border border-[var(--studio-border-strong)] studio-storefront-frame bg-white">
+      <div
+        dir="ltr"
+        data-testid="mobile-mirror-viewport-frame"
+        className="relative h-[560px] rounded-[24px] overflow-y-auto overflow-x-hidden border border-[var(--studio-border-strong)] studio-storefront-frame bg-white"
+      >
         <div
           dir={previewDir}
+          data-studio-preview-dir={previewDir}
+          data-studio-preview-viewport="mobile"
           style={{
             ...canvasStyle,
             width: "390px",
             transform: "scale(0.68)",
-            transformOrigin: previewDir === "rtl" ? "top right" : "top left",
+            transformOrigin: "top left",
           }}
           {...themeDataAttrs}
-          className="olmart-store-canvas-scope @container/store @container relative bg-white min-h-[844px] pointer-events-none"
+          className="olmart-store-canvas-scope @container/store @container absolute top-0 left-0 bg-white min-h-[844px] pointer-events-none"
         >
           <ArtisticAtmosphereLayer theme={theme} isDarkMode={isDarkMode} />
           <div className="relative z-10 flex flex-col" style={{ gap: `${sectionGapPx}px` }}>
             <StoreCustomHeaderBar storeConfig={storeConfig} theme={theme} shopName={shopName} isEditable={false} />
-            {sections.filter((s) => s.isVisible !== false).slice(0, 6).map((section, idx) => (
-              <StoreSectionRenderer
-                key={`mirror-${section.id}`}
-                section={section}
+            {hasPuckContent ? (
+              <PuckPublicRenderer
+                puckData={puckData}
+                fallbackSections={sections}
                 theme={theme}
                 products={products}
-                isEditable={false}
-                isSelected={false}
-                sectionIndex={idx}
-                totalSections={sections.length}
+                storeConfig={storeConfig}
                 previewViewport="mobile"
+                previewDir={previewDir}
+                isDarkMode={isDarkMode}
+                sectionGapPx={sectionGapPx}
               />
-            ))}
+            ) : (
+              sections.filter((s) => s.isVisible !== false).map((section, idx) => (
+                <StoreSectionRenderer
+                  key={`mirror-${section.id}`}
+                  section={section}
+                  theme={theme}
+                  products={products}
+                  isEditable={false}
+                  isSelected={false}
+                  sectionIndex={idx}
+                  totalSections={sections.length}
+                  previewViewport="mobile"
+                />
+              ))
+            )}
           </div>
         </div>
       </div>

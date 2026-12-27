@@ -85,7 +85,7 @@ export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps>
       className="absolute top-2 inset-x-2 z-30 rounded-lg bg-white/95 backdrop-blur-md text-slate-900 px-2 py-1 border border-[#005BD3]/30 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.22)] select-none overflow-x-auto no-scrollbar pointer-events-auto"
     >
       <div className="flex items-center justify-between gap-2 w-max min-w-full">
-        <div className="hidden @md/store:flex items-center gap-1.5 min-w-0 shrink-0">
+        <div className="hidden @3xl/store:flex items-center gap-1.5 min-w-0 shrink-0">
           <span
             className={`px-2 py-0.5 rounded text-[11px] font-semibold tracking-tight max-w-[165px] truncate ${
               isLocked ? "bg-amber-600 text-white" : "bg-[#005BD3] text-white"
@@ -100,7 +100,7 @@ export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps>
           )}
         </div>
 
-        <div className="flex items-center justify-between @md/store:justify-end gap-0.5 w-full @md/store:w-auto shrink-0">
+        <div className="flex items-center justify-between @3xl/store:justify-end gap-0.5 w-full @3xl/store:w-auto shrink-0">
           {onSelectInspectorTab && (
             <div className="flex items-center gap-0.5 shrink-0">
               <button
@@ -121,7 +121,7 @@ export const CanvasSectionFloatingDock: React.FC<CanvasSectionFloatingDockProps>
                 title="Ouvrir l'onglet 2. Design (Couleurs, Coins & Ombres, Espacement)"
               >
                 <Paintbrush className="w-3 h-3" />
-                <span className="hidden @md/store:inline">Design</span>
+                <span className="hidden @3xl/store:inline">Design</span>
               </button>
               <span className="h-4 w-px bg-slate-200 mx-0.5" aria-hidden="true" />
             </div>

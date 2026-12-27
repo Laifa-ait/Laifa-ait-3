@@ -34,9 +34,9 @@ import { OLMART_PUCK_SCHEMA_VERSION } from "./puck.types";
 const domainComponents = buildDomainSectionPuckComponents();
 
 const PuckRootContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { theme, sectionGapPx = 0, previewDir = "ltr" } = usePuckStoreRuntime();
-  const themeVars = buildStoreThemeCssVariables(theme, false, previewDir);
-  const themeDataAttrs = resolveThemeDataAttributes(theme, false);
+  const { theme, sectionGapPx = 0, previewDir = "ltr", isDarkMode = false } = usePuckStoreRuntime();
+  const themeVars = buildStoreThemeCssVariables(theme, isDarkMode, previewDir);
+  const themeDataAttrs = resolveThemeDataAttributes(theme, isDarkMode);
   const containerStyle: React.CSSProperties = {
     ...themeVars,
     ...(sectionGapPx > 0

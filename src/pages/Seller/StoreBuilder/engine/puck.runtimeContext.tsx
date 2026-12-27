@@ -16,6 +16,7 @@ const DEFAULT_RUNTIME_VALUE: PuckStoreRuntimeContextValue = {
   isEditable: false,
   previewViewport: "desktop",
   previewDir: "ltr",
+  isDarkMode: false,
   selectedSectionId: null,
   totalTopLevelSections: 0,
   sectionOrderIndexMap: EMPTY_INDEX_MAP,
@@ -32,6 +33,7 @@ export interface PuckStoreRuntimeProviderProps {
   isEditable: boolean;
   previewViewport?: "mobile" | "tablet" | "desktop";
   previewDir?: "ltr" | "rtl";
+  isDarkMode?: boolean;
   selectedSectionId: string | null;
   onSelectSection?: (sectionId: string) => void;
   orderedSectionIds?: string[];
@@ -48,6 +50,7 @@ export const PuckStoreRuntimeProvider: React.FC<
   isEditable,
   previewViewport,
   previewDir,
+  isDarkMode = false,
   selectedSectionId,
   onSelectSection,
   orderedSectionIds = [],
@@ -79,6 +82,7 @@ export const PuckStoreRuntimeProvider: React.FC<
       isEditable,
       previewViewport,
       previewDir: resolvedPreviewDir,
+      isDarkMode,
       selectedSectionId,
       onSelectSection,
       totalTopLevelSections: orderedSectionIds.length,
@@ -92,6 +96,7 @@ export const PuckStoreRuntimeProvider: React.FC<
       isEditable,
       previewViewport,
       resolvedPreviewDir,
+      isDarkMode,
       selectedSectionId,
       onSelectSection,
       orderedSectionIds.length,

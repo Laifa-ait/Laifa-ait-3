@@ -154,7 +154,7 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
         <div className="space-y-2 pt-3 border-t border-slate-200" data-testid="layout-alignment-control">
           <label className="text-[11.5px] font-semibold text-slate-900 block">Alignement du texte</label>
           <div className="grid grid-cols-3 gap-1.5">
-            {([{ id: "left", label: "Gauche" }, { id: "center", label: "Centre" }, { id: "right", label: "Droite" }] as const).map((align) => (
+            {([{ id: "left", label: "Début" }, { id: "center", label: "Centre" }, { id: "right", label: "Fin" }] as const).map((align) => (
               <button
                 key={align.id} type="button"
                 onClick={() => {

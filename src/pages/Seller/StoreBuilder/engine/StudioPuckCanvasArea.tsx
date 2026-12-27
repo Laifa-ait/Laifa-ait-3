@@ -17,6 +17,8 @@ export interface StudioPuckCanvasAreaProps {
   products: Product[];
   storeConfig?: SellerStoreConfig | null;
   previewViewport: "mobile" | "tablet" | "desktop";
+  previewDir?: "ltr" | "rtl";
+  isDarkMode?: boolean;
   sectionGapPx: number;
   fallbackCanvas: React.ReactNode;
 }
@@ -29,6 +31,8 @@ export const StudioPuckCanvasArea: React.FC<StudioPuckCanvasAreaProps> = ({
   products,
   storeConfig,
   previewViewport,
+  previewDir,
+  isDarkMode = false,
   sectionGapPx,
   fallbackCanvas,
 }) => {
@@ -43,6 +47,8 @@ export const StudioPuckCanvasArea: React.FC<StudioPuckCanvasAreaProps> = ({
         products={products}
         storeConfig={storeConfig}
         previewViewport={previewViewport}
+        previewDir={previewDir}
+        isDarkMode={isDarkMode}
         sectionGapPx={sectionGapPx}
       />
     );

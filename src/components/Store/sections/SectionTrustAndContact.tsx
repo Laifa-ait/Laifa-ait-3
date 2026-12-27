@@ -6,21 +6,11 @@ import { useStudioStore, SectionSubElement } from "../../../pages/Seller/StoreBu
 import { usePuckOverlayPortal } from "./usePuckOverlayPortal";
 
 interface SectionTrustAndContactProps {
-  section: CustomPageSection;
-  theme: CustomPageTheme;
-  wrapperClass?: string;
-  isEditable?: boolean;
-  onSelect?: () => void;
-  isSubActive?: (sub: string) => boolean;
-  handleSubElementClick?: (sub: string, e: React.MouseEvent) => void;
+  section: CustomPageSection; theme: CustomPageTheme; wrapperClass?: string; isEditable?: boolean;
+  onSelect?: () => void; isSubActive?: (sub: string) => boolean; handleSubElementClick?: (sub: string, e: React.MouseEvent) => void;
 }
-
-export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
-  section, theme, isEditable, onSelect,
-}) => {
-  const activeSubElement = useStudioStore((s) =>
-    isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
-  );
+export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({ section, theme, isEditable, onSelect }) => {
+  const activeSubElement = useStudioStore((s) => (isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null));
   const faqPortalRef = usePuckOverlayPortal<HTMLDivElement>(Boolean(isEditable && section.type === "faq_accordion"), true);
   const rawSettings = (section.settings || {}) as Record<string, unknown>;
   const primaryColor = section.styles?.headingColor || theme.primaryColor || "#0F172A";
@@ -47,11 +37,16 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
           .filter((r) => Boolean(r && (r.author || r.text)))
       : [];
     const reviews = customReviews.filter((r) => (r.rating ?? 5) >= minRating).slice(0, maxReviews);
+    const revColsStyle = {
+      "--ol-cols-mobile": String(Math.min(3, Math.max(1, Number(rawSettings.columnsMobile || 1)))),
+      "--ol-cols-tablet": String(Math.min(4, Math.max(1, Number(rawSettings.columnsTablet || 2)))),
+      "--ol-cols-desktop": String(Math.min(6, Math.max(1, Number(rawSettings.columnsDesktop || 3)))),
+    } as React.CSSProperties;
 
     return (
-      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-12 px-5 sm:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
+      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-12 px-5 @3xl/store:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+          <div className="flex flex-col @3xl/store:flex-row @3xl/store:items-end justify-between mb-8 gap-3">
             <div>
               <span onClick={(e) => handleSubClick(e, "badge")} style={{ color: accentColor }} className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] mb-1.5 px-1 ${subRing("badge")}`}>
                 <CheckCircle2 className="w-3.5 h-3.5" /> Acheteurs Vérifiés Olmart
@@ -60,7 +55,7 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
                 text={(rawSettings.title as string) || section.title || "Ils nous font *confiance*"}
                 as="h2" theme={theme} accentColorOverride={accentColor}
                 onClick={(e) => handleSubClick(e, "title")}
-                className={`text-2xl sm:text-3xl font-black tracking-tight px-1 break-words ${subRing("title")}`}
+                className={`text-2xl @3xl/store:text-3xl font-black tracking-tight px-1 break-words ${subRing("title")}`}
               />
             </div>
             {reviews.length > 0 && (
@@ -78,7 +73,7 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="ol-atelier-grid gap-5" style={revColsStyle}>
               {reviews.map((rev, i) => (
                 <div key={rev.id || i} onClick={(e) => handleSubClick(e, `review-${i}`)} style={{ borderRadius: `${radiusPx}px` }} className={`p-6 bg-black/[0.02] border border-black/5 flex flex-col justify-between ${subRing(`review-${i}`)}`}>
                   <div>
@@ -108,15 +103,15 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
     const carriersText = (rawSettings.carriersText as string) || "Livraison à domicile & Stop-Desk dans les 69 Wilayas";
     const highlightText = (rawSettings.codText as string) || "Vérification du colis & paiement espèces à la livraison disponibles";
     return (
-      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-10 px-5 sm:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
+      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-10 px-5 @3xl/store:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
         <div className="max-w-6xl mx-auto">
           <EditorialHeading
             text={(rawSettings.title as string) || section.title || "Livraison *69 Wilayas*"}
             as="h2" theme={theme} accentColorOverride={accentColor}
             onClick={(e) => handleSubClick(e, "title")}
-            className={`text-xl sm:text-2xl font-black tracking-tight mb-6 px-1 inline-block break-words ${subRing("title")}`}
+            className={`text-xl @3xl/store:text-2xl font-black tracking-tight mb-6 px-1 inline-block break-words ${subRing("title")}`}
           />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 @3xl/store:grid-cols-3 gap-4">
             <div onClick={(e) => handleSubClick(e, "card-0")} style={{ borderRadius: `${radiusPx}px` }} className={`p-5 bg-black/[0.02] border border-black/5 flex items-start gap-3.5 ${subRing("card-0")}`}>
               <Truck className="w-6 h-6 shrink-0 mt-0.5" style={{ color: primaryColor }} />
               <div>
@@ -148,8 +143,8 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
     const delayDays = Number(rawSettings.delayDays || 7);
     const feeBy = rawSettings.returnShippingFeeBy === "seller" ? "pris en charge par la boutique" : "à la charge de l'acheteur (sauf défaut avéré)";
     return (
-      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-10 px-5 sm:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
-        <div className="max-w-4xl mx-auto p-6 sm:p-8 rounded-2xl bg-black/[0.02] border border-black/5 flex flex-col sm:flex-row items-start gap-5">
+      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-10 px-5 @3xl/store:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
+        <div className="max-w-4xl mx-auto p-6 @3xl/store:p-8 rounded-2xl bg-black/[0.02] border border-black/5 flex flex-col @3xl/store:flex-row items-start gap-5">
           <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-white" style={{ backgroundColor: primaryColor }}>
             <RotateCcw className="w-6 h-6" />
           </div>
@@ -179,7 +174,7 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
       { question: "Puis-je payer à la livraison (Cash on Delivery) ?", answer: "Oui, vous réglez votre commande en espèces directement au livreur lors de la remise du colis." },
     ];
     return (
-      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-12 px-5 sm:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
+      <section onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-12 px-5 @3xl/store:px-8 border-b border-black/5 ${isEditable ? "cursor-pointer" : ""}`}>
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-2.5 mb-6">
             <HelpCircle className="w-5 h-5" style={{ color: primaryColor }} />
@@ -197,7 +192,7 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
                   <span className="break-words">{item.question}</span>
                   <ChevronDown className="w-4 h-4 opacity-50 group-open:rotate-180 transition-transform shrink-0" />
                 </summary>
-                <p className="text-xs sm:text-sm opacity-75 mt-2.5 leading-relaxed break-words">{item.answer}</p>
+                <p className="text-xs @3xl/store:text-sm opacity-75 mt-2.5 leading-relaxed break-words">{item.answer}</p>
               </details>
             ))}
           </div>
@@ -207,8 +202,8 @@ export const SectionTrustAndContact: React.FC<SectionTrustAndContactProps> = ({
   }
 
   return (
-    <section data-testid="contact-footer-section" onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-10 px-5 sm:px-8 border-t border-black/10 ${isEditable ? "cursor-pointer" : ""}`}>
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+    <section data-testid="contact-footer-section" onClick={isEditable ? onSelect : undefined} style={{ backgroundColor: surfaceBg, color: textColor }} className={`w-full py-10 px-5 @3xl/store:px-8 border-t border-black/10 ${isEditable ? "cursor-pointer" : ""}`}>
+      <div className="max-w-6xl mx-auto flex flex-col @3xl/store:flex-row items-start @3xl/store:items-center justify-between gap-6">
         <div>
           <EditorialHeading
             text={(rawSettings.title as string) || section.title || "Assistance & *Suivi Client*"}

@@ -41,10 +41,10 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
       ref={puck?.dragRef}
       id={`studio-section-${id || "editorial"}`}
       data-puck-structural="RichEditorialText"
-      className={`w-full max-w-7xl mx-auto px-4 @md/store:px-6 py-6 text-start ${vis.className}`.trim()}
+      className={`w-full max-w-7xl mx-auto px-4 @3xl/store:px-6 py-6 text-start ${vis.className}`.trim()}
     >
-      <div className={`grid gap-6 items-center ${safeMedia ? "grid-cols-1 @md/store:grid-cols-12" : "grid-cols-1"}`}>
-        <div className={`flex flex-col gap-3 ${alignClass} ${safeMedia ? "@md/store:col-span-7" : "max-w-3xl"}`}>
+      <div className={`grid gap-6 items-center ${safeMedia ? "grid-cols-1 @3xl/store:grid-cols-12" : "grid-cols-1"}`}>
+        <div className={`flex flex-col gap-3 ${alignClass} ${safeMedia ? "@3xl/store:col-span-7" : "max-w-3xl"}`}>
           {hasKicker && (
             <span
               className="text-[13px] font-medium"
@@ -62,7 +62,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
               color: theme.textColor || "var(--store-text, #0F172A)",
               fontFamily: "var(--store-font-heading, inherit)",
               fontWeight: "var(--store-heading-weight, 700)",
-              fontSize: "clamp(1.375rem, 1.05rem + 1.5vw, 2.25rem)",
+              fontSize: "clamp(1.375rem, 1.05rem + 1.5cqi, 2.25rem)",
               lineHeight: "var(--store-line-height, 1.18)",
             }}
           >
@@ -75,7 +75,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
               style={{
                 color: theme.mutedTextColor || "var(--store-muted-text, #475569)",
                 fontFamily: "var(--store-font-body, inherit)",
-                fontSize: "clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem)",
+                fontSize: "clamp(0.9375rem, 0.9rem + 0.25cqi, 1.0625rem)",
                 lineHeight: "1.6",
               }}
             />
@@ -95,7 +95,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
         </div>
 
         {safeMedia && (
-          <div className="@md/store:col-span-5">
+          <div className="@3xl/store:col-span-5">
             <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-black/10 bg-slate-100">
               <img
                 src={safeMedia}
@@ -111,7 +111,7 @@ const RichEditorialTextView: React.FC<WithPuckProps<RichEditorialTextProps> & { 
       </div>
 
       {linkedProducts.length > 0 && (
-        <div className="mt-6 pt-5 border-t border-black/10 grid grid-cols-2 @md/store:grid-cols-4 gap-3">
+        <div className="mt-6 pt-5 border-t border-black/10 grid grid-cols-2 @3xl/store:grid-cols-4 gap-3">
           {linkedProducts.map((product) => (
             <div key={product.id} className="rounded-lg border border-black/10 bg-white overflow-hidden">
               <div className="aspect-square bg-slate-100 overflow-hidden">

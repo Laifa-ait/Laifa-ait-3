@@ -139,7 +139,7 @@ export function resolveHeroTextFrame(
   const paddingYPx = clampNum(cfg.paddingYPx, 0, 64, defaultPadY);
 
   const maxWidthMode = cfg.maxWidthMode || "auto";
-  const defaultMaxW = isTablet ? 440 : 540;
+  const defaultMaxW = isMobile ? 340 : isTablet ? 440 : 540;
   const maxWidthPx = clampNum(cfg.maxWidthPx, 240, 800, defaultMaxW);
   const shadow = cfg.shadow || "md";
   const shadowColor = cfg.shadowColor ? normalizeHex6(cfg.shadowColor, "#0F172A") : "";

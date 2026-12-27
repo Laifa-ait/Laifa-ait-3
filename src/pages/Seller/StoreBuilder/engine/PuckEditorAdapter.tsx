@@ -183,7 +183,11 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
   );
 
   const previewDir = useStudioStore((s) => s.previewDir);
+  const previewIsDarkMode = useStudioStore((s) => s.previewIsDarkMode);
+  const canvasWidthPx = useStudioStore((s) => s.canvasWidthPx);
   const canvasZoom = useStudioStore((s) => s.zoom);
+  const effectiveViewport =
+    canvasWidthPx !== null ? (canvasWidthPx < 768 ? "mobile" : canvasWidthPx < 1024 ? "tablet" : "desktop") : viewport;
   usePuckOverlayScaleFix(canvasZoom, isInteractiveMode);
   const editorLang =
     previewDir === "rtl"
@@ -203,8 +207,9 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
         products={products}
         storeConfig={storeConfig}
         isEditable={!isInteractiveMode}
-        previewViewport={viewport}
+        previewViewport={effectiveViewport}
         previewDir={previewDir}
+        isDarkMode={previewIsDarkMode}
         selectedSectionId={selectedSectionId}
         onSelectSection={(id) => onSelectSection(id)}
         orderedSectionIds={orderedSectionIds}

@@ -44,7 +44,7 @@ export const AtomLeadFormView: React.FC<Parameters<ComponentConfig<AtomLeadFormP
         <h3 className="text-[15px] font-bold text-slate-900">{title}</h3>
         <p className="text-[12.5px] text-slate-600 mt-0.5">{subtitle}</p>
       </div>
-      <div className="flex flex-col @sm/store:flex-row gap-2">
+      <div className="flex flex-col @3xl/store:flex-row gap-2">
         <input type="text" value={contact} onChange={(e) => setContact(e.target.value)} placeholder={inputPlaceholder} aria-label={inputPlaceholder} className="flex-1 min-h-[42px] px-3 rounded-lg border border-slate-300 text-[13px] bg-white text-slate-900" />
         <button type="submit" className="min-h-[42px] px-4 rounded-lg bg-slate-900 text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer">
           <Send className="w-3.5 h-3.5" />

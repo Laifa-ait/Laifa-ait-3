@@ -60,11 +60,11 @@ function resolveHeadingDynamicFontSize(tag: "h1" | "h2" | "h3" | "h4" | "span", 
   if (tag === "h1") {
     const heroMax = Math.max(48, Math.min(82, Math.round(titleFontSizePx * 1.65)));
     const heroMin = Math.max(30, Math.round(heroMax * 0.56));
-    return `clamp(${heroMin}px, 5vw, ${heroMax}px)`;
+    return `clamp(${heroMin}px, 5cqi, ${heroMax}px)`;
   }
   const scale = tag === "h2" ? 0.96 : tag === "h3" ? 0.78 : tag === "h4" ? 0.65 : 0.9;
   const targetPx = Math.round(titleFontSizePx * scale);
-  return `clamp(${Math.max(17, Math.round(targetPx * 0.72))}px, 3vw, ${targetPx}px)`;
+  return `clamp(${Math.max(17, Math.round(targetPx * 0.72))}px, 3cqi, ${targetPx}px)`;
 }
 
 function resolveCohesiveHeadingFont(theme: CustomPageTheme | undefined, isArabicText: boolean): string {
@@ -227,7 +227,7 @@ export const EditorialDropCapParagraph: React.FC<EditorialDropCapParagraphProps>
   return (
     <p dir={isArabic ? "rtl" : undefined} onClick={onClick} style={bodyStyle} className={className}>
       <span
-        className={`${isArabic ? "float-right ms-3" : "float-left me-3"} text-4xl @md:text-5xl font-serif font-extrabold leading-none px-2.5 py-1.5 rounded-md border select-none`}
+        className={`${isArabic ? "float-right ms-3" : "float-left me-3"} text-4xl @3xl/store:text-5xl font-serif font-extrabold leading-none px-2.5 py-1.5 rounded-md border select-none`}
         style={{
           fontFamily: isArabic ? "'Amiri', Georgia, serif" : theme?.headingFontFamily || "'Playfair Display', Georgia, serif",
           color: accentColor, borderColor: `${accentColor}30`, backgroundColor: `${accentColor}0D`,

@@ -56,7 +56,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
 }) => {
   const colors = resolvePromoCarouselColors(carouselStyle, styles, theme);
   const cardSurfaceStyle = resolvePromoCardSurfaceStyle(carouselStyle, styles, colors);
-  const { titlePx, subtitlePx } = resolvePromoTypographySizes(theme, viewport);
+  const { titlePx, subtitlePx } = resolvePromoTypographySizes(theme, viewport, true);
   const ctaLabel = slide.ctaText?.trim() || "Découvrir l'offre";
   const safeHref = safeNavigationHref(slide.link || "#catalog") || "#catalog";
   const alpha = Math.min(0.92, Math.max(0, overlayOpacity / 100));
@@ -82,7 +82,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
 
   const renderActionCta = () => {
     const commonClass =
-      "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs @sm:text-sm font-extrabold shadow-lg transition-transform active:scale-95 cursor-pointer";
+      "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs @3xl/store:text-sm font-extrabold shadow-lg transition-transform active:scale-95 cursor-pointer";
     if (isEditable) {
       return (
         <button
@@ -94,7 +94,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
           className={commonClass}
         >
           <span>{ctaLabel}</span>
-          {styles.buttonShowArrow !== false && <ArrowRight className="w-4 h-4" />}
+          {styles.buttonShowArrow !== false && <ArrowRight className="w-4 h-4 rtl:rotate-180" />}
         </button>
       );
     }
@@ -106,7 +106,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
         className={commonClass}
       >
         <span>{ctaLabel}</span>
-        {styles.buttonShowArrow !== false && <ArrowRight className="w-4 h-4" />}
+        {styles.buttonShowArrow !== false && <ArrowRight className="w-4 h-4 rtl:rotate-180" />}
       </a>
     );
   };
@@ -149,7 +149,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
             backgroundColor: styles.badgeBgColor || "#FBBF24",
             color: (slide.highlightPrice && styles.priceColor) || styles.badgeTextColor || "#020617",
           }}
-          className="absolute top-4 end-4 z-10 px-3.5 py-2 rounded-2xl font-black text-xs @sm:text-sm shadow-xl flex items-center gap-1.5 border-2 border-white tabular-nums"
+          className="absolute top-4 end-4 z-10 px-3.5 py-2 rounded-2xl font-black text-xs @3xl/store:text-sm shadow-xl flex items-center gap-1.5 border-2 border-white tabular-nums"
         >
           <Sparkles className="w-4 h-4 shrink-0" />
           <span>{spotlightLabel}</span>
@@ -157,7 +157,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
       )}
       <div
         data-testid="promo-slide-scrim"
-        className={`absolute inset-0 p-5 @sm:p-8 @md:p-10 pb-16 @sm:pb-16 flex flex-col ${globalPosition.flexContainerClass}`}
+        className={`absolute inset-0 p-5 @3xl/store:p-8 @5xl/store:p-10 pb-16 @3xl/store:pb-16 flex flex-col ${globalPosition.flexContainerClass}`}
         style={{ background: fullScrimBg }}
       >
         <div
@@ -165,14 +165,14 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
           style={isGlass ? cardSurfaceStyle : undefined}
           className={
             isGlass
-              ? `max-w-lg w-full p-5 @sm:p-6 rounded-2xl border shadow-2xl space-y-2.5 ${textAlignClass}`
+              ? `max-w-lg w-full p-5 @3xl/store:p-6 rounded-2xl border shadow-2xl space-y-2.5 ${textAlignClass}`
               : `max-w-2xl space-y-2.5 ${textAlignClass}`
           }
         >
           {slide.badge && !spotlightConsumesBadge && (
             <div>
               <span
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] @sm:text-[11px] font-extrabold uppercase tracking-wider shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] @3xl/store:text-[11px] font-extrabold uppercase tracking-wider shadow-xs"
                 style={{ backgroundColor: colors.badgeBgColor, color: colors.badgeTextColor, border: `1px solid ${colors.panelBorderColor}` }}
               >
                 <Sparkles className="w-3 h-3" />
@@ -189,7 +189,7 @@ export const PromoCarouselSlideRenderer: React.FC<PromoCarouselSlideRendererProp
             />
           )}
           {slide.subtitle && (
-            <p className="leading-relaxed max-w-xl line-clamp-2 @sm:line-clamp-3 break-words" style={{ color: colors.subtitleColor, fontSize: `${subtitlePx}px` }}>
+            <p className="leading-relaxed max-w-xl line-clamp-2 @3xl/store:line-clamp-3 break-words" style={{ color: colors.subtitleColor, fontSize: `${subtitlePx}px` }}>
               {slide.subtitle}
             </p>
           )}

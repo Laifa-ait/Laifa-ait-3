@@ -229,6 +229,7 @@ export interface PuckStoreRuntimeContextValue {
   isEditable: boolean;
   previewViewport?: "mobile" | "tablet" | "desktop";
   previewDir?: "ltr" | "rtl";
+  isDarkMode?: boolean;
   selectedSectionId: string | null;
   onSelectSection?: (sectionId: string) => void;
   totalTopLevelSections: number;

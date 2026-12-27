@@ -102,7 +102,10 @@ export const AtomCarouselView: React.FC<Parameters<ComponentConfig<AtomCarouselP
   const safeSlides = Array.isArray(slides) ? slides : [];
   const scrollByDir = (dir: -1 | 1) => {
     setIndex(Math.max(0, Math.min(safeSlides.length - 1, index + dir)));
-    trackRef.current?.scrollBy({ left: dir * (trackRef.current.clientWidth || 300), behavior: "smooth" });
+    const el = trackRef.current;
+    if (!el) return;
+    const isRtl = typeof getComputedStyle === "function" && getComputedStyle(el).direction === "rtl";
+    el.scrollBy({ left: (isRtl ? -dir : dir) * (el.clientWidth || 300), behavior: "smooth" });
   };
   return (
     <div ref={puck?.dragRef} id={`studio-atom-${id}`} data-puck-atom="AtomCarousel" className={`relative w-full ${vis.className}`.trim()}>
@@ -121,9 +124,9 @@ export const AtomCarouselView: React.FC<Parameters<ComponentConfig<AtomCarouselP
       </div>
       {safeSlides.length > 1 && (
         <div className="flex items-center justify-between mt-2 text-[11px] text-slate-600">
-          <button type="button" aria-label="Diapositive précédente" onClick={() => scrollByDir(-1)} className="p-1.5 rounded-full border border-black/10 cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+          <button type="button" aria-label="Diapositive précédente" onClick={() => scrollByDir(-1)} className="p-1.5 rounded-full border border-black/10 cursor-pointer"><ChevronLeft className="w-4 h-4 rtl:rotate-180" /></button>
           <span className="tabular-nums font-semibold">{index + 1} / {safeSlides.length}</span>
-          <button type="button" aria-label="Diapositive suivante" onClick={() => scrollByDir(1)} className="p-1.5 rounded-full border border-black/10 cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+          <button type="button" aria-label="Diapositive suivante" onClick={() => scrollByDir(1)} className="p-1.5 rounded-full border border-black/10 cursor-pointer"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></button>
         </div>
       )}
     </div>

@@ -149,7 +149,7 @@ describe("Promo Carousel (Diaporama promo) full audit", () => {
       <StoreSectionRenderer section={sec} theme={THEME} products={[]} previewViewport="mobile" />
     );
     expect((container.querySelector('[data-testid="promo-slide-scrim"]') as HTMLElement).className).toContain("items-end");
-    expect((container.querySelector("h2") as HTMLElement).style.fontSize).toBe("22px");
+    expect((container.querySelector("h2") as HTMLElement).style.fontSize).toBe("26px");
     const opacityNodes = Array.from(container.querySelectorAll<HTMLElement>("*")).filter((el) => el.style.opacity === "0.5");
     expect(opacityNodes.length).toBe(1);
     unmount();

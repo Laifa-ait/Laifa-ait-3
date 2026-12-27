@@ -56,15 +56,16 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   const setIsInteractiveMode = useStudioStore((s) => s.setIsInteractiveMode);
   const previewDir = useStudioStore((s) => s.previewDir);
   const togglePreviewDir = useStudioStore((s) => s.togglePreviewDir);
+  const isDarkMode = useStudioStore((s) => s.previewIsDarkMode);
+  const setIsDarkMode = useStudioStore((s) => s.setPreviewIsDarkMode);
   const requestOpenInspector = useStudioStore((s) => s.requestOpenInspector);
 
   const frameRef = useRef<HTMLDivElement | null>(null);
   const device: PreviewDevice = propViewport ?? storeViewport;
-  const effectiveViewport: PreviewDevice = canvasWidthPx !== null ? (canvasWidthPx < 640 ? "mobile" : canvasWidthPx < 1024 ? "tablet" : "desktop") : device;
+  const effectiveViewport: PreviewDevice = canvasWidthPx !== null ? (canvasWidthPx < 768 ? "mobile" : canvasWidthPx < 1024 ? "tablet" : "desktop") : device;
   const selectedSectionId = storeSelectedSectionId ?? propSelectedSectionId;
 
   const [orientation, setOrientation] = useState<PreviewOrientation>("portrait");
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -212,7 +213,8 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
                     )}
                     <StudioPuckCanvasArea
                       isInteractiveMode={isInteractiveMode} sections={displayedSections} puckData={showPuckEditorCanvas ? puckData : null}
-                      theme={theme} products={products} storeConfig={storeConfig} previewViewport={effectiveViewport} sectionGapPx={sectionGapPx}
+                      theme={theme} products={products} storeConfig={storeConfig} previewViewport={effectiveViewport}
+                      previewDir={previewDir} isDarkMode={isDarkMode} sectionGapPx={sectionGapPx}
                       fallbackCanvas={displayedSections.map((section, idx) => (
                         <React.Fragment key={section.id}>
                           <StoreSectionRenderer section={section} theme={theme} products={products} isEditable={!isInteractiveMode} isSelected={!isInteractiveMode && section.id === selectedSectionId} sectionIndex={idx} totalSections={displayedSections.length} previewViewport={effectiveViewport} onSelectSection={isInteractiveMode ? undefined : handleSelectSectionOnCanvas} />
@@ -228,7 +230,7 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
           {isSideBySideMobile && effectiveViewport === "desktop" && !isMobileSplitCompact && (
             <SideBySideMobileMirror
-              sections={displayedSections} theme={theme} products={products} storeConfig={storeConfig} shopName={shopName}
+              sections={displayedSections} puckData={showPuckEditorCanvas ? puckData : null} theme={theme} products={products} storeConfig={storeConfig} shopName={shopName}
               previewDir={previewDir} isDarkMode={isDarkMode} canvasStyle={mirrorStyle} themeDataAttrs={themeDataAttrs} sectionGapPx={sectionGapPx}
             />
           )}

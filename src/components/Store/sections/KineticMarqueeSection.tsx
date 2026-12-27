@@ -125,7 +125,7 @@ export const KineticMarqueeSection: React.FC<KineticMarqueeSectionProps> = ({
         </div>
       ) : (
         <div
-          className="relative py-3 @sm:py-4 overflow-hidden"
+          className="relative py-3 @3xl/store:py-4 overflow-hidden"
           style={{
             transform: tiltDeg !== 0 ? `rotate(${tiltDeg}deg) scale(1.02)` : undefined,
           }}
@@ -171,7 +171,7 @@ export const KineticMarqueeSection: React.FC<KineticMarqueeSectionProps> = ({
               return (
                 <div key={idx} className="inline-flex items-center">
                   <span
-                    className={`text-base @sm:text-xl @md:text-2xl font-extrabold tracking-wider ${
+                    className={`text-base @3xl/store:text-xl @5xl/store:text-2xl font-extrabold tracking-wider ${
                       uppercase ? "uppercase" : ""
                     }`}
                     style={itemStyle}
@@ -185,7 +185,7 @@ export const KineticMarqueeSection: React.FC<KineticMarqueeSectionProps> = ({
                     <>
                       <span
                         dir="rtl"
-                        className="text-base @sm:text-xl @md:text-2xl font-bold"
+                        className="text-base @3xl/store:text-xl @5xl/store:text-2xl font-bold"
                         style={{
                           fontFamily: "'Cairo', system-ui, sans-serif",
                           ...(isHollow

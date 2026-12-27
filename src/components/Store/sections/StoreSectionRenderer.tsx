@@ -220,7 +220,7 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
       ) : section.type === "editorial_mosaic" ? (
         <SectionEditorialMosaic section={effectiveSection as CustomPageSection<"editorial_mosaic">} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} onSubElementClick={handleSubElementClick} activeSubElement={activeSubElement} />
       ) : (
-        <SectionContentAndTrust section={effectiveSection} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} />
+        <SectionContentAndTrust section={effectiveSection} theme={effectiveTheme} products={products} isEditable={isEditable} isSelected={isSelected} onSelect={handleSelect} previewViewport={activeViewport} />
       )}
     </>
   );

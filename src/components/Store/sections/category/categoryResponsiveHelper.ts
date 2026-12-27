@@ -82,10 +82,10 @@ export function resolveCategoryDeviceProfile(
   const hasCustomMobileSize = VALID_SIZES.has(rawSizeMobile);
 
   const cardSize: CategoryCardSize =
-    device === "tablet" && hasCustomTabletSize
-      ? (rawSizeTablet as CategoryCardSize)
-      : device === "mobile" && hasCustomMobileSize
-      ? (rawSizeMobile as CategoryCardSize)
+    device === "tablet"
+      ? (hasCustomTabletSize ? (rawSizeTablet as CategoryCardSize) : baseSize)
+      : device === "mobile"
+      ? (hasCustomMobileSize ? (rawSizeMobile as CategoryCardSize) : hasCustomTabletSize ? (rawSizeTablet as CategoryCardSize) : baseSize)
       : baseSize;
 
   const baseRatio: CategoryAspectRatio = VALID_RATIOS.has(String(rawSettings.aspectRatio))
@@ -101,26 +101,26 @@ export function resolveCategoryDeviceProfile(
   const aspectRatio: CategoryAspectRatio =
     layout === "bubbles"
       ? "circle"
-      : device === "tablet" && hasCustomTabletRatio
-      ? (rawRatioTablet as CategoryAspectRatio)
-      : device === "mobile" && hasCustomMobileRatio
-      ? (rawRatioMobile as CategoryAspectRatio)
+      : device === "tablet"
+      ? (hasCustomTabletRatio ? (rawRatioTablet as CategoryAspectRatio) : baseRatio)
+      : device === "mobile"
+      ? (hasCustomMobileRatio ? (rawRatioMobile as CategoryAspectRatio) : hasCustomTabletRatio ? (rawRatioTablet as CategoryAspectRatio) : baseRatio)
       : baseRatio;
 
   const rawDesktopCols = Number(rawSettings.columnsDesktop ?? rawSettings.columns ?? (layout === "mesh-3d" ? 2 : 3));
   const colsDesktop = layout === "mesh-3d" ? Math.min(2, Math.max(1, rawDesktopCols)) : Math.min(4, Math.max(2, rawDesktopCols));
   const colsTablet =
     layout === "mesh-3d"
-      ? 1
+      ? Math.min(2, Math.max(1, typeof rawSettings.columnsTablet === "number" ? rawSettings.columnsTablet : colsDesktop))
       : typeof rawSettings.columnsTablet === "number" && rawSettings.columnsTablet >= 1
       ? Math.min(3, Math.max(1, rawSettings.columnsTablet))
-      : 2;
+      : Math.min(3, Math.max(1, Math.min(colsDesktop, 2)));
   const colsMobile =
     layout === "pills" || layout === "mesh-3d" || layout === "overlay"
       ? 1
       : typeof rawSettings.columnsMobile === "number" && rawSettings.columnsMobile >= 1
       ? Math.min(2, Math.max(1, rawSettings.columnsMobile))
-      : 2;
+      : Math.min(2, colsTablet);
 
   const hasCustomTabletCols = typeof rawSettings.columnsTablet === "number" && rawSettings.columnsTablet >= 1;
   const hasCustomMobileCols = typeof rawSettings.columnsMobile === "number" && rawSettings.columnsMobile >= 1;
@@ -148,14 +148,17 @@ export function resolveCategoryActiveCols(
   totalItems?: number,
   cardSize: CategoryCardSize = "balanced"
 ): number {
+  const safeDesktopCols = layout === "mesh-3d" ? Math.min(2, Math.max(1, columnsDesktop || 2)) : Math.min(4, Math.max(1, columnsDesktop || 3));
+  const safeTabletCols =
+    typeof columnsTablet === "number" && columnsTablet >= 1
+      ? Math.min(layout === "mesh-3d" ? 2 : 3, Math.max(1, columnsTablet))
+      : Math.min(layout === "mesh-3d" ? 2 : 2, safeDesktopCols);
   if (previewViewport === "mobile") {
     if (layout === "pills" || layout === "mesh-3d" || layout === "overlay") return 1;
-    return Math.min(2, Math.max(1, columnsMobile || 2));
+    return Math.min(2, Math.max(1, columnsMobile || Math.min(2, safeTabletCols)));
   }
   if (previewViewport === "tablet") {
-    if (layout === "mesh-3d") return 1;
-    if (typeof columnsTablet === "number" && columnsTablet >= 1) return Math.min(3, Math.max(1, columnsTablet));
-    return 2;
+    return safeTabletCols;
   }
   if (layout === "mesh-3d") return Math.min(2, Math.max(1, columnsDesktop || 2));
 

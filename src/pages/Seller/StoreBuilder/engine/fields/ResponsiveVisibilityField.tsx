@@ -66,9 +66,9 @@ export const ResponsiveVisibilityField: React.FC<ResponsiveVisibilityFieldProps>
           </span>
           <div className="grid grid-cols-3 gap-1.5">
             {[
-              { id: "left" as const, label: "Gauche", Icon: AlignLeft },
+              { id: "left" as const, label: "Début", Icon: AlignLeft },
               { id: "center" as const, label: "Centré", Icon: AlignCenter },
-              { id: "right" as const, label: "Droite", Icon: AlignRight },
+              { id: "right" as const, label: "Fin", Icon: AlignRight },
             ].map(({ id, label, Icon }) => {
               const active = (value.textAlign || "left") === id;
               return (

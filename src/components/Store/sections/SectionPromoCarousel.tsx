@@ -24,10 +24,10 @@ interface SectionPromoCarouselProps {
 }
 
 const HEIGHT_CLASS_MAP: Record<string, string> = {
-  sm: "h-56 @sm:h-64 @md:h-72",
-  md: "h-64 @sm:h-80 @md:h-96",
-  lg: "h-72 @sm:h-96 @md:h-[440px]",
-  xl: "h-80 @sm:h-[420px] @md:h-[520px]",
+  sm: "h-56 @3xl/store:h-64 @5xl/store:h-72",
+  md: "h-64 @3xl/store:h-80 @5xl/store:h-96",
+  lg: "h-72 @3xl/store:h-96 @5xl/store:h-[440px]",
+  xl: "h-80 @3xl/store:h-[420px] @5xl/store:h-[520px]",
 };
 
 export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
@@ -181,16 +181,16 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
                     <button
                       type="button" aria-label="Diapositive précédente"
                       onClick={(e) => handleGoToSlide((safeIdx - 1 + slides.length) % slides.length, e)}
-                      className="w-8 h-8 @sm:w-9 @sm:h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
+                      className="w-8 h-8 @3xl/store:w-9 @3xl/store:h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
                     >
-                      <ChevronLeft className="w-4 h-4 @sm:w-5 @sm:h-5" />
+                      <ChevronLeft className="w-4 h-4 @3xl/store:w-5 @3xl/store:h-5 rtl:rotate-180" />
                     </button>
                     <button
                       type="button" aria-label="Diapositive suivante"
                       onClick={(e) => handleGoToSlide((safeIdx + 1) % slides.length, e)}
-                      className="w-8 h-8 @sm:w-9 @sm:h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
+                      className="w-8 h-8 @3xl/store:w-9 @3xl/store:h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
                     >
-                      <ChevronRight className="w-4 h-4 @sm:w-5 @sm:h-5" />
+                      <ChevronRight className="w-4 h-4 @3xl/store:w-5 @3xl/store:h-5 rtl:rotate-180" />
                     </button>
                   </div>
                 )}

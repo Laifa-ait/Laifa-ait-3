@@ -214,11 +214,12 @@ export function resolvePromoEffectivePosition(
 
 export function resolvePromoTypographySizes(
   theme: CustomPageTheme,
-  viewport: StudioViewportDevice = "desktop"
+  viewport: StudioViewportDevice = "desktop",
+  alreadyScaled = false
 ): { titlePx: number; subtitlePx: number } {
   const rawTitle = typeof theme.titleFontSizePx === "number" ? theme.titleFontSizePx : 34;
   const rawBody = typeof theme.bodyFontSizePx === "number" ? theme.bodyFontSizePx : 15;
-  const scale = viewport === "mobile" ? 0.86 : viewport === "tablet" ? 0.94 : 1;
+  const scale = alreadyScaled ? 1 : viewport === "mobile" ? 0.86 : viewport === "tablet" ? 0.94 : 1;
   return {
     titlePx: Math.max(18, Math.min(64, Math.round(rawTitle * scale))),
     subtitlePx: Math.max(12, Math.min(22, Math.round(rawBody))),

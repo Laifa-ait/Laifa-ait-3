@@ -75,7 +75,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
   if (layout === "carousel") {
     const slideWidthClass =
       previewViewport === "mobile"
-        ? cardSize === "compact" ? "w-[68vw] max-w-[260px]" : cardSize === "large" ? "w-[86vw] max-w-[360px]" : "w-[78vw] max-w-[320px]"
+        ? cardSize === "compact" ? "w-[68%] max-w-[260px]" : cardSize === "large" ? "w-[86%] max-w-[360px]" : "w-[78%] max-w-[320px]"
         : previewViewport === "tablet"
         ? cardSize === "compact" ? "w-[240px]" : cardSize === "large" ? "w-[340px]" : "w-[280px]"
         : cardSize === "compact" ? "w-[270px]" : cardSize === "large" ? "w-[420px]" : "w-[340px]";
@@ -83,18 +83,20 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
     const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
       const el = e.currentTarget;
       const max = el.scrollWidth - el.clientWidth;
-      setScrollProgress(max <= 0 ? 100 : Math.min(100, Math.max(15, Math.round((el.scrollLeft / max) * 85) + 15)));
+      setScrollProgress(max <= 0 ? 100 : Math.min(100, Math.max(15, Math.round((Math.abs(el.scrollLeft) / max) * 85) + 15)));
     };
     const scrollByStep = (dir: number, e: React.MouseEvent) => {
       e.stopPropagation();
-      carouselRef?.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+      const el = carouselRef?.current;
+      if (!el) return;
+      const isRtl = typeof getComputedStyle === "function" && getComputedStyle(el).direction === "rtl";
+      el.scrollBy({ left: (isRtl ? -dir : dir) * 320, behavior: "smooth" });
     };
-
     return (
       <div className="space-y-3" data-category-model="carousel">
         <div className="flex items-center justify-end gap-1.5">
-          <button type="button" onClick={(e) => scrollByStep(-1, e)} style={{ backgroundColor: d.cardBgColor, borderColor: d.cardBorderColor, color: resolvedText }} className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-opacity hover:opacity-85 cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
-          <button type="button" onClick={(e) => scrollByStep(1, e)} style={{ backgroundColor: d.cardBgColor, borderColor: d.cardBorderColor, color: resolvedText }} className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-opacity hover:opacity-85 cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+          <button type="button" onClick={(e) => scrollByStep(-1, e)} style={{ backgroundColor: d.cardBgColor, borderColor: d.cardBorderColor, color: resolvedText }} className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-opacity hover:opacity-85 cursor-pointer"><ChevronLeft className="w-4 h-4 rtl:rotate-180" /></button>
+          <button type="button" onClick={(e) => scrollByStep(1, e)} style={{ backgroundColor: d.cardBgColor, borderColor: d.cardBorderColor, color: resolvedText }} className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-opacity hover:opacity-85 cursor-pointer"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></button>
         </div>
         <div ref={carouselRef} onScroll={handleScroll} className={`flex overflow-x-auto snap-x snap-mandatory ${gapClass} pb-2 scrollbar-none scroll-smooth`}>
           {categories.map((cat, idx) => {
@@ -121,9 +123,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
             );
           })}
         </div>
-        <div className="w-full h-1 bg-slate-200/80 rounded-full overflow-hidden">
-          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${scrollProgress}%`, backgroundColor: d.accentColor }} />
-        </div>
+        <div className="w-full h-1 bg-slate-200/80 rounded-full overflow-hidden"><div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${scrollProgress}%`, backgroundColor: d.accentColor }} /></div>
       </div>
     );
   }

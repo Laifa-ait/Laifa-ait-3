@@ -75,15 +75,19 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
 
   const scrollCarousel = (dir: "left" | "right", e: React.MouseEvent) => {
     e.stopPropagation();
-    carouselRef.current?.scrollBy({ left: dir === "left" ? -280 : 280, behavior: "smooth" });
+    const el = carouselRef.current;
+    if (!el) return;
+    const isRtl = typeof getComputedStyle === "function" && getComputedStyle(el).direction === "rtl";
+    const step = dir === "left" ? -280 : 280;
+    el.scrollBy({ left: isRtl ? -step : step, behavior: "smooth" });
   };
 
   const gridColsClass = isListLayout
-    ? effectiveCols >= 2 && previewViewport !== "mobile" ? "grid-cols-1 @3xl:grid-cols-2 gap-3.5 @3xl:gap-5" : "grid-cols-1 gap-3.5 @3xl:gap-4"
+    ? effectiveCols >= 2 && previewViewport !== "mobile" ? "grid-cols-1 @3xl/store:grid-cols-2 gap-3.5 @3xl/store:gap-5" : "grid-cols-1 gap-3.5 @3xl/store:gap-4"
     : effectiveCols === 1 ? "grid-cols-1 gap-4"
-    : effectiveCols === 2 ? "grid-cols-2 gap-3.5 @3xl:gap-6"
-    : effectiveCols === 3 ? "grid-cols-2 @3xl:grid-cols-3 gap-4 @3xl:gap-6"
-    : "grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4 gap-4 @3xl:gap-6";
+    : effectiveCols === 2 ? "grid-cols-2 gap-3.5 @3xl/store:gap-6"
+    : effectiveCols === 3 ? "grid-cols-2 @3xl/store:grid-cols-3 gap-4 @3xl/store:gap-6"
+    : "grid-cols-2 @3xl/store:grid-cols-3 @5xl/store:grid-cols-4 gap-4 @3xl/store:gap-6";
 
   const renderCard = (prod: Product, idx: number) => (
     <SectionProductItemCard
@@ -103,7 +107,7 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
     <div
       onClick={isEditable ? onSelect : undefined}
       style={buildSectionContainerStyle(styles, "transparent", "var(--store-secondary, #0F172A)", theme)}
-      className={`relative py-4 @3xl:py-6 transition-all select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)}`}
+      className={`relative py-4 @3xl/store:py-6 transition-all select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)}`}
     >
       {isEditable && isSelected && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 bg-[var(--studio-background,#F8FAFC)] text-[var(--studio-primary,#0F172A)] px-3 py-2 rounded-xl border border-slate-200/90 select-none" onClick={(e) => e.stopPropagation()}>
@@ -148,7 +152,7 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
                   as="h3" text={String(settings.title || section.title)} theme={theme} sectionStyles={styles}
                   accentColorOverride={kickerColor} isEditable={isEditable}
                   editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
-                  className="text-xl @md:text-2xl @3xl:text-3xl font-extrabold tracking-tight leading-snug break-words"
+                  className="text-xl @3xl/store:text-2xl @5xl/store:text-3xl font-extrabold tracking-tight leading-snug break-words"
                   style={{ color: headingColor }}
                 />
               )}
@@ -156,15 +160,15 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
                 <CanvasInlineText
                   as="p" value={settings.subtitle} isEditable={isEditable}
                   editConfig={{ sectionId: section.id, settingKey: "subtitle" }}
-                  style={{ color: subtitleColor }} className="text-xs @md:text-sm opacity-80 max-w-xl mt-1.5 leading-relaxed break-words"
+                  style={{ color: subtitleColor }} className="text-xs @3xl/store:text-sm opacity-80 max-w-xl mt-1.5 leading-relaxed break-words"
                 />
               )}
             </div>
 
             {layoutMode === "carousel" && !hidePublicUnrankedBestSellers && (
               <div className="flex items-center gap-1.5 shrink-0 pb-1">
-                <button type="button" onClick={(e) => scrollCarousel("left", e)} className="w-8 h-8 rounded-full border border-black/10 bg-white/80 flex items-center justify-center text-zinc-700 shadow-2xs hover:bg-white cursor-pointer" title="Précédent"><ChevronLeft className="w-4 h-4" /></button>
-                <button type="button" onClick={(e) => scrollCarousel("right", e)} className="w-8 h-8 rounded-full border border-black/10 bg-white/80 flex items-center justify-center text-zinc-700 shadow-2xs hover:bg-white cursor-pointer" title="Suivant"><ChevronRight className="w-4 h-4" /></button>
+                <button type="button" onClick={(e) => scrollCarousel("left", e)} className="w-8 h-8 rounded-full border border-black/10 bg-white/80 flex items-center justify-center text-zinc-700 shadow-2xs hover:bg-white cursor-pointer" title="Précédent"><ChevronLeft className="w-4 h-4 rtl:rotate-180" /></button>
+                <button type="button" onClick={(e) => scrollCarousel("right", e)} className="w-8 h-8 rounded-full border border-black/10 bg-white/80 flex items-center justify-center text-zinc-700 shadow-2xs hover:bg-white cursor-pointer" title="Suivant"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></button>
               </div>
             )}
           </div>
@@ -197,12 +201,12 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
 
         {hidePublicUnrankedBestSellers ? (
           <div data-testid="best-sellers-public-no-sales-state" className="p-8 text-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 space-y-1.5">
-            <p className="text-xs @md:text-sm font-semibold text-slate-800">Classement meilleures ventes bientôt disponible</p>
+            <p className="text-xs @3xl/store:text-sm font-semibold text-slate-800">Classement meilleures ventes bientôt disponible</p>
             <p className="text-xs text-slate-500">Les articles les plus commandés apparaîtront automatiquement dès les premières livraisons confirmées.</p>
           </div>
         ) : displayProducts.length === 0 ? (
           <div data-testid="product-feed-empty-state" className="p-8 text-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 space-y-2">
-            <p className="text-xs @md:text-sm font-semibold text-slate-700">
+            <p className="text-xs @3xl/store:text-sm font-semibold text-slate-700">
               {feedResult.effectiveMode === "manual" && manualIdsCount > 0
                 ? "Les produits sélectionnés ne sont plus disponibles ou actifs."
                 : section.type === "new_arrivals" && feedResult.undatedProductIds.length > 0
@@ -220,9 +224,9 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
             )}
           </div>
         ) : layoutMode === "carousel" ? (
-          <div ref={carouselRef} className="flex overflow-x-auto snap-x snap-mandatory gap-4 @3xl:gap-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth">
+          <div ref={carouselRef} className="flex overflow-x-auto snap-x snap-mandatory gap-4 @3xl/store:gap-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth">
             {displayProducts.map((prod, idx) => (
-              <div key={prod.id} className="w-[46%] min-w-[160px] @md:w-56 @3xl:w-64 shrink-0 snap-start">{renderCard(prod, idx)}</div>
+              <div key={prod.id} className="w-[46%] min-w-[160px] @3xl/store:w-56 @5xl/store:w-64 shrink-0 snap-start">{renderCard(prod, idx)}</div>
             ))}
           </div>
         ) : (

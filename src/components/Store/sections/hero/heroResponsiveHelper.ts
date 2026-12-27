@@ -96,10 +96,10 @@ export function normalizeHeroSettingsAdapter(raw?: Partial<HeroBannerSettings>):
 
 const TITLE_SIZE_MAP: Record<StudioViewportDevice, Record<"sm" | "md" | "lg" | "xl", string>> = {
   desktop: {
-    sm: "text-xl sm:text-2xl lg:text-3xl", md: "text-2xl sm:text-3xl lg:text-4xl",
-    lg: "text-2xl sm:text-4xl lg:text-[2.65rem]", xl: "text-3xl sm:text-5xl lg:text-[3.15rem]",
+    sm: "text-xl @3xl/store:text-2xl @5xl/store:text-3xl", md: "text-2xl @3xl/store:text-3xl @5xl/store:text-4xl",
+    lg: "text-2xl @3xl/store:text-4xl @5xl/store:text-[2.65rem]", xl: "text-3xl @3xl/store:text-5xl @5xl/store:text-[3.15rem]",
   },
-  tablet: { sm: "text-lg sm:text-xl", md: "text-xl sm:text-2xl", lg: "text-2xl sm:text-3xl", xl: "text-3xl sm:text-4xl" },
+  tablet: { sm: "text-lg @3xl/store:text-xl", md: "text-xl @3xl/store:text-2xl", lg: "text-2xl @3xl/store:text-3xl", xl: "text-3xl @3xl/store:text-4xl" },
   mobile: { sm: "text-lg", md: "text-xl", lg: "text-2xl", xl: "text-3xl" },
 };
 interface ResponsiveViewportExtra { titleFontSizePx?: number; bodyFontSizePx?: number; textAlignment?: "left" | "center" | "right"; }

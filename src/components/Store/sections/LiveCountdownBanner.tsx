@@ -140,9 +140,9 @@ export const LiveCountdownBanner: React.FC<LiveCountdownBannerProps> = ({
   return (
     <div
       style={{ backgroundColor: resolvedBg, color: resolvedText }}
-      className={`mb-6 flex flex-col @md:flex-row @md:items-center justify-between gap-3.5 rounded-2xl px-4 py-3.5 @sm:px-5 @sm:py-4 transition-all select-none ${preset.containerClass}`}
+      className={`mb-6 flex flex-col @3xl/store:flex-row @3xl/store:items-center justify-between gap-3.5 rounded-2xl px-4 py-3.5 @3xl/store:px-5 @3xl/store:py-4 transition-all select-none ${preset.containerClass}`}
     >
-      <div className="flex items-start @sm:items-center gap-3 min-w-0">
+      <div className="flex items-start @3xl/store:items-center gap-3 min-w-0">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm shrink-0" style={{ backgroundColor: resolvedAccent }}>
           {countdownStyle === "minimal-pill" ? <Clock className="h-4 w-4 text-white" /> : <Flame className="h-4 w-4 text-white" />}
         </span>
@@ -153,28 +153,28 @@ export const LiveCountdownBanner: React.FC<LiveCountdownBannerProps> = ({
               <Sparkles className="h-2.5 w-2.5 shrink-0" />
               <span>Édition Limitée</span>
             </span>
-            <h4 className="text-xs @sm:text-sm font-extrabold uppercase tracking-wider truncate" style={{ color: resolvedText }}>
+            <h4 className="text-xs @3xl/store:text-sm font-extrabold uppercase tracking-wider truncate" style={{ color: resolvedText }}>
               {label}
             </h4>
           </div>
           {subtitle && (
-            <p className="text-[11px] @sm:text-xs mt-0.5 line-clamp-1 font-medium" style={{ color: bannerTextColor || preset.defaultSubtitle }}>
+            <p className="text-[11px] @3xl/store:text-xs mt-0.5 line-clamp-1 font-medium" style={{ color: bannerTextColor || preset.defaultSubtitle }}>
               {subtitle}
             </p>
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-start @md:justify-end gap-1.5 shrink-0 font-mono tabular-nums">
+      <div className="flex items-center justify-start @3xl/store:justify-end gap-1.5 shrink-0 font-mono tabular-nums">
         {units.map((u, idx) => (
           <React.Fragment key={u.unitLabel}>
             <div
-              className={`flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[44px] @sm:min-w-[48px] transition-colors ${
+              className={`flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[44px] @3xl/store:min-w-[48px] transition-colors ${
                 u.isSeconds ? preset.secondsBoxClass : preset.digitBoxClass
               }`}
               style={u.isSeconds && accentColor ? { borderColor: `${accentColor}66`, color: bannerTextColor || accentColor } : undefined}
             >
-              <span className="text-sm @sm:text-base font-black leading-none tracking-tight">{u.value}</span>
+              <span className="text-sm @3xl/store:text-base font-black leading-none tracking-tight">{u.value}</span>
               <span className="text-[8px] font-sans font-bold uppercase tracking-widest opacity-75 mt-1">{u.unitLabel}</span>
             </div>
             {idx < units.length - 1 && <span className={`text-xs font-black ${preset.separatorClass}`}>:</span>}

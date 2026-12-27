@@ -43,14 +43,14 @@ export function resolvePaddingYClass(paddingY: "none" | "sm" | "md" | "lg" | "xl
     case "none":
       return "py-0";
     case "sm":
-      return "py-4 @md/store:py-6";
+      return "py-4 @3xl/store:py-6";
     case "lg":
-      return "py-10 @md/store:py-16";
+      return "py-10 @3xl/store:py-16";
     case "xl":
-      return "py-14 @md/store:py-24";
+      return "py-14 @3xl/store:py-24";
     case "md":
     default:
-      return "py-7 @md/store:py-11";
+      return "py-7 @3xl/store:py-11";
   }
 }
 
@@ -59,12 +59,12 @@ export function resolvePaddingXClass(paddingX: "none" | "sm" | "md" | "lg"): str
     case "none":
       return "px-0";
     case "sm":
-      return "px-3 @md/store:px-4";
+      return "px-3 @3xl/store:px-4";
     case "lg":
-      return "px-6 @md/store:px-10";
+      return "px-6 @3xl/store:px-10";
     case "md":
     default:
-      return "px-4 @md/store:px-6";
+      return "px-4 @3xl/store:px-6";
   }
 }
 
@@ -94,14 +94,14 @@ export function resolveColumnsGridClass(
   const mobileBase = stackOnMobile ? "grid-cols-1" : "grid-cols-2";
   switch (columns) {
     case "3":
-      return `grid ${mobileBase} @md/store:grid-cols-3`;
+      return `grid ${mobileBase} @3xl/store:grid-cols-3`;
     case "2-1":
-      return `grid ${mobileBase} @md/store:grid-cols-[2fr_1fr]`;
+      return `grid ${mobileBase} @3xl/store:grid-cols-[2fr_1fr]`;
     case "1-2":
-      return `grid ${mobileBase} @md/store:grid-cols-[1fr_2fr]`;
+      return `grid ${mobileBase} @3xl/store:grid-cols-[1fr_2fr]`;
     case "2":
     default:
-      return `grid ${mobileBase} @md/store:grid-cols-2`;
+      return `grid ${mobileBase} @3xl/store:grid-cols-2`;
   }
 }
 
@@ -133,9 +133,9 @@ export function resolveVisibilityClasses(
   }
 
   const classes: string[] = [];
-  if (hideMobile) classes.push("hidden @sm/store:block");
-  if (hideTablet) classes.push("@sm/store:hidden @lg/store:block");
-  if (hideDesktop) classes.push("@lg/store:hidden");
+  if (hideMobile) classes.push("olmart-hide-mobile");
+  if (hideTablet) classes.push("olmart-hide-tablet");
+  if (hideDesktop) classes.push("olmart-hide-desktop");
 
   return {
     hiddenInPublic: hideMobile && hideTablet && hideDesktop,
