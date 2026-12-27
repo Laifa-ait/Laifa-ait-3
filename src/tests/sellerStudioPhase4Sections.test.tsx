@@ -71,7 +71,7 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
     });
   });
 
-  it("maintient une cohérence 18/18 entre le catalogue, les labels, le moteur de rendu et l'inspecteur", () => {
+  it("maintient une cohérence 18/18 entre le catalogue, les labels, le moteur de rendu et l'inspecteur", async () => {
     expect(SECTION_CATALOG).toHaveLength(18);
     const catalogTypes = SECTION_CATALOG.map((item) => item.type);
     expect(new Set(catalogTypes).size).toBe(18);
@@ -92,6 +92,15 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
           <SectionInspectorPanel section={sec} sections={[sec]} products={SAMPLE_PRODUCTS} onUpdateSection={() => {}} />
         </div>
       );
+      if (type === "kinetic_marquee" || type === "lookbook_hotspots" || type === "editorial_mosaic") {
+        await act(async () => {
+          for (let attempt = 0; attempt < 20; attempt += 1) {
+            if (!container.textContent?.includes("Chargement de l'éditeur")) break;
+            await new Promise((resolve) => setTimeout(resolve, 15));
+          }
+        });
+        expect(container.textContent).not.toContain("Chargement de l'éditeur");
+      }
       expect(container.querySelector(`[data-section-type="${type}"]`)).not.toBeNull();
       unmount();
     }
