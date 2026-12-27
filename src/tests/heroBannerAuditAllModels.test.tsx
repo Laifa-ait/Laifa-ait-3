@@ -184,7 +184,7 @@ describe("Hero Banner Exhaustive Audit — Contrast, Sync, Responsive & All 5 Mo
     expect(view.container.querySelector('[data-testid="hero-text-frame-card"]')).toBeNull();
 
     view.rerender(<SectionHeroBanner section={makeHeroSection({ heroLayout: "bento-hero", hideAllText: true, textPosition9: "center-left", secondaryImageUrl: "https://example.com/2.jpg" })} theme={theme} />);
-    expect(view.container.querySelector('[data-testid="hero-diptych-pair"]')?.className).toContain("@2xl:col-span-12");
+    expect(view.container.querySelector('[data-testid="hero-diptych-pair"]')?.className).toContain("@3xl/store:col-span-12");
 
     view.rerender(<SectionHeroBanner section={makeHeroSection({ heroLayout: "bento-hero", hideAllText: false, textPosition9: "center", bannerBgColor: "#111", secondaryImageUrl: "https://example.com/2.jpg" })} theme={theme} />);
     expect((view.container.querySelector('[data-testid="hero-diptych-center-cartouche"]') as HTMLElement).style.backgroundColor).toContain("rgba(17, 17, 17");
