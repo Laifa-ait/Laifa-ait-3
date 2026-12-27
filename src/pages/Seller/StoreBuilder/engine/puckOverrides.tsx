@@ -212,8 +212,18 @@ const OlmartOutlineOverride: NonNullable<Overrides<OlmartPuckConfig>["outline"]>
   </div>
 );
 
+const OlmartComponentOverlay: NonNullable<Overrides<OlmartPuckConfig>["componentOverlay"]> = ({
+  componentId,
+  children,
+}) => (
+  <div data-olmart-overlay-for={componentId} className="w-full h-full">
+    {children}
+  </div>
+);
+
 export const olmartPuckOverrides: Partial<Overrides<OlmartPuckConfig>> = {
   actionBar: OlmartUnifiedActionBar,
+  componentOverlay: OlmartComponentOverlay,
   drawerItem: OlmartDrawerItem,
   outline: OlmartOutlineOverride,
 };

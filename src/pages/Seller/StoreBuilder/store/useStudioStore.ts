@@ -139,11 +139,7 @@ export const useStudioStore = create<StudioStoreState>((set, get) => ({
   toggleInteractiveMode: () => set((state) => ({ isInteractiveMode: !state.isInteractiveMode })),
 
   setIsDraggingSection: (isDraggingSection) =>
-    set((state) => {
-      const targetZoom = isDraggingSection ? 0.88 : state.zoom === 0.88 ? 1 : state.zoom;
-      if (state.isDraggingSection === isDraggingSection && state.zoom === targetZoom) return state;
-      return { isDraggingSection, zoom: targetZoom };
-    }),
+    set((state) => (state.isDraggingSection === isDraggingSection ? state : { isDraggingSection })),
 
   setZoom: (zoom) =>
     set((state) => {

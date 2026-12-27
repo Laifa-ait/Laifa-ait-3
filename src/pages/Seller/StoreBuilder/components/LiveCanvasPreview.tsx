@@ -26,24 +26,12 @@ const PreviewAuditModal = lazyWithRetry(() => import("./preview/PreviewAuditModa
 const InteractiveCartSimulator = lazyWithRetry(() => import("./preview/InteractiveCartSimulator"), "InteractiveCartSimulator");
 
 interface LiveCanvasPreviewProps {
-  sections: CustomPageSection[];
-  puckData?: Record<string, unknown> | null;
-  theme: CustomPageTheme;
-  products: Product[];
-  catalogStatus?: CatalogLoadStatus;
-  storeConfig?: SellerStoreConfig | null;
-  viewport?: "mobile" | "tablet" | "desktop";
-  onViewportChange?: (vp: "mobile" | "tablet" | "desktop") => void;
-  isFullWidthCanvas?: boolean;
-  selectedSectionId: string | null;
-  shopSlug?: string;
-  shopName?: string;
-  isMobileSplitCompact?: boolean;
-  onSelectSection: (id: string) => void;
-  showLeftSidebar?: boolean;
-  onToggleLeftSidebar?: () => void;
-  showRightSidebar?: boolean;
-  onToggleRightSidebar?: () => void;
+  sections: CustomPageSection[]; puckData?: Record<string, unknown> | null; theme: CustomPageTheme; products: Product[];
+  catalogStatus?: CatalogLoadStatus; storeConfig?: SellerStoreConfig | null;
+  viewport?: "mobile" | "tablet" | "desktop"; onViewportChange?: (vp: "mobile" | "tablet" | "desktop") => void;
+  isFullWidthCanvas?: boolean; selectedSectionId: string | null; shopSlug?: string; shopName?: string;
+  isMobileSplitCompact?: boolean; onSelectSection: (id: string) => void;
+  showLeftSidebar?: boolean; onToggleLeftSidebar?: () => void; showRightSidebar?: boolean; onToggleRightSidebar?: () => void;
 }
 
 export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
@@ -98,7 +86,11 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
   }, [isFullscreen]);
   useEffect(() => {
     if (!selectedSectionId || typeof document === "undefined") return;
-    document.getElementById(`studio-section-${selectedSectionId}`)?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    const target = document.getElementById(`studio-section-${selectedSectionId}`);
+    const container = document.querySelector('[data-testid="studio-canvas-scroll-container"]');
+    if (!target) return;
+    if (container) { const t = target.getBoundingClientRect(); const c = container.getBoundingClientRect(); if (t.top >= c.top && t.bottom <= c.bottom) return; }
+    target.scrollIntoView?.({ behavior: "auto", block: "nearest" });
   }, [selectedSectionId, isMobileSplitCompact]);
   useEffect(() => { if (storeConfig?.collectionPageConfig) setLiveCollectionConfig(storeConfig.collectionPageConfig); }, [storeConfig?.collectionPageConfig]);
   const allCategories = useMemo<CategoryItem[]>(() => {
@@ -174,13 +166,14 @@ export const LiveCanvasPreview: React.FC<LiveCanvasPreviewProps> = ({
 
       <div
         data-testid="studio-canvas-scroll-container"
-        className={`min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative flex items-start justify-center gap-6 ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-5 pb-12 px-4 sm:px-10"}`}
+        className={`min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto overscroll-y-contain touch-pan-y studio-canvas-backdrop relative block ${isMobileSplitCompact ? "py-1.5 px-2 sm:px-6" : "pt-5 pb-12 px-4 sm:px-10"}`}
       >
         <CanvasGridOverlay showGrid={showGrid} />
-        <div className="flex items-start justify-center gap-6 w-full min-w-0">
+        <div className="flex items-start gap-6 w-max min-w-full mx-auto">
           <StudioCanvasStage
             zoom={zoom} setZoom={setZoom} canvasPanEnabled={canvasPanEnabled} isInteractiveMode={isInteractiveMode}
             showResizeHandles={!isMobileSplitCompact && !isFullWidthCanvas} frameRef={frameRef}
+            layoutKey={`${effectiveViewport}-${orientation}-${canvasWidthPx ?? "auto"}-${isFullWidthCanvas}`}
             onWidthChange={setCanvasWidthPx} onResetWidth={() => setCanvasWidthPx(null)}
           >
             <div

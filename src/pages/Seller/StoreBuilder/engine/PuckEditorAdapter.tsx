@@ -23,6 +23,7 @@ import {
 import { puckDataToOlmartSections } from "./puck.migrations";
 import { buildAtomicPuckSyncAction } from "./puckAtomicSync";
 import { olmartPuckOverrides } from "./puckOverrides";
+import { usePuckOverlayScaleFix } from "./usePuckOverlayScaleFix";
 import { areStudioValuesEqual } from "../hooks/studioBackupStorage";
 import { useStudioStore } from "../store/useStudioStore";
 import type { OlmartPuckData } from "./puck.types";
@@ -182,6 +183,8 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
   );
 
   const previewDir = useStudioStore((s) => s.previewDir);
+  const canvasZoom = useStudioStore((s) => s.zoom);
+  usePuckOverlayScaleFix(canvasZoom, isInteractiveMode);
   const editorLang =
     previewDir === "rtl"
       ? "ar"
