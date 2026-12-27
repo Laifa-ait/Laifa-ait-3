@@ -44,6 +44,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSavingRef = useRef(false); const hasUnsavedChangesRef = useRef(false); const quotaCooldownUntilRef = useRef(0);
+  const externalWriteLockRef = useRef(false);
   const waitersRef = useRef<Array<(rev: number | null) => void>>([]);
   const retryResolveRef = useRef<((cancelled: boolean) => void) | null>(null);
 
@@ -80,15 +81,17 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
     clearLocalBackup(); return null;
   }, [clearLocalBackup, readLocalBackup]);
 
+  const cancelPendingAutoSave = useCallback(() => {
+    if (autoSaveTimerRef.current) { clearTimeout(autoSaveTimerRef.current); autoSaveTimerRef.current = null; }
+  }, []);
+  const hasPendingOrInFlightSave = useCallback(() => Boolean(isSavingRef.current || pendingSectionsRef.current || autoSaveTimerRef.current), []);
   const clearAllTimers = useCallback(() => {
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    cancelPendingAutoSave();
     if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     if (localBackupTimerRef.current) clearTimeout(localBackupTimerRef.current);
-    autoSaveTimerRef.current = null; retryTimerRef.current = null; localBackupTimerRef.current = null;
-    if (retryResolveRef.current) {
-      const resolveRetry = retryResolveRef.current; retryResolveRef.current = null; resolveRetry(true);
-    }
-  }, []);
+    retryTimerRef.current = null; localBackupTimerRef.current = null;
+    if (retryResolveRef.current) { const resolveRetry = retryResolveRef.current; retryResolveRef.current = null; resolveRetry(true); }
+  }, [cancelPendingAutoSave]);
 
   const syncServerDraftRevision = useCallback((revision?: number, force = false) => {
     if (typeof revision !== "number" || !Number.isFinite(revision)) return;
@@ -154,8 +157,9 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
       lastSavedSectionsRef.current = fastDeepClone(res?.data?.sections ?? targetSections);
       lastSavedPuckDataRef.current = res?.data?.puckData !== undefined ? (res.data.puckData ? fastDeepClone(res.data.puckData as Record<string, unknown>) : null) : puckSnapshot;
       setRetryCount(0);
-      if (pendingSectionsRef.current && latestRequestedRevisionRef.current > targetRevision) return await continuePending();
-      setSaveStatus("saved"); setHasUnsavedChanges(false); setLastSaveError(null); clearLocalBackup();
+      const hasNewerPending = Boolean(pendingSectionsRef.current && latestRequestedRevisionRef.current > targetRevision);
+      if (hasNewerPending && !externalWriteLockRef.current) return await continuePending();
+      if (!hasNewerPending) { pendingSectionsRef.current = null; setSaveStatus("saved"); setHasUnsavedChanges(false); setLastSaveError(null); clearLocalBackup(); }
       finalOutcome = confirmedServerRevisionRef.current ?? 1;
       return finalOutcome;
     } catch (err: unknown) {
@@ -200,49 +204,44 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
   const isUnchangedFromSaved = useCallback((candidateSections: CustomPageSection[]) =>
     Boolean(lastSavedSectionsRef.current) && areStudioValuesEqual(candidateSections, lastSavedSectionsRef.current) && areStudioValuesEqual(latestPuckDataRef.current, lastSavedPuckDataRef.current), []);
 
+  const scheduleAutoSave = useCallback((revision: number) => {
+    cancelPendingAutoSave();
+    autoSaveTimerRef.current = setTimeout(() => {
+      if (!pendingSectionsRef.current || externalWriteLockRef.current) return;
+      const toSave = pendingSectionsRef.current; pendingSectionsRef.current = null;
+      if (isUnchangedFromSaved(toSave) && !isSavingRef.current) { setSaveStatus("saved"); setHasUnsavedChanges(false); return; }
+      void executeSave(toSave, revision);
+    }, debounceMs);
+  }, [cancelPendingAutoSave, debounceMs, executeSave, isUnchangedFromSaved]);
   const triggerAutoSave = useCallback((updatedSections: CustomPageSection[]) => {
-    if (!pendingSectionsRef.current && isUnchangedFromSaved(updatedSections) && !isSavingRef.current) {
-      setSaveStatus("saved"); setHasUnsavedChanges(false); return;
-    }
-    latestRequestedRevisionRef.current += 1;
-    const thisRevision = latestRequestedRevisionRef.current;
+    if (!pendingSectionsRef.current && isUnchangedFromSaved(updatedSections) && !isSavingRef.current) { setSaveStatus("saved"); setHasUnsavedChanges(false); return; }
+    latestRequestedRevisionRef.current += 1; const thisRevision = latestRequestedRevisionRef.current;
     pendingSectionsRef.current = updatedSections; setHasUnsavedChanges(true);
     pendingBackupRef.current = { sections: updatedSections, rev: thisRevision, puckData: latestPuckDataRef.current };
     if (localBackupTimerRef.current) clearTimeout(localBackupTimerRef.current);
     localBackupTimerRef.current = setTimeout(() => flushPendingLocalBackup(), LOCAL_BACKUP_DEBOUNCE_MS);
     if (!isSavingRef.current) setSaveStatus(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "unsaved");
-    if (Date.now() < quotaCooldownUntilRef.current) return;
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    autoSaveTimerRef.current = setTimeout(() => {
-      if (!pendingSectionsRef.current) return;
-      const toSave = pendingSectionsRef.current; pendingSectionsRef.current = null;
-      if (isUnchangedFromSaved(toSave) && !isSavingRef.current) { setSaveStatus("saved"); setHasUnsavedChanges(false); return; }
-      void executeSave(toSave, thisRevision);
-    }, debounceMs);
-  }, [debounceMs, executeSave, flushPendingLocalBackup, isUnchangedFromSaved]);
-
+    if (Date.now() < quotaCooldownUntilRef.current || externalWriteLockRef.current) return;
+    scheduleAutoSave(thisRevision);
+  }, [flushPendingLocalBackup, isUnchangedFromSaved, scheduleAutoSave]);
+  const setExternalWriteLock = useCallback((locked: boolean) => {
+    externalWriteLockRef.current = locked;
+    if (locked) { cancelPendingAutoSave(); return; }
+    if (pendingSectionsRef.current && !isSavingRef.current && Date.now() >= quotaCooldownUntilRef.current && (typeof navigator === "undefined" || navigator.onLine !== false)) scheduleAutoSave(latestRequestedRevisionRef.current);
+  }, [cancelPendingAutoSave, scheduleAutoSave]);
   useEffect(() => {
-    const handleOnline = () => {
-      if (pendingSectionsRef.current) { const toSave = pendingSectionsRef.current; pendingSectionsRef.current = null; void executeSave(toSave, latestRequestedRevisionRef.current); }
-      else setSaveStatus((prev) => (prev === "offline" ? "idle" : prev));
-    };
+    const handleOnline = () => { if (pendingSectionsRef.current && !externalWriteLockRef.current) { const toSave = pendingSectionsRef.current; pendingSectionsRef.current = null; void executeSave(toSave, latestRequestedRevisionRef.current); } else setSaveStatus((prev) => (prev === "offline" ? "idle" : prev)); };
     const handleOffline = () => setSaveStatus("offline");
     const handleBeforeUnload = (e: BeforeUnloadEvent) => { flushPendingLocalBackup(); if (hasUnsavedChangesRef.current || isSavingRef.current) { e.preventDefault(); e.returnValue = ""; } };
     const handlePageHide = () => flushPendingLocalBackup();
-    window.addEventListener("online", handleOnline); window.addEventListener("offline", handleOffline);
-    window.addEventListener("beforeunload", handleBeforeUnload); window.addEventListener("pagehide", handlePageHide);
-    return () => {
-      window.removeEventListener("online", handleOnline); window.removeEventListener("offline", handleOffline);
-      window.removeEventListener("beforeunload", handleBeforeUnload); window.removeEventListener("pagehide", handlePageHide);
-    };
+    window.addEventListener("online", handleOnline); window.addEventListener("offline", handleOffline); window.addEventListener("beforeunload", handleBeforeUnload); window.addEventListener("pagehide", handlePageHide);
+    return () => { window.removeEventListener("online", handleOnline); window.removeEventListener("offline", handleOffline); window.removeEventListener("beforeunload", handleBeforeUnload); window.removeEventListener("pagehide", handlePageHide); };
   }, [executeSave, flushPendingLocalBackup]);
   useEffect(() => () => { flushPendingLocalBackup(); clearAllTimers(); isSavingRef.current = false; notifyWaiters(null); }, [clearAllTimers, flushPendingLocalBackup, notifyWaiters]);
-
   return {
-    saveStatus, setSaveStatus, hasUnsavedChanges: hasUnsavedChanges || isSavingRef.current,
-    setHasUnsavedChanges, saveDraft, triggerAutoSave, syncServerDraftRevision, setLatestPuckData, markSyncedFromServer,
+    saveStatus, setSaveStatus, hasUnsavedChanges: hasUnsavedChanges || isSavingRef.current, setHasUnsavedChanges, saveDraft, triggerAutoSave,
+    syncServerDraftRevision, setLatestPuckData, markSyncedFromServer, cancelPendingAutoSave, setExternalWriteLock, hasPendingOrInFlightSave,
     retryCount, lastSaveError, setLastSaveError, recoverableBackup, checkRecoverableBackup, clearLocalBackup, dismissRecoveryBanner,
-    readLocalBackup, currentRevision: latestRequestedRevisionRef.current, lastSavedRevision: lastSavedRevisionRef.current,
-    confirmedServerRevision,
+    readLocalBackup, currentRevision: latestRequestedRevisionRef.current, lastSavedRevision: lastSavedRevisionRef.current, confirmedServerRevision,
   };
 }

@@ -1098,6 +1098,11 @@ service cloud.firestore {
       }
     }
 
+    match /store_layout_drafts/{sellerId} {
+      allow read: if isOwner(sellerId) || isAdmin();
+      allow write: if false;
+    }
+
     match /store_slugs/{slug} {
       allow read: if true;
       allow write: if false;

@@ -50,7 +50,8 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   const saveManager = useStudioSaveManager({ debounceMs: 1000, maxRetries: 2, backupKey, onDraftSaved: handleDraftSaved });
   const {
     saveStatus, setSaveStatus, hasUnsavedChanges, setHasUnsavedChanges,
-    saveDraft, triggerAutoSave, syncServerDraftRevision, setLatestPuckData, markSyncedFromServer, retryCount, lastSaveError, setLastSaveError,
+    saveDraft, triggerAutoSave, syncServerDraftRevision, setLatestPuckData, markSyncedFromServer,
+    cancelPendingAutoSave, setExternalWriteLock, hasPendingOrInFlightSave, retryCount, lastSaveError, setLastSaveError,
     recoverableBackup, checkRecoverableBackup, clearLocalBackup, dismissRecoveryBanner, confirmedServerRevision,
   } = saveManager;
 
@@ -118,41 +119,32 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
 
         if (resolvedStudioRes?.data) {
           const data = resolvedStudioRes.data;
-          setStoreConfig(data.storeConfig);
-          setDraftLayout(data.draftLayout);
-          setPublishedLayout(data.publishedLayout);
-          setHistoryList(data.historyList || []);
-          setMediaGallery(data.mediaGallery || []);
-          syncServerDraftRevision(data.draftLayout?.draftRevision, !silent);
-          const loadedPuck = data.draftLayout?.puckData ?? null;
-          puckDataRef.current = loadedPuck;
-          setPuckData(loadedPuck);
-          const loadedSections = data.draftLayout?.sections || [];
-          markSyncedFromServer(loadedSections, loadedPuck);
-          setSectionsDirectly(loadedSections, data.storeConfig?.theme, preserveUndoHistory, loadedPuck);
-          if (discardLocalBackup) clearLocalBackup();
-          else checkRecoverableBackup(data.draftLayout?.updatedAt, loadedSections, loadedPuck);
-          if (loadedSections.length > 0) {
-            setSelectedSectionIdState((prev) => {
-              if (!prev) { selectSectionInStore(loadedSections[0].id); return loadedSections[0].id; }
-              return prev;
-            });
+          setStoreConfig(data.storeConfig); setPublishedLayout(data.publishedLayout);
+          setHistoryList(data.historyList || []); setMediaGallery(data.mediaGallery || []);
+          const preserveLocalDraft = silent && hasPendingOrInFlightSave();
+          if (!preserveLocalDraft) {
+            setDraftLayout(data.draftLayout);
+            syncServerDraftRevision(data.draftLayout?.draftRevision, !silent);
+            const loadedPuck = data.draftLayout?.puckData ?? null;
+            puckDataRef.current = loadedPuck; setPuckData(loadedPuck);
+            const loadedSections = data.draftLayout?.sections || [];
+            markSyncedFromServer(loadedSections, loadedPuck);
+            setSectionsDirectly(loadedSections, data.storeConfig?.theme, preserveUndoHistory, loadedPuck);
+            if (discardLocalBackup) clearLocalBackup();
+            else checkRecoverableBackup(data.draftLayout?.updatedAt, loadedSections, loadedPuck);
+            if (loadedSections.length > 0) {
+              setSelectedSectionIdState((prev) => (!prev ? (selectSectionInStore(loadedSections[0].id), loadedSections[0].id) : prev));
+            }
           }
         }
         if (bundle) {
           if (bundle.catalog.ok) {
-            setProducts(bundle.catalog.products);
-            setCatalogTruncated(bundle.catalog.truncated);
-            setCatalogStatus("loaded");
+            setProducts(bundle.catalog.products); setCatalogTruncated(bundle.catalog.truncated); setCatalogStatus("loaded");
           } else {
-            setProducts([]);
-            setCatalogTruncated(false);
-            setCatalogStatus("error");
-            setCatalogError(bundle.catalog.errorMessage);
+            setProducts([]); setCatalogTruncated(false); setCatalogStatus("error"); setCatalogError(bundle.catalog.errorMessage);
           }
         }
-        setSaveStatus("idle");
-        setHasUnsavedChanges(false);
+        if (!(silent && hasPendingOrInFlightSave())) { setSaveStatus("idle"); setHasUnsavedChanges(false); }
       } catch {
         toast.error("Impossible de charger votre studio boutique");
         setSaveStatus("error");
@@ -160,7 +152,7 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
         if (!silent) setLoading(false);
       }
     },
-    [currentUser?.uid, setSectionsDirectly, selectSectionInStore, setSaveStatus, setHasUnsavedChanges, syncServerDraftRevision, markSyncedFromServer, clearLocalBackup, checkRecoverableBackup]
+    [currentUser?.uid, setSectionsDirectly, selectSectionInStore, setSaveStatus, setHasUnsavedChanges, syncServerDraftRevision, markSyncedFromServer, clearLocalBackup, checkRecoverableBackup, hasPendingOrInFlightSave]
   );
 
   useEffect(() => { void refreshData(); }, [refreshData]);
@@ -193,11 +185,11 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   const saveStoreConfig = useCallback(async (updatedConfig: Partial<StoreConfig>, options?: { skipUndoPush?: boolean; silent?: boolean }) => {
     const currentSections = latestMutationCtxRef.current.sections;
     try {
-      setSaveStatus((prev) => (prev === "conflict" ? "conflict" : "saving"));
+      setSaveStatus((prev) => (prev === "conflict" || prev === "retrying" || prev === "error" ? prev : "saving"));
       if (updatedConfig.theme && !options?.skipUndoPush) pushState(currentSections, updatedConfig.theme);
       const response = await apiPut<{ success: boolean; data: StoreConfig }>("/api/v1/seller/store/config", updatedConfig);
       if (response?.data) setStoreConfig(response.data);
-      setSaveStatus((prev) => (prev === "conflict" ? "conflict" : hasUnsavedDraftRef.current ? "unsaved" : "saved"));
+      setSaveStatus((prev) => (prev === "conflict" || prev === "retrying" || prev === "error" ? prev : hasUnsavedDraftRef.current ? "unsaved" : "saved"));
       if (!options?.silent) toast.success("Paramètres de la boutique enregistrés");
     } catch (err: unknown) {
       if (updatedConfig.theme) writeLocalStudioThemeBackup(backupKey, updatedConfig.theme, currentSections);
@@ -222,7 +214,8 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   const { isPublishing, publishStudio, rollbackVersion } = useStudioPublishActions({
     sectionsRef: latestMutationCtxRef, saveDraft, confirmedServerRevision: confirmedServerRevision ?? null,
     syncServerDraftRevision, setPublishedLayout, setDraftLayout, setSaveStatus, setHasUnsavedChanges,
-    setLastSaveError, clearLocalBackup, pushState, currentTheme: storeConfig?.theme, onRollbackApplied: handleRollbackApplied,
+    setLastSaveError, clearLocalBackup, cancelPendingAutoSave, setExternalWriteLock, hasPendingOrInFlightSave,
+    pushState, currentTheme: storeConfig?.theme, onRollbackApplied: handleRollbackApplied,
     onSubscriptionRequired: options?.onSubscriptionRequired, refreshData,
   });
 

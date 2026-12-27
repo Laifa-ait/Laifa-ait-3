@@ -106,3 +106,10 @@ export function validateFirestoreProjectDatabasePair(
   );
 }
 
+export type FirestoreTransportMode = "rest" | "grpc";
+
+/** Resolves Firestore transport mode: defaults to native gRPC HTTP/2 to avoid REST commit stalls; opt in via FIRESTORE_PREFER_REST=true. */
+export function resolveFirestorePreferRest(isTestOrEmulator: boolean, envValue = process.env.FIRESTORE_PREFER_REST): boolean {
+  if (isTestOrEmulator) return false;
+  return envValue?.trim().toLowerCase() === "true";
+}

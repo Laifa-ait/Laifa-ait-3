@@ -1,8 +1,11 @@
 import type { Transaction } from "firebase-admin/firestore";
 import { db } from "../../../config/firebase-admin";
+import { resolveFirestorePreferRest } from "../../../config/firestoreDatabase";
 import { safeLogger } from "../../../utils/logger";
 import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
+import { getRecentFirestoreWireError } from "../../../utils/firestoreWireMonitor";
 import { inspectSectionsInlineMedia } from "../../../security/studioInlineMediaGuard";
+import { extractFirestoreErrorCode, inspectDraftPayloadBloat, observeLateTxSettlement } from "./storeLayout.diagnostics";
 
 export const STUDIO_TX_DEADLINE_MS = 15_000;
 export const STUDIO_TX_ATTEMPT_TIMEOUT_MS = 10_500;
@@ -20,6 +23,7 @@ export interface StudioTxControl {
   readonly isAborted: () => boolean;
   readonly setPhase: (phase: StudioTxPhase) => void;
   readonly assertActive: () => void;
+  readonly setMeta?: (extra: Record<string, unknown>) => void;
 }
 
 export interface StudioTransactionOptions {
@@ -39,9 +43,7 @@ export function stableStringify(value: unknown): string {
     return `[${value.map((item) => (item === undefined ? "null" : stableStringify(item))).join(",")}]`;
   }
   const record = value as Record<string, unknown>;
-  const keys = Object.keys(record)
-    .filter((k) => record[k] !== undefined)
-    .sort();
+  const keys = Object.keys(record).filter((k) => record[k] !== undefined).sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(record[k])}`).join(",")}}`;
 }
 
@@ -76,10 +78,11 @@ export function prepareDraftPayload(cleanSections: unknown, incomingPuck: Record
     ...(mediaDiag.largestFieldBytes > 0 ? { largestFieldBytes: mediaDiag.largestFieldBytes } : {}),
     ...(mediaDiag.largestFieldMime ? { largestFieldMime: mediaDiag.largestFieldMime } : {}),
   };
+  const payloadDiag = inspectDraftPayloadBloat(cleanSections, sectionsBytes, puckBytes);
   if (sectionsBytes + puckBytes > MAX_DRAFT_PAYLOAD_BYTES) {
     throw new Error(`Le brouillon dépasse la taille maximale autorisée (${Math.round(MAX_DRAFT_PAYLOAD_BYTES / 1000)} Ko). Allégez vos sections ou supprimez les images intégrées.`);
   }
-  return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri: mediaMeta.hasInlineDataUri, mediaMeta };
+  return { incomingSectionsJson, incomingPuckJson, sectionsBytes, puckBytes, largestSectionBytes, largestSectionType, hasInlineDataUri: mediaMeta.hasInlineDataUri, mediaMeta, payloadDiag };
 }
 
 /** Guards the full store_layouts/{sellerId} document (draft + published) under Firestore's 1 MiB limit. */
@@ -95,7 +98,7 @@ export function assertTotalLayoutDocSize(draftVersion: unknown, existingPublishe
 /**
  * Runs a Firestore transaction for Store Studio with bounded retries, an explicit
  * deadline (leaving headroom under the client 20s fetch abort), phase tracking,
- * and an abort guard so a timed-out callback rolls back instead of committing late.
+ * commit-phase timer extension (no competing retry), and late-settlement logging.
  */
 export async function runStudioTransaction<T>(
   operationLabel: string,
@@ -107,24 +110,63 @@ export async function runStudioTransaction<T>(
   const totalTimeoutMs = options?.timeoutMs ?? STUDIO_TX_DEADLINE_MS;
   const retryOnTimeout = Boolean(options?.retryOnTimeout);
   const meta = options?.meta;
+  const extraMeta: Record<string, unknown> = {};
   const startedAt = Date.now();
   let attempts = 0;
   let activeAttemptId = 0;
   let lastPhase: StudioTxPhase = "begin";
+  let commitStartedAt: number | null = null;
+  const transport = resolveFirestorePreferRest(Boolean(process.env.VITEST || process.env.FIRESTORE_EMULATOR_HOST)) ? "rest" : "grpc";
+  const getCombinedMeta = (): Record<string, unknown> => {
+    const wire = getRecentFirestoreWireError(startedAt);
+    return {
+      transport,
+      ...meta,
+      ...extraMeta,
+      ...(commitStartedAt !== null ? { commitWaitMs: Date.now() - commitStartedAt } : {}),
+      ...(wire ? { wireError: { method: wire.method, code: wire.code, isQuotaError: wire.isQuotaError, summary: wire.summary } } : {}),
+    };
+  };
 
-  const runAttempt = async (budgetMs: number): Promise<{ ok: true; value: T } | { ok: false; timedOut: true; phase: StudioTxPhase }> => {
+  const runAttempt = async (
+    budgetMs: number,
+    allowCommitExtend: boolean
+  ): Promise<{ ok: true; value: T } | { ok: false; timedOut: true; phase: StudioTxPhase }> => {
     const attemptId = ++activeAttemptId;
     let aborted = false;
+    let settled = false;
     let phase: StudioTxPhase = "begin";
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let resolveTimeout: ((value: { ok: false; timedOut: true; phase: StudioTxPhase }) => void) | null = null;
+
+    const scheduleTimer = (delayMs: number) => {
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (settled || aborted) return;
+        if (attemptId === activeAttemptId) lastPhase = phase;
+        aborted = true;
+        observeLateTxSettlement(txPromise, (msg, data) => safeLogger.warn(msg, data), operationLabel, sellerId, () => attempts, phase, startedAt, getCombinedMeta);
+        resolveTimeout?.({ ok: false, timedOut: true, phase });
+      }, Math.max(0, delayMs));
+    };
+
     const setPhase = (next: StudioTxPhase) => {
       phase = next;
       if (attemptId === activeAttemptId && !aborted) lastPhase = next;
+      if (next === "commit" && commitStartedAt === null) {
+        commitStartedAt = Date.now();
+        if (allowCommitExtend && !aborted && !settled) {
+          scheduleTimer(totalTimeoutMs - (Date.now() - startedAt));
+        }
+      }
     };
     const assertActive = () => {
       if (aborted) throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
     };
-    const control: StudioTxControl = { isAborted: () => aborted, setPhase, assertActive };
+    const setMeta = (extra: Record<string, unknown>) => {
+      Object.assign(extraMeta, extra);
+    };
+    const control: StudioTxControl = { isAborted: () => aborted, setPhase, assertActive, setMeta };
 
     const txPromise = db.runTransaction(
       async (transaction) => {
@@ -140,21 +182,16 @@ export async function runStudioTransaction<T>(
     );
 
     const timerPromise = new Promise<{ ok: false; timedOut: true; phase: StudioTxPhase }>((resolve) => {
-      timer = setTimeout(() => {
-        if (attemptId === activeAttemptId) lastPhase = phase;
-        aborted = true;
-        txPromise.catch(() => undefined);
-        resolve({ ok: false, timedOut: true, phase });
-      }, budgetMs);
+      resolveTimeout = resolve;
+      scheduleTimer(budgetMs);
     });
 
     try {
-      const raced = await Promise.race([
-        txPromise.then((value) => ({ ok: true as const, value })),
-        timerPromise,
-      ]);
+      const raced = await Promise.race([txPromise.then((value) => ({ ok: true as const, value })), timerPromise]);
+      settled = true;
       return raced;
     } finally {
+      settled = true;
       if (timer !== null) clearTimeout(timer);
     }
   };
@@ -163,7 +200,7 @@ export async function runStudioTransaction<T>(
     const firstBudget = retryOnTimeout
       ? Math.min(options?.attemptTimeoutMs ?? STUDIO_TX_ATTEMPT_TIMEOUT_MS, totalTimeoutMs)
       : totalTimeoutMs;
-    const first = await runAttempt(firstBudget);
+    const first = await runAttempt(firstBudget, firstBudget < totalTimeoutMs);
     let finalResult: T;
 
     if (first.ok) {
@@ -171,29 +208,33 @@ export async function runStudioTransaction<T>(
     } else {
       const remainingMs = totalTimeoutMs - (Date.now() - startedAt);
       if (!retryOnTimeout || first.phase === "commit" || remainingMs < MIN_RETRY_BUDGET_MS) {
+        const wire = first.phase === "commit" ? getRecentFirestoreWireError(startedAt) : null;
+        if (wire?.isQuotaError) {
+          throw Object.assign(new Error(`RESOURCE_EXHAUSTED: Quota d'écriture Firebase dépassé (${wire.summary}).`), { code: 8 });
+        }
         throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
       }
       safeLogger.warn(`⚠️ [StoreStudio] Transaction attempt timed out, retrying once (${operationLabel})`, {
-        sellerId, attempts, phase: lastPhase, durationMs: Date.now() - startedAt, remainingMs, ...meta,
+        sellerId, attempts, phase: lastPhase, durationMs: Date.now() - startedAt, remainingMs, ...getCombinedMeta(),
       });
-      const second = await runAttempt(remainingMs);
-      if (!second.ok) {
-        throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
-      }
+      const second = await runAttempt(remainingMs, false);
+      if (!second.ok) throw new FirestoreTimeoutError(operationLabel, totalTimeoutMs);
       finalResult = second.value;
     }
 
     const durationMs = Date.now() - startedAt;
     if (attempts > 1 || durationMs >= SLOW_TX_WARN_MS) {
       safeLogger.warn(`⚠️ [StoreStudio] Slow or retried transaction (${operationLabel})`, {
-        sellerId, attempts, phase: lastPhase, durationMs, ...meta,
+        sellerId, attempts, phase: lastPhase, durationMs, ...getCombinedMeta(),
       });
     }
     return finalResult;
   } catch (err: unknown) {
-    const durationMs = Date.now() - startedAt;
+    const code = extractFirestoreErrorCode(err);
     safeLogger.warn(`⚠️ [StoreStudio] Transaction failed (${operationLabel})`, {
-      sellerId, attempts, phase: lastPhase, durationMs, ...meta,
+      sellerId, attempts, phase: lastPhase, durationMs: Date.now() - startedAt,
+      ...(code !== undefined ? { code } : {}),
+      ...getCombinedMeta(),
       error: err instanceof Error ? err.message : String(err),
     });
     throw err;

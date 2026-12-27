@@ -207,4 +207,43 @@ describe("Studio Publish & Save Pipeline Resilience", () => {
   it("7. sanity export check keeps apiPut available", () => {
     expect(typeof apiPut).toBe("function");
   });
+
+  it("8. pauses auto-save while publish runs and flushes mid-publish edits after unlock", async () => {
+    const draftCalls: number[] = [];
+    let publishResolve!: (r: Response) => void;
+    globalThis.fetch = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/csrf-token")) return Promise.resolve(new Response(JSON.stringify({ success: true, csrfToken: "tok_lock" }), { status: 200, headers: { "content-type": "application/json" } }));
+      if (url.includes("/layout/draft")) {
+        draftCalls.push(Date.now());
+        return Promise.resolve(new Response(JSON.stringify({ success: true, data: { ...PUBLISHED_SNAPSHOT, status: "draft", draftRevision: 1031 + draftCalls.length } }), { status: 200, headers: { "content-type": "application/json" } }));
+      }
+      return new Promise<Response>((resolve) => { publishResolve = resolve; });
+    }) as typeof fetch;
+    let manager!: ReturnType<typeof useStudioSaveManager>; let actions!: ReturnType<typeof useStudioPublishActions>;
+    function Harness() {
+      manager = useStudioSaveManager({ debounceMs: 30, maxRetries: 1, backupKey: "test_lock_1" });
+      actions = useStudioPublishActions({
+        sectionsRef: { current: { sections: SAMPLE_SECTIONS } }, saveDraft: manager.saveDraft, confirmedServerRevision: 1031,
+        syncServerDraftRevision: manager.syncServerDraftRevision, setPublishedLayout: vi.fn(), setDraftLayout: vi.fn(),
+        setSaveStatus: manager.setSaveStatus, setHasUnsavedChanges: manager.setHasUnsavedChanges, setLastSaveError: manager.setLastSaveError,
+        clearLocalBackup: manager.clearLocalBackup, cancelPendingAutoSave: manager.cancelPendingAutoSave,
+        setExternalWriteLock: manager.setExternalWriteLock, hasPendingOrInFlightSave: manager.hasPendingOrInFlightSave,
+        pushState: vi.fn(), refreshData: vi.fn().mockResolvedValue(undefined),
+      });
+      return null;
+    }
+    const mounted = mountNode(<Harness />);
+    let publishPromise!: Promise<boolean>;
+    await act(async () => { publishPromise = actions.publishStudio("Test lock"); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(draftCalls.length).toBe(1);
+    await act(async () => { manager.triggerAutoSave([{ ...SAMPLE_SECTIONS[0], settings: { title: "Mid-publish edit" } }]); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 70)); });
+    expect(draftCalls.length).toBe(1);
+    await act(async () => { publishResolve(new Response(JSON.stringify({ success: true, data: PUBLISHED_SNAPSHOT }), { status: 200, headers: { "content-type": "application/json" } })); expect(await publishPromise).toBe(true); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 70)); });
+    expect(draftCalls.length).toBe(2);
+    mounted.unmount();
+  });
 });

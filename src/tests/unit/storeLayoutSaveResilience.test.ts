@@ -212,27 +212,32 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
     expect(runTransactionMock).not.toHaveBeenCalled();
   });
 
-  it("rejects draft save inside transaction when draft + existing published exceed 950 KB", async () => {
+  it("saves draft cleanly to store_layout_drafts even when legacy published exceeds 520 KB", async () => {
     const setMock = vi.fn();
     runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
       const tx = {
-        get: async () => ({
-          exists: true,
-          data: () => ({
-            currentVersion: 2,
-            draft: { draftRevision: 1, sections: [] },
-            published: { versionNumber: 2, sections: [{ ...SAMPLE_SECTION, settings: { title: "P".repeat(520_000) } }] },
-          }),
-        }),
+        get: async (ref: { path: string }) => {
+          if (ref.path.startsWith("store_layout_drafts/")) return { exists: false, data: () => undefined };
+          return {
+            exists: true,
+            data: () => ({
+              currentVersion: 2,
+              draft: { draftRevision: 1, sections: [] },
+              published: { versionNumber: 2, sections: [{ ...SAMPLE_SECTION, settings: { title: "P".repeat(520_000) } }] },
+            }),
+          };
+        },
         set: setMock,
       };
       return await cb(tx);
     });
     const bigDraft: CustomPageSection = { ...SAMPLE_SECTION, settings: { title: "D".repeat(460_000) } };
 
-    await expect(StoreLayoutService.saveDraftLayout("seller_1", [bigDraft])).rejects.toThrow(/limite Firestore/i);
-    expect(setMock).not.toHaveBeenCalled();
-    expect(invalidateCacheMock).not.toHaveBeenCalled();
+    const saved = await StoreLayoutService.saveDraftLayout("seller_1", [bigDraft]);
+    expect(saved.draftRevision).toBe(2);
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect((setMock.mock.calls[0]?.[0] as { path: string }).path).toBe("store_layout_drafts/seller_1");
+    expect(invalidateCacheMock).toHaveBeenCalledTimes(1);
   });
 
   it("never launches an overlapping retry when timeout occurs during phase=commit", async () => {

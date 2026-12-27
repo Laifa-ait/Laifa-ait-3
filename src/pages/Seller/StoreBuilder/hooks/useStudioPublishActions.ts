@@ -24,6 +24,9 @@ interface UseStudioPublishActionsParams {
   setHasUnsavedChanges: (dirty: boolean) => void;
   setLastSaveError?: (err: string | null) => void;
   clearLocalBackup?: () => void;
+  cancelPendingAutoSave?: () => void;
+  setExternalWriteLock?: (locked: boolean) => void;
+  hasPendingOrInFlightSave?: () => boolean;
   pushState: (newSections: CustomPageSection[], newTheme?: CustomPageTheme, label?: string) => void;
   currentTheme?: CustomPageTheme;
   onRollbackApplied?: (restored: StoreLayoutVersion) => void;
@@ -62,6 +65,9 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
     setHasUnsavedChanges,
     setLastSaveError,
     clearLocalBackup,
+    cancelPendingAutoSave,
+    setExternalWriteLock,
+    hasPendingOrInFlightSave,
     pushState,
     currentTheme,
     onRollbackApplied,
@@ -82,6 +88,8 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         setLastSaveError?.(null);
         const confirmedRevision = await saveDraft(sectionsRef.current.sections);
         if (confirmedRevision === null) return false;
+        cancelPendingAutoSave?.();
+        setExternalWriteLock?.(true);
         setSaveStatus("saving");
         const publishRes = await apiPost<{ success: boolean; data?: StoreLayoutVersion }>(
           "/api/v1/seller/studio/layout/publish",
@@ -91,10 +99,12 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
           throw new Error("La publication n'a pas été confirmée par le serveur.");
         }
         if (publishRes?.data) setPublishedLayout(publishRes.data);
-        setSaveStatus("saved");
-        setHasUnsavedChanges(false);
-        setLastSaveError?.(null);
-        clearLocalBackup?.();
+        if (!hasPendingOrInFlightSave?.()) {
+          setSaveStatus("saved");
+          setHasUnsavedChanges(false);
+          setLastSaveError?.(null);
+          clearLocalBackup?.();
+        }
         toast.success("Votre boutique est publiée en ligne !");
         // Non-blocking background sync: never stall or falsely fail an already-committed publish.
         void refreshData(true, true, { skipCatalogReload: true, silent: true }).catch(() => undefined);
@@ -102,7 +112,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Échec de la publication";
         if (isSubscriptionRequiredError(err) && onSubscriptionRequired) {
-          setSaveStatus("saved");
+          setSaveStatus(hasPendingOrInFlightSave?.() ? "unsaved" : "saved");
           setLastSaveError?.(null);
           toast.error(msg);
           onSubscriptionRequired();
@@ -113,11 +123,12 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         toast.error(msg);
         return false;
       } finally {
+        setExternalWriteLock?.(false);
         isPublishingRef.current = false;
         setIsPublishing(false);
       }
     },
-    [clearLocalBackup, onSubscriptionRequired, refreshData, saveDraft, sectionsRef, setHasUnsavedChanges, setLastSaveError, setPublishedLayout, setSaveStatus]
+    [cancelPendingAutoSave, clearLocalBackup, hasPendingOrInFlightSave, onSubscriptionRequired, refreshData, saveDraft, sectionsRef, setExternalWriteLock, setHasUnsavedChanges, setLastSaveError, setPublishedLayout, setSaveStatus]
   );
 
   const rollbackVersion = useCallback(
@@ -125,6 +136,8 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       if (isRollingBackRef.current) return false;
       isRollingBackRef.current = true;
       try {
+        cancelPendingAutoSave?.();
+        setExternalWriteLock?.(true);
         setSaveStatus("saving");
         setLastSaveError?.(null);
         const res = await apiPost<{ success: boolean; data?: StoreLayoutVersion }>(
@@ -157,7 +170,7 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Échec de la restauration";
         if (isSubscriptionRequiredError(err) && onSubscriptionRequired) {
-          setSaveStatus("saved");
+          setSaveStatus(hasPendingOrInFlightSave?.() ? "unsaved" : "saved");
           setLastSaveError?.(null);
           toast.error(msg);
           onSubscriptionRequired();
@@ -168,18 +181,22 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
         toast.error(msg);
         return false;
       } finally {
+        setExternalWriteLock?.(false);
         isRollingBackRef.current = false;
       }
     },
     [
+      cancelPendingAutoSave,
       clearLocalBackup,
       confirmedServerRevision,
       currentTheme,
+      hasPendingOrInFlightSave,
       onRollbackApplied,
       onSubscriptionRequired,
       pushState,
       refreshData,
       setDraftLayout,
+      setExternalWriteLock,
       setHasUnsavedChanges,
       setLastSaveError,
       setSaveStatus,

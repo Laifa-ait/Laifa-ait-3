@@ -3,11 +3,14 @@ import { getFirestore } from "firebase-admin/firestore";
 import fs from "fs";
 import path from "path";
 import { safeLogger } from "../utils/logger";
+import { initFirestoreWireMonitor } from "../utils/firestoreWireMonitor";
 import {
   PRODUCTION_FIRESTORE_DATABASE_ID,
   PRODUCTION_FIRESTORE_PROJECT_ID,
   TEST_FIRESTORE_DATABASE_ID,
+  resolveFirestorePreferRest,
   validateFirestoreProjectDatabasePair,
+  type FirestoreTransportMode,
 } from "./firestoreDatabase";
 
 export enum FirebaseInitState {
@@ -18,14 +21,13 @@ export enum FirebaseInitState {
 
 export let firebaseInitState: FirebaseInitState = FirebaseInitState.INITIALIZING;
 export let firebaseInitError: string | null = null;
-
+let firestoreTransportMode: FirestoreTransportMode = "grpc";
+export const getFirestoreTransportMode = (): FirestoreTransportMode => firestoreTransportMode;
 export const getFirebaseInitState = (): FirebaseInitState => firebaseInitState;
 export const getFirebaseInitError = (): string | null => firebaseInitError;
 export const isFirebaseReady = (): boolean => firebaseInitState === FirebaseInitState.READY && !!db;
 
-/**
- * Test helper to simulate Firebase initialization states during unit & resilience tests.
- */
+/** Test helper to simulate Firebase initialization states during unit & resilience tests. */
 export const setFirebaseInitStateForTesting = (state: FirebaseInitState, error: string | null = null): void => {
   firebaseInitState = state;
   firebaseInitError = error;
@@ -191,12 +193,14 @@ const setupFirestore = () => {
       safeLogger.info("[Firestore Core] 🟢 Connected and mapped Named Database: [(default)]");
     }
 
+    const preferRest = resolveFirestorePreferRest(isTestOrEmulator);
+    firestoreTransportMode = preferRest ? "rest" : "grpc";
     try {
-      db.settings({ ignoreUndefinedProperties: true });
-    } catch {
-      // Settings may already be locked if Firestore instance was previously initialized in same process
+      db.settings({ ignoreUndefinedProperties: true, preferRest });
+      if (!isTestOrEmulator) { initFirestoreWireMonitor(); safeLogger.info(`[Firestore Core] Transport mode active: [${firestoreTransportMode}]`); }
+    } catch (settingsErr: unknown) {
+      safeLogger.warn("[Firestore Core] ⚠️ db.settings() skipped (already locked)", { err: settingsErr instanceof Error ? settingsErr.message : String(settingsErr) });
     }
-
     firebaseInitState = FirebaseInitState.READY;
     firebaseInitError = null;
   } catch (err: unknown) {
@@ -213,7 +217,6 @@ export const verifyAndFixDb = async (timeoutMs = 6000): Promise<void> => {
     throw new Error(`Firestore Admin SDK DB is not ready (State: ${firebaseInitState}). Error: ${firebaseInitError || "none"}`);
   }
   
-  // Try a tiny read to check connectivity with strict deadline protection
   let timer: NodeJS.Timeout | null = null;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error(`[Firestore Core] Verification ping exceeded deadline of ${timeoutMs}ms`)), timeoutMs);

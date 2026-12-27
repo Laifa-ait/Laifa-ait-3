@@ -172,11 +172,12 @@ export class StorePublicService {
     const activeSubBase = db.collection("seller_subscriptions").where("sellerId", "==", targetSellerId);
     const activeSubQuery = typeof (activeSubBase as { where?: unknown }).where === "function" ? activeSubBase.where("status", "==", "active") : activeSubBase;
 
-    const [configDoc, userDoc, pubDoc, layoutDoc, couponsSnap, reviewsSnap, paidReqSnap, activeSubSnap] = await Promise.all([
+    const [configDoc, userDoc, pubDoc, layoutDoc, draftDoc, couponsSnap, reviewsSnap, paidReqSnap, activeSubSnap] = await Promise.all([
       db.collection("store_configs").doc(targetSellerId).get(),
       db.collection("users").doc(targetSellerId).get(),
       db.collection("publicProfiles").doc(targetSellerId).get(),
       db.collection("store_layouts").doc(targetSellerId).get(),
+      isPreviewDraft ? db.collection("store_layout_drafts").doc(targetSellerId).get().catch(() => null) : Promise.resolve(null),
       couponsQuery.limit(10).get().catch(() => ({ empty: true, docs: [] })),
       db.collection("reviews").where("sellerId", "==", targetSellerId).limit(50).get().catch(() => ({ empty: true, docs: [] })),
       paidReqQuery.limit(10).get().catch(() => ({ empty: true, docs: [] })),
@@ -241,13 +242,15 @@ export class StorePublicService {
 
     const { products, nextCursor, totalCount } = await this.fetchSellerPublicProductsPaginated(targetSellerId, { vipAccessToken });
     const layoutData = layoutDoc.exists ? layoutDoc.data() : null;
+    const dedicatedDraft = draftDoc?.exists ? (draftDoc.data()?.draft as StoreLayoutVersion | undefined) : undefined;
+    const effectiveDraft = dedicatedDraft ?? layoutData?.draft;
     const pubSecs = Array.isArray(layoutData?.published?.sections) ? layoutData.published.sections : [];
-    const draftSecs = Array.isArray(layoutData?.draft?.sections) ? layoutData.draft.sections : [];
+    const draftSecs = Array.isArray(effectiveDraft?.sections) ? effectiveDraft.sections : [];
     let publishedLayout: StoreLayoutVersion | null = null;
     if (isPreviewDraft) {
       const previewSource =
         draftSecs.length > 0
-          ? layoutData!.draft
+          ? effectiveDraft
           : pubSecs.length > 0
           ? layoutData!.published
           : LegacyStoreAdapter.buildInitialLayoutVersion(storeConfig, products.map((p) => p.id));

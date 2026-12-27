@@ -1,0 +1,78 @@
+import type { DocumentReference, DocumentSnapshot, Transaction } from "firebase-admin/firestore";
+import { db, admin } from "../../../config/firebase-admin";
+import type { StoreLayoutDocument, StoreLayoutVersion } from "../customPage.types";
+
+export const STORE_LAYOUTS_COLLECTION = "store_layouts";
+export const STORE_LAYOUT_DRAFTS_COLLECTION = "store_layout_drafts";
+
+export interface StoreLayoutDraftDoc {
+  sellerId: string;
+  draft: StoreLayoutVersion;
+  currentVersion?: number;
+  updatedAt?: unknown;
+}
+
+export interface ResolvedDraftState {
+  readonly draft: StoreLayoutVersion | undefined;
+  readonly currentVersion: number;
+  readonly source: "dedicated" | "legacy" | "none";
+  readonly legacyPublished: unknown;
+  readonly hasLegacyDraftField: boolean;
+}
+
+export function getStoreLayoutRef(sellerId: string): DocumentReference {
+  return db.collection(STORE_LAYOUTS_COLLECTION).doc(sellerId);
+}
+
+export function getStoreDraftRef(sellerId: string): DocumentReference {
+  return db.collection(STORE_LAYOUT_DRAFTS_COLLECTION).doc(sellerId);
+}
+
+export function resolveDraftState(
+  draftSnap: DocumentSnapshot | undefined | null,
+  legacySnap: DocumentSnapshot | undefined | null
+): ResolvedDraftState {
+  const dedicatedData = draftSnap?.exists ? (draftSnap.data() as StoreLayoutDraftDoc | undefined) : undefined;
+  const legacyData = legacySnap?.exists ? (legacySnap.data() as StoreLayoutDocument | undefined) : undefined;
+  const hasDedicatedDraft = Boolean(dedicatedData?.draft);
+  const hasLegacyDraftField = Boolean(legacyData?.draft);
+  return {
+    draft: hasDedicatedDraft ? dedicatedData!.draft : legacyData?.draft,
+    currentVersion: legacyData?.currentVersion || dedicatedData?.currentVersion || dedicatedData?.draft?.versionNumber || 1,
+    source: hasDedicatedDraft ? "dedicated" : hasLegacyDraftField ? "legacy" : "none",
+    legacyPublished: legacyData?.published,
+    hasLegacyDraftField,
+  };
+}
+
+/**
+ * Reads draft state for a non-transactional pre-check without downloading the 457 KB
+ * legacy `store_layouts` doc once a dedicated `store_layout_drafts/{sellerId}` exists.
+ */
+export async function readActiveDraftForPreCheck(sellerId: string): Promise<ResolvedDraftState> {
+  const draftSnap = await getStoreDraftRef(sellerId).get();
+  if (draftSnap?.exists && (draftSnap.data() as StoreLayoutDraftDoc | undefined)?.draft) {
+    return resolveDraftState(draftSnap, null);
+  }
+  const legacySnap = await getStoreLayoutRef(sellerId).get();
+  return resolveDraftState(draftSnap, legacySnap);
+}
+
+/** Reads draft state inside an ACID transaction, touching legacy `store_layouts` only when needed. */
+export async function readActiveDraftInTx(
+  t: Transaction,
+  sellerId: string
+): Promise<ResolvedDraftState> {
+  const draftSnap = await t.get(getStoreDraftRef(sellerId));
+  if (draftSnap?.exists && (draftSnap.data() as StoreLayoutDraftDoc | undefined)?.draft) {
+    return resolveDraftState(draftSnap, null);
+  }
+  const legacySnap = await t.get(getStoreLayoutRef(sellerId));
+  return resolveDraftState(draftSnap, legacySnap);
+}
+
+/** Returns a FieldValue.delete() sentinel for removing legacy embedded draft after publish. */
+export function buildLegacyDraftDeletePayload(): Record<string, unknown> {
+  const deleteFn = admin?.firestore?.FieldValue?.delete;
+  return typeof deleteFn === "function" ? { draft: deleteFn() } : {};
+}
