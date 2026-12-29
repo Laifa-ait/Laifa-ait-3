@@ -71,7 +71,7 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
   const executeApplyFull = async (arch: MasterThemeArchetype) => {
     setApplyingId(arch.id);
     setPendingConfirmArchetype(null);
-    applyColorsOnly(arch);
+    if (onSelectArchetype) onSelectArchetype(arch);
 
     const existingHero = sections.find((s) => s.type === "hero_banner");
     const existingHeroSettings = existingHero?.settings as Record<string, unknown> | undefined;
@@ -86,6 +86,8 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
         arch.generateSections(isCustomUserPhoto ? rawExistingUrl : undefined),
         arch.theme
       );
+    } else if (onApplyThemeOnly) {
+      await onApplyThemeOnly(arch.theme);
     }
     setTimeout(() => setApplyingId(null), 600);
   };

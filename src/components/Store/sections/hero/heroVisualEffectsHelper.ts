@@ -1,6 +1,7 @@
 import React from "react";
 import { CustomPageTheme, HeroBannerSettings, HeroImageFilterPreset } from "../../../../domains/seller/customPage.types";
 import { ResolvedHeroDeviceProfile } from "./heroResponsiveHelper";
+import { unwrapCssHexColor } from "../themeColorUtils";
 
 export const HERO_FILTER_PRESET_VALUES: Record<
   HeroImageFilterPreset,
@@ -62,11 +63,11 @@ export function resolveHeroBackgroundStyle(
 function parseColorToRgbTuple(rawColor?: string): [number, number, number] | null {
   if (!rawColor || typeof rawColor !== "string") return null;
   const trimmed = rawColor.trim();
-  const hexMatch = trimmed.match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
-  if (hexMatch) {
-    const hex = hexMatch[1];
+  const unwrapped = unwrapCssHexColor(trimmed);
+  if (unwrapped && unwrapped !== "transparent") {
+    let hex = unwrapped.slice(1);
     if (hex.length === 3) {
-      return [parseInt(hex[0] + hex[0], 16), parseInt(hex[1] + hex[1], 16), parseInt(hex[2] + hex[2], 16)];
+      hex = hex.split("").map((c) => c + c).join("");
     }
     return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
   }

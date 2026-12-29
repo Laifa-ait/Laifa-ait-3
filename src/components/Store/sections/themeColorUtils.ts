@@ -1,12 +1,29 @@
 import type { CustomPageTheme } from "../../../domains/seller/customPage.types";
 import { DEFAULT_MODERN_THEME } from "../../../pages/Seller/StoreBuilder/constants/studioThemeDefaults";
 
-function extractHexCandidate(rawColor?: string): string | null {
-  if (!rawColor || typeof rawColor !== "string") return null;
+const HEX_OR_TRANSPARENT_STR_RE = /^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|transparent)$/i;
+
+/** Unwraps `#hex`/`transparent` or `var(--..., #hex)` (including nested `var()`) to a valid hex/transparent string. */
+export function unwrapCssHexColor(rawColor: unknown): string | undefined {
+  if (typeof rawColor !== "string") return undefined;
   const trimmed = rawColor.trim();
-  const varFallbackMatch = trimmed.match(/var\([^,]+,\s*(#[0-9a-fA-F]{3,6})\s*\)/);
-  const candidate = varFallbackMatch ? varFallbackMatch[1] : trimmed;
-  let hex = candidate.replace(/^#/, "");
+  if (!trimmed) return undefined;
+  if (HEX_OR_TRANSPARENT_STR_RE.test(trimmed)) {
+    return trimmed.toLowerCase() === "transparent" ? "transparent" : trimmed;
+  }
+  const fallbackMatch = trimmed.match(/,\s*(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|transparent)\s*\)+$/i);
+  if (fallbackMatch && trimmed.toLowerCase().startsWith("var(")) {
+    const candidate = fallbackMatch[1];
+    return candidate.toLowerCase() === "transparent" ? "transparent" : candidate;
+  }
+  return undefined;
+}
+
+function extractHexCandidate(rawColor?: string): string | null {
+  const unwrapped = unwrapCssHexColor(rawColor);
+  if (!unwrapped || unwrapped === "transparent") return null;
+  let hex = unwrapped.replace(/^#/, "");
+  if (hex.length === 8) hex = hex.slice(0, 6);
   if (hex.length === 3) {
     hex = hex
       .split("")

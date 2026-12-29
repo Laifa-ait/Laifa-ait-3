@@ -12,6 +12,9 @@ import type {
   OlmartAtomicComponentPropsMap,
   OlmartAtomicComponentType,
 } from "./puckAtomic.types";
+import type { AtelierBoxProps } from "./adapters/atelierBoxStyleHelper";
+
+export type { AtelierBoxProps };
 
 export const OLMART_PUCK_SCHEMA_VERSION = 3 as const;
 export const OLMART_STUDIO_VERSION = "3.1.0.0" as const;
@@ -93,7 +96,7 @@ export interface ColumnsGridProps {
   columnThree?: Slot;
 }
 
-export interface FrameProps {
+export interface FrameProps extends AtelierBoxProps {
   label?: string;
   direction: "row" | "column";
   wrap: "nowrap" | "wrap";
@@ -113,7 +116,7 @@ export interface FrameProps {
   children: Slot;
 }
 
-export interface GridProps {
+export interface GridProps extends AtelierBoxProps {
   label?: string;
   colsDesktop: number;
   colsTablet: number;
@@ -123,6 +126,7 @@ export interface GridProps {
   alignItems: "stretch" | "start" | "center" | "end";
   justifyItems: "stretch" | "start" | "center" | "end";
   subgrid: boolean;
+  maxWidth?: "full" | "wide" | "contained" | "narrow";
   paddingX: number;
   paddingY: number;
   backgroundColor?: string;
@@ -132,10 +136,11 @@ export interface GridProps {
   children: Slot;
 }
 
-export interface ArtboardOverlayProps {
+export interface ArtboardOverlayProps extends AtelierBoxProps {
   label?: string;
   heightPx: number;
   backgroundColor?: string;
+  backgroundImageUrl?: string;
   borderRadiusPx: number;
   overflow: "clip" | "visible";
   visibility?: ResponsiveVisibilityValue;
@@ -143,7 +148,7 @@ export interface ArtboardOverlayProps {
   children: Slot;
 }
 
-export interface OverlayItemProps {
+export interface OverlayItemProps extends AtelierBoxProps {
   label?: string;
   insetInlineStartPct: number;
   topPct: number;
@@ -151,6 +156,9 @@ export interface OverlayItemProps {
   zIndex: number;
   rotateDeg: number;
   opacity: number;
+  backgroundColor?: string;
+  paddingPx?: number;
+  borderRadiusPx?: number;
   visibility?: ResponsiveVisibilityValue;
   styleAst?: NodeResponsiveStyleMap;
   children: Slot;
@@ -212,15 +220,9 @@ export type OlmartPuckComponentPropsMap = OlmartAtomicComponentPropsMap & {
   ContactFooterBlock: DomainSectionPuckProps;
 };
 
-export type OlmartPuckComponentData = ComponentData<
-  Record<string, unknown>,
-  string
->;
+export type OlmartPuckComponentData = ComponentData<Record<string, unknown>, string>;
 
-export type OlmartPuckData = Data<
-  OlmartPuckComponentPropsMap,
-  OlmartPuckRootProps
->;
+export type OlmartPuckData = Data<OlmartPuckComponentPropsMap, OlmartPuckRootProps>;
 
 export interface PuckStoreRuntimeContextValue {
   theme: CustomPageTheme;
@@ -243,8 +245,4 @@ export interface PuckMigrationResult {
   sourceSectionsCount: number;
 }
 
-export interface DomainSectionResolutionInput {
-  sections: CustomPageSection[];
-  puckData?: Record<string, unknown> | null;
-  shopName?: string;
-}
+export interface DomainSectionResolutionInput { sections: CustomPageSection[]; puckData?: Record<string, unknown> | null; shopName?: string; }

@@ -12,6 +12,7 @@ import { EditorialTypographyControlBox } from "./controls/EditorialTypographyCon
 import { SectionVisualEffectsSubPanel } from "./controls/SectionVisualEffectsSubPanel";
 import { SectionMediaAndButtonSubPanel } from "./controls/SectionMediaAndButtonSubPanel";
 import { buildSchemeCssTokenPatch } from "../../constants/unifiedThemePresets";
+import { unwrapCssHexColor } from "../../../../../components/Store/sections/themeColorUtils";
 import {
   detectActiveSurfaceScheme,
   hasHardcodedSectionColorOverrides,
@@ -87,7 +88,13 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
     const patch = buildSchemeCssTokenPatch(theme, schemeId);
     onStylesChange(patch);
     if (sectionType === "hero_banner" && onSettingsChange) {
-      onSettingsChange({ bannerBgColor: patch.backgroundColor, titleColor: patch.headingColor, ctaBgColor: patch.buttonBgColor, ctaTextColor: patch.buttonTextColor });
+      onSettingsChange({
+        bannerBgColor: unwrapCssHexColor(patch.backgroundColor),
+        titleColor: unwrapCssHexColor(patch.headingColor),
+        subtitleColor: unwrapCssHexColor(patch.subtitleColor),
+        ctaBgColor: unwrapCssHexColor(patch.buttonBgColor),
+        ctaTextColor: unwrapCssHexColor(patch.buttonTextColor),
+      });
     }
   };
 
@@ -176,8 +183,8 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
             onStylesChange={(fieldOrPatch, val) => {
               onStylesChange(fieldOrPatch, val);
               if (sectionType === "hero_banner" && onSettingsChange && typeof fieldOrPatch === "string") {
-                if (fieldOrPatch === "backgroundColor" && typeof val === "string") onSettingsChange("bannerBgColor", val);
-                else if (fieldOrPatch === "textColor" && typeof val === "string") onSettingsChange("titleColor", val);
+                if (fieldOrPatch === "backgroundColor" && typeof val === "string") onSettingsChange("bannerBgColor", unwrapCssHexColor(val));
+                else if (fieldOrPatch === "textColor" && typeof val === "string") onSettingsChange("titleColor", unwrapCssHexColor(val));
               }
             }}
           />

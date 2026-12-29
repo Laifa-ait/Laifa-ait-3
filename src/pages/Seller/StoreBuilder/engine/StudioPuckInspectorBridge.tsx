@@ -12,12 +12,13 @@ import { useIsInsidePuckEditor } from "./PuckEditorAdapter";
 import { useOlmartPuck } from "./puck.config";
 import { isStructuralPuckComponentType } from "./adapters/section.adapter";
 import { OLMART_ATOMIC_LABELS } from "./catalog/atomicCatalogRegistry";
+import { PuckBlockActionToolbar } from "./PuckBlockActionToolbar";
 
 const STRUCTURAL_BLOCK_LABELS: Record<string, string> = {
-  Frame: "Frame (Auto-Layout Flexbox)",
-  Grid: "Grid (CSS / Subgrid)",
-  ArtboardOverlay: "Calque Libre (Overlay)",
-  OverlayItem: "Élément Libre (Overlay)",
+  Frame: "Bloc flexible",
+  Grid: "Grille responsive",
+  ArtboardOverlay: "Zone libre",
+  OverlayItem: "Élément flottant",
   SectionContainer: "Conteneur de section",
   ColumnsGrid: "Grille multi-colonnes",
   SpacerBlock: "Séparateur & Espaceur",
@@ -61,29 +62,30 @@ const PuckInspectorModeHost: React.FC<StudioPuckInspectorBridgeProps> = ({
         className="olmart-puck-inspector-host flex flex-col flex-1 min-h-0 overflow-y-auto"
         data-testid="puck-structural-inspector"
       >
-        <div className="px-3.5 py-2.5 border-b border-[#E3E5E8] bg-white flex items-center justify-between gap-2 shrink-0">
+        <div className="px-3.5 py-2.5 border-b border-[var(--studio-border)] bg-[var(--studio-white)] flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
-            <span className="block text-[10.5px] font-medium text-slate-500">
+            <span className="block text-[10.5px] font-medium text-[var(--studio-muted)]">
               Bloc de mise en page · Contenu &amp; Style
             </span>
-            <h3 className="text-[13px] font-semibold text-slate-900 truncate">
+            <h3 className="text-[13px] font-semibold text-[var(--studio-black)] truncate">
               {structuralLabel}
             </h3>
           </div>
           <div className="flex items-center gap-1 shrink-0">
-            <Layers className="w-4 h-4 text-slate-500" />
+            <Layers className="w-4 h-4 text-[var(--studio-muted)]" />
             <button
               type="button"
               data-testid="puck-structural-deselect-btn"
               onClick={() => dispatch({ type: "setUi", ui: { itemSelector: null } })}
               title="Fermer le bloc"
               aria-label="Fermer le bloc"
-              className="p-1 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+              className="p-1 rounded-md text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
+        <PuckBlockActionToolbar />
         <div className="flex-1 overflow-y-auto">
           <Puck.Fields />
         </div>

@@ -3,7 +3,7 @@ import { ActionBar, type Overrides } from "@puckeditor/core";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Paintbrush, SlidersHorizontal, Unlock } from "lucide-react";
 import { isDomainPuckComponentType } from "./adapters/section.adapter";
 import { useOlmartPuck, type OlmartPuckConfig } from "./puck.config";
-import { PUCK_BLOCK_MINIATURES } from "./puckBlockMiniatures";
+import { OlmartDrawerItem } from "./OlmartDrawerItem";
 import { useStudioStore, type StudioInspectorTab } from "../store/useStudioStore";
 
 interface ZoneListLookup { zone: string; index: number; length: number; }
@@ -91,7 +91,7 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
     <div
       data-testid="canvas-section-floating-dock"
       data-puck-overlay-portal="true"
-      className="olmart-unified-actionbar inline-flex items-center max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar rounded-xl border border-slate-200/90 bg-white/98 text-slate-900 shadow-[0_10px_28px_-6px_rgba(15,23,42,0.22)] px-1 py-0.5"
+      className="olmart-unified-actionbar inline-flex items-center max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.22)] px-1 py-0.5"
     >
       <ActionBar>
         {(parentAction || dragHandle) && (
@@ -146,60 +146,33 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
           </ActionBar.Action>
 
           {isDomain && (
-            <>
-              <button
-                type="button"
-                data-testid="dock-toggle-visibility"
-                onClick={handleToggleVisibility}
-                title={isVisible ? "Masquer sur la vitrine" : "Afficher sur la vitrine"}
-                className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors shrink-0"
-              >
-                {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-600" />}
-              </button>
-              <button
-                type="button"
-                data-testid="dock-toggle-lock"
-                onClick={handleToggleLock}
-                title={isLocked ? "Déverrouiller le bloc" : "Verrouiller le bloc"}
-                className={`inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-colors shrink-0 ${
-                  isLocked
-                    ? "bg-amber-50 text-amber-700 hover:bg-amber-100"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
-                }`}
-              >
-                {isLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-              </button>
-            </>
+            <button
+              type="button"
+              data-testid="dock-toggle-visibility"
+              onClick={handleToggleVisibility}
+              title={isVisible ? "Masquer sur la vitrine" : "Afficher sur la vitrine"}
+              className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)] transition-colors shrink-0 cursor-pointer"
+            >
+              {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-600" />}
+            </button>
           )}
+          <button
+            type="button"
+            data-testid="dock-toggle-lock"
+            onClick={handleToggleLock}
+            title={isLocked ? "Déverrouiller le bloc" : "Verrouiller le bloc"}
+            className={`inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-colors shrink-0 cursor-pointer ${
+              isLocked
+                ? "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                : "text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
+            }`}
+          >
+            {isLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+          </button>
         </ActionBar.Group>
 
         <ActionBar.Group>{children}</ActionBar.Group>
       </ActionBar>
-    </div>
-  );
-};
-
-const OlmartDrawerItem: NonNullable<Overrides<OlmartPuckConfig>["drawerItem"]> = ({
-  name,
-  children,
-}) => {
-  const meta = PUCK_BLOCK_MINIATURES[name];
-  if (!meta) return <>{children}</>;
-
-  return (
-    <div
-      data-testid={`puck-drawer-item-${name}`}
-      className="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-white hover:border-[#005BD3] hover:bg-blue-50/30 transition-colors cursor-grab active:cursor-grabbing"
-    >
-      <div className="rounded border border-slate-100 bg-slate-50/70 p-0.5 shrink-0">
-        {meta.renderSvg()}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[12px] font-semibold text-slate-900 truncate leading-tight">
-          {meta.title}
-        </p>
-        <p className="text-[10.5px] text-slate-500 truncate mt-0.5">{meta.subtitle}</p>
-      </div>
     </div>
   );
 };

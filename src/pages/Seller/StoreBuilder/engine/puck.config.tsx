@@ -89,7 +89,7 @@ export const olmartPuckConfig: OlmartPuckConfig = {
       ],
     },
     atoms: {
-      title: "Briques Atomiques (Atelier)",
+      title: "Éléments simples",
       defaultExpanded: false,
       components: [...OLMART_ATOMIC_COMPONENT_TYPES],
     },

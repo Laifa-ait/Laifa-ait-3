@@ -7,8 +7,8 @@ const SOFT = "#EFF6FF";
 
 export const ATELIER_PUCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
   Frame: {
-    title: "Frame (Auto-Layout)",
-    subtitle: "Flexbox direction, gap et sticky",
+    title: "Bloc flexible",
+    subtitle: "Alignement en ligne ou colonne",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="4" y="5" width="56" height="30" rx="4" fill={SOFT} stroke={ACCENT} strokeWidth="1.4" />
@@ -18,8 +18,8 @@ export const ATELIER_PUCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   Grid: {
-    title: "Grid (CSS / Subgrid)",
-    subtitle: "Colonnes desktop / tablette / mobile",
+    title: "Grille responsive",
+    subtitle: "Colonnes adaptatives par écran",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="4" y="5" width="17" height="13" rx="2" fill={SOFT} stroke={ACCENT} strokeWidth="1.2" />
@@ -31,8 +31,8 @@ export const ATELIER_PUCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   ArtboardOverlay: {
-    title: "Calque Libre",
-    subtitle: "Scène bornée pour superpositions",
+    title: "Zone libre",
+    subtitle: "Superposer des éléments librement",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="4" y="4" width="56" height="32" rx="4" fill={SOFT} stroke={ACCENT} strokeWidth="1.4" strokeDasharray="3 2" />
@@ -42,8 +42,8 @@ export const ATELIER_PUCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   OverlayItem: {
-    title: "Élément Libre",
-    subtitle: "Position X/Y %, z-index et rotation",
+    title: "Élément flottant",
+    subtitle: "Position, taille, fond et rotation",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="18" y="9" width="28" height="22" rx="3" transform="rotate(-6 32 20)" fill={SOFT} stroke={ACCENT} strokeWidth="1.5" />

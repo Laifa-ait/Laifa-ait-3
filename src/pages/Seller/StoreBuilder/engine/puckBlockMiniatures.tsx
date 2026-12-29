@@ -31,7 +31,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
   },
   RichEditorialText: {
     title: "Éditorial & Produits",
-    subtitle: "Texte riche TipTap + visuel",
+    subtitle: "Texte enrichi et visuel",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="4" y="6" width="32" height="4" rx="1.5" fill={STROKE} />

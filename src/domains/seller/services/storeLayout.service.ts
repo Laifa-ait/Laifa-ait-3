@@ -10,7 +10,7 @@ import { withFirestoreDeadline } from "../../../utils/firestoreDeadline";
 import { deduplicateOversizedHeroMedia, OVERSIZED_INLINE_MEDIA_ERROR_MSG } from "../../../security/studioInlineMediaGuard";
 import { assertTotalLayoutDocSize, prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
 import { assertDraftRevisionMatches, evaluateDraftPreRead, isDraftContentUnchanged, measureLayoutDocMetrics } from "./storeLayout.diagnostics";
-import { buildLegacyDraftDeletePayload, getStoreDraftRef, getStoreLayoutRef, readActiveDraftForPreCheck, readActiveDraftInTx, resolveDraftState } from "./storeLayout.storage";
+import { buildLegacyDraftDeletePayload, buildPublicProfileSyncFields, getStoreDraftRef, getStoreLayoutRef, hasPublicProfileMirrorChanges, readActiveDraftForPreCheck, readActiveDraftInTx, resolveDraftState } from "./storeLayout.storage";
 
 const MAX_HISTORY_RETENTION = 10;
 
@@ -118,17 +118,11 @@ export class StoreLayoutService {
         sellerId, updatedAt: new Date().toISOString(),
       });
       t.set(configRef, nextConfig);
-      const syncFields: Record<string, unknown> = {
-        shopName: nextConfig.shopName, storeName: nextConfig.shopName, displayName: nextConfig.shopName,
-        shopSlug: nextConfig.shopSlug, slug: nextConfig.shopSlug,
-        shopDescription: nextConfig.shopDescription || "", description: nextConfig.shopDescription || "",
-        wilaya: nextConfig.wilaya || "", commune: nextConfig.commune || "",
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        ...(payload.logoUrl !== undefined || nextConfig.logoUrl ? { logoUrl: nextConfig.logoUrl || "", photoURL: nextConfig.logoUrl || "", avatarUrl: nextConfig.logoUrl || "" } : {}),
-        ...(payload.bannerUrl !== undefined || nextConfig.bannerUrl ? { bannerUrl: nextConfig.bannerUrl || "", coverUrl: nextConfig.bannerUrl || "" } : {}),
-      };
-      t.set(db.collection("users").doc(sellerId), syncFields, { merge: true });
-      t.set(db.collection("publicProfiles").doc(sellerId), syncFields, { merge: true });
+      if (hasPublicProfileMirrorChanges(existingConfig, nextConfig)) {
+        const syncFields = buildPublicProfileSyncFields(nextConfig, payload);
+        t.set(db.collection("users").doc(sellerId), syncFields, { merge: true });
+        t.set(db.collection("publicProfiles").doc(sellerId), syncFields, { merge: true });
+      }
       return nextConfig;
     });
     invalidatePublicStorefrontCache(sellerId, mergedConfig.shopSlug);

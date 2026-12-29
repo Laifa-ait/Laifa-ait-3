@@ -5,7 +5,12 @@ import {
   OVERSIZED_INLINE_MEDIA_ERROR_MSG,
 } from "../../../security/studioInlineMediaGuard";
 
+const SAFE_HEX_LITERAL_SRC = "#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})";
 const HEX_OR_TRANSPARENT_REGEX = /^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|transparent)$/i;
+const SAFE_SECTION_STYLE_COLOR_REGEX = new RegExp(
+  `^(?:${SAFE_HEX_LITERAL_SRC}|transparent|var\\(--store-scheme-(?:light|sand|dark)-(?:bg|ink|muted|accent|accent-text),\\s*(?:${SAFE_HEX_LITERAL_SRC}|var\\(--store-(?:surface|canvas|ink|muted|primary|accent),\\s*${SAFE_HEX_LITERAL_SRC}\\))\\))$`,
+  "i"
+);
 const SAFE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Safe URL validator ensuring no javascript:, data:text/html, poisoned SVG, or oversized inline base64 is permitted
@@ -125,6 +130,18 @@ const hexColor = z
     return val.toLowerCase() === "transparent" ? "transparent" : val;
   });
 
+const sectionStyleColor = z
+  .union([
+    z.string().trim().regex(SAFE_SECTION_STYLE_COLOR_REGEX, "Format couleur invalide (#RRGGBB ou jeton de thème)"),
+    z.literal(""),
+    z.null(),
+  ])
+  .optional()
+  .transform((val) => {
+    if (val === null || val === "" || val === undefined) return undefined;
+    return val.toLowerCase() === "transparent" ? "transparent" : val;
+  });
+
 const optStr = (max = 500) =>
   z
     .union([z.string().max(max), z.null()])
@@ -197,8 +214,8 @@ const studioShadowEnum = z.enum([
 
 export const sectionStylesSchema = z
   .object({
-    backgroundColor: hexColor,
-    textColor: hexColor,
+    backgroundColor: sectionStyleColor,
+    textColor: sectionStyleColor,
     paddingY: z.union([z.enum(["sm", "md", "lg", "xl"]), z.number().min(0).max(240), z.null()]).optional().transform((v) => (v === null ? undefined : v)),
     paddingX: z.union([z.number().min(0).max(200), z.null()]).optional().transform((v) => (v === null ? undefined : v)),
     containerWidth: z.union([z.enum(["contained", "full", "narrow"]), z.null()]).optional().transform((v) => (v === null ? undefined : v)),

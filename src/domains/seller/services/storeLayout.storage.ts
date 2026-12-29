@@ -1,6 +1,6 @@
 import type { DocumentReference, DocumentSnapshot, Transaction } from "firebase-admin/firestore";
 import { db, admin } from "../../../config/firebase-admin";
-import type { StoreLayoutDocument, StoreLayoutVersion } from "../customPage.types";
+import type { StoreConfig, StoreLayoutDocument, StoreLayoutVersion } from "../customPage.types";
 
 export const STORE_LAYOUTS_COLLECTION = "store_layouts";
 export const STORE_LAYOUT_DRAFTS_COLLECTION = "store_layout_drafts";
@@ -75,4 +75,46 @@ export async function readActiveDraftInTx(
 export function buildLegacyDraftDeletePayload(): Record<string, unknown> {
   const deleteFn = admin?.firestore?.FieldValue?.delete;
   return typeof deleteFn === "function" ? { draft: deleteFn() } : {};
+}
+
+/** Returns true only when fields mirrored to `users` / `publicProfiles` actually changed. */
+export function hasPublicProfileMirrorChanges(
+  existingConfig: StoreConfig | null,
+  nextConfig: StoreConfig
+): boolean {
+  if (!existingConfig) return true;
+  return (
+    existingConfig.shopName !== nextConfig.shopName ||
+    existingConfig.shopSlug !== nextConfig.shopSlug ||
+    (existingConfig.shopDescription || "") !== (nextConfig.shopDescription || "") ||
+    (existingConfig.wilaya || "") !== (nextConfig.wilaya || "") ||
+    (existingConfig.commune || "") !== (nextConfig.commune || "") ||
+    (existingConfig.logoUrl || "") !== (nextConfig.logoUrl || "") ||
+    (existingConfig.bannerUrl || "") !== (nextConfig.bannerUrl || "")
+  );
+}
+
+/** Builds the mirrored public profile payload for `users/{sellerId}` and `publicProfiles/{sellerId}`. */
+export function buildPublicProfileSyncFields(
+  nextConfig: StoreConfig,
+  payload: Partial<StoreConfig>
+): Record<string, unknown> {
+  return {
+    shopName: nextConfig.shopName,
+    storeName: nextConfig.shopName,
+    displayName: nextConfig.shopName,
+    shopSlug: nextConfig.shopSlug,
+    slug: nextConfig.shopSlug,
+    shopDescription: nextConfig.shopDescription || "",
+    description: nextConfig.shopDescription || "",
+    wilaya: nextConfig.wilaya || "",
+    commune: nextConfig.commune || "",
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...(payload.logoUrl !== undefined || nextConfig.logoUrl
+      ? { logoUrl: nextConfig.logoUrl || "", photoURL: nextConfig.logoUrl || "", avatarUrl: nextConfig.logoUrl || "" }
+      : {}),
+    ...(payload.bannerUrl !== undefined || nextConfig.bannerUrl
+      ? { bannerUrl: nextConfig.bannerUrl || "", coverUrl: nextConfig.bannerUrl || "" }
+      : {}),
+  };
 }

@@ -1,137 +1,220 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Puck } from "@puckeditor/core";
-import { Box, Columns2, Layers, LayoutGrid, Minus, Move, Sparkles, Type } from "lucide-react";
+import { Search, Sparkles, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useIsInsidePuckEditor } from "./PuckEditorAdapter";
 import { useOlmartPuck } from "./puck.config";
 import { OLMART_PUCK_PRESETS_31, type OlmartMultiColumnPreset } from "./catalog/puckPresets31";
+import { PUCK_BLOCK_MINIATURES } from "./puckBlockMiniatures";
+import { matchesBlockSearch, PuckBlockFilterProvider } from "./puckBlockFilterContext";
 import { useStudioStore } from "../store/useStudioStore";
-import type { OlmartPuckData, OlmartStructuralComponentType } from "./puck.types";
+import type { OlmartPuckData } from "./puck.types";
 
-const QUICK_STRUCTURAL_BLOCKS: ReadonlyArray<{
-  type: OlmartStructuralComponentType;
-  label: string;
-  Icon: React.FC<{ className?: string }>;
-}> = [
-  { type: "Frame", label: "Frame Flex", Icon: Box },
-  { type: "Grid", label: "Grid CSS", Icon: LayoutGrid },
-  { type: "ArtboardOverlay", label: "Calque Libre", Icon: Layers },
-  { type: "OverlayItem", label: "Élément Libre", Icon: Move },
-  { type: "SectionContainer", label: "Conteneur", Icon: LayoutGrid },
-  { type: "ColumnsGrid", label: "Colonnes", Icon: Columns2 },
-  { type: "RichEditorialText", label: "Éditorial", Icon: Type },
-  { type: "SpacerBlock", label: "Séparateur", Icon: Minus },
+type DrawerFilterTab = "all" | "blocks" | "presets";
+
+const FILTER_TABS: ReadonlyArray<{ id: DrawerFilterTab; label: string }> = [
+  { id: "all", label: "Tout" },
+  { id: "blocks", label: "Blocs" },
+  { id: "presets", label: "Modèles" },
 ];
 
 const PuckBlocksDrawerInner: React.FC = () => {
   const currentData = useOlmartPuck((s) => s.appState.data);
   const contentLength = Array.isArray(currentData.content) ? currentData.content.length : 0;
   const dispatch = useOlmartPuck((s) => s.dispatch);
+  const [query, setQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<DrawerFilterTab>("all");
 
-  const handleQuickInsert = (componentType: OlmartStructuralComponentType, label: string) => {
-    dispatch({
-      type: "insert",
-      componentType,
-      destinationZone: "root:default-zone",
-      destinationIndex: contentLength,
-    });
-    dispatch({
-      type: "setUi",
-      ui: {
-        itemSelector: {
-          zone: "root:default-zone",
-          index: contentLength,
-        },
-      },
-    });
-    useStudioStore.getState().requestOpenInspector({ navMode: "sections", tab: "content" });
-    toast.success(`Bloc « ${label} » ajouté`);
-  };
+  const filteredPresets = useMemo(
+    () =>
+      OLMART_PUCK_PRESETS_31.filter((preset) =>
+        matchesBlockSearch([preset.label, preset.sector, preset.description, preset.id], query)
+      ),
+    [query]
+  );
+
+  const matchingBlockCount = useMemo(() => {
+    if (!query.trim()) return Object.keys(PUCK_BLOCK_MINIATURES).length;
+    return Object.entries(PUCK_BLOCK_MINIATURES).filter(([name, meta]) =>
+      matchesBlockSearch([name, meta.title, meta.subtitle], query)
+    ).length;
+  }, [query]);
+
+  const showPresets = activeTab !== "blocks" && filteredPresets.length > 0;
+  const showBlocks = activeTab !== "presets" && matchingBlockCount > 0;
+  const hasNoResults = !showPresets && !showBlocks;
 
   const handleInsertPreset = (preset: OlmartMultiColumnPreset) => {
     const seed = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
     const nextBlock = preset.buildBlock(seed);
-    const nextContent = [...(currentData.content || []), nextBlock];
-    const nextData: OlmartPuckData = {
-      ...currentData,
-      content: nextContent as OlmartPuckData["content"],
-    };
-    dispatch({ type: "setData", data: nextData });
+    const nextIndex = contentLength;
+    const nextBlockId = typeof nextBlock.props?.id === "string" ? nextBlock.props.id : "";
+    if (nextBlockId) {
+      dispatch({
+        type: "insert",
+        componentType: nextBlock.type,
+        destinationZone: "root:default-zone",
+        destinationIndex: nextIndex,
+        id: nextBlockId,
+      });
+      dispatch({
+        type: "replace",
+        data: nextBlock,
+        destinationZone: "root:default-zone",
+        destinationIndex: nextIndex,
+      });
+    } else {
+      const nextContent = [...(currentData.content || []), nextBlock];
+      const nextData: OlmartPuckData = {
+        ...currentData,
+        content: nextContent as OlmartPuckData["content"],
+      };
+      dispatch({ type: "setData", data: nextData });
+    }
     dispatch({
       type: "setUi",
       ui: {
         itemSelector: {
           zone: "root:default-zone",
-          index: nextContent.length - 1,
+          index: nextIndex,
         },
       },
     });
     useStudioStore.getState().requestOpenInspector({ navMode: "sections", tab: "content" });
-    toast.success(`Preset « ${preset.label} » inséré`);
+    toast.success(`Modèle « ${preset.label} » ajouté`);
   };
 
   return (
-    <div
-      className="olmart-puck-blocks-drawer space-y-3"
-      data-testid="studio-puck-blocks-drawer"
-    >
-      <div className="space-y-1.5">
-        <span className="block text-[10.5px] font-medium text-slate-500 px-0.5">
-          Insertion rapide de mise en page
-        </span>
-        <div className="grid grid-cols-2 gap-1.5">
-          {QUICK_STRUCTURAL_BLOCKS.map(({ type, label, Icon }) => (
-            <button
-              key={type}
-              type="button"
-              data-testid={`puck-quick-insert-${type}`}
-              onClick={() => handleQuickInsert(type, label)}
-              className="flex items-center gap-1.5 px-2.5 py-2 rounded-md border border-slate-200 bg-white hover:border-slate-900 hover:bg-slate-50 text-[11.5px] font-medium text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Icon className="w-3.5 h-3.5 text-[#005BD3] shrink-0" />
-              <span className="truncate">{label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+    <PuckBlockFilterProvider query={query}>
+      <div
+        className="olmart-puck-blocks-drawer space-y-3"
+        data-testid="studio-puck-blocks-drawer"
+      >
+        <div className="space-y-2 sticky top-0 z-10 pb-2 bg-[var(--studio-white)] border-b border-[var(--studio-border)]">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              data-testid="puck-blocks-search-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher un bloc ou modèle…"
+              aria-label="Rechercher un bloc ou modèle"
+              className="w-full h-8 ps-8 pe-7 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[11.5px] text-[var(--studio-black)] placeholder:text-[var(--studio-muted)] focus:outline-none focus:border-[var(--studio-focus)]"
+            />
+            {query && (
+              <button
+                type="button"
+                data-testid="puck-blocks-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Effacer la recherche"
+                className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[var(--studio-muted)] hover:text-[var(--studio-black)] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
 
-      <div className="pt-2 border-t border-slate-200 space-y-1.5" data-testid="puck-presets-31-section">
-        <span className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-700 px-0.5">
-          <Sparkles className="w-3 h-3 text-[#005BD3]" />
-          <span>Presets Multi-Colonnes 3.1</span>
-        </span>
-        <div className="space-y-1.5">
-          {OLMART_PUCK_PRESETS_31.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              data-testid={`puck-preset-insert-${preset.id}`}
-              onClick={() => handleInsertPreset(preset)}
-              className="w-full text-start px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:border-[#005BD3] hover:bg-blue-50/40 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-semibold text-slate-900 truncate">
-                  {preset.label}
-                </span>
-                <span className="text-[10px] font-medium text-[#005BD3] shrink-0">
-                  {preset.sector}
-                </span>
-              </div>
-              <p className="text-[10.5px] text-slate-500 mt-0.5 line-clamp-1">
-                {preset.description}
-              </p>
-            </button>
-          ))}
+          <div
+            className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)]"
+            role="tablist"
+            aria-label="Filtrer la bibliothèque"
+          >
+            {FILTER_TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-testid={`puck-blocks-filter-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs"
+                      : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      <div className="pt-2 border-t border-slate-200 space-y-1.5">
-        <span className="block text-[10.5px] font-medium text-slate-500 px-0.5">
-          Glisser-déposer sur le canvas
-        </span>
-        <Puck.Components />
+        {showPresets && (
+          <div className="space-y-1.5" data-testid="puck-presets-31-section">
+            <span className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[var(--studio-text)] px-0.5">
+              <span className="flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[var(--studio-focus)]" />
+                <span>Modèles prêts</span>
+              </span>
+              <span className="text-[10px] font-medium text-[var(--studio-muted)] tabular-nums">
+                {filteredPresets.length}
+              </span>
+            </span>
+            <div className="space-y-1.5">
+              {filteredPresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`puck-preset-insert-${preset.id}`}
+                  onClick={() => handleInsertPreset(preset)}
+                  className="w-full text-start px-2.5 py-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:border-[var(--studio-focus)] hover:bg-[var(--studio-surface-hover)] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-semibold text-[var(--studio-black)] truncate">
+                      {preset.label}
+                    </span>
+                    <span className="text-[10px] font-medium text-[var(--studio-focus)] shrink-0">
+                      {preset.sector}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] text-[var(--studio-muted)] mt-0.5 line-clamp-1">
+                    {preset.description}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab !== "presets" && (
+          <div
+            className={`${showPresets ? "pt-2 border-t border-[var(--studio-border)]" : ""} space-y-1.5 ${
+              showBlocks ? "" : "hidden"
+            }`}
+          >
+            <span className="block text-[10.5px] font-medium text-[var(--studio-muted)] px-0.5">
+              Cliquez sur + ou glissez sur la page
+            </span>
+            <Puck.Components />
+          </div>
+        )}
+
+        {hasNoResults && (
+          <div
+            data-testid="puck-blocks-empty-state"
+            className="py-6 px-3 text-center rounded-lg border border-dashed border-[var(--studio-border)] bg-[var(--studio-surface-subtle)]"
+          >
+            <p className="text-[11.5px] font-medium text-[var(--studio-text)]">
+              Aucun bloc trouvé pour « {query} »
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setActiveTab("all");
+              }}
+              className="mt-2 text-[11px] font-semibold text-[var(--studio-focus)] hover:underline cursor-pointer"
+            >
+              Réinitialiser le filtre
+            </button>
+          </div>
+        )}
       </div>
-    </div>
+    </PuckBlockFilterProvider>
   );
 };
 
@@ -139,8 +222,8 @@ export const StudioPuckBlocksDrawer: React.FC = () => {
   const isInsidePuckEditor = useIsInsidePuckEditor();
   if (!isInsidePuckEditor) {
     return (
-      <div className="p-3 rounded-lg border border-dashed border-slate-200 text-center text-[11.5px] text-slate-500">
-        Ouvrez le Studio complet pour utiliser la bibliothèque visuelle Puck.
+      <div className="p-3 rounded-lg border border-dashed border-[var(--studio-border)] text-center text-[11.5px] text-[var(--studio-muted)]">
+        Ouvrez le Studio complet pour utiliser la bibliothèque visuelle.
       </div>
     );
   }

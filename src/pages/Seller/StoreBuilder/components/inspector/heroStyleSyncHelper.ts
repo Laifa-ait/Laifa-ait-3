@@ -1,5 +1,6 @@
 import type { CustomPageSectionStyles } from "../../../../../domains/seller/customPage.types";
 import { isLightHexColor } from "../../../../../components/Store/sections/hero/heroDiagnosticsHelper";
+import { unwrapCssHexColor } from "../../../../../components/Store/sections/themeColorUtils";
 
 function radiusTokenToPx(radius?: string): number | undefined {
   if (radius === "none") return 0;
@@ -111,9 +112,12 @@ export function syncHeroSettingsFromStylesPatch(
   const syncedSettings: Record<string, unknown> = { ...currentSettings };
   if (isPresetSchemeSwitch) {
     const isResettingScheme = !patch.colorScheme && !patch.backgroundColor && !patch.textColor;
+    const bgHex = unwrapCssHexColor(patch.backgroundColor);
+    const headingHex = unwrapCssHexColor(patch.headingColor ?? patch.textColor);
+    const subtitleHex = unwrapCssHexColor(patch.subtitleColor ?? patch.textColor);
     Object.assign(syncedSettings, {
-      titleColor: isResettingScheme ? undefined : (patch.headingColor ?? patch.textColor ?? undefined),
-      subtitleColor: isResettingScheme ? undefined : (patch.subtitleColor ?? patch.textColor ?? undefined),
+      titleColor: isResettingScheme ? undefined : headingHex,
+      subtitleColor: isResettingScheme ? undefined : subtitleHex,
       ctaBgColor: undefined,
       ctaTextColor: undefined,
       badgeBgColor: undefined,
@@ -127,7 +131,7 @@ export function syncHeroSettingsFromStylesPatch(
     if (currentSettings.textFrame && typeof currentSettings.textFrame === "object") {
       syncedSettings.textFrame = {
         ...(currentSettings.textFrame as Record<string, unknown>),
-        bgColor: isResettingScheme ? undefined : (patch.backgroundColor ?? undefined),
+        bgColor: isResettingScheme ? undefined : bgHex,
         gradientColor2: undefined,
         borderColor: undefined,
       };
@@ -135,28 +139,28 @@ export function syncHeroSettingsFromStylesPatch(
     if (currentSettings.heroLayout === "cinema-full") {
       if (isResettingScheme) {
         syncedSettings.overlayColor = undefined;
-      } else if (typeof patch.backgroundColor === "string" && patch.backgroundColor) {
-        const lightScheme = isLightHexColor(patch.backgroundColor);
+      } else if (bgHex) {
+        const lightScheme = isLightHexColor(bgHex);
         syncedSettings.overlayEnabled = true;
-        syncedSettings.overlayColor = lightScheme ? patch.backgroundColor : "#0A0C10";
+        syncedSettings.overlayColor = lightScheme ? bgHex : "#0A0C10";
         syncedSettings.overlayOpacity = Math.max(45, Number(currentSettings.overlayOpacity) || 45);
       }
     }
   }
   if ("backgroundColor" in patch) {
-    syncedSettings.bannerBgColor = patch.backgroundColor;
+    syncedSettings.bannerBgColor = unwrapCssHexColor(patch.backgroundColor);
     if (patch.backgroundColor) syncedSettings.bannerBgGradient = "";
   }
-  if ("sectionBorderColor" in patch) syncedSettings.bannerBorderColor = patch.sectionBorderColor;
+  if ("sectionBorderColor" in patch) syncedSettings.bannerBorderColor = unwrapCssHexColor(patch.sectionBorderColor);
   if ("sectionBorderWidthPx" in patch) syncedSettings.bannerBorderWidthPx = patch.sectionBorderWidthPx;
-  if ("headingColor" in patch) syncedSettings.titleColor = patch.headingColor;
-  else if ("textColor" in patch && !isPresetSchemeSwitch) syncedSettings.titleColor = patch.textColor;
-  if ("subtitleColor" in patch) syncedSettings.subtitleColor = patch.subtitleColor;
-  if ("badgeBgColor" in patch) syncedSettings.badgeBgColor = patch.badgeBgColor;
-  if ("badgeTextColor" in patch) syncedSettings.badgeTextColor = patch.badgeTextColor;
-  if ("buttonBgColor" in patch) syncedSettings.ctaBgColor = patch.buttonBgColor;
-  if ("buttonTextColor" in patch) syncedSettings.ctaTextColor = patch.buttonTextColor;
-  if ("buttonBorderColor" in patch) syncedSettings.ctaBorderColor = patch.buttonBorderColor;
+  if ("headingColor" in patch) syncedSettings.titleColor = unwrapCssHexColor(patch.headingColor);
+  else if ("textColor" in patch && !isPresetSchemeSwitch) syncedSettings.titleColor = unwrapCssHexColor(patch.textColor);
+  if ("subtitleColor" in patch) syncedSettings.subtitleColor = unwrapCssHexColor(patch.subtitleColor);
+  if ("badgeBgColor" in patch) syncedSettings.badgeBgColor = unwrapCssHexColor(patch.badgeBgColor);
+  if ("badgeTextColor" in patch) syncedSettings.badgeTextColor = unwrapCssHexColor(patch.badgeTextColor);
+  if ("buttonBgColor" in patch) syncedSettings.ctaBgColor = unwrapCssHexColor(patch.buttonBgColor);
+  if ("buttonTextColor" in patch) syncedSettings.ctaTextColor = unwrapCssHexColor(patch.buttonTextColor);
+  if ("buttonBorderColor" in patch) syncedSettings.ctaBorderColor = unwrapCssHexColor(patch.buttonBorderColor);
   if ("buttonStyle" in patch) {
     syncedSettings.ctaStyle = patch.buttonStyle;
     if (!("buttonBorderRadiusPx" in patch)) {
