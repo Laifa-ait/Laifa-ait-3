@@ -44,12 +44,13 @@ describe("Olmart Studio Lot V2.1 — Déverrouillages & 3 conteneurs maîtres", 
       heightPx: 480,
     };
     const profile = resolveHeroDeviceProfile(settings, "desktop");
+    const onSelectModel = vi.fn();
     const { container, unmount } = renderInDom(
       <HeroStep1ShapePanel
         deviceTab="desktop" profile={profile} typedSettings={settings} storeTheme={theme}
         pendingAdaptation={null} inputClass="input" onChangeDeviceTab={() => {}}
         onRequestAdaptation={() => {}} onConfirmAdaptation={() => {}} onCancelAdaptation={() => {}}
-        onSelectModel={vi.fn()} onSettingsChange={onSettingsChange} onDeviceConfigChange={vi.fn()}
+        onSelectModel={onSelectModel} onSettingsChange={onSettingsChange} onDeviceConfigChange={vi.fn()}
       />
     );
 
@@ -60,15 +61,13 @@ describe("Olmart Studio Lot V2.1 — Déverrouillages & 3 conteneurs maîtres", 
     }
 
     act(() => { (container.querySelector('[data-testid="hero-variant-glass-dock"]') as HTMLButtonElement).click(); });
-    const variantPatch = onSettingsChange.mock.calls.at(-1)?.[0] as Record<string, unknown>;
-    expect(variantPatch.heroLayout).toBe("glass-dock");
+    const [selectedModelId, variantPatch] = onSelectModel.mock.calls.at(-1) as [string, Record<string, unknown>];
+    expect(selectedModelId).toBe("glass-dock");
     expect(variantPatch.borderRadiusPx).toBeUndefined();
     expect(variantPatch.bannerShadow).toBeUndefined();
 
-    act(() => { (container.querySelector('[data-testid="hero-scheme-dark"]') as HTMLButtonElement).click(); });
-    const schemePatch = onSettingsChange.mock.calls.at(-1)?.[0] as Record<string, unknown>;
-    expect(schemePatch.colorScheme).toBe("dark");
-    expect(schemePatch.bannerShadow).toBeUndefined();
+    // Color schemes are centralized in SectionStyleTab (no duplicate selector in Step 1).
+    expect(container.querySelector('[data-testid="hero-scheme-dark"]')).toBeNull();
 
     const heightSlider = container.querySelector('[data-testid="hero-custom-height-slider"]') as HTMLInputElement;
     expect(heightSlider.min).toBe("240");

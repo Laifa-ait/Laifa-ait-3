@@ -55,9 +55,11 @@ describe("Studio Vendeur Olmart — Phase 2 Unification", () => {
     }
   });
 
-  it("normalizes legacy bannerFloating / floatingCard patches to false and drops dead floating radius/shadow branches", () => {
-    expect(syncHeroStylesFromSettingsPatch({ floatingCard: true }, { bannerFloating: true }).floatingCard).toBe(false);
-    expect(syncHeroSettingsFromStylesPatch({ bannerFloating: true }, { floatingCard: true }).bannerFloating).toBe(false);
+  it("syncs bannerFloating / floatingCard patches bidirectionally, clears them on full width, and drops floating radius/shadow branches for cinema-full", () => {
+    expect(syncHeroStylesFromSettingsPatch({ floatingCard: false }, { bannerFloating: true }).floatingCard).toBe(true);
+    expect(syncHeroSettingsFromStylesPatch({ bannerFloating: false }, { floatingCard: true }).bannerFloating).toBe(true);
+    expect(syncHeroStylesFromSettingsPatch({ floatingCard: true }, { containerMode: "full" }).floatingCard).toBe(false);
+    expect(syncHeroSettingsFromStylesPatch({ bannerFloating: true }, { containerWidth: "full" }).bannerFloating).toBe(false);
 
     const profile = resolveHeroDeviceProfile({ heroLayout: "cinema-full", borderRadiusPx: 0 }, "desktop");
     expect(resolveHeroBorderRadiusCss({ heroLayout: "cinema-full", bannerFloating: true }, profile)).toBe("0px");

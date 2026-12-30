@@ -181,7 +181,7 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
     let syncedCalled = false;
     const { container, unmount } = renderInDom(
       <div>
-        <StoreSectionRenderer section={emptyReviews} theme={BASE_THEME} products={SAMPLE_PRODUCTS} />
+        <StoreSectionRenderer section={emptyReviews} theme={BASE_THEME} products={SAMPLE_PRODUCTS} isEditable={true} />
         <CategorySmartSyncBar
           categories={[{ id: "c1", name: "Rayon Manuel", slug: "rayon-manuel", imageUrl: "" }]}
           products={SAMPLE_PRODUCTS}
@@ -193,6 +193,13 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
     expect(container.querySelector('[data-testid="verified-reviews-empty-state"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Amina K.");
     expect(container.textContent).not.toContain("Karim B.");
+
+    const publicRender = renderInDom(
+      <StoreSectionRenderer section={emptyReviews} theme={BASE_THEME} products={SAMPLE_PRODUCTS} isEditable={false} />
+    );
+    expect(publicRender.container.querySelector('[data-testid="verified-reviews-empty-state"]')).toBeNull();
+    expect(publicRender.container.textContent).not.toContain("Amina K.");
+    publicRender.unmount();
 
     const syncTrigger = container.querySelector('[data-testid="category-sync-trigger-btn"]') as HTMLButtonElement;
     act(() => { syncTrigger.click(); });

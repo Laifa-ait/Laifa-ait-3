@@ -14,8 +14,8 @@ import { buildStoreThemeCssVariables } from "../components/Store/useStoreFontLoa
 import { resolveSectionButtonInlineStyle } from "../components/Store/sections/sectionStyleHelper";
 import { EditorialHeading } from "../components/Store/EditorialHeading";
 import { SectionLayoutTab } from "../pages/Seller/StoreBuilder/components/inspector/SectionLayoutTab";
-import { HeroStep1ShapePanel } from "../pages/Seller/StoreBuilder/components/inspector/hero/HeroStep1ShapePanel";
-import { resolveHeroDeviceProfile } from "../components/Store/sections/hero/heroResponsiveHelper";
+import { SectionStyleTab } from "../pages/Seller/StoreBuilder/components/inspector/SectionStyleTab";
+import { resolveUnifiedThemePreset } from "../pages/Seller/StoreBuilder/constants/unifiedThemePresets";
 
 const mountedRoots: Array<{ root: Root; container: HTMLDivElement }> = [];
 
@@ -94,37 +94,39 @@ describe("Studio Vendeur Olmart — Phase 1 Fixes", () => {
     expect(dom.querySelector('[data-testid="layout-width-floating-btn"]')).toBeNull();
   });
 
-  it("uses the active storeTheme preset in HeroStep1ShapePanel when choosing a color scheme", () => {
+  it("uses the active storeTheme preset in SectionStyleTab when choosing a surface color scheme", () => {
     const altPreset = LOCKED_THEME_PRESETS[1] ?? LOCKED_THEME_PRESETS[0];
+    const unified = resolveUnifiedThemePreset(altPreset.theme);
+    const onStylesChange = vi.fn();
     const onSettingsChange = vi.fn();
-    const typedSettings = { heroLayout: "editorial-split" as const };
     const dom = mount(
-      <HeroStep1ShapePanel
-        deviceTab="desktop"
-        profile={resolveHeroDeviceProfile(typedSettings, "desktop")}
-        typedSettings={typedSettings}
-        storeTheme={altPreset.theme}
-        pendingAdaptation={null}
-        inputClass="input"
-        onChangeDeviceTab={vi.fn()}
-        onRequestAdaptation={vi.fn()}
-        onConfirmAdaptation={vi.fn()}
-        onCancelAdaptation={vi.fn()}
-        onSelectModel={vi.fn()}
+      <SectionStyleTab
+        sectionType="hero_banner"
+        styles={{}}
+        settings={{ heroLayout: "editorial-split" }}
+        theme={altPreset.theme}
+        onStylesChange={onStylesChange}
         onSettingsChange={onSettingsChange}
-        onDeviceConfigChange={vi.fn()}
       />
     );
-    const sandBtn = dom.querySelector('[data-testid="hero-scheme-sand"]') as HTMLButtonElement | null;
+    const sandBtn = dom.querySelector('[data-testid="section-surface-scheme-sand"]') as HTMLButtonElement | null;
     expect(sandBtn).not.toBeNull();
     act(() => {
       sandBtn?.click();
     });
+    expect(onStylesChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        colorScheme: "scheme_2",
+        backgroundColor: `var(--store-scheme-sand-bg, ${unified.schemes.sand.bg})`,
+        headingColor: `var(--store-scheme-sand-ink, ${unified.schemes.sand.ink})`,
+        buttonBgColor: `var(--store-scheme-sand-accent, ${unified.schemes.sand.accent})`,
+      })
+    );
     expect(onSettingsChange).toHaveBeenCalledWith(
       expect.objectContaining({
-        colorScheme: "sand",
-        bannerBgColor: altPreset.schemes.sand.bg,
-        ctaBgColor: altPreset.theme.buttonColor,
+        bannerBgColor: unified.schemes.sand.bg,
+        titleColor: unified.schemes.sand.ink,
+        ctaBgColor: unified.schemes.sand.accent,
       })
     );
   });

@@ -92,6 +92,7 @@ describe("Studio Olmart — Lot 1 (Choc Visuel & Direction Artistique)", () => {
       title: "Collection Automne",
       bannerHeight: "md",
     };
+    const onSelectModel = vi.fn();
     const onSettingsChange = vi.fn();
     const onDeviceConfigChange = vi.fn();
 
@@ -107,7 +108,7 @@ describe("Studio Olmart — Lot 1 (Choc Visuel & Direction Artistique)", () => {
           onRequestAdaptation={vi.fn()}
           onConfirmAdaptation={vi.fn()}
           onCancelAdaptation={vi.fn()}
-          onSelectModel={vi.fn()}
+          onSelectModel={onSelectModel}
           onSettingsChange={onSettingsChange}
           onDeviceConfigChange={onDeviceConfigChange}
         />
@@ -125,15 +126,16 @@ describe("Studio Olmart — Lot 1 (Choc Visuel & Direction Artistique)", () => {
     expect(container.querySelector('[data-testid="hero-height-semantic-sm"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="hero-height-semantic-md"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="hero-height-semantic-lg"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="hero-scheme-light"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="hero-scheme-sand"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="hero-scheme-dark"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="hero-scheme-light"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-scheme-sand"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-scheme-dark"]')).toBeNull();
 
     await act(async () => {
       (container.querySelector('[data-testid="hero-variant-minimal"]') as HTMLButtonElement).click();
     });
-    expect(onSettingsChange).toHaveBeenCalledWith(
-      expect.objectContaining({ heroLayout: "minimal", bannerFloating: false })
+    expect(onSelectModel).toHaveBeenCalledWith(
+      "minimal",
+      expect.objectContaining({ bannerFloating: false })
     );
   });
 

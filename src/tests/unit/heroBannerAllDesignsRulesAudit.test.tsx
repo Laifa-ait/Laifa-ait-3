@@ -96,7 +96,7 @@ describe("Audit complet des règles pour les 5 designs de bannière", () => {
         onDeviceConfigChange={vi.fn()}
       />
     );
-    expect(view.container.querySelector('[data-testid="hero-cta-shape-pill"]')?.className).toContain("bg-slate-900");
+    expect(view.container.querySelector('[data-testid="hero-cta-shape-pill"]')?.className).toContain("bg-[var(--studio-primary)]");
     view.unmount();
   });
 

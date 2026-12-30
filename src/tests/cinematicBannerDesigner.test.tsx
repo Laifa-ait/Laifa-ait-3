@@ -90,7 +90,7 @@ describe("Olmart Studio — Éditeur Unifié Bannière Grande Photo Fond Entier"
     await renderEditor();
     await act(async () => { (container.querySelector('[data-testid="hero-height-semantic-lg"]') as HTMLButtonElement).click(); });
     await renderEditor();
-    expect(container.querySelector('[data-testid="hero-scheme-group"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="hero-scheme-group"]')).toBeNull();
     expect(currentSettings.bannerHeight).toBe("lg");
     expect(currentSettings.heightPx).toBe(520);
 
@@ -184,10 +184,10 @@ describe("Olmart Studio — Éditeur Unifié Bannière Grande Photo Fond Entier"
 
   it("3. Destinations, Responsive indépendant, Sauvegarde Zod & Rendu Public Pur", async () => {
     expect(validateCinematicDestination({ targetType: "catalog", href: "#catalog" }, SAMPLE_PRODUCTS).resolvedHref).toBe("#catalog");
-    expect(validateCinematicDestination({ targetType: "category", targetCategory: "Haute Couture" }, SAMPLE_PRODUCTS).resolvedHref).toBe("#category=Haute%20Couture");
+    expect(validateCinematicDestination({ targetType: "category", targetCategory: "Haute Couture" }, SAMPLE_PRODUCTS).resolvedHref).toBe("#rayon:Haute%20Couture");
     const validProd = validateCinematicDestination({ targetType: "product", targetProductId: "prod_cashmere_01" }, SAMPLE_PRODUCTS);
     expect(validProd.isValid).toBe(true);
-    expect(validProd.resolvedHref).toBe("#product-prod_cashmere_01");
+    expect(validProd.resolvedHref).toBe("#product:prod_cashmere_01");
     const deletedProd = validateCinematicDestination({ targetType: "product", targetProductId: "prod_archived_02" }, SAMPLE_PRODUCTS);
     expect(deletedProd.isValid).toBe(false);
     expect(deletedProd.resolvedHref).toBe("#catalog");
@@ -232,7 +232,7 @@ describe("Olmart Studio — Éditeur Unifié Bannière Grande Photo Fond Entier"
     expect(container.querySelector('[data-testid="cinematic-subtitle"]')?.textContent).toContain("Nouvelle collection capsule.");
     const ctaBtn = container.querySelector('[data-testid="hero-single-cta-btn"]') as HTMLAnchorElement;
     expect(ctaBtn).not.toBeNull();
-    expect(ctaBtn.getAttribute("href")).toBe("#product-prod_cashmere_01");
+    expect(ctaBtn.getAttribute("href")).toBe("#product:prod_cashmere_01");
     expect(container.querySelector('[data-testid="hero-badge-pill"]')).toBeNull();
     expect(container.querySelector('[data-testid="hero-secondary-cta-btn"]')).toBeNull();
     expect(container.querySelector('[data-testid="cinematic-localized-veil"]')).not.toBeNull();

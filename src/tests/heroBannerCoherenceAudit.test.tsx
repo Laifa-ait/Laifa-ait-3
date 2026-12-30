@@ -184,20 +184,9 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
     });
     expect(settings.bannerHeight).toBe("lg");
 
-    // Sélectionne le schéma colorimétrique Sombre dérivé du thème
-    await renderEditor();
-    await act(async () => {
-      (container.querySelector('[data-testid="hero-scheme-dark"]') as HTMLButtonElement).click();
-    });
-    expect((settings as Record<string, unknown>).colorScheme).toBe("dark");
-    expect(settings.bannerShadowEnabled).toBeUndefined();
-
-    // Puis revient sur Clair avant d'inverser vers sombre à l'étape 2
-    await renderEditor();
-    await act(async () => {
-      (container.querySelector('[data-testid="hero-scheme-light"]') as HTMLButtonElement).click();
-    });
-    expect((settings as Record<string, unknown>).colorScheme).toBe("light");
+    // Les schémas colorimétriques sont désormais centralisés dans SectionStyleTab (plus de doublon à l'étape 1).
+    expect(container.querySelector('[data-testid="hero-scheme-dark"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-scheme-light"]')).toBeNull();
 
     // Repasser sur Plein bord (cinema-full) avant d'ajuster le voile directionnel à l'étape 2
     await renderEditor();
@@ -222,21 +211,21 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
     expect(cfg.overlay.direction).toBe("left-right");
     expect(cfg.overlay.zone).toBe("directional-edge");
 
-    // Inverser contraste sur cinema-full (titre foncé -> voile sombre + texte blanc)
-    await renderEditor();
-    await act(async () => {
-      (container.querySelector('[data-testid="hero-invert-colors-btn"]') as HTMLButtonElement).click();
-    });
-    expect(settings.overlayColor).toBe("#0A0C10");
-    expect(settings.titleColor).toBe("#FFFFFF");
-
-    // Seconde inversion (texte blanc -> voile clair givré + texte foncé)
+    // Inverser contraste sur cinema-full (état par défaut sombre -> voile clair givré + texte foncé)
     await renderEditor();
     await act(async () => {
       (container.querySelector('[data-testid="hero-invert-colors-btn"]') as HTMLButtonElement).click();
     });
     expect(settings.overlayColor).toBe("#FFFFFF");
     expect(settings.titleColor).toBe("#0F172A");
+
+    // Seconde inversion (texte foncé -> voile sombre + texte blanc)
+    await renderEditor();
+    await act(async () => {
+      (container.querySelector('[data-testid="hero-invert-colors-btn"]') as HTMLButtonElement).click();
+    });
+    expect(settings.overlayColor).toBe("#0A0C10");
+    expect(settings.titleColor).toBe("#FFFFFF");
 
     // Étape 3 -> Étape 4 : clic sur Milieu D synchronise textAlignment = "right"
     await act(async () => {
