@@ -560,7 +560,7 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
     await page.click('[data-testid="mobile-menu-open-btn"]');
     await page.click('[data-testid="mobile-experience-mode-toggle"]');
     await expect(page.locator('[data-testid="mobile-guided-menu-steps"]')).toBeVisible();
-    await page.locator('[aria-label="Fermer"]').click();
+    await page.locator('[aria-label="Fermer le menu"]').click();
 
     await expect(page.locator('[data-testid="mobile-guided-journey-bar"]')).toBeVisible();
     await expect(page.locator('[data-testid="mobile-undo-btn"]')).toBeVisible();
