@@ -210,15 +210,33 @@ export function resolveResponsiveSectionValues(
   };
 }
 
-const SAFE_CSS_TOKEN_REGEX = /^[a-zA-Z0-9_-]{1,48}$/;
-const FORBIDDEN_CSS_PATTERNS = /javascript:|vbscript:|expression\(|url\(|@import|<|>|;|{|}|\\|\/|\(|\)|:/i;
+export const ALLOWED_CONTROLLED_CSS_CLASSES = new Set<string>([
+  "olmart-card-elevated",
+  "olmart-border-subtle",
+  "olmart-glass-panel",
+  "olmart-editorial-frame",
+  "shadow-sm",
+  "shadow-md",
+  "shadow-lg",
+  "shadow-none",
+  "rounded-sm",
+  "rounded-md",
+  "rounded-lg",
+  "rounded-xl",
+  "rounded-2xl",
+  "border",
+  "border-0",
+  "overflow-hidden",
+  "text-balance",
+  "text-pretty",
+]);
 
 export function sanitizeControlledCssClasses(raw: string): string {
   if (!raw || typeof raw !== "string") return "";
   return raw
     .split(/\s+/)
     .map((tok) => tok.trim())
-    .filter((tok) => Boolean(tok) && !FORBIDDEN_CSS_PATTERNS.test(tok) && SAFE_CSS_TOKEN_REGEX.test(tok))
+    .filter((tok) => Boolean(tok) && ALLOWED_CONTROLLED_CSS_CLASSES.has(tok))
     .slice(0, 12)
     .join(" ");
 }

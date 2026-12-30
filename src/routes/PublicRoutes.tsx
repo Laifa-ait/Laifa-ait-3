@@ -39,8 +39,11 @@ export const renderPublicRoutes = () => (
     <Route path="/univers/:categorySlug" element={<Navigate to="/shop" replace />} />
     <Route path="/shop" element={<PageWrapper><Shop /></PageWrapper>} />
     <Route path="/shop/:sellerId" element={<PageWrapper><StoreProfile /></PageWrapper>} />
+    <Route path="/shop/:sellerId/p/:pageSlug" element={<PageWrapper><StoreProfile /></PageWrapper>} />
     <Route path="/store/:sellerId" element={<PageWrapper><StoreProfile /></PageWrapper>} />
+    <Route path="/store/:sellerId/p/:pageSlug" element={<PageWrapper><StoreProfile /></PageWrapper>} />
     <Route path="/boutique/:sellerId" element={<PageWrapper><StoreProfile /></PageWrapper>} />
+    <Route path="/boutique/:sellerId/p/:pageSlug" element={<PageWrapper><StoreProfile /></PageWrapper>} />
     <Route path="/catalogue/:tagSlug" element={<PageWrapper><ProductFilterPage /></PageWrapper>} />
     <Route path="/premium-collection" element={<PageWrapper><PremiumCollection /></PageWrapper>} />
     <Route path="/collection/:collectionName" element={<PageWrapper><DynamicCollectionPage /></PageWrapper>} />

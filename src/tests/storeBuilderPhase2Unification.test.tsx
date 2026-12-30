@@ -66,7 +66,7 @@ describe("Studio Vendeur Olmart — Phase 2 Unification", () => {
     ).toBeUndefined();
   });
 
-  it("unifies Layers (Calques) and Insert (Ajouter) tabs and renders Puck Outline only in Calques once a structural block exists", () => {
+  it("unifies Layers (Calques) and Insert (Ajouter) tabs and renders Puck Outline only in Calques once a structural block exists", async () => {
     const storeConfig: SellerStoreConfig = {
       sellerId: "seller_p2",
       shopName: "Atelier Phase 2",
@@ -109,7 +109,11 @@ describe("Studio Vendeur Olmart — Phase 2 Unification", () => {
     expect(dom.querySelector('[data-testid="olmart-puck-outline"]')).toBeNull();
 
     // Insert a structural SpacerBlock, then return to Calques -> unified Puck outline replaces flat list
-    const insertSpacer = dom.querySelector('[data-testid="puck-quick-insert-SpacerBlock"]') as HTMLButtonElement | null;
+    let insertSpacer: HTMLButtonElement | null = null;
+    for (let i = 0; i < 40 && !insertSpacer; i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+      insertSpacer = dom.querySelector('[data-testid="puck-quick-insert-SpacerBlock"]') as HTMLButtonElement | null;
+    }
     expect(insertSpacer).not.toBeNull();
     act(() => { insertSpacer?.click(); });
     act(() => { calquesTab?.click(); });

@@ -25,14 +25,14 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
   isTitle, isDesktop, profile, activeLineHeight, activeLetterSpacing, onSettingsChange, onDeviceConfigChange,
 }) => {
   return (
-    <div className="space-y-2 pt-1.5 border-t border-slate-100">
+    <div className="space-y-2 pt-1.5 border-t border-[var(--studio-border)]">
       <div className="flex items-center gap-1.5">
-        <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5 shrink-0">
+        <div className="inline-flex items-center rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-0.5 shrink-0">
           {(
             [
-              { id: "left", label: "Aligner à gauche", Icon: AlignLeft },
+              { id: "left", label: "Aligner au début", Icon: AlignLeft },
               { id: "center", label: "Centrer", Icon: AlignCenter },
-              { id: "right", label: "Aligner à droite", Icon: AlignRight },
+              { id: "right", label: "Aligner à la fin", Icon: AlignRight },
             ] as const
           ).map(({ id, label, Icon }) => (
             <button
@@ -40,10 +40,11 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
               type="button"
               aria-label={label}
               title={label}
+              aria-pressed={profile.textAlign === id}
               data-testid={`hero-word-align-${id}`}
               onClick={() => onDeviceConfigChange({ textAlign: id }, isDesktop ? { textAlignment: id } : undefined)}
               className={`h-6 w-7 rounded flex items-center justify-center cursor-pointer transition-colors ${
-                profile.textAlign === id ? "bg-slate-900 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                profile.textAlign === id ? "bg-[var(--studio-primary)] text-[var(--studio-white)] shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -53,15 +54,15 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
 
         <label
           title="Interligne"
-          className="flex-1 min-w-0 h-7 px-1.5 rounded-md border border-slate-200 bg-white flex items-center gap-1 text-slate-600"
+          className="flex-1 min-w-0 h-7 px-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] flex items-center gap-1 text-[var(--studio-muted)]"
         >
-          <ArrowUpDown className="w-3 h-3 shrink-0 text-slate-400" />
+          <ArrowUpDown className="w-3 h-3 shrink-0 text-[var(--studio-muted)]" />
           <select
             aria-label="Interligne"
             data-testid="hero-word-lineheight-select"
             value={String(activeLineHeight)}
             onChange={(e) => onSettingsChange(isTitle ? "titleLineHeight" : "subtitleLineHeight", Number(e.target.value))}
-            className="w-full min-w-0 bg-transparent text-[11px] font-semibold tabular-nums text-slate-800 focus:outline-none cursor-pointer"
+            className="w-full min-w-0 bg-transparent text-[11px] font-semibold tabular-nums text-[var(--studio-black)] focus:outline-none cursor-pointer"
           >
             {LINE_HEIGHT_PRESETS.map((lh) => (
               <option key={lh} value={String(lh)}>{lh.toFixed(2).replace(/0$/, "")}</option>
@@ -71,15 +72,15 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
 
         <label
           title="Espacement des lettres"
-          className="flex-1 min-w-0 h-7 px-1.5 rounded-md border border-slate-200 bg-white flex items-center gap-1 text-slate-600"
+          className="flex-1 min-w-0 h-7 px-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] flex items-center gap-1 text-[var(--studio-muted)]"
         >
-          <MoveHorizontal className="w-3 h-3 shrink-0 text-slate-400" />
+          <MoveHorizontal className="w-3 h-3 shrink-0 text-[var(--studio-muted)]" />
           <select
             aria-label="Espacement des lettres"
             data-testid="hero-word-letterspacing-select"
             value={String(activeLetterSpacing)}
             onChange={(e) => onSettingsChange(isTitle ? "titleLetterSpacingEm" : "subtitleLetterSpacingEm", Number(e.target.value))}
-            className="w-full min-w-0 bg-transparent text-[11px] font-medium text-slate-800 focus:outline-none cursor-pointer"
+            className="w-full min-w-0 bg-transparent text-[11px] font-medium text-[var(--studio-black)] focus:outline-none cursor-pointer"
           >
             {LETTER_SPACING_PRESETS.map((sp) => (
               <option key={sp.value} value={String(sp.value)}>{sp.label}</option>
@@ -90,8 +91,8 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
 
       <div className="grid grid-cols-2 gap-1.5">
         <div className="space-y-1">
-          <span className="block text-[10px] font-medium text-slate-500">Largeur du bloc</span>
-          <div className="grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-md">
+          <span className="block text-[10px] font-medium text-[var(--studio-muted)]">Largeur du bloc</span>
+          <div className="grid grid-cols-3 gap-0.5 bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] p-0.5 rounded-md">
             {(
               [
                 { v: 360 as const, label: "Étroit" },
@@ -102,10 +103,11 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
               <button
                 key={opt.v}
                 type="button"
+                aria-pressed={profile.textBoxMaxWidth === opt.v}
                 data-testid={`hero-word-width-${opt.v}`}
                 onClick={() => onDeviceConfigChange({ textBoxMaxWidth: opt.v }, isDesktop ? { textBoxMaxWidth: opt.v } : undefined)}
                 className={`h-6 rounded text-[10.5px] cursor-pointer transition-colors whitespace-nowrap ${
-                  profile.textBoxMaxWidth === opt.v ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 font-medium"
+                  profile.textBoxMaxWidth === opt.v ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] font-medium"
                 }`}
               >
                 {opt.label}
@@ -115,8 +117,8 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
         </div>
 
         <div className="space-y-1">
-          <span className="block text-[10px] font-medium text-slate-500">Écart vertical</span>
-          <div className="grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-md">
+          <span className="block text-[10px] font-medium text-[var(--studio-muted)]">Écart vertical</span>
+          <div className="grid grid-cols-3 gap-0.5 bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] p-0.5 rounded-md">
             {(
               [
                 { v: 8 as const, label: "Serré" },
@@ -127,10 +129,11 @@ export const HeroWordParagraphControls: React.FC<HeroWordParagraphControlsProps>
               <button
                 key={opt.v}
                 type="button"
+                aria-pressed={profile.textVerticalGap === opt.v}
                 data-testid={`hero-word-gap-${opt.v}`}
                 onClick={() => onDeviceConfigChange({ textVerticalGap: opt.v }, isDesktop ? { textVerticalGap: opt.v } : undefined)}
                 className={`h-6 rounded text-[10.5px] cursor-pointer transition-colors whitespace-nowrap ${
-                  profile.textVerticalGap === opt.v ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 font-medium"
+                  profile.textVerticalGap === opt.v ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] font-medium"
                 }`}
               >
                 {opt.label}

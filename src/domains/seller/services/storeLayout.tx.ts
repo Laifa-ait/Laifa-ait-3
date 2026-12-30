@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import type { Transaction } from "firebase-admin/firestore";
 import { db } from "../../../config/firebase-admin";
 import { resolveFirestorePreferRest } from "../../../config/firestoreDatabase";
 import { safeLogger } from "../../../utils/logger";
 import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
 import { getRecentFirestoreWireError } from "../../../utils/firestoreWireMonitor";
+import { getRequestContext, runWithRequestContext } from "../../../utils/requestContext";
 import { inspectSectionsInlineMedia } from "../../../security/studioInlineMediaGuard";
 import { extractFirestoreErrorCode, inspectDraftPayloadBloat, observeLateTxSettlement } from "./storeLayout.diagnostics";
 
@@ -112,13 +114,15 @@ export async function runStudioTransaction<T>(
   const meta = options?.meta;
   const extraMeta: Record<string, unknown> = {};
   const startedAt = Date.now();
+  const existingCtx = getRequestContext();
+  const txRequestId = existingCtx?.requestId || `tx_${randomUUID()}`;
   let attempts = 0;
   let activeAttemptId = 0;
   let lastPhase: StudioTxPhase = "begin";
   let commitStartedAt: number | null = null;
   const transport = resolveFirestorePreferRest(Boolean(process.env.VITEST || process.env.FIRESTORE_EMULATOR_HOST)) ? "rest" : "grpc";
   const getCombinedMeta = (): Record<string, unknown> => {
-    const wire = getRecentFirestoreWireError(startedAt);
+    const wire = getRecentFirestoreWireError(startedAt, { requestId: txRequestId, strictRequestIdMatch: true });
     return {
       transport,
       ...meta,
@@ -168,18 +172,25 @@ export async function runStudioTransaction<T>(
     };
     const control: StudioTxControl = { isAborted: () => aborted, setPhase, assertActive, setMeta };
 
-    const txPromise = db.runTransaction(
-      async (transaction) => {
-        attempts += 1;
-        assertActive();
-        setPhase("read");
-        const result = await updateFunction(transaction, control);
-        assertActive();
-        setPhase("commit");
-        return result;
-      },
-      { maxAttempts }
-    );
+    const invokeTx = () =>
+      db.runTransaction(
+        async (transaction) => {
+          attempts += 1;
+          assertActive();
+          setPhase("read");
+          const result = await updateFunction(transaction, control);
+          assertActive();
+          setPhase("commit");
+          return result;
+        },
+        { maxAttempts }
+      );
+    const txPromise = existingCtx
+      ? invokeTx()
+      : (runWithRequestContext(
+          { requestId: txRequestId, method: "TX", path: operationLabel, startTime: startedAt, userId: sellerId },
+          invokeTx
+        ) as Promise<T>);
 
     const timerPromise = new Promise<{ ok: false; timedOut: true; phase: StudioTxPhase }>((resolve) => {
       resolveTimeout = resolve;
@@ -208,7 +219,7 @@ export async function runStudioTransaction<T>(
     } else {
       const remainingMs = totalTimeoutMs - (Date.now() - startedAt);
       if (!retryOnTimeout || first.phase === "commit" || remainingMs < MIN_RETRY_BUDGET_MS) {
-        const wire = first.phase === "commit" ? getRecentFirestoreWireError(startedAt) : null;
+        const wire = first.phase === "commit" ? getRecentFirestoreWireError(startedAt, { requestId: txRequestId, strictRequestIdMatch: true }) : null;
         if (wire?.isQuotaError) {
           throw Object.assign(new Error(`RESOURCE_EXHAUSTED: Quota d'écriture Firebase dépassé (${wire.summary}).`), { code: 8 });
         }

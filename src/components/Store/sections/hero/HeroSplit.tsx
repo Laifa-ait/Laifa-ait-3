@@ -39,16 +39,16 @@ export const HeroSplit: React.FC<HeroArchitecturalStyleProps> = ({
 
   const imgColClass =
     prop === "70-30"
-      ? "@2xl:col-span-8"
+      ? "@3xl/store:col-span-8"
       : prop === "60-40"
-        ? "@2xl:col-span-7"
-        : "@2xl:col-span-6";
+        ? "@3xl/store:col-span-7"
+        : "@3xl/store:col-span-6";
   const textColClass =
     prop === "70-30"
-      ? "@2xl:col-span-4"
+      ? "@3xl/store:col-span-4"
       : prop === "60-40"
-        ? "@2xl:col-span-5"
-        : "@2xl:col-span-6";
+        ? "@3xl/store:col-span-5"
+        : "@3xl/store:col-span-6";
 
   const posFlex = resolvePosition9FlexClasses(profile.textPosition9);
   const safePad = Math.max(16, profile.innerPaddingPx);
@@ -66,7 +66,7 @@ export const HeroSplit: React.FC<HeroArchitecturalStyleProps> = ({
     <div
       data-testid="hero-model-editorial-split"
       data-hero-style="HeroSplit"
-      className={`relative grid grid-cols-1 ${!isMobile ? "@2xl:grid-cols-12" : ""} overflow-hidden`}
+      className={`relative grid grid-cols-1 ${!isMobile ? "@3xl/store:grid-cols-12" : ""} overflow-hidden`}
       style={{
         minHeight: `${profile.heightPx}px`,
         borderRadius: borderRadiusCss,
@@ -85,7 +85,7 @@ export const HeroSplit: React.FC<HeroArchitecturalStyleProps> = ({
       {!settings.hideAllText && (
         <div
           className={`${textColClass} ${textFirstOnMobile ? "order-1" : "order-2"} ${
-            !isMobile ? (imageOnLeft ? "@2xl:order-2" : "@2xl:order-1") : ""
+            !isMobile ? (imageOnLeft ? "@3xl/store:order-2" : "@3xl/store:order-1") : ""
           } flex ${posFlex} w-full`}
           style={{ padding: `${safePad}px` }}
         >
@@ -106,8 +106,8 @@ export const HeroSplit: React.FC<HeroArchitecturalStyleProps> = ({
 
       {/* BLOC IMAGE 100% NETTE ET DÉGAGÉE */}
       <div
-        className={`${settings.hideAllText ? "@2xl:col-span-12" : imgColClass} ${textFirstOnMobile ? "order-2" : "order-1"} ${
-          !isMobile ? (imageOnLeft ? "@2xl:order-1" : "@2xl:order-2") : ""
+        className={`${settings.hideAllText ? "@3xl/store:col-span-12" : imgColClass} ${textFirstOnMobile ? "order-2" : "order-1"} ${
+          !isMobile ? (imageOnLeft ? "@3xl/store:order-1" : "@3xl/store:order-2") : ""
         } relative w-full overflow-hidden ${getSubRing("background")}`}
         style={{
           minHeight: isMobile ? `${Math.max(220, Math.round(profile.heightPx * 0.65))}px` : `${profile.heightPx}px`,

@@ -6,7 +6,7 @@ export function getPreviewContainerWidthClass(
   isFullWidth: boolean
 ): string {
   if (isFullWidth && device === "desktop") {
-    return "w-full max-w-none rounded-lg border border-[#D8DCE2] studio-storefront-frame";
+    return "w-full max-w-none rounded-lg border border-[var(--studio-border-strong)] studio-storefront-frame";
   }
   if (device === "mobile") {
     return orientation === "portrait"
@@ -18,5 +18,5 @@ export function getPreviewContainerWidthClass(
       ? "w-full sm:w-[768px] max-w-full min-h-[420px] sm:min-h-[820px] rounded-xl sm:rounded-[22px] border border-slate-300 sm:border-[4px] sm:border-slate-800/85 studio-storefront-frame"
       : "w-full sm:w-[960px] max-w-full min-h-[420px] sm:min-h-[600px] rounded-xl sm:rounded-[22px] border border-slate-300 sm:border-[4px] sm:border-slate-800/85 studio-storefront-frame";
   }
-  return "w-full max-w-[1280px] rounded-xl border border-[#D8DCE2] studio-storefront-frame";
+  return "w-full max-w-[1280px] rounded-xl border border-[var(--studio-border-strong)] studio-storefront-frame";
 }

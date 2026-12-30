@@ -8,7 +8,7 @@ import {
 } from "../../../../domains/seller/customPage.types";
 import { StudioViewportDevice } from "../responsiveInheritanceHelper";
 import { safeNavigationHref } from "../safeNavigationHref";
-import { isKnownHeroLayoutModel } from "./heroLayoutModels";
+import { isKnownHeroLayoutModel, resolveHeroRenderEngine } from "./heroLayoutModels";
 
 export {
   computeHeroContrastDiagnostics,
@@ -165,7 +165,7 @@ export function resolveHeroDeviceProfile(
   const secondaryImageSrc = (settings.secondaryImageUrl || "").trim();
   const tertiaryImageSrc = (settings.tertiaryImageUrl || "").trim();
   const fallbackPadding = viewport === "mobile" ? 20 : viewport === "tablet" ? 28 : 36;
-  const fallbackRadius = heroLayout === "cinema-full" ? 0 : viewport === "mobile" ? 16 : 20;
+  const fallbackRadius = resolveHeroRenderEngine(heroLayout) === "full-bleed" ? 0 : viewport === "mobile" ? 16 : 20;
 
   return {
     viewport, heroLayout, hasCustomLayout: viewport !== "desktop" && Boolean(customDeviceLayout),

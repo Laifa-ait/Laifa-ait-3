@@ -48,8 +48,10 @@ const ArtboardOverlayView: React.FC<ArtboardRenderProps> = ({
   const safeHeight = clampAtelierNumber(heightPx, 160, 1200, 420);
   const safeRadius = clampAtelierNumber(borderRadiusPx, 0, 64, 0);
   const safeBgImage =
-    backgroundImageUrl && isSafeClientPuckUrl(backgroundImageUrl) ? backgroundImageUrl : undefined;
-  const boxStyle = resolveAtelierBoxStyle({ borderWidthPx, borderColor, shadow, marginTopPx, marginBottomPx });
+    backgroundImageUrl && isSafeClientPuckUrl(backgroundImageUrl) && !/["'()\\\r\n]/.test(backgroundImageUrl)
+      ? backgroundImageUrl
+      : undefined;
+  const boxStyle = resolveAtelierBoxStyle({ backgroundColor, borderWidthPx, borderColor, shadow, marginTopPx, marginBottomPx });
   const astStyle = resolveAtelierStyleAstCss(styleAst, previewViewport);
 
   return (
@@ -62,7 +64,6 @@ const ArtboardOverlayView: React.FC<ArtboardRenderProps> = ({
       className={`relative w-full min-w-0 ${vis.className}`.trim()}
       style={{
         minHeight: `${safeHeight}px`,
-        backgroundColor: backgroundColor || undefined,
         backgroundImage: safeBgImage ? `url("${safeBgImage}")` : undefined,
         backgroundSize: safeBgImage ? "cover" : undefined,
         backgroundPosition: safeBgImage ? "center" : undefined,

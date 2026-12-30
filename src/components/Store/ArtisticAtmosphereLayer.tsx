@@ -133,9 +133,9 @@ export const ArtisticAtmosphereLayer: React.FC<ArtisticAtmosphereLayerProps> = R
           className="absolute inset-0 opacity-35"
           style={{
             backgroundImage: `
-              radial-gradient(ellipse 60% 50% at 12% 12%, ${accentColor}22 0px, transparent 60%),
-              radial-gradient(ellipse 55% 45% at 88% 22%, ${primaryColor}18 0px, transparent 60%),
-              radial-gradient(ellipse 70% 45% at 50% 95%, ${accentColor}12 0px, transparent 65%)
+              radial-gradient(ellipse 60% 50% at 12% 12%, color-mix(in srgb, ${accentColor} 13%, transparent) 0px, transparent 60%),
+              radial-gradient(ellipse 55% 45% at 88% 22%, color-mix(in srgb, ${primaryColor} 10%, transparent) 0px, transparent 60%),
+              radial-gradient(ellipse 70% 45% at 50% 95%, color-mix(in srgb, ${accentColor} 7%, transparent) 0px, transparent 65%)
             `,
           }}
         />

@@ -81,9 +81,9 @@ export const KineticMarqueeSection: React.FC<KineticMarqueeSectionProps> = ({
     <div
       onClick={isEditable ? onSelect : undefined}
       style={buildSectionContainerStyle(styles, bgColor, textColor, theme)}
-      className={`relative overflow-hidden transition-all select-none ${resolveBorderRadiusClass(
+      className={`relative overflow-hidden transition-shadow select-none ${resolveBorderRadiusClass(
         styles.borderRadius,
-      )} ${resolveShadowClass(styles.shadow)} ${
+      )} ${styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow)} ${
         isEditable && !isSelected ? "cursor-pointer" : ""
       }`}
     >
@@ -134,16 +134,18 @@ export const KineticMarqueeSection: React.FC<KineticMarqueeSectionProps> = ({
             type="button"
             data-testid="kinetic-marquee-pause-btn"
             aria-label={isPaused ? "Reprendre le défilement" : "Mettre en pause le défilement"}
+            aria-pressed={isPaused}
             onClick={(e) => {
               e.stopPropagation();
               setIsPaused((prev) => !prev);
             }}
-            className="absolute end-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center border border-white/20 cursor-pointer"
+            className="absolute end-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center border border-white/25 cursor-pointer"
           >
-            {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+            {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
           </button>
 
           <div
+            dir="ltr"
             className="olmart-kinetic-track flex w-max items-center whitespace-nowrap will-change-transform hover:[animation-play-state:paused]"
             style={{
               animation: `${
@@ -169,7 +171,7 @@ export const KineticMarqueeSection: React.FC<KineticMarqueeSectionProps> = ({
                   };
 
               return (
-                <div key={idx} className="inline-flex items-center">
+                <div key={idx} aria-hidden={idx > 0 ? true : undefined} className="inline-flex items-center">
                   <span
                     className={`text-base @3xl/store:text-xl @5xl/store:text-2xl font-extrabold tracking-wider ${
                       uppercase ? "uppercase" : ""

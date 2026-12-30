@@ -7,11 +7,12 @@ import {
   resolveSectionButtonInlineStyle, SectionDividerRenderer,
 } from "./sectionStyleHelper";
 import { ELEGANT_HERO_FALLBACK_IMG } from "./hero/HeroMinimalTextAndGuides";
-import { Play, Award } from "lucide-react";
+import { Award } from "lucide-react";
 import { useStudioStore } from "../../../pages/Seller/StoreBuilder/store/useStudioStore";
 import { ArtisticFrameWrapper } from "../ArtisticFrameWrapper";
 import { EditorialHeading, EditorialDropCapParagraph } from "../EditorialHeading";
 import { SectionTrustAndContact } from "./SectionTrustAndContact";
+import { SectionShowcaseVideo } from "./SectionShowcaseVideo";
 import { handleSmartLinkClick, safeNavigationHref } from "./safeNavigationHref";
 import { doesProductMatchCategoryFilter, isCatalogProductPubliclyActive } from "../../../domains/seller/studioCatalogResolver";
 import { resolveObjectPositionCss } from "../../../pages/Seller/StoreBuilder/utils/imageRatioCheck";
@@ -29,7 +30,6 @@ function handleImgFallback(e: React.SyntheticEvent<HTMLImageElement>): void {
 export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   section, theme, products = [], isEditable, isSelected, onSelect,
 }) => {
-  const [failedVideoUrl, setFailedVideoUrl] = React.useState<string | null>(null);
   const activeSubElement = useStudioStore((s) =>
     isEditable && s.selectedSectionId === section.id ? s.selectedSubElement : null
   );
@@ -64,7 +64,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   const imgFilterCss = resolveSectionImageFilterCss(styles, rawSettings);
   const btnInlineStyle = resolveSectionButtonInlineStyle(styles, theme, rawSettings);
 
-  const wrapperClass = `transition-[box-shadow,transform] relative select-none ${radiusClass} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)} ${
+  const wrapperClass = `transition-[box-shadow,transform] relative select-none ${radiusClass} ${styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)} ${
     isEditable && isSelected ? "ring-2 ring-[var(--store-primary,#0F172A)] shadow-xl z-10"
     : isEditable ? "hover:ring-2 hover:ring-[var(--store-primary,#0F172A)]/50 cursor-pointer" : ""
   }`;
@@ -72,6 +72,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   if (section.type === "curated_collections") {
     const collections = Array.isArray(rawSettings.collections)
       ? (rawSettings.collections as Array<{ id: string; title: string; imageUrl?: string; productIds?: string[]; categoryFilter?: string }>) : [];
+    if (!isEditable && collections.length === 0) return null;
     const ctaText = typeof rawSettings.ctaText === "string" && rawSettings.ctaText.trim() ? rawSettings.ctaText : "Explorer →";
     const activeCatalog = products.filter(isCatalogProductPubliclyActive);
     const colsStyle = {
@@ -92,7 +93,7 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
             />
           </div>
           {collections.length === 0 ? (
-            <div data-testid="curated-collections-empty-state" className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-500 text-xs">
+            <div data-testid="curated-collections-empty-state" className="p-8 text-center bg-[var(--store-canvas,#F8FAFC)] rounded-2xl border border-dashed border-[var(--store-border,#E2E8F0)] text-[var(--store-muted-text,#64748B)] text-xs">
               Aucune collection configurée. Ajoutez une collection depuis le panneau de droite.
             </div>
           ) : (
@@ -103,19 +104,27 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
                   ? activeCatalog.filter((p) => doesProductMatchCategoryFilter(p, catFilter))
                   : activeCatalog.filter((p) => (col.productIds || []).includes(p.id));
                 const articleCount = colProducts.length;
-                const coverImg = col.imageUrl || colProducts[0]?.image || ELEGANT_HERO_FALLBACK_IMG;
-                const handleCardClick = (e: React.MouseEvent) => {
-                  if (isEditable) { handleSubElementClick(`collection-${idx}`, e); return; }
-                  e.stopPropagation();
+                const coverImg = safeNavigationHref(col.imageUrl) || colProducts[0]?.image || ELEGANT_HERO_FALLBACK_IMG;
+                const openCol = () => {
                   const slug = col.id || `collection-${idx}`;
                   window.dispatchEvent(new CustomEvent("studio:navigate-page", {
                     detail: { viewMode: "category", categorySlug: slug, categoryItem: { id: slug, name: col.title, slug, productIds: colProducts.map((p) => p.id) } },
                   }));
                 };
+                const handleCardClick = (e: React.MouseEvent) => {
+                  if (isEditable) { handleSubElementClick(`collection-${idx}`, e); return; }
+                  e.stopPropagation();
+                  openCol();
+                };
                 return (
-                  <div key={col.id || idx} data-testid={`curated-collection-card-${idx}`} onClick={handleCardClick} className={`group cursor-pointer transition-[box-shadow,transform] ${isSubActive(`collection-${idx}`) ? "ring-2 ring-[#2563EB] rounded-2xl" : ""}`}>
+                  <div
+                    key={col.id || idx} role="link" tabIndex={0} data-testid={`curated-collection-card-${idx}`}
+                    onClick={handleCardClick}
+                    onKeyDown={(e) => { if (e.target === e.currentTarget && !isEditable && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCol(); } }}
+                    className={`group cursor-pointer transition-[box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--store-primary,#0F172A)] rounded-2xl ${isSubActive(`collection-${idx}`) ? "ring-2 ring-[#2563EB]" : ""}`}
+                  >
                     <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={col.title} fallbackRadiusClass={radiusClass} className={`border ${cardShadowClass} hover:shadow-md overflow-hidden`} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
-                      <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                      <div className="relative aspect-[16/10] bg-[var(--store-canvas,#F1F5F9)] overflow-hidden">
                         <img src={coverImg} alt={col.title} style={{ filter: imgFilterCss }} onError={handleImgFallback} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         <span data-testid={`collection-badge-${idx}`} style={{ backgroundColor: styles.badgeBgColor || "rgba(15,23,42,0.82)", color: badgeTextColor }} className="absolute top-3 end-3 px-2.5 py-0.5 rounded-sm text-[10px] font-bold tracking-wider tabular-nums">
                           {articleCount} article{articleCount > 1 ? "s" : ""}
@@ -140,19 +149,21 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   if (section.type === "brand_story") {
     const imgPos = (rawSettings.imagePosition as string) || "left";
     const safeBrandHref = safeNavigationHref(String(rawSettings.ctaLink || "#catalog")) || "#catalog";
+    const softBadgeBg = styles.badgeBgColor || `color-mix(in srgb, ${accentColor} 10%, transparent)`;
+    const brandImgUrl = safeNavigationHref(typeof rawSettings.imageUrl === "string" ? rawSettings.imageUrl : undefined);
     return (
       <div onClick={isEditable ? onSelect : undefined} className={wrapperClass} style={buildSectionContainerStyle(styles, "var(--store-surface, #F9FAFB)", "var(--store-secondary, #17191C)", theme)}>
         <div className={`${widthClass} flex flex-col ${imgPos === "right" ? "@3xl/store:flex-row-reverse" : "@3xl/store:flex-row"} items-center gap-8`}>
-          {Boolean(rawSettings.imageUrl) && (
+          {brandImgUrl && (
             <div className="w-full @3xl/store:w-5/12 shrink-0" onClick={(e) => handleSubElementClick("background", e)}>
               <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={String(rawSettings.signature || rawSettings.heading || "Notre Studio")} fallbackRadiusClass={radiusClass} className={cardShadowClass} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
-                <img src={String(rawSettings.imageUrl)} alt={String(rawSettings.heading || "Histoire")} data-testid="brand-story-image" style={{ filter: imgFilterCss, objectPosition: resolveObjectPositionCss(rawSettings.mediaFocalPosition as string | undefined) }} onError={handleImgFallback} className="w-full h-64 @3xl/store:h-72 object-cover" />
+                <img src={brandImgUrl} alt={String(rawSettings.heading || "Histoire")} data-testid="brand-story-image" style={{ filter: imgFilterCss, objectPosition: resolveObjectPositionCss(rawSettings.mediaFocalPosition as string | undefined) }} onError={handleImgFallback} className="w-full h-64 @3xl/store:h-72 object-cover" />
               </ArtisticFrameWrapper>
             </div>
           )}
           <div className={`flex-1 min-w-0 space-y-3 ${alignClass}`}>
             {typeof rawSettings.yearsOfExperience === "number" && rawSettings.yearsOfExperience > 0 && (
-              <span data-testid="brand-story-badge" onClick={(e) => handleSubElementClick("badge", e)} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold uppercase tracking-wider tabular-nums" style={{ backgroundColor: styles.badgeBgColor || `${accentColor}14`, color: styles.badgeTextColor || accentColor }}>
+              <span data-testid="brand-story-badge" onClick={(e) => handleSubElementClick("badge", e)} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold uppercase tracking-wider tabular-nums" style={{ backgroundColor: softBadgeBg, color: styles.badgeTextColor || accentColor }}>
                 <Award className="w-3.5 h-3.5" style={{ color: styles.iconColor || styles.badgeTextColor || accentColor }} />
                 <span>{rawSettings.yearsOfExperience} ans de savoir-faire</span>
               </span>
@@ -196,48 +207,30 @@ export const SectionContentAndTrust: React.FC<SectionContentAndTrustProps> = ({
   }
 
   if (section.type === "showcase_video") {
-    const videoUrl = String(rawSettings.videoUrl || "").trim();
-    const isVideoBroken = Boolean(videoUrl && failedVideoUrl === videoUrl);
-    const posterUrl = String(rawSettings.coverImageUrl || rawSettings.posterUrl || ELEGANT_HERO_FALLBACK_IMG);
-    const isAutoplay = Boolean(rawSettings.autoplay);
     return (
-      <div onClick={isEditable ? onSelect : undefined} className={wrapperClass} style={buildSectionContainerStyle(styles, "transparent", "var(--store-secondary, #17191C)", theme)}>
-        <div className={widthClass}>
-          {Boolean(rawSettings.title) && (
-            <EditorialHeading
-              as="h2" text={String(rawSettings.title)} theme={theme} sectionStyles={styles}
-              accentColorOverride={styles.kickerColor || accentColor} isEditable={isEditable}
-              editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
-              onClick={(e) => handleSubElementClick("title", e)} style={{ color: headingColor }}
-              className={`text-xl @3xl/store:text-2xl font-extrabold mb-4 break-words ${alignClass} ${isSubActive("title") ? "ring-2 ring-[#2563EB] rounded" : ""}`}
-            />
-          )}
-          <ArtisticFrameWrapper shape={styles.frameShape} theme={theme} caption={String(rawSettings.title || "En Coulisses")} fallbackRadiusClass={radiusClass} className={cardShadowClass} style={{ backgroundColor: cardBgColor, borderColor: cardBorderColor }}>
-            <div className="relative aspect-video bg-slate-900 overflow-hidden" style={{ backgroundColor: styles.overlayColor || "#090D16" }} onClick={(e) => handleSubElementClick("background", e)}>
-              {videoUrl && !isVideoBroken ? (
-                <video
-                  src={videoUrl} poster={posterUrl} controls autoPlay={isAutoplay}
-                  loop={Boolean(rawSettings.loop)} muted={isAutoplay || rawSettings.muted !== false}
-                  onError={() => setFailedVideoUrl(videoUrl)} style={{ filter: imgFilterCss }} className="w-full h-full object-cover"
-                />
-              ) : (
-                <div data-testid="showcase-video-fallback" className="relative w-full h-full flex items-center justify-center">
-                  <img src={posterUrl} alt="Aperçu vidéo" style={{ filter: imgFilterCss }} onError={handleImgFallback} className="w-full h-full object-cover opacity-60" />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-4 text-center">
-                    <div className="w-14 h-14 rounded-full flex items-center justify-center shadow-xl mb-2" style={btnInlineStyle}>
-                      <Play className="w-6 h-6 fill-current ms-0.5" />
-                    </div>
-                    <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ backgroundColor: badgeBgColor, color: badgeTextColor }}>
-                      {isVideoBroken ? "Impossible de charger la vidéo — vérifiez l'adresse MP4/WebM dans l'inspecteur" : "Ajoutez l'adresse MP4/WebM de votre vidéo dans l'onglet Contenu"}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </ArtisticFrameWrapper>
-        </div>
-        <SectionDividerRenderer divider={styles.divider} color={styles.dividerColor} theme={theme} />
-      </div>
+      <SectionShowcaseVideo
+        section={section}
+        theme={theme}
+        wrapperClass={wrapperClass}
+        widthClass={widthClass}
+        alignClass={alignClass}
+        radiusClass={radiusClass}
+        cardShadowClass={cardShadowClass}
+        accentColor={accentColor}
+        headingColor={headingColor}
+        subtitleColor={subtitleColor}
+        cardBgColor={cardBgColor}
+        cardBorderColor={cardBorderColor}
+        badgeBgColor={badgeBgColor}
+        badgeTextColor={badgeTextColor}
+        imgFilterCss={imgFilterCss}
+        btnInlineStyle={btnInlineStyle}
+        isEditable={isEditable}
+        onSelect={onSelect}
+        isSubActive={isSubActive}
+        handleSubElementClick={handleSubElementClick}
+        onImgFallback={handleImgFallback}
+      />
     );
   }
 

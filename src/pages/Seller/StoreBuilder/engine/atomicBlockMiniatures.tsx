@@ -3,29 +3,30 @@ import type { PuckBlockVisualMeta } from "./puckBlockMiniatures";
 import {
   OLMART_ATOMIC_COMPONENT_TYPES,
   OLMART_ATOMIC_LABELS,
-} from "./catalog/atomicCatalogRegistry";
+} from "./catalog/atomicComponentTypes";
 
-const ACCENT = "#005BD3";
-const SOFT = "#EFF6FF";
-const STROKE = "#0F172A";
+const ACCENT = "var(--studio-focus, #005BD3)";
+const SOFT = "var(--studio-highlight-soft, #EFF6FF)";
+const STROKE = "var(--studio-black, #0F172A)";
+const SURFACE = "var(--studio-surface-elevated, #FFFFFF)";
 
 const ATOMIC_SUBTITLES: Record<string, string> = {
-  AtomHeading: "Titre libre ou {{product.name}}",
-  AtomText: "Texte libre ou lié produit",
-  AtomImage: "Photo ratio & {{product.image}}",
-  AtomVideo: "YouTube/Vimeo nocookie & MP4",
-  AtomButton: "CTA libre ou #product-id",
-  AtomBadge: "Pilule promo ou prix DZD",
-  AtomIcon: "16 icônes Lucide + cadre",
-  AtomShape: "Vague, arche, blob SVG",
-  AtomCard: "Carte produit composable",
-  AtomTabs: "Onglets accessibles",
-  AtomAccordion: "FAQ native <details>",
-  AtomCarousel: "Galerie scroll-snap",
-  AtomCountdown: "Timer offre limitée",
-  AtomLeadForm: "Formulaire contact / aperçu",
-  AtomWilayaFinder: "Recherche 69 wilayas COD",
-  AtomSocialEmbed: "Lien social liste blanche",
+  AtomHeading: "Titre libre ou nom du produit",
+  AtomText: "Paragraphe libre ou fiche produit",
+  AtomImage: "Photo et cadrage produit",
+  AtomVideo: "YouTube, Vimeo ou vidéo MP4",
+  AtomButton: "Bouton d'action ou lien produit",
+  AtomBadge: "Étiquette promo ou prix DZD",
+  AtomIcon: "Icône avec cadre personnalisable",
+  AtomShape: "Vague, arche ou séparation décorative",
+  AtomCard: "Carte produit personnalisable",
+  AtomTabs: "Onglets interactifs",
+  AtomAccordion: "Questions-réponses dépliables",
+  AtomCarousel: "Galerie d'images défilante",
+  AtomCountdown: "Compteur d'offre limitée",
+  AtomLeadForm: "Formulaire de contact ou d'inscription",
+  AtomWilayaFinder: "Recherche livraison 69 wilayas",
+  AtomSocialEmbed: "Lien réseau social vérifié",
 };
 
 const renderAtomicSvg = (key: string) => (
@@ -33,7 +34,7 @@ const renderAtomicSvg = (key: string) => (
     <rect x="4" y="5" width="56" height="30" rx="5" fill={SOFT} stroke={ACCENT} strokeWidth="1.2" />
     {key === "AtomCard" ? (
       <>
-        <rect x="10" y="9" width="44" height="11" rx="2" fill="#FFFFFF" stroke={STROKE} strokeWidth="1" />
+        <rect x="10" y="9" width="44" height="11" rx="2" fill={SURFACE} stroke={STROKE} strokeWidth="1" />
         <rect x="10" y="23" width="28" height="3" rx="1" fill={STROKE} />
         <rect x="10" y="28" width="16" height="3" rx="1" fill={ACCENT} />
       </>
@@ -48,7 +49,7 @@ export const ATOMIC_PUCK_MINIATURES: Record<string, PuckBlockVisualMeta> = Objec
     type,
     {
       title: OLMART_ATOMIC_LABELS[type],
-      subtitle: ATOMIC_SUBTITLES[type] || "Brique atomique Atelier",
+      subtitle: ATOMIC_SUBTITLES[type] || "Élément personnalisable",
       renderSvg: () => renderAtomicSvg(type),
     },
   ])

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { Puck } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import "./puck-olmart-theme.css";
+import "./puck-drawer.css";
 import type {
   CustomPageSection,
   CustomPageTheme,
@@ -108,7 +109,7 @@ const PuckSyncBridge: React.FC<PuckSyncBridgeProps> = ({
   useEffect(() => {
     if (currentPuckId === prevPuckSelectedIdRef.current) return;
     prevPuckSelectedIdRef.current = currentPuckId;
-    if (currentPuckId && currentPuckId !== prevExternalSelectedIdRef.current) {
+    if (currentPuckId !== prevExternalSelectedIdRef.current) {
       prevExternalSelectedIdRef.current = currentPuckId;
       onSelectSection(currentPuckId);
     }

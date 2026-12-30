@@ -59,17 +59,19 @@ export const WishlistHeartButton: React.FC<WishlistHeartButtonProps> = ({ isFav,
   return (
     <button
       type="button"
+      aria-label={active ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-pressed={active}
       onClick={(e) => {
         e.stopPropagation();
         setActive((prev) => !prev);
         onToggle?.();
       }}
-      className="absolute top-2.5 end-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-md shadow-xs border border-slate-200/70 transition-all hover:scale-105 hover:bg-white cursor-pointer"
-      title="Ajouter aux favoris"
+      className="absolute top-2.5 end-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--store-surface,#FFFFFF)]/95 backdrop-blur-md shadow-xs border border-[var(--store-border,#E2E8F0)] transition-[transform,background-color] hover:scale-105 cursor-pointer"
+      title={active ? "Retirer des favoris" : "Ajouter aux favoris"}
     >
       <Heart
         className={`h-3.5 w-3.5 transition-colors ${
-          active ? "fill-rose-500 text-rose-500" : "text-slate-600 hover:text-rose-500"
+          active ? "fill-rose-500 text-rose-500" : "text-[var(--store-muted-text,#64748B)] hover:text-rose-500"
         }`}
       />
     </button>

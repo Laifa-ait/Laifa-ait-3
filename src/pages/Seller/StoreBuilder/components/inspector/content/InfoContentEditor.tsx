@@ -196,11 +196,11 @@ export const InfoContentEditor: React.FC<InfoContentEditorProps> = ({
               </button>
             </div>
             {customTariffs.map((t, i) => (
-              <div key={i} className="grid grid-cols-12 gap-1 items-center bg-white p-1.5 rounded-lg border border-slate-200">
-                <input value={t.wilayaName} onChange={(e) => { const n = [...customTariffs]; n[i] = { ...n[i], wilayaName: e.target.value }; onSettingsChange("customTariffs", n); }} placeholder="Wilaya" className="col-span-5 h-7 px-2 text-[11px] border border-slate-200 rounded" />
-                <input value={t.estimatedDays} onChange={(e) => { const n = [...customTariffs]; n[i] = { ...n[i], estimatedDays: e.target.value }; onSettingsChange("customTariffs", n); }} placeholder="24-48h" className="col-span-3 h-7 px-1.5 text-[11px] border border-slate-200 rounded" />
-                <input type="number" value={t.priceDZD} onChange={(e) => { const n = [...customTariffs]; n[i] = { ...n[i], priceDZD: Number(e.target.value) }; onSettingsChange("customTariffs", n); }} className="col-span-3 h-7 px-1.5 text-[11px] border border-slate-200 rounded" />
-                <button type="button" onClick={() => onSettingsChange("customTariffs", customTariffs.filter((_, idx) => idx !== i))} className="col-span-1 text-rose-600 flex justify-center"><Trash2 className="w-3.5 h-3.5" /></button>
+              <div key={`${t.wilayaName}-${i}`} className="flex flex-wrap sm:grid sm:grid-cols-12 gap-1.5 items-center bg-[var(--studio-surface)] p-2 rounded-lg border border-[var(--studio-border)]">
+                <input value={t.wilayaName} aria-label="Nom de la wilaya" onChange={(e) => { const n = [...customTariffs]; n[i] = { ...n[i], wilayaName: e.target.value }; onSettingsChange("customTariffs", n); }} placeholder="Wilaya" className="w-full sm:col-span-5 h-8 px-2 text-[11px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] rounded" />
+                <input value={t.estimatedDays} aria-label="Délai estimé" onChange={(e) => { const n = [...customTariffs]; n[i] = { ...n[i], estimatedDays: e.target.value }; onSettingsChange("customTariffs", n); }} placeholder="24-48h" className="flex-1 sm:col-span-3 h-8 px-1.5 text-[11px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] rounded" />
+                <input type="number" min={0} aria-label="Tarif en dinars" value={t.priceDZD} onChange={(e) => { const val = Math.max(0, Number(e.target.value) || 0); const n = [...customTariffs]; n[i] = { ...n[i], priceDZD: val }; onSettingsChange("customTariffs", n); }} className="w-20 sm:w-auto sm:col-span-3 h-8 px-1.5 text-[11px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] rounded tabular-nums" />
+                <button type="button" aria-label={`Supprimer le tarif ${t.wilayaName}`} onClick={() => onSettingsChange("customTariffs", customTariffs.filter((_, idx) => idx !== i))} className="sm:col-span-1 h-8 w-8 text-[var(--studio-red-ink,#be123c)] flex items-center justify-center rounded hover:bg-[var(--studio-hover)] cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             ))}
           </div>
@@ -213,7 +213,7 @@ export const InfoContentEditor: React.FC<InfoContentEditorProps> = ({
   if (sectionType === "return_policy") {
     const feeBy = (settings.returnShippingFeeBy as string) || "buyer";
     return (
-      <div className="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200 select-none">
+      <div className="space-y-3 bg-[var(--studio-surface-muted)] p-3 rounded-xl border border-[var(--studio-border)] select-none">
         <AlgeriaEcommercePresets sectionType="return_policy" onApplyPreset={(patch) => onSettingsChange(patch)} />
         {renderText("title", "Titre de la section", "Retours & *Échanges*")}
         {renderNumber("delayDays", "Délai accepté (jours)", 1, 90)}
@@ -227,7 +227,7 @@ export const InfoContentEditor: React.FC<InfoContentEditorProps> = ({
         </label>
         <label className={labelClass}>
           <span>Conditions</span>
-          <textarea rows={3} value={String(settings.conditions || "")} onChange={(e) => onSettingsChange("conditions", e.target.value)} className="w-full rounded-lg border border-[var(--studio-border)] bg-white p-2.5 text-xs focus:border-[var(--studio-primary)] focus:outline-none" />
+          <textarea rows={3} value={String(settings.conditions || "")} onChange={(e) => onSettingsChange("conditions", e.target.value)} className="w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] p-2.5 text-xs focus:border-[var(--studio-primary)] focus:outline-none" />
         </label>
         <StepWizardFooter activeStep={1} totalSteps={1} justSavedStep={justSavedStep} isSavingStep={isSavingStep} saveStepError={saveStepError} saveTestId="info-save-step-btn" onPrev={goToPrevStep} onSaveAndNext={() => void saveAndAdvanceStep(onSaveStep)} />
       </div>
@@ -237,9 +237,9 @@ export const InfoContentEditor: React.FC<InfoContentEditorProps> = ({
   if (sectionType === "contact_footer") {
     return (
       <ContactFooterContentEditor
+        sectionId={sectionId}
         settings={settings} storeConfig={storeConfig} onSettingsChange={onSettingsChange}
-        justSavedStep={justSavedStep} isSavingStep={isSavingStep} saveStepError={saveStepError}
-        onPrev={goToPrevStep} onSaveAndNext={() => void saveAndAdvanceStep(onSaveStep)}
+        onSaveStep={onSaveStep}
         inputClass={inputClass} labelClass={labelClass}
       />
     );

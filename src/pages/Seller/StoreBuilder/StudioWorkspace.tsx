@@ -29,7 +29,7 @@ import { resolveCustomPagePuckData } from "./engine/puckCustomPageHelper";
 import type { OlmartPuckData } from "./engine/puck.types";
 
 interface StudioWorkspaceProps {
-  saveStatus: SaveStatus; lastSaveError?: string | null; isPublishing?: boolean;
+  saveStatus: SaveStatus; lastSaveError?: string | null; isPublishing?: boolean; conflictServerRev?: number;
   hasActiveSubscription?: boolean; onOpenSubscriptionModal?: () => void;
   storeConfig?: SellerStoreConfig | null; draftLayout?: StoreLayoutVersion | null; publishedLayout?: StoreLayoutVersion | null;
   sections: CustomPageSection[]; puckData?: OlmartPuckData | Record<string, unknown> | null;
@@ -46,6 +46,7 @@ interface StudioWorkspaceProps {
   onReloadServerVersion?: () => void | Promise<void>;
   onForceOverwriteDraft?: () => unknown | Promise<unknown>;
   addSection: (type: CustomPageSectionType, settings: Record<string, unknown>, title?: string) => void;
+  addSectionsBatch?: (items: Array<{ type: CustomPageSectionType; defaultSettings: Record<string, unknown>; defaultTitle?: string }>, insertAtIndex?: number) => void;
   updateSection: (id: string, updatedData: Partial<CustomPageSection>) => void;
   reorderSections: (fromIndex: number, toIndex: number) => void;
   deleteSection: (id: string) => void; duplicateSection?: (id: string) => void;
@@ -53,7 +54,7 @@ interface StudioWorkspaceProps {
   saveStoreConfig: (updatedConfig: Partial<SellerStoreConfig>, options?: { skipUndoPush?: boolean; silent?: boolean }) => Promise<void>;
   onSaveDraft?: () => unknown | Promise<unknown>;
   publishStudio: (changeSummary?: string) => boolean | void | Promise<boolean | void>;
-  onRollback?: (versionNumber: number) => void;
+  onRollback?: (versionNumber: number) => boolean | void | Promise<boolean | void>;
   onReplaceSections?: (sections: CustomPageSection[], newTheme?: CustomPageTheme) => void;
   onExitStudio?: () => void; onOpenSponsorships?: () => void;
   undo?: () => void; redo?: () => void; canUndo?: boolean; canRedo?: boolean;
@@ -65,7 +66,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
     catalogStatus, catalogError, onReloadCatalog, historyList = [], mediaGallery = [],
     onUploadMedia, onDeleteMedia, isMediaUploading, mediaUploadProgress, mediaUploadError,
     selectedSectionId, setSelectedSectionId, recoverableBackup, onRestoreBackup, onDismissBackup,
-    onReloadServerVersion, onForceOverwriteDraft, addSection, updateSection, reorderSections,
+    onReloadServerVersion, onForceOverwriteDraft, addSection, addSectionsBatch, updateSection, reorderSections,
     deleteSection, duplicateSection, toggleVisibility, saveStoreConfig, onSaveDraft, publishStudio,
     onRollback, onReplaceSections, onExitStudio, onOpenSponsorships, undo, redo, canUndo, canRedo,
   } = props;
@@ -117,8 +118,8 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   });
 
   const isPublished = Boolean(publishedLayout && publishedLayout.sections?.length > 0);
-  const handleUndo = React.useCallback(() => { resetTransientPatch(); undo?.(); }, [resetTransientPatch, undo]);
-  const handleRedo = React.useCallback(() => { resetTransientPatch(); redo?.(); }, [resetTransientPatch, redo]);
+  const handleUndo = React.useCallback(() => { if (!canUndo) return; resetTransientPatch(); undo?.(); }, [canUndo, resetTransientPatch, undo]);
+  const handleRedo = React.useCallback(() => { if (!canRedo) return; resetTransientPatch(); redo?.(); }, [canRedo, resetTransientPatch, redo]);
   const handleUnifiedSaveDraft = React.useCallback(async () => ((await flushPendingStoreConfig()) ? (onSaveDraft ? await onSaveDraft() : true) : false), [flushPendingStoreConfig, onSaveDraft]);
   const handleUnifiedPublish = React.useCallback(async (changeSummary?: string) => {
     if (!hasActiveSubscription && onOpenSubscriptionModal) {
@@ -172,15 +173,16 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
           />
         </div>
         <MobileStudioBar
-          shopName={effectiveStoreConfig?.shopName || "Ma Boutique"} isPublished={isPublished} isPublishing={isPublishing}
+          shopName={effectiveStoreConfig?.shopName || "Ma Boutique"} shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
           hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
           versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError}
           canUndo={Boolean(canUndo)} canRedo={Boolean(canRedo)} onUndo={handleUndo} onRedo={handleRedo} mobileColumn={mobileColumn}
           setMobileColumn={setMobileColumn} navMode={navMode} onSelectNavMode={handleSelectNavMode} sections={sections} products={products}
-          catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSaveDraft={handleUnifiedSaveDraft} onPublish={handleUnifiedPublish} onExitStudio={onExitStudio}
+          catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} historyList={historyList} onSaveDraft={handleUnifiedSaveDraft} onPublish={handleUnifiedPublish}
+          onRollback={onRollback} onOpenAudit={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenSponsorships={onOpenSponsorships} onExitStudio={onExitStudio}
         />
         <StudioRecoveryAndConflictBar
-          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={sections.length} serverRevision={draftLayout?.draftRevision}
+          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={sections.length} serverRevision={props.conflictServerRev ?? draftLayout?.draftRevision}
           sections={sections} onUploadMedia={onUploadMedia} onReplaceSections={onReplaceSections}
           recoverableBackup={recoverableBackup} onRestoreBackup={onRestoreBackup} onDismissBackup={onDismissBackup}
           onReloadServerVersion={onReloadServerVersion} onForceOverwriteDraft={onForceOverwriteDraft}
@@ -199,7 +201,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
             puckData={activeAdapterPuckData as Record<string, unknown> | null | undefined}
             selectedSectionId={activeSectionId} navMode={navMode} onSelectNavMode={handleSelectNavMode} setSelectedSectionId={handleSelectSection}
             setNavMode={setNavMode} setShowRightSidebar={setShowRightSidebar} setMobileColumn={setMobileColumn} reorderSections={reorderSections}
-            toggleVisibility={toggleVisibility} deleteSection={deleteSection} duplicateSection={duplicateSection} addSection={addSection}
+            toggleVisibility={toggleVisibility} deleteSection={deleteSection} duplicateSection={duplicateSection} addSection={addSection} addSectionsBatch={addSectionsBatch}
             currentTheme={currentTheme} products={products} catalogStatus={catalogStatus} catalogError={catalogError}
             catalogTruncated={props.catalogTruncated} onReloadCatalog={onReloadCatalog}
             storeConfig={effectiveStoreConfig} viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} setShowLeftSidebar={setShowLeftSidebar}

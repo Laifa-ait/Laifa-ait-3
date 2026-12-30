@@ -60,13 +60,22 @@ export function resolveCardTokens(
     ...(cardBgColor ? { backgroundColor: cardBgColor } : {}),
     ...(cardBorderColor ? { borderColor: cardBorderColor } : {}),
   };
-  if (cardStyle === "minimal" || (cardStyle === "modern" && !isList)) {
+  if (cardStyle === "minimal") {
     return {
       isGallery: true,
       outer: "bg-transparent border-transparent shadow-none p-0 transition-transform duration-200 hover:-translate-y-0.5",
       media: isArch ? "rounded-t-[999px] rounded-b-sm" : "rounded-lg",
       body: isList ? "py-1 pe-1 flex-1" : "pt-3 pb-1 px-0.5",
-      outerStyle: cardStyle === "modern" ? outerStyle : {},
+      outerStyle: {},
+    };
+  }
+  if (cardStyle === "modern" && !isList) {
+    return {
+      isGallery: false,
+      outer: "bg-[var(--store-surface,#FFFFFF)] border border-black/8 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.06)] p-2 transition-transform duration-200 hover:-translate-y-0.5 rounded-xl",
+      media: isArch ? "rounded-t-[999px] rounded-b-sm" : "rounded-lg",
+      body: "pt-3 pb-1 px-1",
+      outerStyle,
     };
   }
   if (cardStyle === "bordered") {

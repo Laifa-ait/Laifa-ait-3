@@ -198,6 +198,9 @@ router.post(
       }
       const rawMessage =
         error instanceof Error ? error.message : typeof errObj.message === "string" ? errObj.message : "";
+      if (errObj.code === "MIN_ORDER_AMOUNT_NOT_MET" || errObj.code === "COD_DISABLED_BY_SELLER") {
+        return res.status(400).json({ error: rawMessage, code: errObj.code });
+      }
 
       const isKnownDomainError =
         rawMessage.startsWith("Panier vide") ||

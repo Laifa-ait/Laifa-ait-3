@@ -97,13 +97,14 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
             ))}
           </div>
 
-          <div className="space-y-2 pt-2.5 border-t border-slate-100">
+          <div className="space-y-2 pt-2.5 border-t border-[var(--studio-border)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-800 flex items-center gap-1">
-                <Layers className="w-3.5 h-3.5 text-slate-500" /> Ombre autour du bloc
+              <span className="text-[11px] font-semibold text-[var(--studio-text)] flex items-center gap-1">
+                <Layers className="w-3.5 h-3.5 text-[var(--studio-text-muted)]" /> Ombre autour du bloc
               </span>
               <button
                 type="button"
+                aria-pressed={isShadowOn}
                 data-testid="section-shadow-enabled-toggle"
                 onClick={() => {
                   if (isShadowOn) {
@@ -113,8 +114,8 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
                     syncHeroAndStyles({ shadowEnabled: true, shadow: nextTok }, { bannerShadowEnabled: true, bannerShadow: nextTok });
                   }
                 }}
-                className={`h-6 px-2 rounded-md text-[10.5px] font-semibold border cursor-pointer ${
-                  isShadowOn ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                className={`min-h-[32px] px-2.5 rounded-md text-[10.5px] font-semibold border cursor-pointer ${
+                  isShadowOn ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] border-[var(--studio-border)] hover:bg-[var(--studio-hover)]"
                 }`}
               >
                 {isShadowOn ? "Activée" : "Désactivée"}
@@ -123,6 +124,7 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
 
             <div className="grid grid-cols-2 gap-2">
               <select
+                aria-label="Intensité de l'ombre"
                 data-testid="section-shadow-select"
                 value={isShadowOn ? activeShadow : "none"}
                 onChange={(e) => {
@@ -130,7 +132,7 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
                   const on = v !== "none";
                   syncHeroAndStyles({ shadow: v, shadowEnabled: on }, { bannerShadow: v, bannerShadowEnabled: on });
                 }}
-                className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-800 focus:border-slate-900 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11px] font-medium text-[var(--studio-text)] focus:border-[var(--studio-primary)] focus:outline-none"
               >
                 <option value="none">Aucune</option>
                 <option value="sm">Légère</option>
@@ -141,11 +143,12 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
                 <option value="brutal">Nette</option>
               </select>
 
-              <div className="h-8 px-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between gap-1">
-                <span className="text-[10.5px] font-medium text-slate-600 truncate">Couleur</span>
+              <div className="h-9 px-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] flex items-center justify-between gap-1">
+                <span className="text-[10.5px] font-medium text-[var(--studio-text-secondary)] truncate">Couleur</span>
                 <div className="flex items-center gap-1 shrink-0">
                   <input
                     type="color"
+                    aria-label="Couleur de l'ombre"
                     data-testid="section-shadow-color-input"
                     value={shadowColorHex}
                     onChange={(e) => {
@@ -155,14 +158,15 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
                         { bannerShadowColor: e.target.value, bannerShadowEnabled: true, bannerShadow: nextShadow }
                       );
                     }}
-                    className="w-5 h-5 rounded cursor-pointer"
+                    className="w-6 h-6 rounded cursor-pointer bg-transparent"
                   />
                   {styles.shadowColor && (
                     <button
                       type="button"
+                      aria-label="Réinitialiser la couleur d'ombre"
                       title="Réinitialiser la couleur d'ombre"
                       onClick={() => syncHeroAndStyles({ shadowColor: undefined }, { bannerShadowColor: undefined })}
-                      className="p-0.5 text-slate-400 hover:text-slate-900 cursor-pointer"
+                      className="p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)] cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                     </button>
@@ -172,7 +176,7 @@ export const SectionVisualEffectsSubPanel: React.FC<SectionVisualEffectsSubPanel
             </div>
 
             {hasCards && (
-              <label className="block space-y-1 text-[10.5px] font-medium text-slate-700 pt-1">
+              <label className="block space-y-1 text-[10.5px] font-medium text-[var(--studio-text)] pt-1">
                 <span>Ombre des cartes</span>
                 <select
                   data-testid="section-card-shadow-select"

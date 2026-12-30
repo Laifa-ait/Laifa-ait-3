@@ -66,7 +66,7 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
   const cardBgColor = styles.cardBgColor || theme.surfaceColor || "#F4F4F5";
   const imgFilterCss = resolveSectionImageFilterCss(styles, rawSettings);
 
-  const wrapperClass = `relative select-none transition-[box-shadow,opacity] duration-150 ${radiusClass} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)} ${
+  const wrapperClass = `relative select-none transition-[box-shadow,opacity] duration-150 ${radiusClass} ${styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)} ${
     isEditable && isSelected ? "ring-2 ring-[var(--store-primary,#0F172A)] shadow-lg z-10" : isEditable ? "hover:ring-1 hover:ring-[var(--store-primary,#0F172A)]/50 cursor-pointer" : ""
   }`;
 
@@ -78,11 +78,20 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
     }
     e.stopPropagation();
     if (tile.productId) {
-      navigate(`/product/${tile.productId}`);
+      navigate(`/product/${encodeURIComponent(tile.productId)}`);
       return;
     }
     const safeHref = safeNavigationHref(tile.link || "#catalog") || "#catalog";
     handleSmartLinkClick(safeHref, e, tile.title);
+  };
+
+  const handleTileKeyDown = (tile: EditorialMosaicTile, e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+    if (isEditable) return;
+    e.preventDefault();
+    if (tile.productId) {
+      navigate(`/product/${encodeURIComponent(tile.productId)}`);
+    }
   };
 
   const getTileSpanClass = (idx: number): string => {
@@ -109,6 +118,8 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
     return textPlacement === "overlay" ? "min-h-[220px] @3xl/store:min-h-[248px] h-full" : "aspect-[16/10]";
   };
 
+  if (!isEditable && tiles.length === 0) return null;
+
   return (
     <section
       data-testid="section-editorial-mosaic"
@@ -133,8 +144,8 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
         )}
 
         {tiles.length === 0 ? (
-          <div className="p-8 text-center rounded-lg border border-dashed border-slate-300 text-xs text-slate-500">
-            Ajoutez des visuels à votre mosaïque depuis l'onglet Contenu.
+          <div className="p-8 text-center rounded-lg border border-dashed border-[var(--store-border,#CBD5E1)] text-xs text-[var(--store-muted-text,#64748B)]">
+            Ajoutez des visuels à votre mosaïque depuis l&apos;onglet Contenu.
           </div>
         ) : (
           <div
@@ -146,15 +157,19 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
               const linkedProduct = tile.productId ? products.find((p) => p.id === tile.productId) : undefined;
               const tileImage = tile.imageUrl || linkedProduct?.image || linkedProduct?.images?.[0] || FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
               const tileKey = tile.id || `tile-${idx}`;
-              const isBroken = Boolean(brokenTiles[tileKey]);
+              const brokenKey = `${tileKey}:${tileImage}`;
+              const isBroken = Boolean(brokenTiles[brokenKey]);
               const isTileSelected = activeSubElement === `tile-${idx}`;
 
               return (
                 <article
                   key={tileKey}
+                  role="link"
+                  tabIndex={0}
                   data-testid={`mosaic-tile-${idx}`}
                   onClick={(e) => handleTileClick(tile, idx, e)}
-                  className={`group cursor-pointer flex flex-col ${getTileSpanClass(idx)} ${
+                  onKeyDown={(e) => handleTileKeyDown(tile, e)}
+                  className={`group cursor-pointer flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--store-primary,#0F172A)] rounded-lg ${getTileSpanClass(idx)} ${
                     isTileSelected ? "ring-2 ring-[#2563EB] rounded-lg" : ""
                   }`}
                 >
@@ -168,7 +183,7 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
                         alt={tile.title}
                         referrerPolicy="no-referrer"
                         style={{ filter: imgFilterCss }}
-                        onError={() => setBrokenTiles((prev) => ({ ...prev, [tileKey]: true }))}
+                        onError={() => setBrokenTiles((prev) => ({ ...prev, [brokenKey]: true }))}
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
@@ -190,7 +205,7 @@ export const SectionEditorialMosaic: React.FC<SectionEditorialMosaicProps> = ({
                           )}
                           <span className="pt-1 inline-flex items-center gap-1 text-xs font-medium text-white underline-offset-4 group-hover:underline">
                             <span>{tile.ctaText || "Découvrir"}</span>
-                            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+                            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
                           </span>
                         </div>
                       </>

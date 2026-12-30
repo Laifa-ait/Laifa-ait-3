@@ -14,16 +14,26 @@ export const MobileStudioNavigation: React.FC<MobileStudioNavigationProps> = ({
   setMobileColumn,
   sectionCount,
 }) => {
+  const tabClass = (active: boolean) =>
+    `flex-1 h-11 text-[12.5px] flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+      active
+        ? "border-[var(--studio-primary)] text-[var(--studio-black)] font-semibold"
+        : "border-transparent text-[var(--studio-muted)] hover:text-[var(--studio-black)] font-medium"
+    }`;
+
   return (
-    <nav className="md:hidden h-11 bg-white border-b border-slate-200 px-2 flex items-center z-10 shrink-0">
+    <nav
+      role="tablist"
+      aria-label="Navigation mobile du studio"
+      className="md:hidden h-11 bg-[var(--studio-white)] border-b border-[var(--studio-border)] px-2 flex items-center z-10 shrink-0"
+    >
       <button
         type="button"
+        role="tab"
+        aria-selected={mobileColumn === "canvas"}
+        data-testid="mobile-tab-canvas"
         onClick={() => setMobileColumn("canvas")}
-        className={`flex-1 h-11 text-[12.5px] flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-          mobileColumn === "canvas"
-            ? "border-slate-900 text-slate-900 font-semibold"
-            : "border-transparent text-slate-500 hover:text-slate-900 font-medium"
-        }`}
+        className={tabClass(mobileColumn === "canvas")}
       >
         <Eye className="w-3.5 h-3.5" />
         <span>Aperçu</span>
@@ -31,12 +41,11 @@ export const MobileStudioNavigation: React.FC<MobileStudioNavigationProps> = ({
 
       <button
         type="button"
+        role="tab"
+        aria-selected={mobileColumn === "tree"}
+        data-testid="mobile-tab-tree"
         onClick={() => setMobileColumn("tree")}
-        className={`flex-1 h-11 text-[12.5px] flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-          mobileColumn === "tree"
-            ? "border-slate-900 text-slate-900 font-semibold"
-            : "border-transparent text-slate-500 hover:text-slate-900 font-medium"
-        }`}
+        className={tabClass(mobileColumn === "tree")}
       >
         <Layers className="w-3.5 h-3.5" />
         <span>Structure ({sectionCount})</span>
@@ -44,15 +53,14 @@ export const MobileStudioNavigation: React.FC<MobileStudioNavigationProps> = ({
 
       <button
         type="button"
+        role="tab"
+        aria-selected={mobileColumn === "inspector"}
+        data-testid="mobile-tab-inspector"
         onClick={() => setMobileColumn("inspector")}
-        className={`flex-1 h-11 text-[12.5px] flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-          mobileColumn === "inspector"
-            ? "border-slate-900 text-slate-900 font-semibold"
-            : "border-transparent text-slate-500 hover:text-slate-900 font-medium"
-        }`}
+        className={tabClass(mobileColumn === "inspector")}
       >
         <SlidersHorizontal className="w-3.5 h-3.5" />
-        <span>Réglages</span>
+        <span>Inspecteur</span>
       </button>
     </nav>
   );

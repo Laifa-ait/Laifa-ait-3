@@ -15,7 +15,7 @@ const DANGEROUS_OBJECT_KEYS = new Set([
   "twoFactorSecret",
 ]);
 
-const DOM_EVENTS = "abort|auxclick|beforeinput|blur|cancel|change|click|close|contextmenu|copy|cut|dblclick|drag(?:end|enter|leave|over|start)?|drop|ended|error|focus(?:in|out)?|fullscreenchange|input|invalid|key(?:down|press|up)|load(?:eddata|edmetadata|start)?|mouse(?:down|enter|leave|move|out|over|up)|paste|pause|play|playing|pointer(?:cancel|down|enter|leave|move|out|over|up)|reset|resize|scroll|search|seeked|select|show|submit|toggle|touch(?:cancel|end|move|start)|transition(?:end|run|start)|animation(?:end|iteration|start)|volumechange|wheel";
+const DOM_EVENTS = "abort|auxclick|beforeinput|beforetoggle|begin|blur|cancel|change|click|close|contextmenu|copy|cut|dblclick|drag(?:end|enter|leave|over|start)?|drop|end(?:ed)?|error|focus(?:in|out)?|formdata|fullscreenchange|input|invalid|key(?:down|press|up)|load(?:eddata|edmetadata|start)?|mouse(?:down|enter|leave|move|out|over|up)|paste|pause|play|playing|pointer(?:cancel|down|enter|leave|move|out|over|up)|repeat|reset|resize|scroll|search|seeked|select|show|submit|toggle|touch(?:cancel|end|move|start)|transition(?:end|run|start)|animation(?:end|iteration|start)|volumechange|wheel";
 const XSS_DANGEROUS_PATTERNS = new RegExp(`<\\s*\\/?\\s*(?:script|iframe|object|embed|applet|meta|link|style|base|form|svg|foreignobject)\\b|\\bon(?:${DOM_EVENTS})\\s*=|javascript\\s*:|vbscript\\s*:|data\\s*:\\s*text\\/html|xlink:href\\s*=\\s*["']?\\s*javascript:`, "gi");
 
 const SAFE_CSS_POSITION_REGEX = /^[0-9a-zA-Z%\s.-]{1,40}$/;
@@ -75,7 +75,14 @@ function stripControlChars(raw: string): string {
  */
 export function sanitizeStudioText(raw: string): string {
   if (typeof raw !== "string") return "";
-  return stripControlChars(raw).replace(XSS_DANGEROUS_PATTERNS, "");
+  let current = stripControlChars(raw);
+  for (let pass = 0; pass < 5; pass++) {
+    XSS_DANGEROUS_PATTERNS.lastIndex = 0;
+    const next = current.replace(XSS_DANGEROUS_PATTERNS, "");
+    if (next === current) break;
+    current = next;
+  }
+  return current;
 }
 
 /**
@@ -99,6 +106,85 @@ export function sanitizePixelId(raw?: string): string | undefined {
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
   return SAFE_PIXEL_ID_REGEX.test(trimmed) ? trimmed : undefined;
+}
+
+const SCRYPT_HASH_PREFIX = "scrypt$";
+const SCRYPT_KEY_LENGTH = 64;
+
+export function isHashedStorePassword(value?: string): boolean {
+  return typeof value === "string" && value.startsWith(SCRYPT_HASH_PREFIX);
+}
+
+/**
+ * Hache un code d'accès pré-lancement avec scrypt et un sel aléatoire unique (16 octets).
+ */
+export function hashStorePrelaunchPassword(plainCode: string): string {
+  const normalized = (plainCode || "").trim();
+  if (!normalized) return "";
+  if (isHashedStorePassword(normalized)) return normalized;
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(normalized, salt, SCRYPT_KEY_LENGTH).toString("hex");
+  return `${SCRYPT_HASH_PREFIX}${salt}$${derived}`;
+}
+
+/**
+ * Fusionne storeStatus lors d'une mise à jour vendeur en hachant tout nouveau code VIP,
+ * en conservant l'empreinte existante si le champ est omis, et en supprimant sur clearPassword.
+ */
+export function resolveMergedStoreStatus(
+  baseStatus?: StoreConfig["storeStatus"],
+  incomingStatus?: StoreConfig["storeStatus"]
+): StoreConfig["storeStatus"] {
+  const mergedMode = incomingStatus?.mode ?? baseStatus?.mode ?? "open";
+  const mergedMessage =
+    incomingStatus?.vacationMessage !== undefined
+      ? incomingStatus.vacationMessage
+      : baseStatus?.vacationMessage;
+  if (incomingStatus?.clearPassword === true) {
+    return { mode: mergedMode, ...(mergedMessage !== undefined ? { vacationMessage: mergedMessage } : {}) };
+  }
+  const incomingCode =
+    typeof incomingStatus?.passwordProtectionCode === "string"
+      ? incomingStatus.passwordProtectionCode.trim()
+      : "";
+  const incomingLegacy =
+    typeof incomingStatus?.storefrontPassword === "string"
+      ? incomingStatus.storefrontPassword.trim()
+      : "";
+  const rawNewSecret = incomingCode || incomingLegacy;
+  const existingCode = baseStatus?.passwordProtectionCode?.trim() || "";
+  const existingLegacy = baseStatus?.storefrontPassword?.trim() || "";
+  const nextSecret = rawNewSecret
+    ? hashStorePrelaunchPassword(rawNewSecret)
+    : existingCode
+      ? (isHashedStorePassword(existingCode) ? existingCode : hashStorePrelaunchPassword(existingCode))
+      : existingLegacy
+        ? (isHashedStorePassword(existingLegacy) ? existingLegacy : hashStorePrelaunchPassword(existingLegacy))
+        : "";
+  return {
+    mode: mergedMode,
+    ...(mergedMessage !== undefined ? { vacationMessage: mergedMessage } : {}),
+    ...(nextSecret ? { passwordProtectionCode: nextSecret } : {}),
+  };
+}
+
+/**
+ * Supprime les empreintes/mots de passe VIP avant de renvoyer StoreConfig au vendeur.
+ */
+export function redactStorePasswordHashForSeller(config: StoreConfig): StoreConfig {
+  const rawStatus = config.storeStatus;
+  if (!rawStatus) return config;
+  const hasPassword = Boolean(
+    rawStatus.passwordProtectionCode?.trim() || rawStatus.storefrontPassword?.trim()
+  );
+  return {
+    ...config,
+    storeStatus: {
+      mode: rawStatus.mode || "open",
+      ...(rawStatus.vacationMessage !== undefined ? { vacationMessage: rawStatus.vacationMessage } : {}),
+      isPasswordProtected: hasPassword,
+    },
+  };
 }
 
 /**
@@ -137,6 +223,7 @@ export function redactStoreConfigForPublic(config: StoreConfig): StoreConfig & {
 
 /**
  * Vérifie en temps constant (Anti-Timing Attack) le code d'accès VIP d'une boutique en mode Pré-lancement.
+ * Prend en charge les empreintes scrypt$<salt>$<hash> et les anciens codes en clair (migration transparente).
  */
 export function verifyStorePrelaunchPassword(
   storedConfig: StoreConfig,
@@ -148,6 +235,20 @@ export function verifyStorePrelaunchPassword(
     "";
   const candidate = (candidateCode || "").trim();
   if (!secret || !candidate) return false;
+
+  if (isHashedStorePassword(secret)) {
+    const parts = secret.split("$");
+    if (parts.length !== 3 || !parts[1] || !parts[2] || parts[2].length !== SCRYPT_KEY_LENGTH * 2) {
+      return false;
+    }
+    try {
+      const expectedBuf = Buffer.from(parts[2], "hex");
+      const derivedBuf = crypto.scryptSync(candidate, parts[1], SCRYPT_KEY_LENGTH);
+      return expectedBuf.length === derivedBuf.length && crypto.timingSafeEqual(expectedBuf, derivedBuf);
+    } catch {
+      return false;
+    }
+  }
 
   const secretHash = crypto.createHash("sha256").update(secret, "utf8").digest();
   const candidateHash = crypto.createHash("sha256").update(candidate, "utf8").digest();

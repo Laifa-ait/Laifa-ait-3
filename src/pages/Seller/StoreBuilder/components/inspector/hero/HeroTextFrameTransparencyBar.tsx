@@ -26,15 +26,15 @@ export const HeroTextFrameTransparencyBar: React.FC<HeroTextFrameTransparencyBar
   return (
     <div
       data-testid="hero-text-frame-transparency-section"
-      className="p-2.5 rounded-md border border-slate-200 bg-white space-y-2"
+      className="p-2.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] space-y-2"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-slate-800">Transparence du cadre</span>
+        <span className="text-[11px] font-semibold text-[var(--studio-black)]">Transparence du cadre</span>
         <span className="flex items-center gap-1.5 text-[11px]">
-          <span className="text-[10.5px] text-slate-500">{statusLabel}</span>
+          <span className="text-[10.5px] text-[var(--studio-muted)]">{statusLabel}</span>
           <span
             data-testid="hero-text-frame-transparency-value"
-            className="font-mono tabular-nums font-bold text-slate-900"
+            className="font-mono tabular-nums font-bold text-[var(--studio-black)]"
           >
             {transparency}%
           </span>
@@ -43,14 +43,14 @@ export const HeroTextFrameTransparencyBar: React.FC<HeroTextFrameTransparencyBar
 
       <div
         aria-hidden="true"
-        className="relative h-3 w-full rounded overflow-hidden border border-slate-200"
+        className="relative h-3 w-full rounded overflow-hidden border border-[var(--studio-border)]"
         style={{
           backgroundImage: "repeating-conic-gradient(#CBD5E1 0% 25%, #FFFFFF 0% 50%)",
           backgroundSize: "10px 10px",
         }}
       >
         <div
-          className="absolute inset-0 transition-all"
+          className="absolute inset-0 transition-[background-color,opacity]"
           style={{ background: typeof previewBg === "string" ? previewBg : undefined }}
         />
       </div>
@@ -64,10 +64,10 @@ export const HeroTextFrameTransparencyBar: React.FC<HeroTextFrameTransparencyBar
         data-testid="hero-text-frame-transparency"
         value={transparency}
         onChange={(e) => applyTransparency(Number(e.target.value))}
-        className="w-full accent-slate-900"
+        className="w-full min-h-[28px] accent-[var(--studio-primary)] cursor-pointer"
       />
 
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-1" data-testid="hero-text-frame-transparency-presets">
         {TRANSPARENCY_PRESETS.map((pct) => {
           const isActive = resolved.enabled && transparency === pct;
           return (
@@ -76,10 +76,10 @@ export const HeroTextFrameTransparencyBar: React.FC<HeroTextFrameTransparencyBar
               type="button"
               data-testid={`hero-text-frame-transparency-preset-${pct}`}
               onClick={() => applyTransparency(pct)}
-              className={`h-6 rounded text-[10.5px] font-mono tabular-nums font-semibold border transition-colors cursor-pointer ${
+              className={`min-h-[34px] sm:min-h-[24px] sm:h-6 rounded text-[11px] sm:text-[10.5px] font-mono tabular-nums font-semibold border transition-colors cursor-pointer ${
                 isActive
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                  ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
+                  : "bg-[var(--studio-surface-subtle)] text-[var(--studio-muted)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
               }`}
             >
               {pct}%

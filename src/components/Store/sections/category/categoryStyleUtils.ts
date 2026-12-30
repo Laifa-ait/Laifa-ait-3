@@ -61,8 +61,11 @@ export function resolveCategoryDesign(
 
   const isBorderless = cardSkin === "borderless";
   const rawHasCustomCardBg = Boolean(styles.cardBgColor && isValidThemeColor(styles.cardBgColor));
+  const hasExplicitBg = Boolean(styles.backgroundColor && isValidThemeColor(styles.backgroundColor) && styles.backgroundColor.trim().toLowerCase() !== "transparent");
+  const fallbackThemeBg = theme.surfaceColor || theme.canvasColor;
   const sectionBgIsDark = Boolean(
-    (styles.backgroundColor && isValidThemeColor(styles.backgroundColor) && isDarkColor(styles.backgroundColor)) ||
+    (hasExplicitBg && isDarkColor(styles.backgroundColor as string)) ||
+      (!hasExplicitBg && fallbackThemeBg && isValidThemeColor(fallbackThemeBg) && isDarkColor(fallbackThemeBg)) ||
       styles.colorScheme === "scheme_4"
   );
   const explicitCardSkinOverridesBg = isBorderless || cardSkin === "dark-glass" || cardSkin === "soft-tint" || cardSkin === "framed";

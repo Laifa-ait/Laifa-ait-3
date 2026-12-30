@@ -11,10 +11,15 @@ import { useStudioStore } from "../../store/useStudioStore";
 import { SectionSubBlocksTree, hasExpandableSubBlocks } from "./SectionSubBlocksTree";
 import { getSectionCompletenessStatus } from "../../hooks/studioSectionMutations";
 
+const DND_MIME_TYPE = "application/x-olmart-section-index";
+
 interface SectionCardProps {
   sec: CustomPageSection;
   idx: number;
+  displayOrder?: number;
   totalSections: number;
+  disableMoveUp?: boolean;
+  disableMoveDown?: boolean;
   isSelected: boolean;
   products?: Product[];
   onSelectSection: (id: string) => void;
@@ -46,9 +51,28 @@ const SECTION_TYPE_MAP: Record<string, { icon: React.ComponentType<{ className?:
   kinetic_marquee: { icon: Sparkles, label: "Bandeau défilant" },
 };
 
+export function getSectionTypeLabel(type: string): string {
+  return SECTION_TYPE_MAP[type]?.label || type.replace(/_/g, " ");
+}
+
+function resolveSectionThumbnail(settings: Record<string, unknown>): string | undefined {
+  const direct = settings.imageUrl || settings.bannerUrl || settings.backgroundImage || settings.posterUrl;
+  if (typeof direct === "string" && direct.trim()) return direct;
+  const slides = Array.isArray(settings.slides) ? (settings.slides as Array<{ imageUrl?: string }>) : [];
+  if (typeof slides[0]?.imageUrl === "string" && slides[0].imageUrl.trim()) return slides[0].imageUrl;
+  return undefined;
+}
+
+export function resolveDropReorderTarget(fromIdx: number, targetIdx: number, dropPosition: "before" | "after" | null): number {
+  if (!dropPosition) return targetIdx;
+  const rawInsert = dropPosition === "after" ? targetIdx + 1 : targetIdx;
+  return rawInsert > fromIdx ? rawInsert - 1 : rawInsert;
+}
+
 export const SectionCard: React.FC<SectionCardProps> = ({
-  sec, idx, totalSections, isSelected, products = [],
-  onSelectSection, onUpdateSection, onReorder, onToggleVisibility, onRequestDelete, onDuplicateSection,
+  sec, idx, displayOrder, totalSections, disableMoveUp, disableMoveDown,
+  isSelected, products = [], onSelectSection, onUpdateSection, onReorder,
+  onToggleVisibility, onRequestDelete, onDuplicateSection,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [dropPosition, setDropPosition] = useState<"before" | "after" | null>(null);
@@ -61,19 +85,19 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   const selectSection = useStudioStore((s) => s.selectSection);
   const triggerSectionAction = useStudioStore((s) => s.triggerSectionAction);
 
-  const typeConfig = SECTION_TYPE_MAP[sec.type] || { icon: Layout, label: sec.type.replace(/_/g, " ") };
+  const typeConfig = SECTION_TYPE_MAP[sec.type] || { icon: Layout, label: getSectionTypeLabel(sec.type) };
   const SectionIcon = typeConfig.icon;
   const settings = (sec.settings || {}) as Record<string, unknown>;
-  const imageUrl = (settings.imageUrl || settings.bannerUrl) as string | undefined;
+  const imageUrl = resolveSectionThumbnail(settings);
   const isLocked = Boolean(settings.isLocked);
   const completeness = getSectionCompletenessStatus(sec, products);
+  const cantMoveUp = Boolean(disableMoveUp ?? idx === 0) || isLocked;
+  const cantMoveDown = Boolean(disableMoveDown ?? idx === totalSections - 1) || isLocked;
 
   const handleToggleLock = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (onUpdateSection) {
-      onUpdateSection(sec.id, {
-        settings: { ...settings, isLocked: !isLocked } as unknown as CustomPageSection["settings"],
-      });
+      onUpdateSection(sec.id, { settings: { ...settings, isLocked: !isLocked } as unknown as CustomPageSection["settings"] });
     } else {
       triggerSectionAction(sec.id, "toggle-lock");
     }
@@ -83,9 +107,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
     window.dispatchEvent(new CustomEvent("studio:navigate-page", { detail: { viewMode: "home" } }));
     selectSection(sec.id, null);
     onSelectSection(sec.id);
-    setTimeout(() => {
-      document.getElementById(`studio-section-${sec.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 30);
+    setTimeout(() => { document.getElementById(`studio-section-${sec.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 30);
   };
 
   return (
@@ -96,13 +118,13 @@ export const SectionCard: React.FC<SectionCardProps> = ({
       onMouseLeave={() => { clearHover(); setDropPosition(null); }}
       onDragStart={(e) => {
         if (isLocked) { e.preventDefault(); return; }
-        setIsDragging(true);
-        setIsDraggingSection(true);
-        e.dataTransfer.setData("text/plain", idx.toString());
+        setIsDragging(true); setIsDraggingSection(true);
+        e.dataTransfer.setData(DND_MIME_TYPE, idx.toString());
         e.dataTransfer.effectAllowed = "move";
       }}
       onDragEnd={() => { setIsDragging(false); setDropPosition(null); setIsDraggingSection(false); }}
       onDragOver={(e) => {
+        if (isLocked || !Array.from(e.dataTransfer.types || []).includes(DND_MIME_TYPE)) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = "move";
         const rect = e.currentTarget.getBoundingClientRect();
@@ -110,18 +132,20 @@ export const SectionCard: React.FC<SectionCardProps> = ({
       }}
       onDragLeave={() => setDropPosition(null)}
       onDrop={(e) => {
-        e.preventDefault();
-        setDropPosition(null);
-        setIsDraggingSection(false);
+        const pos = dropPosition;
+        setDropPosition(null); setIsDraggingSection(false);
         if (isLocked) return;
-        const fromIdx = parseInt(e.dataTransfer.getData("text/plain"), 10);
-        if (!isNaN(fromIdx) && fromIdx !== idx) onReorder(fromIdx, idx);
+        const raw = e.dataTransfer.getData(DND_MIME_TYPE);
+        if (!raw) return;
+        e.preventDefault();
+        const fromIdx = parseInt(raw, 10);
+        if (Number.isNaN(fromIdx)) return;
+        const nextIdx = resolveDropReorderTarget(fromIdx, idx, pos);
+        if (nextIdx !== fromIdx) onReorder(fromIdx, nextIdx);
       }}
       className={[
-        "group relative rounded-lg border px-2 py-1.5 transition-colors cursor-pointer select-none",
-        isSelected
-          ? "border-[var(--studio-focus)]/40 bg-[var(--studio-highlight-soft)] text-[var(--studio-black)]"
-          : "border-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]",
+        "group relative rounded-lg border px-2 py-1.5 transition-colors select-none",
+        isSelected ? "border-[var(--studio-focus)]/40 bg-[var(--studio-highlight-soft)] text-[var(--studio-black)]" : "border-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]",
         !sec.isVisible ? "opacity-60" : "",
         isDragging ? "opacity-30 border-dashed border-[var(--studio-focus)]" : "",
       ].join(" ")}
@@ -133,11 +157,11 @@ export const SectionCard: React.FC<SectionCardProps> = ({
       <div className="flex items-center gap-1.5 min-w-0">
         {canExpand ? (
           <button
-            type="button" title={isExpanded ? "Replier les sous-blocs" : "Déplier les sous-blocs"}
+            type="button" aria-expanded={isExpanded} title={isExpanded ? "Replier les sous-blocs" : "Déplier les sous-blocs"}
             onClick={(e) => { e.stopPropagation(); setIsExpanded((prev) => !prev); }}
-            className="flex h-5 w-5 items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-subtle)] hover:text-[var(--studio-black)] cursor-pointer shrink-0 transition-colors"
+            className="flex h-6 w-6 items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-subtle)] hover:text-[var(--studio-black)] cursor-pointer shrink-0 transition-colors"
           >
-            {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+            {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />}
           </button>
         ) : <span className="w-2 shrink-0" />}
 
@@ -145,83 +169,53 @@ export const SectionCard: React.FC<SectionCardProps> = ({
           <GripVertical className="h-3.5 w-3.5" />
         </span>
 
-        <div className={`h-6 w-6 overflow-hidden rounded border shrink-0 flex items-center justify-center ${isSelected ? "border-[var(--studio-focus)]/35 bg-[var(--studio-surface-elevated)] text-[var(--studio-focus)]" : "border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-text)]"}`}>
-          {imageUrl ? <img src={imageUrl} alt={sec.title || typeConfig.label} className="h-full w-full object-cover" /> : <SectionIcon className="h-3.5 w-3.5" />}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <span className={`truncate text-[12px] block leading-tight ${isSelected ? "font-semibold text-[var(--studio-black)]" : "font-medium text-[var(--studio-black)]"}`}>{sec.title || typeConfig.label}</span>
-          <span className="block truncate text-[10.5px] text-[var(--studio-muted)] tabular-nums">
-            {idx + 1}. {typeConfig.label}
-            {isLocked ? " · Verrouillé" : !sec.isVisible ? " · Masquée" : ""}
-            {completeness.isEmpty && (
-              <span data-testid={`section-empty-badge-${sec.id}`} className="ms-1 text-[var(--studio-amber)] font-semibold">· {completeness.reason}</span>
-            )}
-          </span>
-        </div>
-
-        <div
-          className={`flex items-center gap-0 shrink-0 transition-opacity ${isSelected || !sec.isVisible ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
-          onClick={(e) => e.stopPropagation()}
+        <button
+          type="button" aria-pressed={isSelected} onClick={(e) => { e.stopPropagation(); handleSelectMainSection(); }}
+          className="flex items-center gap-1.5 min-w-0 flex-1 text-start cursor-pointer"
         >
+          <span className={`h-6 w-6 overflow-hidden rounded border shrink-0 flex items-center justify-center ${isSelected ? "border-[var(--studio-focus)]/35 bg-[var(--studio-surface-elevated)] text-[var(--studio-focus)]" : "border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-text)]"}`}>
+            {imageUrl ? <img src={imageUrl} alt={sec.title || typeConfig.label} className="h-full w-full object-cover" /> : <SectionIcon className="h-3.5 w-3.5" />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className={`truncate text-[12px] block leading-tight ${isSelected ? "font-semibold text-[var(--studio-black)]" : "font-medium text-[var(--studio-black)]"}`}>{sec.title || typeConfig.label}</span>
+            <span className="block truncate text-[10.5px] text-[var(--studio-muted)] tabular-nums">
+              {displayOrder ?? idx + 1}. {typeConfig.label}
+              {isLocked ? " · Verrouillé" : !sec.isVisible ? " · Masquée" : ""}
+              {completeness.isEmpty && <span data-testid={`section-empty-badge-${sec.id}`} className="ms-1 text-[var(--studio-amber)] font-semibold">· {completeness.reason}</span>}
+            </span>
+          </span>
+        </button>
+
+        <div className={`flex items-center gap-0.5 shrink-0 transition-opacity ${isSelected || !sec.isVisible ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100"}`} onClick={(e) => e.stopPropagation()}>
           <button
-            type="button" aria-label={sec.isVisible ? "Masquer la section" : "Afficher la section"}
-            title={sec.isVisible ? "Masquer" : "Afficher"}
-            onClick={(e) => { e.stopPropagation(); onToggleVisibility(sec.id); }}
-            className="h-5 w-5 flex items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] cursor-pointer"
+            type="button" data-testid={`toggle-visibility-${sec.id}`} aria-label={sec.isVisible ? "Masquer la section" : "Afficher la section"}
+            title={sec.isVisible ? "Masquer" : "Afficher"} onClick={(e) => { e.stopPropagation(); onToggleVisibility(sec.id); }}
+            className="h-6 w-6 flex items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] cursor-pointer"
           >
-            {sec.isVisible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3 text-[var(--studio-amber)]" />}
+            {sec.isVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5 text-[var(--studio-amber)]" />}
           </button>
-          <button
-            type="button" aria-label="Monter la section" title="Monter" disabled={idx === 0 || isLocked}
-            onClick={(e) => { e.stopPropagation(); if (idx > 0 && !isLocked) onReorder(idx, idx - 1); }}
-            className="h-5 w-5 flex items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] disabled:opacity-30 cursor-pointer"
-          >
+          <button type="button" aria-label="Monter la section" title="Monter" disabled={cantMoveUp} onClick={(e) => { e.stopPropagation(); if (!cantMoveUp) onReorder(idx, idx - 1); }} className="h-6 w-6 flex items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] disabled:opacity-30 cursor-pointer">
             <MoveUp className="h-3 w-3" />
           </button>
-          <button
-            type="button" aria-label="Descendre la section" title="Descendre" disabled={idx === totalSections - 1 || isLocked}
-            onClick={(e) => { e.stopPropagation(); if (idx < totalSections - 1 && !isLocked) onReorder(idx, idx + 1); }}
-            className="h-5 w-5 flex items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] disabled:opacity-30 cursor-pointer"
-          >
+          <button type="button" aria-label="Descendre la section" title="Descendre" disabled={cantMoveDown} onClick={(e) => { e.stopPropagation(); if (!cantMoveDown) onReorder(idx, idx + 1); }} className="h-6 w-6 flex items-center justify-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] disabled:opacity-30 cursor-pointer">
             <MoveDown className="h-3 w-3" />
           </button>
         </div>
       </div>
 
-      {canExpand && isExpanded && (
-        <SectionSubBlocksTree sec={sec} products={products} onSelectSection={onSelectSection} onUpdateSection={onUpdateSection} />
-      )}
+      {canExpand && isExpanded && <SectionSubBlocksTree sec={sec} products={products} onSelectSection={onSelectSection} onUpdateSection={onUpdateSection} />}
 
       {isSelected && (
         <div className="mt-1.5 pt-1.5 border-t border-[var(--studio-border)] flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button" data-testid={`lock-section-${sec.id}`} title={isLocked ? "Déverrouiller" : "Verrouiller"} onClick={handleToggleLock}
-            className={`h-6 px-2 flex items-center gap-1 rounded text-[11px] font-medium cursor-pointer transition-colors ${isLocked ? "bg-amber-500/15 text-[var(--studio-amber)]" : "text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)]"}`}
-          >
+          <button type="button" data-testid={`lock-section-${sec.id}`} title={isLocked ? "Déverrouiller" : "Verrouiller"} onClick={handleToggleLock} className={`h-6.5 px-2 flex items-center gap-1 rounded text-[11px] font-medium cursor-pointer transition-colors ${isLocked ? "bg-amber-500/15 text-[var(--studio-amber)]" : "text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)]"}`}>
             {isLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
           </button>
-          <button
-            type="button" title={sec.isVisible ? "Masquer" : "Afficher"} onClick={(e) => { e.stopPropagation(); onToggleVisibility(sec.id); }}
-            className="h-6 px-2 flex items-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] cursor-pointer transition-colors"
-          >
-            {sec.isVisible ? <Eye className="h-3 w-3 text-[var(--studio-green)]" /> : <EyeOff className="h-3 w-3 text-[var(--studio-muted)]" />}
-          </button>
           {onDuplicateSection && (
-            <button
-              type="button" title="Dupliquer" onClick={(e) => { e.stopPropagation(); onDuplicateSection(sec.id); }}
-              className="h-6 px-2 flex items-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] cursor-pointer transition-colors"
-            >
+            <button type="button" title="Dupliquer" aria-label="Dupliquer la section" onClick={(e) => { e.stopPropagation(); onDuplicateSection(sec.id); }} className="h-6.5 px-2 flex items-center rounded text-[var(--studio-muted)] hover:bg-[var(--studio-surface-elevated)] hover:text-[var(--studio-black)] cursor-pointer transition-colors">
               <Copy className="h-3 w-3" />
             </button>
           )}
-          <button
-            type="button" disabled={isLocked} data-testid={`delete-section-${sec.id}`}
-            aria-label={isLocked ? "Section verrouillée (suppression désactivée)" : "Supprimer la section"}
-            title={isLocked ? "Section verrouillée" : "Supprimer"}
-            onClick={(e) => { e.stopPropagation(); if (!isLocked) onRequestDelete(sec); }}
-            className="h-6 px-2 flex items-center rounded text-[var(--studio-red)] hover:bg-rose-500/10 disabled:opacity-30 cursor-pointer transition-colors"
-          >
+          <button type="button" disabled={isLocked} data-testid={`delete-section-${sec.id}`} aria-label={isLocked ? "Section verrouillée (suppression désactivée)" : "Supprimer la section"} title={isLocked ? "Section verrouillée" : "Supprimer"} onClick={(e) => { e.stopPropagation(); if (!isLocked) onRequestDelete(sec); }} className="h-6.5 px-2 flex items-center rounded text-[var(--studio-red)] hover:bg-rose-500/10 disabled:opacity-30 cursor-pointer transition-colors">
             <Trash2 className="h-3 w-3" />
           </button>
         </div>

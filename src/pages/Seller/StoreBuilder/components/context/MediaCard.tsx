@@ -21,11 +21,16 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 }) => {
   const [hasBrokenPreview, setHasBrokenPreview] = useState(false);
 
+  React.useEffect(() => { setHasBrokenPreview(false); }, [item.url]);
+
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={onSelect}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); } }}
       data-testid={`media-card-${item.id}`}
-      className={`group relative border rounded-xl overflow-hidden bg-white transition-all cursor-pointer ${
+      className={`group relative border rounded-xl overflow-hidden bg-[var(--studio-white)] transition-[border-color,box-shadow] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-focus)] ${
         isSelected
           ? "border-[var(--studio-primary)] ring-2 ring-[var(--studio-primary)]/25 shadow-xs"
           : "border-[var(--studio-border)] hover:border-[var(--studio-border-strong)]"
@@ -35,7 +40,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         {hasBrokenPreview ? (
           <div
             data-testid={`media-broken-fallback-${item.id}`}
-            className="w-full h-full flex flex-col items-center justify-center gap-1 p-2 text-center bg-rose-50 text-rose-700"
+            className="w-full h-full flex flex-col items-center justify-center gap-1 p-2 text-center bg-[var(--studio-surface-subtle)] text-[var(--studio-red-ink)]"
           >
             <AlertCircle className="w-5 h-5 shrink-0" />
             <span className="text-[10px] font-bold leading-tight">Image introuvable</span>
@@ -50,7 +55,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               onError={() => setHasBrokenPreview(true)}
               className="w-full h-full object-cover"
             />
-            <span className="absolute top-1.5 end-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-900/85 text-white text-[9px] font-bold uppercase">
+            <span className="absolute top-1.5 end-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/80 text-white text-[9px] font-bold uppercase">
               <Film className="w-2.5 h-2.5" />
               Vidéo
             </span>
@@ -68,7 +73,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         {inUseCount > 0 && (
           <span
             data-testid={`media-in-use-badge-${item.id}`}
-            className="absolute top-1.5 start-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--studio-primary)]/90 text-white text-[9px] font-bold"
+            className="absolute top-1.5 start-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--studio-primary)] text-[var(--studio-on-primary)] text-[9px] font-bold"
             title={`Utilisé dans ${inUseCount} emplacement(s)`}
           >
             <Link2 className="w-2.5 h-2.5" />
@@ -81,7 +86,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           </span>
         )}
       </div>
-      <div className="p-2 flex items-center justify-between bg-white text-[12px]">
+      <div className="p-2 flex items-center justify-between bg-[var(--studio-white)] text-[12px]">
         <span className="truncate text-[var(--studio-black)] font-semibold text-[11px]" title={item.name || item.url}>
           {item.name || "Visuel"}
         </span>

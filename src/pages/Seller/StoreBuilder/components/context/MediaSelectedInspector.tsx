@@ -53,6 +53,8 @@ export const MediaSelectedInspector: React.FC<MediaSelectedInspectorProps> = ({
           : "Aucune section n'utilisait cette adresse."
       );
       setShowReplacePanel(false);
+    } catch (err: unknown) {
+      setReplaceNotice(err instanceof Error ? err.message : "Échec du remplacement de l'adresse média.");
     } finally {
       setIsReplacing(false);
     }
@@ -62,7 +64,7 @@ export const MediaSelectedInspector: React.FC<MediaSelectedInspectorProps> = ({
     <div className="p-3 bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] rounded-xl space-y-2.5" data-testid="selected-media-details">
       <div className="flex items-center gap-3">
         {selectedMedia.type === "video" ? (
-          <div className="w-12 h-12 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-black text-white flex items-center justify-center shrink-0">
             <Film className="w-5 h-5" />
           </div>
         ) : (
@@ -77,7 +79,7 @@ export const MediaSelectedInspector: React.FC<MediaSelectedInspectorProps> = ({
                 onDetectedDimensions(selectedMedia.id, `${img.naturalWidth}×${img.naturalHeight}px`);
               }
             }}
-            className="w-12 h-12 rounded-lg object-cover border border-[var(--studio-border)] bg-white shrink-0"
+            className="w-12 h-12 rounded-lg object-cover border border-[var(--studio-border)] bg-[var(--studio-white)] shrink-0"
           />
         )}
         <div className="flex-1 min-w-0">
@@ -85,12 +87,13 @@ export const MediaSelectedInspector: React.FC<MediaSelectedInspectorProps> = ({
             <div className="flex items-center gap-1">
               <input
                 type="text" value={renamingName} onChange={(e) => setRenamingName(e.target.value)}
-                data-testid="media-rename-input" className="w-full px-2 py-1 text-xs bg-white border border-[var(--studio-border-strong)] rounded"
+                aria-label="Nouveau nom du fichier"
+                data-testid="media-rename-input" className="w-full px-2 py-1 text-xs bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded text-[var(--studio-black)]"
               />
               <button
                 type="button" data-testid="media-rename-save-btn"
                 onClick={async () => { await onSaveRenameOrFolder(selectedMedia, { name: renamingName.trim() }); setIsRenaming(false); }}
-                className="px-2 py-1 bg-[var(--studio-primary)] text-white text-[10px] font-bold rounded cursor-pointer"
+                className="px-2 py-1 bg-[var(--studio-primary)] text-[var(--studio-on-primary)] text-[10px] font-bold rounded cursor-pointer"
               >
                 OK
               </button>

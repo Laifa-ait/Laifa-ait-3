@@ -94,7 +94,7 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
       );
       if (type === "kinetic_marquee" || type === "lookbook_hotspots" || type === "editorial_mosaic") {
         await act(async () => {
-          for (let attempt = 0; attempt < 20; attempt += 1) {
+          for (let attempt = 0; attempt < 40; attempt += 1) {
             if (!container.textContent?.includes("Chargement de l'éditeur")) break;
             await new Promise((resolve) => setTimeout(resolve, 15));
           }
@@ -205,14 +205,14 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
     unmount();
   });
 
-  it("filtre les contrôles non pertinents dans SectionLayoutTab et applique la politique Olmart (zéro contact externe sur contact_footer)", () => {
+  it("filtre les contrôles non pertinents dans SectionLayoutTab et affiche les contacts vendeur autorisés sur contact_footer", () => {
     useStudioStore.setState({ activeInspectorTab: "layout" });
     const marqueeSec: CustomPageSection<"kinetic_marquee"> = {
       id: "sec_mq", type: "kinetic_marquee", title: "Marquee", isVisible: true, order: 0, settings: { textFr: "" },
     };
     const footerSec: CustomPageSection<"contact_footer"> = {
       id: "sec_cf", type: "contact_footer", title: "Assistance", isVisible: true, order: 1,
-      settings: { workingHours: "09h-18h", wilaya: "Alger", shopPhone: "+213550000000", shopEmail: "externe@test.dz" },
+      settings: { workingHours: "09h-18h", wilaya: "Alger", shopPhone: "+213550000000", shopEmail: "externe@test.dz", socialInstagram: "@olmart_dz" },
     };
     const { container, unmount } = renderInDom(
       <div>
@@ -225,8 +225,9 @@ describe("Phase 4 — Outils de Construction & Inspecteur des 16 Sections", () =
     expect(container.querySelector('[data-testid="layout-columns-control"]')).toBeNull();
     expect(container.querySelector('[data-testid="layout-alignment-control"]')).toBeNull();
     expect(container.querySelector('[data-testid="contact-footer-internal-channel"]')).not.toBeNull();
-    expect(container.textContent).not.toContain("+213550000000");
-    expect(container.textContent).not.toContain("externe@test.dz");
+    expect(container.querySelector('[data-testid="contact-footer-phone-link"]')?.getAttribute("href")).toBe("tel:+213550000000");
+    expect(container.querySelector('[data-testid="contact-footer-email-link"]')?.getAttribute("href")).toBe("mailto:externe@test.dz");
+    expect(container.querySelector('[data-testid="contact-footer-instagram-link"]')?.getAttribute("href")).toBe("https://instagram.com/olmart_dz");
     unmount();
   });
 });

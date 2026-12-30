@@ -1,4 +1,3 @@
-import type { OlmartAtomicComponentType } from "../puckAtomic.types";
 import {
   AtomHeadingConfig,
   AtomImageConfig,
@@ -24,12 +23,10 @@ import {
   AtomWilayaFinderConfig,
 } from "./atomicCommerceWidgets";
 
-export const OLMART_ATOMIC_COMPONENT_TYPES: readonly OlmartAtomicComponentType[] = [
-  "AtomHeading", "AtomText", "AtomImage", "AtomVideo",
-  "AtomButton", "AtomBadge", "AtomIcon", "AtomShape",
-  "AtomCard", "AtomTabs", "AtomAccordion", "AtomCarousel",
-  "AtomCountdown", "AtomLeadForm", "AtomWilayaFinder", "AtomSocialEmbed",
-];
+export {
+  OLMART_ATOMIC_COMPONENT_TYPES,
+  OLMART_ATOMIC_LABELS,
+} from "./atomicComponentTypes";
 
 export const OLMART_ATOMIC_COMPONENTS = {
   AtomHeading: AtomHeadingConfig,
@@ -48,23 +45,4 @@ export const OLMART_ATOMIC_COMPONENTS = {
   AtomLeadForm: AtomLeadFormConfig,
   AtomWilayaFinder: AtomWilayaFinderConfig,
   AtomSocialEmbed: AtomSocialEmbedConfig,
-};
-
-export const OLMART_ATOMIC_LABELS: Record<OlmartAtomicComponentType, string> = {
-  AtomHeading: "Titre (Atom)",
-  AtomText: "Paragraphe (Atom)",
-  AtomImage: "Image (Atom)",
-  AtomVideo: "Vidéo (Atom)",
-  AtomButton: "Bouton (Atom)",
-  AtomBadge: "Badge / Pilule (Atom)",
-  AtomIcon: "Icône (Atom)",
-  AtomShape: "Forme / SVG (Atom)",
-  AtomCard: "Carte Liée Produit (Atom)",
-  AtomTabs: "Onglets (Atom)",
-  AtomAccordion: "Accordéon (Atom)",
-  AtomCarousel: "Carrousel (Atom)",
-  AtomCountdown: "Compte à rebours (Atom)",
-  AtomLeadForm: "Formulaire / Newsletter (Atom)",
-  AtomWilayaFinder: "Recherche Wilaya (Atom)",
-  AtomSocialEmbed: "Lien Social Vérifié (Atom)",
 };

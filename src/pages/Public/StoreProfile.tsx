@@ -1,5 +1,6 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
+import { useParams } from "react-router-dom";
 import { safeLogger } from "../../utils/logger";
 import { StoreAboutView } from "../../components/Store/StoreAboutView";
 import { DefaultSellerProfileView } from "../../components/Store/DefaultSellerProfileView";
@@ -22,6 +23,7 @@ import { buildFiveActsHomeLayout } from "../Seller/StoreBuilder/constants/fiveAc
 import { DEFAULT_MODERN_THEME } from "../Seller/StoreBuilder/constants/studioThemeDefaults";
 import { PuckPublicRenderer } from "../Seller/StoreBuilder/engine/PuckPublicRenderer";
 import { isValidOlmartPuckDataStructure } from "../Seller/StoreBuilder/engine/puck.migrations";
+import { useTranslation } from "react-i18next";
 import { useStoreProfile } from "./hooks/useStoreProfile";
 import { PublicStoreInfo } from "./hooks/storeProfileVipHelper";
 import { apiPost } from "../../lib/api";
@@ -40,17 +42,44 @@ const DEFAULT_PROFILE_THEME: CustomPageTheme = {
 };
 
 export const StoreProfile: React.FC = () => {
+  const { i18n } = useTranslation();
+  const { pageSlug } = useParams<{ pageSlug?: string }>();
+  const effectiveDir: "ltr" | "rtl" = i18n.language?.startsWith("ar") ? "rtl" : "ltr";
   const sp = useStoreProfile();
-  const { storeInfo, publishedLayout, products, loading, d, activeTab, setActiveTab } = sp;
+  const { storeInfo, publishedLayout, products, loading, d, activeTab, setActiveTab, navigate } = sp;
 
   const [activeRayonView, setActiveRayonView] = React.useState<CategoryItem | null>(null);
   const [isCollectionViewOpen, setIsCollectionViewOpen] = React.useState<boolean>(false);
   const [activeCustomPage, setActiveCustomPage] = React.useState<StoreCustomPageItem | null>(null);
+  const [customPageNotFound, setCustomPageNotFound] = React.useState<boolean>(false);
 
   const isDraftPreview = React.useMemo(() => {
     if (typeof window === "undefined") return false;
     return new URLSearchParams(window.location.search).get("preview") === "draft" || publishedLayout?.status === "draft";
   }, [publishedLayout?.status]);
+
+  React.useEffect(() => {
+    if (!pageSlug) {
+      setCustomPageNotFound(false);
+      setActiveCustomPage(null);
+      return;
+    }
+    if (loading || !storeInfo) return;
+    const match = (storeInfo.customPages || []).find(
+      (cp) => cp.slug === pageSlug && (isDraftPreview || cp.isPublished !== false)
+    );
+    if (match) {
+      setCustomPageNotFound(false);
+      setActiveCustomPage(match);
+      setIsCollectionViewOpen(match.templateId === "collection");
+      setActiveRayonView(null);
+      setActiveTab("home");
+    } else {
+      setActiveCustomPage(null);
+      setIsCollectionViewOpen(false);
+      setCustomPageNotFound(true);
+    }
+  }, [pageSlug, loading, storeInfo, isDraftPreview, setActiveTab]);
 
   const showStudioStorefront = Boolean(
     isDraftPreview ||
@@ -64,7 +93,7 @@ export const StoreProfile: React.FC = () => {
     return storeInfo?.theme ? { ...DEFAULT_MODERN_THEME, ...storeInfo.theme } : DEFAULT_MODERN_THEME;
   }, [showStudioStorefront, storeInfo?.theme]);
 
-  useStoreFontLoader(theme, storeInfo?.shopSlug || storeInfo?.sellerId || "public-store");
+  useStoreFontLoader(theme, storeInfo?.shopSlug || storeInfo?.sellerId || "public-store", effectiveDir);
 
   const effectiveSections = React.useMemo(() => {
     if (!showStudioStorefront) return [];
@@ -95,6 +124,7 @@ export const StoreProfile: React.FC = () => {
   }, [effectiveSections]);
 
   React.useEffect(() => {
+    const storeKey = storeInfo?.shopSlug || storeInfo?.sellerId || storeInfo?.id;
     const handler = (event: Event) => {
       const detail = (
         event as CustomEvent<{
@@ -107,27 +137,38 @@ export const StoreProfile: React.FC = () => {
       ).detail || {};
 
       if (detail.viewMode === "category") {
+        setCustomPageNotFound(false);
         setActiveCustomPage(null);
         setActiveRayonView(detail.categoryItem || allStoreRayons.find((c) => c.slug === detail.categorySlug) || null);
         setIsCollectionViewOpen(true);
       } else if (detail.viewMode === "collection") {
+        setCustomPageNotFound(false);
         setActiveCustomPage(null);
         setActiveRayonView(null);
         setIsCollectionViewOpen(true);
       } else if (detail.viewMode === "about") {
+        setCustomPageNotFound(false);
         setActiveCustomPage(null);
         setIsCollectionViewOpen(false);
         setActiveTab("about");
       } else if (detail.viewMode === "custom-page" && detail.customPage) {
+        setCustomPageNotFound(false);
         setIsCollectionViewOpen(detail.customPage.templateId === "collection");
         setActiveRayonView(null);
         setActiveCustomPage(detail.customPage);
         setActiveTab("home");
+        if (storeKey && detail.customPage.slug && pageSlug !== detail.customPage.slug) {
+          navigate(`/store/${encodeURIComponent(storeKey)}/p/${encodeURIComponent(detail.customPage.slug)}`);
+        }
       } else if (detail.viewMode === "home") {
+        setCustomPageNotFound(false);
         setActiveCustomPage(null);
         setIsCollectionViewOpen(false);
         setActiveRayonView(null);
         setActiveTab("home");
+        if (storeKey && pageSlug) {
+          navigate(`/store/${encodeURIComponent(storeKey)}`);
+        }
         if (detail.scrollToSectionType) {
           const targetType = detail.scrollToSectionType;
           requestAnimationFrame(() => {
@@ -141,7 +182,7 @@ export const StoreProfile: React.FC = () => {
     };
     window.addEventListener("studio:navigate-page", handler);
     return () => window.removeEventListener("studio:navigate-page", handler);
-  }, [allStoreRayons, setActiveTab]);
+  }, [allStoreRayons, setActiveTab, pageSlug, storeInfo?.shopSlug, storeInfo?.sellerId, storeInfo?.id, navigate]);
 
   React.useEffect(() => {
     if (storeInfo?.sellerId && !sp.isVipLocked) {
@@ -157,7 +198,7 @@ export const StoreProfile: React.FC = () => {
     }
   }, [storeInfo?.sellerId, sp.isVipLocked]);
 
-  const storeThemeStyles = React.useMemo(() => buildStoreThemeCssVariables(theme), [theme]);
+  const storeThemeStyles = React.useMemo(() => buildStoreThemeCssVariables(theme, false, effectiveDir), [theme, effectiveDir]);
   const themeDataAttrs = React.useMemo(() => resolveThemeDataAttributes(theme), [theme]);
   const primary = theme.primaryColor || DEFAULT_MODERN_THEME.primaryColor;
   const textColor = theme.secondaryColor || DEFAULT_MODERN_THEME.secondaryColor;
@@ -182,10 +223,15 @@ export const StoreProfile: React.FC = () => {
   }
 
   const totalProductsCount = sp.totalCount ?? products.length;
-  const seoTitle = storeInfo.seo?.metaTitle || `${storeInfo.shopName} | Olmart Algérie`;
-  const seoDesc = storeInfo.seo?.metaDescription || storeInfo.shopDescription || `Découvrez ${storeInfo.shopName} sur Olmart.`;
-  const seoImage = storeInfo.seo?.ogImage || storeInfo.bannerUrl || storeInfo.logoUrl;
-  const canonicalUrl = `https://olmart.dz/store/${storeInfo.shopSlug || storeInfo.sellerId || storeInfo.id}`;
+  const storeSlugOrId = storeInfo.shopSlug || storeInfo.sellerId || storeInfo.id;
+  const seoTitle = activeCustomPage
+    ? `${activeCustomPage.title} | ${storeInfo.shopName}`
+    : (storeInfo.seo?.metaTitle || `${storeInfo.shopName} | Olmart Algérie`);
+  const seoDesc = activeCustomPage?.subtitle || storeInfo.seo?.metaDescription || storeInfo.shopDescription || `Découvrez ${storeInfo.shopName} sur Olmart.`;
+  const seoImage = activeCustomPage?.bannerUrl || storeInfo.seo?.ogImage || storeInfo.bannerUrl || storeInfo.logoUrl;
+  const canonicalUrl = activeCustomPage
+    ? `https://olmart.dz/store/${storeSlugOrId}/p/${activeCustomPage.slug}`
+    : `https://olmart.dz/store/${storeSlugOrId}`;
   const activeHeaderView = activeCustomPage
     ? `page:${activeCustomPage.slug}`
     : isCollectionViewOpen || activeTab === "products"
@@ -313,7 +359,25 @@ export const StoreProfile: React.FC = () => {
           </div>
         )}
 
-        {isCollectionViewOpen || activeTab === "products" ? (
+        {customPageNotFound ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-4" data-testid="custom-page-not-found">
+            <h1 className="text-xl font-bold" style={{ color: textColor }}>Page introuvable</h1>
+            <p className="text-sm opacity-75" style={{ color: textColor }}>
+              Cette page n&apos;existe pas ou n&apos;est plus publiée dans {storeInfo.shopName}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomPageNotFound(false);
+                sp.navigate(`/store/${encodeURIComponent(storeSlugOrId || "")}`);
+              }}
+              style={{ backgroundColor: primary, color: "#FFFFFF" }}
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
+            >
+              Retour à la boutique
+            </button>
+          </div>
+        ) : isCollectionViewOpen || activeTab === "products" ? (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} className="mb-5" />
             <StoreCollectionPageView

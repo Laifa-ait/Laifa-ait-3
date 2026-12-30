@@ -63,7 +63,7 @@ export function validateCinematicDestination(
     if (!cat) {
       return { isValid: false, resolvedHref: "#catalog", warningMessage: "Aucune catégorie sélectionnée : le bouton renverra vers tout le catalogue.", productExists: false };
     }
-    return { isValid: true, resolvedHref: `#category=${encodeURIComponent(cat)}`, warningMessage: null, productExists: false };
+    return { isValid: true, resolvedHref: `#rayon:${encodeURIComponent(cat)}`, warningMessage: null, productExists: false };
   }
   if (targetType === "product") {
     const prodId = (button.targetProductId || "").trim();
@@ -76,14 +76,14 @@ export function validateCinematicDestination(
       if (!found || !isPublic) {
         return { isValid: false, resolvedHref: "#catalog", warningMessage: "Ce produit est introuvable ou inactif : le bouton renverra vers tout le catalogue.", productExists: false };
       }
-      return { isValid: true, resolvedHref: `#product-${prodId}`, warningMessage: null, productExists: true, matchedProductTitle: found.name };
+      return { isValid: true, resolvedHref: `#product:${encodeURIComponent(prodId)}`, warningMessage: null, productExists: true, matchedProductTitle: found.name };
     }
-    return { isValid: true, resolvedHref: `#product-${prodId}`, warningMessage: null, productExists: true };
+    return { isValid: true, resolvedHref: `#product:${encodeURIComponent(prodId)}`, warningMessage: null, productExists: true };
   }
   const safeCatalogHref = safeNavigationHref(button.href) || "#catalog";
   return {
     isValid: true,
-    resolvedHref: safeCatalogHref.startsWith("#") || safeCatalogHref.startsWith("/") ? safeCatalogHref : "#catalog",
+    resolvedHref: safeCatalogHref,
     warningMessage: null,
     productExists: false,
   };

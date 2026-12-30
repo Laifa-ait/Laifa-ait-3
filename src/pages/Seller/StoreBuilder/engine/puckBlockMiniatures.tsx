@@ -5,7 +5,11 @@ import { ATOMIC_PUCK_MINIATURES } from "./atomicBlockMiniatures";
 
 export interface PuckBlockVisualMeta { title: string; subtitle: string; renderSvg: () => React.ReactNode; }
 
-const STROKE = "#0F172A"; const ACCENT = "#005BD3"; const MUTED = "#CBD5E1"; const SOFT = "#EFF6FF";
+const STROKE = "var(--studio-black, #0F172A)";
+const ACCENT = "var(--studio-focus, #005BD3)";
+const MUTED = "var(--studio-border-strong, #CBD5E1)";
+const SOFT = "var(--studio-highlight-soft, #EFF6FF)";
+const SURFACE = "var(--studio-surface-elevated, #FFFFFF)";
 
 export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
   SectionContainer: {
@@ -14,7 +18,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="3" y="4" width="58" height="32" rx="4" fill={SOFT} stroke={ACCENT} strokeWidth="1.5" strokeDasharray="3 2" />
-        <rect x="10" y="11" width="44" height="18" rx="2" fill="#FFFFFF" stroke={MUTED} strokeWidth="1.2" />
+        <rect x="10" y="11" width="44" height="18" rx="2" fill={SURFACE} stroke={MUTED} strokeWidth="1.2" />
       </svg>
     ),
   },
@@ -53,19 +57,19 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   HeroBannerBlock: {
-    title: "Bannière Principale",
+    title: "Bannière principale",
     subtitle: "Couverture & appel à l'action",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="3" y="4" width="58" height="32" rx="4" fill={STROKE} />
-        <rect x="9" y="12" width="28" height="4" rx="1.5" fill="#FFFFFF" />
+        <rect x="9" y="12" width="28" height="4" rx="1.5" fill={SURFACE} />
         <rect x="9" y="19" width="20" height="2.5" rx="1" fill={MUTED} />
         <rect x="9" y="25" width="16" height="6" rx="2" fill={ACCENT} />
       </svg>
     ),
   },
   PromoCarouselBlock: {
-    title: "Carrousel Promo",
+    title: "Carrousel promo",
     subtitle: "Slides offres & campagnes",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -77,19 +81,19 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   KineticMarqueeBlock: {
-    title: "Bandeau Cinétique",
+    title: "Bandeau défilant",
     subtitle: "Annonce défilante continue",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="3" y="13" width="58" height="14" rx="3" fill={STROKE} />
-        <rect x="8" y="18.5" width="14" height="3" rx="1.5" fill="#FFFFFF" />
+        <rect x="8" y="18.5" width="14" height="3" rx="1.5" fill={SURFACE} />
         <rect x="26" y="18.5" width="14" height="3" rx="1.5" fill={ACCENT} />
-        <rect x="44" y="18.5" width="12" height="3" rx="1.5" fill="#FFFFFF" />
+        <rect x="44" y="18.5" width="12" height="3" rx="1.5" fill={SURFACE} />
       </svg>
     ),
   },
   FeaturedProductsBlock: {
-    title: "Produits Vedettes",
+    title: "Produits vedettes",
     subtitle: "Grille live catalogue vendeur",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -114,7 +118,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   BestSellersBlock: {
-    title: "Meilleures Ventes",
+    title: "Meilleures ventes",
     subtitle: "Top conversions boutique",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -125,7 +129,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   ProductGridBlock: {
-    title: "Catalogue Complet",
+    title: "Catalogue",
     subtitle: "Grille filtrable & tri",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -138,7 +142,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   FeaturedCategoriesBlock: {
-    title: "Rayons & Catégories",
+    title: "Catégories",
     subtitle: "Navigation visuelle rayons",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -152,7 +156,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   CuratedCollectionsBlock: {
-    title: "Collections Ciblées",
+    title: "Collections",
     subtitle: "Sélections thématiques",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -175,30 +179,30 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   ShowcaseVideoBlock: {
-    title: "Vidéo Vitrine",
+    title: "Vidéo vitrine",
     subtitle: "Démonstration produit",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="6" y="5" width="52" height="30" rx="4" fill={STROKE} />
-        <polygon points="28,14 28,26 40,20" fill="#FFFFFF" />
+        <polygon points="28,14 28,26 40,20" fill={SURFACE} />
       </svg>
     ),
   },
   VerifiedReviewsBlock: {
-    title: "Avis Vérifiés",
+    title: "Avis vérifiés",
     subtitle: "Preuve sociale clients DZ",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
-        <rect x="4" y="7" width="26" height="26" rx="3" fill="#FFFFFF" stroke={MUTED} strokeWidth="1.2" />
-        <rect x="34" y="7" width="26" height="26" rx="3" fill="#FFFFFF" stroke={MUTED} strokeWidth="1.2" />
+        <rect x="4" y="7" width="26" height="26" rx="3" fill={SURFACE} stroke={MUTED} strokeWidth="1.2" />
+        <rect x="34" y="7" width="26" height="26" rx="3" fill={SURFACE} stroke={MUTED} strokeWidth="1.2" />
         <rect x="8" y="12" width="14" height="3" rx="1" fill={ACCENT} />
         <rect x="38" y="12" width="14" height="3" rx="1" fill={ACCENT} />
       </svg>
     ),
   },
   DeliveryInfoBlock: {
-    title: "Livraison 69 Wilayas",
-    subtitle: "Tarifs, délais & COD",
+    title: "Livraison",
+    subtitle: "Tarifs 69 wilayas & paiement",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="6" y="11" width="32" height="16" rx="2.5" fill={SOFT} stroke={ACCENT} strokeWidth="1.4" />
@@ -209,7 +213,7 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   ReturnPolicyBlock: {
-    title: "Retours & Échanges",
+    title: "Retours & échanges",
     subtitle: "Garanties acheteur",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
@@ -219,23 +223,23 @@ export const PUCK_BLOCK_MINIATURES: Record<string, PuckBlockVisualMeta> = {
     ),
   },
   FaqAccordionBlock: {
-    title: "Questions Fréquentes",
+    title: "Questions FAQ",
     subtitle: "Accordéon réponses rapides",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="6" y="6" width="52" height="7" rx="2" fill={SOFT} stroke={ACCENT} strokeWidth="1.2" />
-        <rect x="6" y="16.5" width="52" height="7" rx="2" fill="#FFFFFF" stroke={MUTED} strokeWidth="1.2" />
-        <rect x="6" y="27" width="52" height="7" rx="2" fill="#FFFFFF" stroke={MUTED} strokeWidth="1.2" />
+        <rect x="6" y="16.5" width="52" height="7" rx="2" fill={SURFACE} stroke={MUTED} strokeWidth="1.2" />
+        <rect x="6" y="27" width="52" height="7" rx="2" fill={SURFACE} stroke={MUTED} strokeWidth="1.2" />
       </svg>
     ),
   },
   ContactFooterBlock: {
-    title: "Contact & Horaires",
-    subtitle: "Pied de page & réseaux",
+    title: "Contact & pied de page",
+    subtitle: "Horaires, adresse & réseaux",
     renderSvg: () => (
       <svg viewBox="0 0 64 40" className="w-12 h-8 shrink-0" aria-hidden="true">
         <rect x="3" y="14" width="58" height="22" rx="3" fill={STROKE} />
-        <rect x="9" y="20" width="16" height="3" rx="1" fill="#FFFFFF" />
+        <rect x="9" y="20" width="16" height="3" rx="1" fill={SURFACE} />
         <rect x="32" y="20" width="22" height="3" rx="1" fill={MUTED} />
         <rect x="9" y="27" width="45" height="2" rx="1" fill={ACCENT} />
       </svg>

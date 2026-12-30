@@ -17,6 +17,8 @@ interface UseStudioPublishActionsParams {
   sectionsRef: { current: { sections: CustomPageSection[] } };
   saveDraft: (sections: CustomPageSection[], force?: boolean) => Promise<number | null>;
   confirmedServerRevision: number | null;
+  getConfirmedServerRevision?: () => number | undefined;
+  isSaveInFlight?: () => boolean;
   syncServerDraftRevision: (rev?: number) => void;
   setPublishedLayout: (layout: StoreLayoutVersion) => void;
   setDraftLayout: (layout: StoreLayoutVersion) => void;
@@ -38,10 +40,17 @@ interface UseStudioPublishActionsParams {
   ) => Promise<void>;
 }
 
-const isRevisionConflict = (msg: string): boolean =>
-  msg.includes("CONFLICT_NEWER_VERSION") ||
-  msg.includes("Conflit de version") ||
-  msg.includes("Conflit de révision");
+const isRevisionConflict = (err: unknown, msg: string): boolean => {
+  if (err && typeof err === "object") {
+    const code = (err as { code?: unknown }).code;
+    if (code === "CONFLICT_NEWER_VERSION") return true;
+  }
+  return (
+    msg.includes("CONFLICT_NEWER_VERSION") ||
+    msg.includes("Conflit de version") ||
+    msg.includes("Conflit de révision")
+  );
+};
 
 const isSubscriptionRequiredError = (err: unknown): boolean => {
   if (!err || typeof err !== "object") return false;
@@ -58,6 +67,8 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
     sectionsRef,
     saveDraft,
     confirmedServerRevision,
+    getConfirmedServerRevision,
+    isSaveInFlight,
     syncServerDraftRevision,
     setPublishedLayout,
     setDraftLayout,
@@ -106,7 +117,6 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
           clearLocalBackup?.();
         }
         toast.success("Votre boutique est publiée en ligne !");
-        // Non-blocking background sync: never stall or falsely fail an already-committed publish.
         void refreshData(true, true, { skipCatalogReload: true, silent: true }).catch(() => undefined);
         return true;
       } catch (err: unknown) {
@@ -118,8 +128,13 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
           onSubscriptionRequired();
           return false;
         }
-        setSaveStatus(isRevisionConflict(msg) ? "conflict" : "error");
-        setLastSaveError?.(msg);
+        if (isRevisionConflict(err, msg)) {
+          setSaveStatus("conflict");
+          setLastSaveError?.(msg);
+        } else {
+          setSaveStatus(hasPendingOrInFlightSave?.() ? "unsaved" : "saved");
+          setLastSaveError?.(null);
+        }
         toast.error(msg);
         return false;
       } finally {
@@ -133,20 +148,23 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
 
   const rollbackVersion = useCallback(
     async (versionNumber: number): Promise<boolean> => {
-      if (isRollingBackRef.current) return false;
+      if (isRollingBackRef.current || isPublishingRef.current) return false;
+      if (isSaveInFlight?.()) {
+        toast.error("Une sauvegarde est en cours. Patientez un instant avant de restaurer.");
+        return false;
+      }
       isRollingBackRef.current = true;
       try {
         cancelPendingAutoSave?.();
         setExternalWriteLock?.(true);
         setSaveStatus("saving");
         setLastSaveError?.(null);
+        const liveRevision = getConfirmedServerRevision?.() ?? confirmedServerRevision;
         const res = await apiPost<{ success: boolean; data?: StoreLayoutVersion }>(
           "/api/v1/seller/studio/layout/rollback",
           {
             versionNumber,
-            ...(typeof confirmedServerRevision === "number"
-              ? { expectedRevision: confirmedServerRevision }
-              : {}),
+            ...(typeof liveRevision === "number" ? { expectedRevision: liveRevision } : {}),
           }
         );
         if (res && res.success === false) {
@@ -160,10 +178,12 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
           if (onRollbackApplied) onRollbackApplied(res.data);
           else pushState(res.data.sections, currentTheme, `Restauration v${versionNumber}`);
         }
-        setSaveStatus("saved");
-        setHasUnsavedChanges(false);
-        setLastSaveError?.(null);
-        clearLocalBackup?.();
+        if (!hasPendingOrInFlightSave?.()) {
+          setSaveStatus("saved");
+          setHasUnsavedChanges(false);
+          setLastSaveError?.(null);
+          clearLocalBackup?.();
+        }
         toast.success(`Version v${versionNumber} restaurée !`);
         void refreshData(true, true, { skipCatalogReload: true, silent: true }).catch(() => undefined);
         return true;
@@ -176,8 +196,13 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
           onSubscriptionRequired();
           return false;
         }
-        setSaveStatus(isRevisionConflict(msg) ? "conflict" : "error");
-        setLastSaveError?.(msg);
+        if (isRevisionConflict(err, msg)) {
+          setSaveStatus("conflict");
+          setLastSaveError?.(msg);
+        } else {
+          setSaveStatus(hasPendingOrInFlightSave?.() ? "unsaved" : "saved");
+          setLastSaveError?.(null);
+        }
         toast.error(msg);
         return false;
       } finally {
@@ -190,7 +215,9 @@ export function useStudioPublishActions(params: UseStudioPublishActionsParams) {
       clearLocalBackup,
       confirmedServerRevision,
       currentTheme,
+      getConfirmedServerRevision,
       hasPendingOrInFlightSave,
+      isSaveInFlight,
       onRollbackApplied,
       onSubscriptionRequired,
       pushState,

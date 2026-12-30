@@ -61,6 +61,18 @@ function sanitizePropsRecord(
       clean[key] = sanitizeNodesArray(val, depth + 1);
       continue;
     }
+    if (Array.isArray(val)) {
+      clean[key] = val.map((entry) => {
+        if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+          return sanitizePropsRecord(entry as Record<string, unknown>, depth + 1);
+        }
+        if (typeof entry === "string" && URL_PROP_KEYS.has(key)) {
+          return isSafeClientPuckUrl(entry) ? entry : "";
+        }
+        return entry;
+      });
+      continue;
+    }
     if (val && typeof val === "object" && !Array.isArray(val)) {
       clean[key] = sanitizePropsRecord(val as Record<string, unknown>, depth + 1);
       continue;

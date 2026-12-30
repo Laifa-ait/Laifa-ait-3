@@ -85,23 +85,28 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none"
       onClick={onClose}
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+      tabIndex={-1}
       data-testid="studio-quality-audit-modal"
     >
       <div
-        className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quality-audit-modal-title"
+        className="relative w-full max-w-lg bg-[var(--studio-surface-elevated)] rounded-2xl shadow-2xl border border-[var(--studio-border-strong)] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--studio-border)] bg-[var(--studio-background)] shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[var(--studio-green)] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-green-ink)]/30 text-[var(--studio-green-ink)] flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[var(--studio-black)]">
-                Audit Qualité, Accessibilité WCAG & SEO
+              <h3 id="quality-audit-modal-title" className="text-sm font-bold text-[var(--studio-black)]">
+                Audit Qualité, Accessibilité WCAG &amp; SEO
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Contraste WCAG 2.1, Alt-Text, Poids Médias, Mobile, SEO & Catalogue
+              <p className="text-[11px] text-[var(--studio-muted)]">
+                Contraste WCAG 2.1, Alt-Text, Poids Médias, Mobile, SEO &amp; Catalogue
               </p>
             </div>
           </div>
@@ -109,7 +114,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fermer l'audit"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -119,7 +124,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
           <div className="p-4 rounded-xl bg-[var(--studio-highlight-soft)] border border-[var(--studio-border)] flex items-center justify-between">
             <div>
               <span className="text-xs font-semibold text-[var(--studio-primary)] uppercase tracking-wider block">
-                Score Technique & Conversion
+                Score Technique &amp; Conversion
               </span>
               <p className="text-2xl font-black text-[var(--studio-black)] mt-0.5 tabular-nums" data-testid="audit-overall-score">
                 {report.overallScore} / 100
@@ -130,7 +135,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
                   : "Chaque point signalé ci-dessous est relié au panneau permettant de le corriger."}
               </p>
             </div>
-            <div className="w-12 h-12 rounded-full bg-white shadow-xs border border-[var(--studio-border)] flex items-center justify-center text-[var(--studio-primary)]">
+            <div className="w-12 h-12 rounded-full bg-[var(--studio-white)] shadow-xs border border-[var(--studio-border)] flex items-center justify-center text-[var(--studio-primary)]">
               <ShieldCheck className="w-6 h-6" />
             </div>
           </div>
@@ -140,23 +145,23 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
               const isPass = check.status === "pass";
               const isFail = check.status === "fail";
               const badgeColor = isPass
-                ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                ? "text-[var(--studio-green-ink)] bg-[var(--studio-white)] border-[var(--studio-green-ink)]/40"
                 : isFail
-                ? "text-rose-700 bg-rose-50 border-rose-200"
-                : "text-amber-700 bg-amber-50 border-amber-200";
+                ? "text-[var(--studio-red-ink)] bg-[var(--studio-white)] border-[var(--studio-red-ink)]/40"
+                : "text-[var(--studio-amber-ink)] bg-[var(--studio-white)] border-[var(--studio-amber-ink)]/40";
 
               return (
                 <div
                   key={check.id}
                   data-testid={`audit-check-${check.id}`}
-                  className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-3"
+                  className="p-3 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] flex items-start gap-3"
                 >
                   {isPass ? (
-                    <CheckCircle className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                    <CheckCircle className="w-4 h-4 text-[var(--studio-green-ink)] mt-0.5 shrink-0" />
                   ) : isFail ? (
-                    <XCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
+                    <XCircle className="w-4 h-4 text-[var(--studio-red-ink)] mt-0.5 shrink-0" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-[var(--studio-amber-ink)] mt-0.5 shrink-0" />
                   )}
                   <div className="flex-1 text-xs space-y-1.5 min-w-0">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -165,7 +170,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
                         {check.badgeText}
                       </span>
                     </div>
-                    <p className="text-slate-600 text-[11px] leading-relaxed">
+                    <p className="text-[var(--studio-text)] text-[11px] leading-relaxed">
                       {check.summary}
                     </p>
                     {!isPass && (check.targetNav || (check.autoFixActions && check.autoFixActions.length > 0)) && (
@@ -175,10 +180,10 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
                             type="button"
                             data-testid={`audit-nav-${check.id}`}
                             onClick={() => handleNavigateToPanel(check)}
-                            className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] border border-[var(--studio-border-strong)] text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                           >
                             <span>{check.targetLabel || "Ouvrir le panneau"}</span>
-                            <ArrowRight className="w-3 h-3" />
+                            <ArrowRight className="w-3 h-3 rtl:rotate-180" />
                           </button>
                         )}
                         {check.autoFixActions?.map((act) => (
@@ -187,7 +192,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
                             type="button"
                             data-testid={`audit-autofix-${act.fixType}`}
                             onClick={() => triggerAutoFix(act.fixType)}
-                            className="px-2.5 py-1 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                           >
                             <Zap className="w-3 h-3" />
                             <span>{act.label}</span>
@@ -206,7 +211,7 @@ export const PreviewAuditModal: React.FC<PreviewAuditModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] font-bold text-xs transition-colors shadow-xs cursor-pointer"
           >
             Fermer l&apos;audit
           </button>

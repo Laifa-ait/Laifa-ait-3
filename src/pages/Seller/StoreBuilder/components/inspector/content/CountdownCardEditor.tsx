@@ -52,31 +52,32 @@ export const CountdownCardEditor: React.FC<CountdownCardEditorProps> = ({
 
   return (
     <div className="space-y-4 select-none">
-      <div className="rounded-xl border border-slate-200 bg-white p-3 flex items-center justify-between gap-2">
+      <div className="rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-              showCountdown ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-400"
+              showCountdown ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)]" : "bg-[var(--studio-surface-muted)] text-[var(--studio-text-muted)]"
             }`}
           >
             <Clock className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <h4 className="text-[12px] font-semibold text-slate-900 truncate">
+            <h4 className="text-[12px] font-semibold text-[var(--studio-text)] truncate">
               Bannière Compte à Rebours
             </h4>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[11px] text-[var(--studio-text-muted)] truncate">
               {showCountdown ? "Visible en haut de cette section" : "Masquée sur cette section"}
             </p>
           </div>
         </div>
         <button
           type="button"
+          aria-pressed={showCountdown}
           onClick={() => onSettingsChange("showCountdown", !showCountdown)}
-          className={`h-7.5 px-3 rounded-lg text-[11px] font-medium transition-colors cursor-pointer shrink-0 ${
+          className={`min-h-[34px] px-3 rounded-lg text-[11px] font-medium transition-colors cursor-pointer shrink-0 ${
             showCountdown
-              ? "bg-slate-900 text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)]"
+              : "bg-[var(--studio-surface-muted)] text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
           }`}
         >
           {showCountdown ? "Activée" : "Activer"}
@@ -86,28 +87,22 @@ export const CountdownCardEditor: React.FC<CountdownCardEditorProps> = ({
       <CountdownPreviewStylesGrid
         activeStyle={activeStyle}
         onSelectStyle={(styleId) =>
-          onSettingsChange({
-            showCountdown: true,
-            countdownStyle: styleId,
-            countdownBgColor: undefined,
-            countdownAccentColor: undefined,
-            countdownTextColor: undefined,
-          })
+          onSettingsChange({ showCountdown: true, countdownStyle: styleId })
         }
       />
 
-      <div className="pt-3 border-t border-slate-200 space-y-2.5">
-        <span className="text-[11px] font-semibold text-slate-900 flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-slate-500" />
+      <div className="pt-3 border-t border-[var(--studio-border)] space-y-2.5">
+        <span className="text-[11px] font-semibold text-[var(--studio-text)] flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5 text-[var(--studio-text-muted)]" />
           <span>Échéance &amp; Textes de l&apos;offre</span>
         </span>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {QUICK_DURATIONS.map((dur) => (
             <button
               key={dur.label}
               type="button"
               onClick={() => applyQuickDuration(dur.hours)}
-              className="h-7 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[10.5px] font-medium text-slate-700 transition-colors cursor-pointer"
+              className="min-h-[34px] rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] hover:bg-[var(--studio-hover)] text-[10.5px] font-medium text-[var(--studio-text)] transition-colors cursor-pointer"
             >
               {dur.label}
             </button>
@@ -120,7 +115,11 @@ export const CountdownCardEditor: React.FC<CountdownCardEditorProps> = ({
             value={toDatetimeLocalValue(endDateIso)}
             onChange={(e) => {
               const val = e.target.value;
-              onSettingsChange("countdownEndDate", val ? new Date(val).toISOString() : undefined);
+              if (!val) { onSettingsChange("countdownEndDate", undefined); return; }
+              const parsed = new Date(val);
+              if (!Number.isNaN(parsed.getTime())) {
+                onSettingsChange("countdownEndDate", parsed.toISOString());
+              }
             }}
             className={inputClass}
           />
@@ -155,10 +154,10 @@ export const CountdownCardEditor: React.FC<CountdownCardEditorProps> = ({
         </label>
       </div>
 
-      <div className="pt-3 border-t border-slate-200 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-slate-900 flex items-center gap-1.5">
-            <Palette className="w-3.5 h-3.5 text-slate-500" />
+      <div className="pt-3 border-t border-[var(--studio-border)] space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-[var(--studio-text)] flex items-center gap-1.5">
+            <Palette className="w-3.5 h-3.5 text-[var(--studio-text-muted)]" />
             <span>Couleurs &amp; Jauge de stock</span>
           </span>
           {hasCustomColor && (
@@ -171,39 +170,53 @@ export const CountdownCardEditor: React.FC<CountdownCardEditorProps> = ({
                   countdownTextColor: undefined,
                 })
               }
-              className="text-[10.5px] font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
+              className="text-[10.5px] font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)] flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" /> Réinitialiser
             </button>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="p-2 rounded-lg bg-slate-50/70 border border-slate-200 space-y-1">
-            <span className="text-[10.5px] font-medium text-slate-600 block">Fond bannière</span>
+        <div className="grid grid-cols-3 gap-2">
+          <label className="p-2 rounded-lg bg-[var(--studio-surface-muted)] border border-[var(--studio-border)] space-y-1 cursor-pointer">
+            <span className="text-[10.5px] font-medium text-[var(--studio-text-secondary)] block">Fond</span>
             <input
               type="color"
+              aria-label="Couleur de fond du compte à rebours"
               value={(settings.countdownBgColor as string) || DEFAULT_MODERN_THEME.primaryColor}
               onChange={(e) => onSettingsChange("countdownBgColor", e.target.value)}
-              className="h-7 w-full rounded cursor-pointer bg-transparent"
+              className="h-8 w-full rounded cursor-pointer bg-transparent"
             />
-          </div>
-          <div className="p-2 rounded-lg bg-slate-50/70 border border-slate-200 space-y-1">
-            <span className="text-[10.5px] font-medium text-slate-600 block">Couleur d&apos;accent</span>
+          </label>
+          <label className="p-2 rounded-lg bg-[var(--studio-surface-muted)] border border-[var(--studio-border)] space-y-1 cursor-pointer">
+            <span className="text-[10.5px] font-medium text-[var(--studio-text-secondary)] block">Accent</span>
             <input
               type="color"
+              aria-label="Couleur d'accent du compte à rebours"
               value={(settings.countdownAccentColor as string) || DEFAULT_MODERN_THEME.accentColor}
               onChange={(e) => onSettingsChange("countdownAccentColor", e.target.value)}
-              className="h-7 w-full rounded cursor-pointer bg-transparent"
+              className="h-8 w-full rounded cursor-pointer bg-transparent"
             />
-          </div>
+          </label>
+          <label className="p-2 rounded-lg bg-[var(--studio-surface-muted)] border border-[var(--studio-border)] space-y-1 cursor-pointer">
+            <span className="text-[10.5px] font-medium text-[var(--studio-text-secondary)] block">Texte</span>
+            <input
+              type="color"
+              aria-label="Couleur du texte du compte à rebours"
+              data-testid="countdown-text-color-input"
+              value={(settings.countdownTextColor as string) || "#FFFFFF"}
+              onChange={(e) => onSettingsChange("countdownTextColor", e.target.value)}
+              className="h-8 w-full rounded cursor-pointer bg-transparent"
+            />
+          </label>
         </div>
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span className="text-[11.5px] font-medium text-slate-800">Jauge de stock réel</span>
+        <div className="pt-2 border-t border-[var(--studio-border)] flex items-center justify-between gap-2">
+          <span className="text-[11.5px] font-medium text-[var(--studio-text)]">Jauge de stock réel</span>
           <button
             type="button"
+            aria-pressed={showStockProgress}
             onClick={() => onSettingsChange("showStockProgress", !showStockProgress)}
-            className={`h-7 px-3 rounded-lg text-[11px] font-medium transition-colors cursor-pointer shrink-0 ${
-              showStockProgress ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"
+            className={`min-h-[34px] px-3 rounded-lg text-[11px] font-medium transition-colors cursor-pointer shrink-0 ${
+              showStockProgress ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)]" : "bg-[var(--studio-surface-muted)] text-[var(--studio-text-secondary)]"
             }`}
           >
             {showStockProgress ? "Activée" : "Désactivée"}

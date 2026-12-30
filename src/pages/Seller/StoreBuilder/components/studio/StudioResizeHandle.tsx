@@ -47,8 +47,10 @@ export const StudioResizeHandle: React.FC<StudioResizeHandleProps> = ({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
+      const isRtl =
+        typeof document !== "undefined" && document.documentElement.dir === "rtl";
       const step = e.shiftKey ? 24 : 12;
-      const delta = (e.key === "ArrowRight" ? step : -step) * (side === "left" ? 1 : -1);
+      const delta = (e.key === "ArrowRight" ? step : -step) * (side === "left" ? 1 : -1) * (isRtl ? -1 : 1);
       onResize(Math.min(maxWidth, Math.max(minWidth, width + delta)));
     }
   };

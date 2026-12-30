@@ -112,10 +112,10 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
       sectionIds,
       seoTitle: seoTitle.trim() || undefined,
       seoDescription: seoDescription.trim() || undefined,
-      canonicalUrl: canonicalUrl.trim() || undefined,
+      canonicalUrl: canonicalUrl.trim().startsWith("https://") ? canonicalUrl.trim() : undefined,
       ogTitle: (seoTitle || title).trim(),
       ogDescription: seoDescription.trim() || undefined,
-      ogImage: ogImage.trim() || undefined,
+      ogImage: ogImage.trim().startsWith("https://") || ogImage.trim().startsWith("/") ? ogImage.trim() : undefined,
       updatedAt: new Date().toISOString(),
     });
   };
@@ -125,17 +125,17 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
   const previewDesc = seoDescription.trim() || "Découvrez cette page officielle sur notre boutique Olmart (69 Wilayas).";
 
   return (
-    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 space-y-2.5" data-testid="page-editor-drawer">
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-1.5">
-        <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">
+    <div className="bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] rounded-xl p-3 space-y-2.5" data-testid="page-editor-drawer">
+      <div className="flex items-center justify-between border-b border-[var(--studio-border)] pb-1.5">
+        <span className="text-[11px] font-black uppercase tracking-wider text-[var(--studio-black)]">
           {initialPage ? "Modifier la page & SEO" : "Créer une nouvelle page"}
         </span>
-        <button type="button" onClick={onCancel} className="p-1 text-[#64748B] hover:text-[#0F172A]">
+        <button type="button" onClick={onCancel} aria-label="Fermer l'éditeur de page" className="p-1 text-[var(--studio-muted)] hover:text-[var(--studio-black)] cursor-pointer">
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <label className="block text-[10px] font-bold text-[#475467]">
+      <label className="block text-[10px] font-bold text-[var(--studio-text)]">
         Nom de la page
         <input
           type="text"
@@ -146,14 +146,14 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
             if (!initialPage) setSlug(slugifyPagePath(e.target.value));
           }}
           placeholder="Ex: Guide des Tailles..."
-          className="mt-1 w-full px-2.5 py-1.5 text-xs bg-white border border-[#D0D5DD] rounded-lg"
+          className="mt-1 w-full px-2.5 py-1.5 text-xs bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg text-[var(--studio-black)]"
         />
       </label>
 
       <div className="grid grid-cols-2 gap-2">
-        <label className="block text-[10px] font-bold text-[#475467]">
+        <label className="block text-[10px] font-bold text-[var(--studio-text)]">
           Type de page
-          <select value={pageType} onChange={(e) => handleSelectPageType(e.target.value as StorePageType)} data-testid="page-type-select" className="mt-1 w-full px-2 py-1.5 text-[11px] bg-white border border-[#D0D5DD] rounded-lg">
+          <select value={pageType} onChange={(e) => handleSelectPageType(e.target.value as StorePageType)} data-testid="page-type-select" className="mt-1 w-full px-2 py-1.5 text-[11px] bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg text-[var(--studio-black)]">
             <option value="custom">Personnalisée</option>
             <option value="collections">Collections</option>
             <option value="about">À propos</option>
@@ -163,9 +163,9 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
             <option value="returns">Retours</option>
           </select>
         </label>
-        <label className="block text-[10px] font-bold text-[#475467]">
+        <label className="block text-[10px] font-bold text-[var(--studio-text)]">
           Template
-          <select value={templateId} onChange={(e) => handleSelectTemplate(e.target.value as StorePageTemplateId)} data-testid="page-template-select" className="mt-1 w-full px-2 py-1.5 text-[11px] bg-white border border-[#D0D5DD] rounded-lg">
+          <select value={templateId} onChange={(e) => handleSelectTemplate(e.target.value as StorePageTemplateId)} data-testid="page-template-select" className="mt-1 w-full px-2 py-1.5 text-[11px] bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg text-[var(--studio-black)]">
             {PAGE_TEMPLATES.map((tpl) => (
               <option key={tpl.id} value={tpl.id}>{tpl.label}</option>
             ))}
@@ -173,68 +173,68 @@ export const PageEditorDrawer: React.FC<PageEditorDrawerProps> = ({
         </label>
       </div>
 
-      <label className="block text-[10px] font-bold text-[#475467]">
+      <label className="block text-[10px] font-bold text-[var(--studio-text)]">
         URL (Slug)
-        <div className="mt-1 flex items-center bg-white border border-[#D0D5DD] rounded-lg overflow-hidden">
-          <span className="px-2 py-1.5 text-[10px] font-mono text-[#64748B] bg-[#F1F5F9] border-e border-[#D0D5DD]">
-            /store/{shopSlug}/p/
+        <div className="mt-1 flex items-center bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg overflow-hidden">
+          <span className="px-2 py-1.5 text-[10px] font-mono text-[var(--studio-muted)] bg-[var(--studio-surface-subtle)] border-e border-[var(--studio-border)] truncate max-w-[45%]" dir="ltr">
+            /p/
           </span>
-          <input type="text" data-testid="page-slug-input" value={slug} onChange={(e) => setSlug(slugifyPagePath(e.target.value))} className="w-full px-2 py-1.5 text-xs font-mono" />
+          <input type="text" dir="ltr" data-testid="page-slug-input" value={slug} onChange={(e) => setSlug(slugifyPagePath(e.target.value))} className="w-full min-w-0 px-2 py-1.5 text-xs font-mono bg-[var(--studio-white)] text-[var(--studio-black)]" />
         </div>
       </label>
 
       <label className="flex items-center justify-between cursor-pointer">
-        <span className="text-[11px] font-semibold text-[#344054]">Afficher / Publier cette page</span>
+        <span className="text-[11px] font-semibold text-[var(--studio-text)]">Afficher / Publier cette page</span>
         <input type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} data-testid="page-published-checkbox" className="w-4 h-4 accent-[var(--studio-primary)] rounded" />
       </label>
 
-      <div className="pt-2 border-t border-[#E2E8F0]">
+      <div className="pt-2 border-t border-[var(--studio-border)]">
         <div className="flex items-center justify-between mb-1">
           <div className="flex items-center gap-1.5">
             <LayoutTemplate className="w-3.5 h-3.5 text-[var(--studio-primary)]" />
-            <span className="text-[10px] font-bold uppercase text-[#475467]">Sections cohérentes ({sectionIds.length})</span>
+            <span className="text-[10px] font-bold uppercase text-[var(--studio-text)]">Sections cohérentes ({sectionIds.length})</span>
           </div>
-          <button type="button" onClick={() => setSectionIds(resolveCoherentSectionIdsForPage(pageType !== "custom" ? pageType : templateId, sections))} className="text-[10px] font-bold text-[var(--studio-primary)] underline">
+          <button type="button" onClick={() => setSectionIds(resolveCoherentSectionIdsForPage(pageType !== "custom" ? pageType : templateId, sections))} className="text-[10px] font-bold text-[var(--studio-accent-ink)] underline cursor-pointer">
             Filtrer auto
           </button>
         </div>
         <div className="max-h-24 overflow-y-auto space-y-1">
           {sections.map((sec, idx) => (
-            <label key={sec.id} className="flex items-center justify-between px-2 py-1 rounded bg-white border border-[#E2E8F0] text-[11px] cursor-pointer">
-              <span className="truncate font-medium text-[#1E293B]">{idx + 1}. {sec.title || sec.type}</span>
+            <label key={sec.id} className="flex items-center justify-between px-2 py-1 rounded bg-[var(--studio-white)] border border-[var(--studio-border)] text-[11px] cursor-pointer">
+              <span className="truncate font-medium text-[var(--studio-black)]">{idx + 1}. {sec.title || sec.type}</span>
               <input type="checkbox" checked={sectionIds.includes(sec.id)} onChange={() => toggleSectionId(sec.id)} className="w-3.5 h-3.5 accent-[var(--studio-primary)] rounded" />
             </label>
           ))}
         </div>
       </div>
 
-      <div className="pt-2 border-t border-[#E2E8F0] space-y-1.5">
+      <div className="pt-2 border-t border-[var(--studio-border)] space-y-1.5">
         <div className="flex items-center gap-1.5">
           <Search className="w-3.5 h-3.5 text-[var(--studio-primary)]" />
-          <span className="text-[10px] font-bold uppercase text-[#475467]">SEO & Open Graph</span>
+          <span className="text-[10px] font-bold uppercase text-[var(--studio-text)]">SEO &amp; Open Graph</span>
         </div>
-        <input type="text" data-testid="page-seo-title-input" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Meta Title SEO" className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D0D5DD] rounded-lg" />
-        <textarea rows={2} data-testid="page-seo-desc-input" value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} placeholder="Meta Description SEO" className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D0D5DD] rounded-lg resize-none" />
+        <input type="text" data-testid="page-seo-title-input" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Meta Title SEO" className="w-full px-2.5 py-1.5 text-xs bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg text-[var(--studio-black)]" />
+        <textarea rows={2} data-testid="page-seo-desc-input" value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} placeholder="Meta Description SEO" className="w-full px-2.5 py-1.5 text-xs bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg text-[var(--studio-black)] resize-none" />
         <div className="grid grid-cols-2 gap-1.5">
-          <input type="text" value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} placeholder="URL Canonique" className="w-full px-2 py-1 text-[11px] bg-white border border-[#D0D5DD] rounded-lg font-mono" />
-          <input type="text" value={ogImage} onChange={(e) => setOgImage(e.target.value)} placeholder="Image OG (URL)" className="w-full px-2 py-1 text-[11px] bg-white border border-[#D0D5DD] rounded-lg font-mono" />
+          <input type="url" dir="ltr" value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} placeholder="URL Canonique (https://)" className="w-full px-2 py-1 text-[11px] bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg font-mono text-[var(--studio-black)]" />
+          <input type="url" dir="ltr" value={ogImage} onChange={(e) => setOgImage(e.target.value)} placeholder="Image OG (https://)" className="w-full px-2 py-1 text-[11px] bg-[var(--studio-white)] border border-[var(--studio-border-strong)] rounded-lg font-mono text-[var(--studio-black)]" />
         </div>
-        <div className="p-2 rounded-lg bg-white border border-[#E2E8F0]">
-          <div className="flex items-center gap-1 text-[10px] text-[#64748B]">
-            <Globe className="w-3 h-3 text-[var(--studio-primary)]" />
-            <span className="truncate">olmart.dz/store/{shopSlug}/p/{effectiveSlug}</span>
+        <div className="p-2 rounded-lg bg-[var(--studio-white)] border border-[var(--studio-border)]">
+          <div className="flex items-center gap-1 text-[10px] text-[var(--studio-muted)]">
+            <Globe className="w-3 h-3 text-[var(--studio-accent-ink)] shrink-0" />
+            <span className="truncate" dir="ltr">olmart.dz/store/{shopSlug}/p/{effectiveSlug}</span>
           </div>
-          <p className="text-[11px] font-bold text-[#1A0DAB] truncate">{previewTitle}</p>
-          <p className="text-[10px] text-[#4D5156] line-clamp-1">{previewDesc}</p>
+          <p className="text-[11px] font-bold text-[var(--studio-accent-ink)] truncate">{previewTitle}</p>
+          <p className="text-[10px] text-[var(--studio-muted)] line-clamp-1">{previewDesc}</p>
         </div>
       </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <button type="button" onClick={handleSubmit} disabled={isSaving || !title.trim()} data-testid="save-page-btn" className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-[var(--studio-primary)] text-white text-xs font-bold rounded-lg disabled:opacity-50">
+        <button type="button" onClick={handleSubmit} disabled={isSaving || !title.trim()} data-testid="save-page-btn" className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-[var(--studio-primary)] text-[var(--studio-on-primary)] text-xs font-bold rounded-lg disabled:opacity-50 cursor-pointer">
           {isSaving ? <Sparkles className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           <span>{initialPage ? "Enregistrer" : "Créer la page"}</span>
         </button>
-        <button type="button" onClick={onCancel} className="px-3 py-2 bg-white border border-[#D0D5DD] text-[#475467] text-xs font-semibold rounded-lg">
+        <button type="button" onClick={onCancel} className="px-3 py-2 bg-[var(--studio-white)] border border-[var(--studio-border-strong)] text-[var(--studio-text)] text-xs font-semibold rounded-lg cursor-pointer">
           Annuler
         </button>
       </div>

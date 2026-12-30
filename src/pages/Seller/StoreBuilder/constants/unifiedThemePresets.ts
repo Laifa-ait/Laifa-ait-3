@@ -87,7 +87,7 @@ export function resolveUnifiedThemePreset(theme?: CustomPageTheme | null): Unifi
   if (canvas === "#f5f7fa") return UNIFIED_THEME_PRESET_MAP.tech_cobalt;
   const accent = (theme?.accentColor || "").toLowerCase();
   if (accent === "#9f1239") return UNIFIED_THEME_PRESET_MAP.minimal_pure;
-  if (accent === "#059669") return UNIFIED_THEME_PRESET_MAP.conversion_pro;
+  if (accent === "#047857" || accent === "#059669") return UNIFIED_THEME_PRESET_MAP.conversion_pro;
   if (accent === "#0b3d91") return UNIFIED_THEME_PRESET_MAP.tech_cobalt;
   if (accent === "#1e293b") return UNIFIED_THEME_PRESET_MAP.studio_moderne;
   return UNIFIED_THEME_PRESET_MAP.atelier_couture;

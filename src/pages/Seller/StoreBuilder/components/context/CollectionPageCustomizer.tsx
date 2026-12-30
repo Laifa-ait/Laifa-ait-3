@@ -28,7 +28,7 @@ export const CollectionPageCustomizer: React.FC<CollectionPageCustomizerProps> =
     cardStyle: config?.cardStyle || "modern",
     cardAspectRatio: config?.cardAspectRatio || "4/5",
     showStockBadge: config?.showStockBadge !== false,
-    showCtaButton: false,
+    showCtaButton: Boolean(config?.showCtaButton),
   };
 
   const updateField = <K extends keyof CollectionPageDesignConfig>(
@@ -65,19 +65,21 @@ export const CollectionPageCustomizer: React.FC<CollectionPageCustomizerProps> =
           <span>En-tête du rayon</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {[
-            { id: "hero-image" as const, label: "Bannière Photo" },
-            { id: "minimal" as const, label: "Minimaliste" },
+            { id: "hero-image" as const, label: "Bannière" },
+            { id: "split-banner" as const, label: "Split" },
+            { id: "minimal" as const, label: "Minimal" },
           ].map((st) => (
             <button
               key={st.id}
               type="button"
+              aria-pressed={current.headerStyle === st.id}
               onClick={() => updateField("headerStyle", st.id)}
-              className={`h-8 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`min-h-[32px] rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
                 current.headerStyle === st.id
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-on-primary)]"
+                  : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
               }`}
             >
               {st.label}
@@ -85,7 +87,7 @@ export const CollectionPageCustomizer: React.FC<CollectionPageCustomizerProps> =
           ))}
         </div>
 
-        {current.headerStyle === "hero-image" && (
+        {(current.headerStyle === "hero-image" || current.headerStyle === "split-banner") && (
           <>
             <div className="grid grid-cols-3 gap-1">
               {[
@@ -96,11 +98,12 @@ export const CollectionPageCustomizer: React.FC<CollectionPageCustomizerProps> =
                 <button
                   key={h.id}
                   type="button"
+                  aria-pressed={current.headerHeight === h.id}
                   onClick={() => updateField("headerHeight", h.id)}
-                  className={`h-7 rounded-md border text-[10.5px] font-medium cursor-pointer ${
+                  className={`min-h-[30px] rounded-md border text-[10.5px] font-medium cursor-pointer ${
                     current.headerHeight === h.id
-                      ? "border-slate-900 bg-slate-50 text-slate-900 font-semibold"
-                      : "border-slate-200 bg-white text-slate-500"
+                      ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] font-semibold"
+                      : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-muted)]"
                   }`}
                 >
                   {h.label}
@@ -109,20 +112,21 @@ export const CollectionPageCustomizer: React.FC<CollectionPageCustomizerProps> =
             </div>
 
             <label className="block space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-600 tabular-nums">
+              <div className="flex justify-between text-[11px] text-[var(--studio-text)] tabular-nums">
                 <span>Voile sombre sur l&apos;image</span>
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-[var(--studio-black)]">
                   {current.headerOverlayOpacity}%
                 </span>
               </div>
               <input
                 type="range"
-                min={10}
-                max={85}
+                aria-label="Voile sombre sur l'image"
+                min={20}
+                max={80}
                 step={5}
-                value={current.headerOverlayOpacity}
+                value={Math.min(80, Math.max(20, current.headerOverlayOpacity ?? 45))}
                 onChange={(e) => updateField("headerOverlayOpacity", Number(e.target.value))}
-                className="w-full accent-slate-900 cursor-pointer"
+                className="w-full accent-[var(--studio-primary)] cursor-pointer"
               />
             </label>
           </>

@@ -1,5 +1,6 @@
 import type { CustomPageSectionStyles } from "../../../../../domains/seller/customPage.types";
 import { isLightHexColor } from "../../../../../components/Store/sections/hero/heroDiagnosticsHelper";
+import { resolveHeroRenderEngine } from "../../../../../components/Store/sections/hero/heroLayoutModels";
 import { unwrapCssHexColor } from "../../../../../components/Store/sections/themeColorUtils";
 
 function radiusTokenToPx(radius?: string): number | undefined {
@@ -48,7 +49,7 @@ export function syncHeroStylesFromSettingsPatch(
     }
   }
   if ("bannerFloating" in patch) {
-    nextStyles.floatingCard = false;
+    nextStyles.floatingCard = Boolean(patch.bannerFloating);
   }
   if ("archShape" in patch && patch.archShape) nextStyles.frameShape = undefined;
   if ("paletteId" in patch) {
@@ -60,7 +61,7 @@ export function syncHeroStylesFromSettingsPatch(
   if ("bannerBorderWidthPx" in patch) nextStyles.sectionBorderWidthPx = patch.bannerBorderWidthPx as number | undefined;
   if ("titleColor" in patch) {
     nextStyles.headingColor = patch.titleColor as string | undefined;
-    nextStyles.textColor = patch.titleColor as string | undefined;
+    if ("paletteId" in patch) nextStyles.textColor = patch.titleColor as string | undefined;
   }
   if ("subtitleColor" in patch) nextStyles.subtitleColor = patch.subtitleColor as string | undefined;
   if ("badgeBgColor" in patch) nextStyles.badgeBgColor = patch.badgeBgColor as string | undefined;
@@ -136,7 +137,7 @@ export function syncHeroSettingsFromStylesPatch(
         borderColor: undefined,
       };
     }
-    if (currentSettings.heroLayout === "cinema-full") {
+    if (resolveHeroRenderEngine(currentSettings.heroLayout as string) === "full-bleed") {
       if (isResettingScheme) {
         syncedSettings.overlayColor = undefined;
       } else if (bgHex) {
@@ -185,7 +186,7 @@ export function syncHeroSettingsFromStylesPatch(
   if ("shadowColor" in patch) syncedSettings.bannerShadowColor = patch.shadowColor;
   if ("overlayColor" in patch) syncedSettings.overlayColor = patch.overlayColor;
   if ("floatingCard" in patch) {
-    syncedSettings.bannerFloating = false;
+    syncedSettings.bannerFloating = Boolean(patch.floatingCard);
   }
   if ("containerWidth" in patch) {
     const isFull = patch.containerWidth === "full";

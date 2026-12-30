@@ -71,16 +71,16 @@ export const HeroArch: React.FC<HeroArchitecturalStyleProps> = ({
 
   const imgColClass =
     prop === "70-30"
-      ? "@2xl:col-span-8"
+      ? "@3xl/store:col-span-8"
       : prop === "60-40"
-        ? "@2xl:col-span-7"
-        : "@2xl:col-span-6";
+        ? "@3xl/store:col-span-7"
+        : "@3xl/store:col-span-6";
   const textColClass =
     prop === "70-30"
-      ? "@2xl:col-span-4"
+      ? "@3xl/store:col-span-4"
       : prop === "60-40"
-        ? "@2xl:col-span-5"
-        : "@2xl:col-span-6";
+        ? "@3xl/store:col-span-5"
+        : "@3xl/store:col-span-6";
 
   const surfaceHex = settings.bannerBgColor || theme.canvasColor || theme.surfaceColor || "#FFFFFF";
   const shapeSpec = resolveArchShapeClasses(profile.archShape, settings.imageShadow === "none", !isLightHexColor(surfaceHex));
@@ -100,7 +100,7 @@ export const HeroArch: React.FC<HeroArchitecturalStyleProps> = ({
     <div
       data-testid="hero-model-arch-palace"
       data-hero-style="HeroArch"
-      className={`relative grid grid-cols-1 ${!isMobile ? "@2xl:grid-cols-12" : ""} items-center gap-6 @2xl:gap-10 overflow-hidden`}
+      className={`relative grid grid-cols-1 ${!isMobile ? "@3xl/store:grid-cols-12" : ""} items-center gap-6 @3xl/store:gap-10 overflow-hidden`}
       style={{
         minHeight: `${profile.heightPx}px`,
         padding: `${safePad}px`,
@@ -120,7 +120,7 @@ export const HeroArch: React.FC<HeroArchitecturalStyleProps> = ({
       {!settings.hideAllText && (
         <div
           className={`${textColClass} ${textFirstOnMobile ? "order-1" : "order-2"} ${
-            !isMobile ? (imageOnLeft ? "@2xl:order-2" : "@2xl:order-1") : ""
+            !isMobile ? (imageOnLeft ? "@3xl/store:order-2" : "@3xl/store:order-1") : ""
           } flex ${posFlex} w-full h-full`}
         >
           <HeroMinimalTextBlock
@@ -140,8 +140,8 @@ export const HeroArch: React.FC<HeroArchitecturalStyleProps> = ({
 
       {/* DÉCOUPE GÉOMÉTRIQUE ORGANIQUE DE LA PHOTOGRAPHIE */}
       <div
-        className={`${settings.hideAllText ? "@2xl:col-span-12 max-w-2xl mx-auto" : imgColClass} ${textFirstOnMobile ? "order-2" : "order-1"} ${
-          !isMobile ? (imageOnLeft ? "@2xl:order-1" : "@2xl:order-2") : ""
+        className={`${settings.hideAllText ? "@3xl/store:col-span-12 max-w-2xl mx-auto" : imgColClass} ${textFirstOnMobile ? "order-2" : "order-1"} ${
+          !isMobile ? (imageOnLeft ? "@3xl/store:order-1" : "@3xl/store:order-2") : ""
         } flex items-center justify-center w-full`}
       >
         <div

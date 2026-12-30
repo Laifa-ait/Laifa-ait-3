@@ -203,14 +203,14 @@ export const ArtisticFrameWrapper: React.FC<ArtisticFrameWrapperProps> = ({
         {visuals.showDoubleGalleryBorder && (
           <div
             className="pointer-events-none absolute inset-2 border z-10"
-            style={{ borderColor: `${resolvedAccent}28` }}
+            style={{ borderColor: `color-mix(in srgb, ${resolvedAccent} 16%, transparent)` }}
           />
         )}
 
         {visuals.showArchKeystone && (
           <div
             className="pointer-events-none absolute inset-1.5 rounded-t-[999px] rounded-b-lg border z-10"
-            style={{ borderColor: `${resolvedAccent}22` }}
+            style={{ borderColor: `color-mix(in srgb, ${resolvedAccent} 14%, transparent)` }}
           />
         )}
 

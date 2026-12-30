@@ -39,6 +39,7 @@ export const GOOGLE_FONT_SPEC_MAP: Record<string, string> = {
   Tajawal: "Tajawal:wght@400;500;700",
   "Reem Kufi": "Reem+Kufi:wght@500;600;700",
   "Aref Ruqaa": "Aref+Ruqaa:wght@400;700",
+  "Noto Sans Arabic": "Noto+Sans+Arabic:wght@400;500;600;700",
   Lora: "Lora:ital,wght@0,400;0,600;0,700;1,400",
   "Space Grotesk": "Space+Grotesk:wght@400;500;600;700",
   Fraunces: "Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400",

@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { Puck } from "@puckeditor/core";
-import { Search, Sparkles, X } from "lucide-react";
+import { Plus, Search, Sparkles, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useIsInsidePuckEditor } from "./PuckEditorAdapter";
 import { useOlmartPuck } from "./puck.config";
+import { usePuckStoreRuntime } from "./puck.runtimeContext";
 import { OLMART_PUCK_PRESETS_31, type OlmartMultiColumnPreset } from "./catalog/puckPresets31";
 import { PUCK_BLOCK_MINIATURES } from "./puckBlockMiniatures";
 import { matchesBlockSearch, PuckBlockFilterProvider } from "./puckBlockFilterContext";
+import { resolvePresetInsertIndex } from "./puckDrawerInsertHelper";
 import { useStudioStore } from "../store/useStudioStore";
-import type { OlmartPuckData } from "./puck.types";
+import "./puck-drawer.css";
 
 type DrawerFilterTab = "all" | "blocks" | "presets";
 
@@ -18,10 +20,36 @@ const FILTER_TABS: ReadonlyArray<{ id: DrawerFilterTab; label: string }> = [
   { id: "presets", label: "Modèles" },
 ];
 
+const PRESET_LAYOUT_RECTS: Record<"2" | "3" | "2-1" | "1-2", ReadonlyArray<{ x: number; w: number; primary?: boolean }>> = {
+  "2": [{ x: 2, w: 19, primary: true }, { x: 23, w: 19 }],
+  "3": [{ x: 2, w: 12, primary: true }, { x: 16, w: 12 }, { x: 30, w: 12 }],
+  "2-1": [{ x: 2, w: 25, primary: true }, { x: 29, w: 13 }],
+  "1-2": [{ x: 2, w: 13 }, { x: 17, w: 25, primary: true }],
+};
+
+const renderPresetMiniSvg = (layoutHint: OlmartMultiColumnPreset["layoutHint"] = "2") => (
+  <svg viewBox="0 0 44 28" className="w-10 h-6.5 shrink-0" aria-hidden="true">
+    {PRESET_LAYOUT_RECTS[layoutHint].map((r) => (
+      <rect
+        key={r.x}
+        x={r.x}
+        y="3"
+        width={r.w}
+        height="22"
+        rx="2"
+        fill="var(--studio-highlight-soft, #EFF6FF)"
+        stroke={r.primary ? "var(--studio-focus, #005BD3)" : "var(--studio-border-strong, #CBD5E1)"}
+        strokeWidth="1.2"
+      />
+    ))}
+  </svg>
+);
+
 const PuckBlocksDrawerInner: React.FC = () => {
-  const currentData = useOlmartPuck((s) => s.appState.data);
-  const contentLength = Array.isArray(currentData.content) ? currentData.content.length : 0;
+  const contentLength = useOlmartPuck((s) => (Array.isArray(s.appState.data.content) ? s.appState.data.content.length : 0));
+  const itemSelector = useOlmartPuck((s) => s.appState.ui.itemSelector);
   const dispatch = useOlmartPuck((s) => s.dispatch);
+  const { theme } = usePuckStoreRuntime();
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<DrawerFilterTab>("all");
 
@@ -40,15 +68,34 @@ const PuckBlocksDrawerInner: React.FC = () => {
     ).length;
   }, [query]);
 
+  const isSearchActive = query.trim().length > 0;
   const showPresets = activeTab !== "blocks" && filteredPresets.length > 0;
   const showBlocks = activeTab !== "presets" && matchingBlockCount > 0;
   const hasNoResults = !showPresets && !showBlocks;
 
+  const emptyMessage =
+    activeTab === "presets"
+      ? `Aucun modèle trouvé pour « ${query} »`
+      : activeTab === "blocks"
+      ? `Aucun bloc trouvé pour « ${query} »`
+      : `Aucun bloc ni modèle trouvé pour « ${query} »`;
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIdx: number) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+    const step = (e.key === "ArrowRight") === !isRtl ? 1 : -1;
+    const nextIdx = (currentIdx + step + FILTER_TABS.length) % FILTER_TABS.length;
+    setActiveTab(FILTER_TABS[nextIdx].id);
+  };
+
   const handleInsertPreset = (preset: OlmartMultiColumnPreset) => {
     const seed = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
-    const nextBlock = preset.buildBlock(seed);
-    const nextIndex = contentLength;
+    const nextBlock = preset.buildBlock(seed, theme?.sector);
+    const nextIndex = resolvePresetInsertIndex(contentLength, itemSelector);
     const nextBlockId = typeof nextBlock.props?.id === "string" ? nextBlock.props.id : "";
+    const targetUi = { itemSelector: { zone: "root:default-zone", index: nextIndex } };
+
     if (nextBlockId) {
       dispatch({
         type: "insert",
@@ -56,30 +103,25 @@ const PuckBlocksDrawerInner: React.FC = () => {
         destinationZone: "root:default-zone",
         destinationIndex: nextIndex,
         id: nextBlockId,
+        recordHistory: false,
       });
       dispatch({
         type: "replace",
         data: nextBlock,
         destinationZone: "root:default-zone",
         destinationIndex: nextIndex,
+        ui: targetUi,
+        recordHistory: true,
       });
     } else {
-      const nextContent = [...(currentData.content || []), nextBlock];
-      const nextData: OlmartPuckData = {
-        ...currentData,
-        content: nextContent as OlmartPuckData["content"],
-      };
-      dispatch({ type: "setData", data: nextData });
+      dispatch({
+        type: "insert",
+        componentType: nextBlock.type,
+        destinationZone: "root:default-zone",
+        destinationIndex: nextIndex,
+      });
+      dispatch({ type: "setUi", ui: targetUi });
     }
-    dispatch({
-      type: "setUi",
-      ui: {
-        itemSelector: {
-          zone: "root:default-zone",
-          index: nextIndex,
-        },
-      },
-    });
     useStudioStore.getState().requestOpenInspector({ navMode: "sections", tab: "content" });
     toast.success(`Modèle « ${preset.label} » ajouté`);
   };
@@ -88,6 +130,7 @@ const PuckBlocksDrawerInner: React.FC = () => {
     <PuckBlockFilterProvider query={query}>
       <div
         className="olmart-puck-blocks-drawer space-y-3"
+        data-search-active={isSearchActive ? "true" : "false"}
         data-testid="studio-puck-blocks-drawer"
       >
         <div className="space-y-2 sticky top-0 z-10 pb-2 bg-[var(--studio-white)] border-b border-[var(--studio-border)]">
@@ -120,7 +163,7 @@ const PuckBlocksDrawerInner: React.FC = () => {
             role="tablist"
             aria-label="Filtrer la bibliothèque"
           >
-            {FILTER_TABS.map((tab) => {
+            {FILTER_TABS.map((tab, idx) => {
               const active = activeTab === tab.id;
               return (
                 <button
@@ -128,8 +171,10 @@ const PuckBlocksDrawerInner: React.FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls={`puck-drawer-panel-${tab.id}`}
                   data-testid={`puck-blocks-filter-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs"
@@ -143,76 +188,62 @@ const PuckBlocksDrawerInner: React.FC = () => {
           </div>
         </div>
 
-        {showPresets && (
-          <div className="space-y-1.5" data-testid="puck-presets-31-section">
-            <span className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[var(--studio-text)] px-0.5">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[var(--studio-focus)]" />
-                <span>Modèles prêts</span>
+        <div id={`puck-drawer-panel-${activeTab}`} role="tabpanel" className="space-y-3">
+          {showPresets && (
+            <div className="space-y-1.5" data-testid="puck-presets-31-section">
+              <span className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[var(--studio-text)] px-0.5">
+                <span className="flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[var(--studio-focus)]" />
+                  <span>Modèles prêts</span>
+                </span>
+                <span className="text-[10px] font-medium text-[var(--studio-muted)] tabular-nums">
+                  {filteredPresets.length}
+                </span>
               </span>
-              <span className="text-[10px] font-medium text-[var(--studio-muted)] tabular-nums">
-                {filteredPresets.length}
-              </span>
-            </span>
-            <div className="space-y-1.5">
-              {filteredPresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  data-testid={`puck-preset-insert-${preset.id}`}
-                  onClick={() => handleInsertPreset(preset)}
-                  className="w-full text-start px-2.5 py-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:border-[var(--studio-focus)] hover:bg-[var(--studio-surface-hover)] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11.5px] font-semibold text-[var(--studio-black)] truncate">
-                      {preset.label}
+              <div className="space-y-1.5">
+                {filteredPresets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`puck-preset-insert-${preset.id}`}
+                    onClick={() => handleInsertPreset(preset)}
+                    className="w-full text-start p-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:border-[var(--studio-focus)] hover:bg-[var(--studio-surface-hover)] transition-colors cursor-pointer flex items-center gap-2"
+                  >
+                    <div className="rounded border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-0.5 shrink-0">
+                      {renderPresetMiniSvg(preset.layoutHint)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="text-[11.5px] font-semibold text-[var(--studio-black)] truncate">{preset.label}</span>
+                        <span className="text-[10px] font-medium text-[var(--studio-focus)] shrink-0">{preset.sector}</span>
+                      </div>
+                      <p className="text-[10px] text-[var(--studio-muted)] mt-0.5 line-clamp-1">{preset.description}</p>
+                    </div>
+                    <span className="w-8 h-8 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] inline-flex items-center justify-center shrink-0">
+                      <Plus className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-[10px] font-medium text-[var(--studio-focus)] shrink-0">
-                      {preset.sector}
-                    </span>
-                  </div>
-                  <p className="text-[10.5px] text-[var(--studio-muted)] mt-0.5 line-clamp-1">
-                    {preset.description}
-                  </p>
-                </button>
-              ))}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {activeTab !== "presets" && (
-          <div
-            className={`${showPresets ? "pt-2 border-t border-[var(--studio-border)]" : ""} space-y-1.5 ${
-              showBlocks ? "" : "hidden"
-            }`}
-          >
-            <span className="block text-[10.5px] font-medium text-[var(--studio-muted)] px-0.5">
-              Cliquez sur + ou glissez sur la page
-            </span>
-            <Puck.Components />
-          </div>
-        )}
+          {activeTab !== "presets" && (
+            <div className={`${showPresets ? "pt-2 border-t border-[var(--studio-border)]" : ""} space-y-1.5 ${showBlocks ? "" : "hidden"}`}>
+              <span className="block text-[10.5px] font-medium text-[var(--studio-muted)] px-0.5">Cliquez sur + ou glissez sur la page</span>
+              <Puck.Components />
+            </div>
+          )}
 
-        {hasNoResults && (
-          <div
-            data-testid="puck-blocks-empty-state"
-            className="py-6 px-3 text-center rounded-lg border border-dashed border-[var(--studio-border)] bg-[var(--studio-surface-subtle)]"
-          >
-            <p className="text-[11.5px] font-medium text-[var(--studio-text)]">
-              Aucun bloc trouvé pour « {query} »
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setActiveTab("all");
-              }}
-              className="mt-2 text-[11px] font-semibold text-[var(--studio-focus)] hover:underline cursor-pointer"
-            >
-              Réinitialiser le filtre
-            </button>
-          </div>
-        )}
+          {hasNoResults && (
+            <div data-testid="puck-blocks-empty-state" className="py-6 px-3 text-center rounded-lg border border-dashed border-[var(--studio-border)] bg-[var(--studio-surface-subtle)]">
+              <p className="text-[11.5px] font-medium text-[var(--studio-text)]">{emptyMessage}</p>
+              <button type="button" onClick={() => { setQuery(""); setActiveTab("all"); }} className="mt-2 text-[11px] font-semibold text-[var(--studio-focus)] hover:underline cursor-pointer">
+                Réinitialiser le filtre
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </PuckBlockFilterProvider>
   );

@@ -30,7 +30,7 @@ const GridView: React.FC<GridRenderProps> = ({
   const safePadX = clampAtelierNumber(paddingX, 0, 120, 0);
   const safePadY = clampAtelierNumber(paddingY, 0, 120, 0);
   const safeRadius = clampAtelierNumber(borderRadiusPx, 0, 64, 0);
-  const boxStyle = resolveAtelierBoxStyle({ borderWidthPx, borderColor, shadow, marginTopPx, marginBottomPx });
+  const boxStyle = resolveAtelierBoxStyle({ backgroundColor, borderWidthPx, borderColor, shadow, marginTopPx, marginBottomPx });
   const astStyle = resolveAtelierStyleAstCss(styleAst, previewViewport);
 
   const gridVars = {
@@ -54,7 +54,7 @@ const GridView: React.FC<GridRenderProps> = ({
       className={`relative min-w-0 ${resolveContainerMaxWidthClass(maxWidth)} ${vis.className}`.trim()}
       style={{
         paddingInline: `${safePadX}px`, paddingBlock: `${safePadY}px`,
-        backgroundColor: backgroundColor || undefined, borderRadius: safeRadius > 0 ? `${safeRadius}px` : undefined,
+        borderRadius: safeRadius > 0 ? `${safeRadius}px` : undefined,
         ...boxStyle, ...astStyle,
       }}
     >

@@ -5,7 +5,7 @@ import type {
   OlmartStructuralComponentType,
 } from "../puck.types";
 import { EDITORIAL_PUCK_DOMAIN_REGISTRY } from "../editorialPuckMeta";
-import { OLMART_ATOMIC_COMPONENT_TYPES } from "../catalog/atomicCatalogRegistry";
+import { OLMART_ATOMIC_COMPONENT_TYPES } from "../catalog/atomicComponentTypes";
 
 export const OLMART_SECTION_TO_PUCK_TYPE: Record<
   CustomPageSectionType,
@@ -104,7 +104,7 @@ export const OLMART_DOMAIN_COMPONENT_REGISTRY: readonly DomainComponentMetadata[
   {
     puckType: "KineticMarqueeBlock",
     sectionType: "kinetic_marquee",
-    label: "Bandeau Cinétique",
+    label: "Bandeau défilant",
     defaultTitle: "Bandeau Annonce",
     category: "content",
     defaultSettings: {

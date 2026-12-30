@@ -26,7 +26,7 @@ const FrameView: React.FC<FrameRenderProps> = ({
   const safePadY = clampAtelierNumber(paddingY, 0, 120, 16);
   const safeMinH = clampAtelierNumber(minHeightPx, 0, 900, 0);
   const safeRadius = clampAtelierNumber(borderRadiusPx, 0, 64, 0);
-  const boxStyle = resolveAtelierBoxStyle({ borderWidthPx, borderColor, shadow, marginTopPx, marginBottomPx });
+  const boxStyle = resolveAtelierBoxStyle({ backgroundColor, borderWidthPx, borderColor, shadow, marginTopPx, marginBottomPx });
   const astStyle = resolveAtelierStyleAstCss(styleAst, previewViewport);
 
   return (
@@ -36,12 +36,11 @@ const FrameView: React.FC<FrameRenderProps> = ({
       data-puck-structural="Frame"
       data-atelier-container="frame"
       aria-label={label || "Bloc flexible"}
-      className={`relative min-w-0 ${resolveContainerMaxWidthClass(maxWidth)} ${sticky ? "sticky top-4 z-20" : ""} ${vis.className}`.trim()}
+      className={`relative flex min-w-0 ${resolveContainerMaxWidthClass(maxWidth)} ${sticky ? "sticky top-4 z-20" : ""} ${vis.className}`.trim()}
       style={{
-        display: "flex", flexDirection: direction, flexWrap: wrap, gap: `${safeGap}px`,
-        justifyContent: justify, alignItems: align, paddingInline: `${safePadX}px`, paddingBlock: `${safePadY}px`,
+        paddingInline: `${safePadX}px`, paddingBlock: `${safePadY}px`,
         minHeight: safeMinH > 0 ? `${safeMinH}px` : undefined, overflow,
-        backgroundColor: backgroundColor || undefined, borderRadius: safeRadius > 0 ? `${safeRadius}px` : undefined,
+        borderRadius: safeRadius > 0 ? `${safeRadius}px` : undefined,
         ...boxStyle, ...astStyle,
       }}
     >
@@ -51,8 +50,10 @@ const FrameView: React.FC<FrameRenderProps> = ({
         </span>
       )}
       <ContentSlot
-        className={`flex flex-1 min-w-0 min-h-[48px] ${direction === "row" ? "flex-row flex-wrap" : "flex-col"}`}
-        style={{ gap: `${safeGap}px`, justifyContent: justify, alignItems: align }}
+        className={`flex flex-1 min-w-0 min-h-[48px] ${
+          direction === "row" ? "flex-row" : "flex-col"
+        } ${wrap === "wrap" ? "flex-wrap" : "flex-nowrap"}`}
+        style={{ gap: `${safeGap}px`, justifyContent: justify, alignItems: align, flexWrap: wrap }}
       />
     </div>
   );

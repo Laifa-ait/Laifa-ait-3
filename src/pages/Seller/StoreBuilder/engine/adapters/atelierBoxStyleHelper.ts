@@ -19,7 +19,7 @@ const SHADOW_MAP: Record<AtelierShadowPreset, string | undefined> = {
   floating: "0 24px 48px -12px rgba(15, 23, 42, 0.26), 0 10px 20px -6px rgba(15, 23, 42, 0.14)",
 };
 
-const SAFE_COLOR_RE =
+export const SAFE_COLOR_RE =
   /^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|transparent|var\(\s*--store-[a-z0-9-]+\s*,\s*(#[0-9a-fA-F]{3,8}|transparent|var\(\s*--store-[a-z0-9-]+\s*,\s*(#[0-9a-fA-F]{3,8}|transparent)\s*\))\s*\))$/i;
 
 export interface AtelierBoxProps {

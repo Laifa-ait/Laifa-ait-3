@@ -114,18 +114,18 @@ export const HeroWordTypographyControl: React.FC<HeroWordTypographyControlProps>
 
   const sizeOptions = isTitle ? TITLE_SIZE_PRESETS : SUBTITLE_SIZE_PRESETS;
   const wordBtnBase = "h-7 min-w-[28px] px-1.5 rounded-md flex items-center justify-center text-[12px] transition-colors cursor-pointer shrink-0";
-  const wordBtnInactive = "text-slate-700 hover:bg-slate-200/70";
-  const wordBtnActive = "bg-slate-900 text-white shadow-2xs";
+  const wordBtnInactive = "text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]";
+  const wordBtnActive = "bg-[var(--studio-primary)] text-[var(--studio-white)] shadow-2xs";
 
   return (
-    <div data-testid="hero-word-typography-ribbon" className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
-      <div className="flex items-center justify-between gap-2 px-2 py-1.5 bg-slate-50 border-b border-slate-200">
-        <div className="inline-flex items-center rounded-md bg-slate-200/70 p-0.5">
+    <div data-testid="hero-word-typography-ribbon" className="rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] overflow-hidden shadow-2xs">
+      <div className="flex items-center justify-between gap-2 px-2 py-1.5 bg-[var(--studio-surface-subtle)] border-b border-[var(--studio-border)]">
+        <div className="inline-flex items-center rounded-md bg-[var(--studio-surface-hover)] p-0.5">
           {(["title", "subtitle"] as const).map((t) => (
             <button
-              key={t} type="button" data-testid={`hero-word-target-${t}`} onClick={() => setTarget(t)}
+              key={t} type="button" data-testid={`hero-word-target-${t}`} aria-pressed={target === t} onClick={() => setTarget(t)}
               className={`h-6 px-2.5 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                target === t ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                target === t ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
               }`}
             >
               {t === "title" ? "Titre" : "Sous-titre"}
@@ -134,7 +134,7 @@ export const HeroWordTypographyControl: React.FC<HeroWordTypographyControlProps>
         </div>
         <button
           type="button" data-testid="hero-word-clear-btn" onClick={handleClearFormatting} title="Effacer toute la mise en forme"
-          className="h-6 px-2 rounded-md text-[10.5px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          className="h-6 px-2 rounded-md text-[10.5px] font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] flex items-center gap-1 cursor-pointer whitespace-nowrap"
         >
           <Eraser className="w-3 h-3" /><span>Effacer</span>
         </button>
@@ -146,7 +146,7 @@ export const HeroWordTypographyControl: React.FC<HeroWordTypographyControlProps>
             aria-label="Police de caractères" data-testid="hero-word-font-select" value={activeFontId}
             onChange={(e) => applyFontFamily(e.target.value)}
             style={{ fontFamily: resolveHeroFontCss(activeFontId, theme.headingFontFamily || theme.fontFamily) }}
-            className="flex-1 min-w-0 h-8 rounded-md border border-slate-200 bg-white px-2 text-[12px] font-medium text-slate-900 focus:border-slate-900 focus:outline-none cursor-pointer"
+            className="flex-1 min-w-0 h-8 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] px-2 text-[12px] font-medium text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none cursor-pointer"
           >
             {HERO_WORD_FONT_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
           </select>
@@ -154,37 +154,37 @@ export const HeroWordTypographyControl: React.FC<HeroWordTypographyControlProps>
           <select
             aria-label="Taille de police en pixels" data-testid="hero-word-size-select" value={String(currentFontSizePx)}
             onChange={(e) => applyFontSize(Number(e.target.value))}
-            className="w-[58px] shrink-0 h-8 rounded-md border border-slate-200 bg-white px-1.5 text-[12px] font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none cursor-pointer"
+            className="w-[58px] shrink-0 h-8 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] px-1.5 text-[12px] font-semibold tabular-nums text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none cursor-pointer"
           >
             {!sizeOptions.includes(currentFontSizePx as never) && <option value={String(currentFontSizePx)}>{currentFontSizePx}</option>}
             {sizeOptions.map((px) => <option key={px} value={String(px)}>{px}</option>)}
           </select>
 
-          <div className="inline-flex items-center rounded-md border border-slate-200 bg-white overflow-hidden shrink-0">
-            <button type="button" data-testid="hero-word-size-dec" onClick={() => applyFontSize(currentFontSizePx - 2)} title="Réduire la taille de police" className="h-8 w-7 flex items-center justify-center text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer border-e border-slate-200">
+          <div className="inline-flex items-center rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] overflow-hidden shrink-0">
+            <button type="button" data-testid="hero-word-size-dec" onClick={() => applyFontSize(currentFontSizePx - 2)} title="Réduire la taille de police" className="h-8 w-7 flex items-center justify-center text-[11px] font-bold text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] cursor-pointer border-e border-[var(--studio-border)]">
               A<span className="text-[9px] ms-0.5">−</span>
             </button>
-            <button type="button" data-testid="hero-word-size-inc" onClick={() => applyFontSize(currentFontSizePx + 2)} title="Augmenter la taille de police" className="h-8 w-7 flex items-center justify-center text-[12px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+            <button type="button" data-testid="hero-word-size-inc" onClick={() => applyFontSize(currentFontSizePx + 2)} title="Augmenter la taille de police" className="h-8 w-7 flex items-center justify-center text-[12px] font-bold text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] cursor-pointer">
               A<span className="text-[9px] ms-0.5">+</span>
             </button>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+        <div className="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)]">
           <div className="flex items-center gap-0.5">
             <button type="button" data-testid="hero-word-bold-btn" aria-pressed={isBold} title="Gras (G)" onClick={handleToggleBold} className={`${wordBtnBase} font-extrabold ${isBold ? wordBtnActive : wordBtnInactive}`}>G</button>
             <button type="button" data-testid="hero-word-italic-btn" aria-pressed={isItalic} title="Italique (I) — sélectionnez un mot dans le titre pour le mettre en italique" onMouseDown={(e) => e.preventDefault()} onClick={() => handleInlineOrGlobalStyle("italic")} className={`${wordBtnBase} italic font-serif font-semibold ${isItalic ? wordBtnActive : wordBtnInactive}`}>I</button>
             <button type="button" data-testid="hero-word-underline-btn" aria-pressed={isUnderline} title="Souligné (S) — sélectionnez un mot dans le titre pour le souligner" onMouseDown={(e) => e.preventDefault()} onClick={() => handleInlineOrGlobalStyle("underline")} className={`${wordBtnBase} underline underline-offset-2 font-semibold ${isUnderline ? wordBtnActive : wordBtnInactive}`}>S</button>
           </div>
 
-          <span aria-hidden="true" className="w-px h-4 bg-slate-200 shrink-0" />
+          <span aria-hidden="true" className="w-px h-4 bg-[var(--studio-border)] shrink-0" />
 
           <div className="flex items-center gap-1">
             <button type="button" data-testid="hero-word-case-btn" title={`Casse : ${activeCase === "uppercase" ? "MAJUSCULES" : activeCase === "capitalize" ? "Capitale" : "Normale"}`} onClick={handleCycleCase} className={`${wordBtnBase} font-semibold text-[11px] ${activeCase !== "none" ? wordBtnActive : wordBtnInactive}`}>
               {activeCase === "uppercase" ? "AA" : activeCase === "capitalize" ? "Ab" : "Aa"}
             </button>
             <label title="Couleur de police" className={`${wordBtnBase} relative flex-col gap-0.5 ${wordBtnInactive}`}>
-              <span className="text-[12px] font-bold leading-none text-slate-900">A</span>
+              <span className="text-[12px] font-bold leading-none text-[var(--studio-black)]">A</span>
               <span className="w-4 h-[3px] rounded-xs border border-black/15" style={{ backgroundColor: activeColor }} />
               <input type="color" aria-label="Couleur de police" data-testid="hero-word-color-input" value={/^#[0-9a-fA-F]{6}$/.test(activeColor) ? activeColor : "#0F172A"} onChange={(e) => onSettingsChange(isTitle ? "titleColor" : "subtitleColor", e.target.value)} className="sr-only" />
             </label>

@@ -37,7 +37,7 @@ export const KineticMarqueeContentEditor: React.FC<
   return (
     <div className="space-y-3.5 select-none">
       <div className="space-y-1.5">
-        <span className="text-[11px] font-semibold text-slate-900 block">
+        <span className="text-[11px] font-semibold text-[var(--studio-text)] block">
           Modèles rapides (1 clic)
         </span>
         <div className="grid grid-cols-1 gap-1.5">
@@ -54,12 +54,12 @@ export const KineticMarqueeContentEditor: React.FC<
                   showBilingual: true,
                 })
               }
-              className="p-2 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-start transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-white)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-surface-hover)] text-start transition-colors cursor-pointer"
             >
-              <span className="block text-[11px] font-semibold text-slate-900">
+              <span className="block text-[11px] font-semibold text-[var(--studio-text)]">
                 {preset.label}
               </span>
-              <span className="block text-[10px] text-slate-500 truncate mt-0.5">
+              <span className="block text-[10px] text-[var(--studio-muted)] truncate mt-0.5">
                 {preset.textFr}
               </span>
             </button>
@@ -78,15 +78,15 @@ export const KineticMarqueeContentEditor: React.FC<
         />
       </label>
 
-      <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50/70 border border-slate-200 cursor-pointer">
-        <span className="text-[11px] font-medium text-slate-800">
+      <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] cursor-pointer">
+        <span className="text-[11px] font-medium text-[var(--studio-text)]">
           Alterner avec le texte Arabe (RTL)
         </span>
         <input
           type="checkbox"
           checked={showBilingual}
           onChange={(e) => onSettingsChange("showBilingual", e.target.checked)}
-          className="accent-slate-900 w-4 h-4 cursor-pointer"
+          className="accent-[var(--studio-primary)] w-4 h-4 cursor-pointer"
         />
       </label>
 
@@ -104,8 +104,8 @@ export const KineticMarqueeContentEditor: React.FC<
         </label>
       )}
 
-      <div className="space-y-1 pt-2 border-t border-slate-200">
-        <span className="text-[11px] font-medium text-slate-700 block">
+      <div className="space-y-1 pt-2 border-t border-[var(--studio-border)]">
+        <span className="text-[11px] font-medium text-[var(--studio-text)] block">
           Style typographique
         </span>
         <div className="grid grid-cols-3 gap-1.5">
@@ -113,111 +113,131 @@ export const KineticMarqueeContentEditor: React.FC<
             { id: "solid", label: "Plein" },
             { id: "hollow-stroke", label: "Contour Hollow" },
             { id: "alternating", label: "Alterné Luxe" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSettingsChange("textStyle", item.id)}
-              className={`h-8 rounded-lg border text-[10.5px] font-medium cursor-pointer transition-colors ${
-                textStyle === item.id
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+          ].map((item) => {
+            const active = textStyle === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSettingsChange("textStyle", item.id)}
+                className={`min-h-[34px] px-1 rounded-lg border text-[10.5px] font-medium cursor-pointer transition-colors ${
+                  active
+                    ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]"
+                    : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-text)]"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="space-y-1">
-        <span className="text-[11px] font-medium text-slate-700 block">
+        <span className="text-[11px] font-medium text-[var(--studio-text)] block">
           Ornement séparateur
         </span>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {[
             { id: "star", label: "✦ Étoile" },
             { id: "diamond", label: "◆ Losange" },
             { id: "crescent", label: "☾ Croissant" },
             { id: "dot", label: "• Point" },
-          ].map((sep) => (
-            <button
-              key={sep.id}
-              type="button"
-              onClick={() => onSettingsChange("separator", sep.id)}
-              className={`h-8 rounded-lg border text-[10.5px] font-medium cursor-pointer transition-colors ${
-                separator === sep.id
-                  ? "border-slate-900 bg-slate-50 text-slate-900 font-semibold"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {sep.label}
-            </button>
-          ))}
+          ].map((sep) => {
+            const active = separator === sep.id;
+            return (
+              <button
+                key={sep.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSettingsChange("separator", sep.id)}
+                className={`min-h-[34px] px-1 rounded-lg border text-[10.5px] font-medium cursor-pointer transition-colors ${
+                  active
+                    ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-text)] font-semibold"
+                    : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-text)]"
+                }`}
+              >
+                {sep.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <span className="text-[11px] font-medium text-slate-700 block">Vitesse</span>
+          <span className="text-[11px] font-medium text-[var(--studio-text)] block">Vitesse</span>
           <div className="grid grid-cols-3 gap-1">
             {[
               { id: "slow", label: "Douce" },
               { id: "normal", label: "Fluide" },
               { id: "fast", label: "Vive" },
-            ].map((sp) => (
-              <button
-                key={sp.id}
-                type="button"
-                onClick={() => onSettingsChange("speed", sp.id)}
-                className={`h-7 rounded border text-[10px] font-medium cursor-pointer ${
-                  speed === sp.id
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-600"
-                }`}
-              >
-                {sp.label}
-              </button>
-            ))}
+            ].map((sp) => {
+              const active = speed === sp.id;
+              return (
+                <button
+                  key={sp.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSettingsChange("speed", sp.id)}
+                  className={`min-h-[30px] rounded border text-[10px] font-medium cursor-pointer transition-colors ${
+                    active
+                      ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]"
+                      : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-hover)]"
+                  }`}
+                >
+                  {sp.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-medium text-slate-700 block">Inclinaison</span>
+          <span className="text-[11px] font-medium text-[var(--studio-text)] block">Inclinaison</span>
           <div className="grid grid-cols-3 gap-1">
-            {([-2, 0, 2] as const).map((deg) => (
-              <button
-                key={deg}
-                type="button"
-                onClick={() => onSettingsChange("tiltDeg", deg)}
-                className={`h-7 rounded border text-[10px] font-medium cursor-pointer tabular-nums ${
-                  tiltDeg === deg
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-600"
-                }`}
-              >
-                {deg === 0 ? "0°" : `${deg > 0 ? "+" : ""}${deg}°`}
-              </button>
-            ))}
+            {([-2, 0, 2] as const).map((deg) => {
+              const active = tiltDeg === deg;
+              return (
+                <button
+                  key={deg}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSettingsChange("tiltDeg", deg)}
+                  className={`min-h-[30px] rounded border text-[10px] font-medium cursor-pointer tabular-nums transition-colors ${
+                    active
+                      ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]"
+                      : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-hover)]"
+                  }`}
+                >
+                  {deg === 0 ? "0°" : `${deg > 0 ? "+" : ""}${deg}°`}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-1.5">
-        {(["ltr", "rtl"] as const).map((dir) => (
-          <button
-            key={dir}
-            type="button"
-            onClick={() => onSettingsChange("direction", dir)}
-            className={`h-7.5 rounded-lg border text-[10.5px] font-medium cursor-pointer ${
-              direction === dir
-                ? "border-slate-900 bg-slate-50 text-slate-900 font-semibold"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            {dir === "ltr" ? "← Défilement gauche" : "Défilement droite →"}
-          </button>
-        ))}
+        {(["ltr", "rtl"] as const).map((dir) => {
+          const active = direction === dir;
+          return (
+            <button
+              key={dir}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSettingsChange("direction", dir)}
+              className={`min-h-[32px] rounded-lg border text-[10.5px] font-medium cursor-pointer transition-colors ${
+                active
+                  ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-text)] font-semibold"
+                  : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-hover)]"
+              }`}
+            >
+              {dir === "ltr" ? "← Défilement gauche" : "Défilement droite →"}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

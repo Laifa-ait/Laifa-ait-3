@@ -118,3 +118,26 @@ export function buildPublicProfileSyncFields(
       : {}),
   };
 }
+
+/** Atomically initializes store_layout_drafts and store_layouts without overwriting concurrent writes. */
+export async function initLegacyLayoutAtomically(
+  sellerId: string,
+  initialDraft: StoreLayoutVersion
+): Promise<StoreLayoutDocument> {
+  const layoutRef = getStoreLayoutRef(sellerId);
+  const draftRef = getStoreDraftRef(sellerId);
+  return db.runTransaction(async (t) => {
+    const [existingLayout, existingDraft] = await Promise.all([t.get(layoutRef), t.get(draftRef)]);
+    if (existingLayout.exists) {
+      const legacy = existingLayout.data() as StoreLayoutDocument;
+      const resolved = resolveDraftState(existingDraft, existingLayout);
+      return { ...legacy, draft: resolved.draft ?? legacy.draft };
+    }
+    const nowIso = new Date().toISOString();
+    if (!existingDraft.exists) {
+      t.set(draftRef, { sellerId, draft: initialDraft, currentVersion: 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+    }
+    t.set(layoutRef, { sellerId, published: null, currentVersion: 1, updatedAt: nowIso });
+    return { sellerId, draft: existingDraft.exists ? resolveDraftState(existingDraft, null).draft ?? initialDraft : initialDraft, published: null, currentVersion: 1, updatedAt: nowIso };
+  });
+}

@@ -163,16 +163,16 @@ export const LOCKED_THEME_PRESETS: LockedThemePreset[] = [
     arabicFontLabel: "Tajawal",
     bg60: "#FFFFFF",
     surface30: "#F8FAFC",
-    accent10: "#059669",
+    accent10: "#047857",
     ink: "#0F172A",
     muted: "#475569",
     border: "#E2E8F0",
     theme: {
       presetId: "conversion_pro", sector: "mode",
       canvasColor: "#FFFFFF", surfaceColor: "#FFFFFF", borderColor: "#E2E8F0",
-      primaryColor: "#059669", secondaryColor: "#0F172A", textColor: "#0F172A",
-      mutedTextColor: "#475569", accentColor: "#059669",
-      accentBadgeColor: "#059669", badgeTextColor: "#FFFFFF",
+      primaryColor: "#047857", secondaryColor: "#0F172A", textColor: "#0F172A",
+      mutedTextColor: "#475569", accentColor: "#047857",
+      accentBadgeColor: "#047857", badgeTextColor: "#FFFFFF",
       buttonColor: "#0F172A", buttonTextColor: "#FFFFFF", buttonStyle: "solid", buttonHeightPx: 46,
       priceColor: "#0F172A",
       fontFamily: "'Inter', 'Tajawal', sans-serif",
@@ -185,9 +185,9 @@ export const LOCKED_THEME_PRESETS: LockedThemePreset[] = [
       headingAccentStyle: "accent-color", headingUnderlineStyle: "hairline",
     },
     schemes: {
-      light: { bg: "#FFFFFF", surface: "#F8FAFC", ink: "#0F172A", muted: "#475569", border: "#E2E8F0", accent: "#059669", accentText: "#FFFFFF" },
-      sand: { bg: "#F1F5F4", surface: "#FFFFFF", ink: "#0F172A", muted: "#475569", border: "#D1DDD9", accent: "#059669", accentText: "#FFFFFF" },
-      dark: { bg: "#0F172A", surface: "#1E293B", ink: "#FFFFFF", muted: "#CBD5E1", border: "#334155", accent: "#059669", accentText: "#FFFFFF" },
+      light: { bg: "#FFFFFF", surface: "#F8FAFC", ink: "#0F172A", muted: "#475569", border: "#E2E8F0", accent: "#047857", accentText: "#FFFFFF" },
+      sand: { bg: "#F1F5F4", surface: "#FFFFFF", ink: "#0F172A", muted: "#475569", border: "#D1DDD9", accent: "#047857", accentText: "#FFFFFF" },
+      dark: { bg: "#0F172A", surface: "#1E293B", ink: "#FFFFFF", muted: "#CBD5E1", border: "#334155", accent: "#047857", accentText: "#FFFFFF" },
     },
   },
 ];
@@ -208,7 +208,7 @@ export function resolveActiveLockedThemePreset(theme?: CustomPageTheme | null): 
   if (canvas === "#f5f2ed") return LOCKED_THEME_PRESET_MAP.maison_luxe;
   if (canvas === "#faf9f6") return LOCKED_THEME_PRESET_MAP.atelier_couture;
   const accent = (theme?.accentColor || "").toLowerCase();
-  if (accent === "#059669") return LOCKED_THEME_PRESET_MAP.conversion_pro;
+  if (accent === "#047857" || accent === "#059669") return LOCKED_THEME_PRESET_MAP.conversion_pro;
   if (accent === "#1e293b") return LOCKED_THEME_PRESET_MAP.studio_moderne;
   return LOCKED_THEME_PRESET_MAP.atelier_couture;
 }

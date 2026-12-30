@@ -40,6 +40,17 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
   const ariaLabel = (settings.ariaLabel as string) || "";
   const ariaRole = (settings.ariaRole as string) || "region";
   const currentAnimation = styles.animation || "none";
+  const [cssDraft, setCssDraft] = React.useState(customCssClasses);
+
+  React.useEffect(() => {
+    setCssDraft(customCssClasses);
+  }, [customCssClasses]);
+
+  const commitCssDraft = (raw: string) => {
+    const cleaned = sanitizeControlledCssClasses(raw);
+    setCssDraft(cleaned);
+    onSettingsChange("customCssClasses", cleaned);
+  };
 
   const toggleCssPreset = (presetClass: string) => {
     const tokens = new Set(customCssClasses.split(/\s+/).filter(Boolean));
@@ -48,10 +59,7 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
     } else {
       tokens.add(presetClass);
     }
-    onSettingsChange(
-      "customCssClasses",
-      sanitizeControlledCssClasses(Array.from(tokens).join(" "))
-    );
+    commitCssDraft(Array.from(tokens).join(" "));
   };
 
   return (
@@ -71,9 +79,9 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
             onSettingsChange("anchorId", clean || undefined);
           }}
           placeholder="ex: nouvelle-collection"
-          className="w-full h-9 px-3 bg-white border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] text-[12px] font-mono focus:outline-none focus:border-[var(--studio-primary)]"
+          className="w-full h-9 px-3 bg-[var(--studio-surface-elevated)] border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] text-[12px] font-mono focus:outline-none focus:border-[var(--studio-primary)]"
         />
-        <p className="text-[10.5px] text-slate-500">
+        <p className="text-[10.5px] text-[var(--studio-muted)]">
           Permet un lien direct vers cette section via <code className="font-mono text-[var(--studio-primary)]">#{anchorId || "ancre"}</code>.
         </p>
       </div>
@@ -98,12 +106,11 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
               type="button"
               onClick={() => {
                 if (onStylesChange) onStylesChange("animation", anim.id);
-                onSettingsChange("animation", anim.id);
               }}
               className={`h-8 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
                 currentAnimation === anim.id
                   ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-primary)] font-bold"
-                  : "border-[var(--studio-border)] bg-white text-[var(--studio-muted)] hover:bg-[var(--studio-background)]"
+                  : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-hover)]"
               }`}
             >
               {anim.label}
@@ -122,7 +129,7 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
           data-testid="advanced-visibility-rule-select"
           value={visibilityRule}
           onChange={(e) => onSettingsChange("visibilityRule", e.target.value)}
-          className="h-9 w-full rounded-lg border border-[var(--studio-border)] bg-white px-2.5 text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
+          className="h-9 w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] px-2.5 text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
         >
           <option value="always">Toujours afficher (par défaut)</option>
           <option value="in_stock_only">Afficher uniquement si des produits sont en stock</option>
@@ -132,35 +139,35 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
         {visibilityRule === "scheduled" && (
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div>
-              <span className="text-[10px] font-semibold text-slate-500 block mb-1">Début</span>
+              <span className="text-[10px] font-semibold text-[var(--studio-muted)] block mb-1">Début</span>
               <input
                 type="date"
                 value={(settings.visibleFrom as string) || ""}
                 onChange={(e) => onSettingsChange("visibleFrom", e.target.value)}
-                className="h-8 w-full rounded border border-slate-200 px-2 text-[11px]"
+                className="h-8 w-full rounded border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] px-2 text-[11px]"
               />
             </div>
             <div>
-              <span className="text-[10px] font-semibold text-slate-500 block mb-1">Fin</span>
+              <span className="text-[10px] font-semibold text-[var(--studio-muted)] block mb-1">Fin</span>
               <input
                 type="date"
                 value={(settings.visibleUntil as string) || ""}
                 onChange={(e) => onSettingsChange("visibleUntil", e.target.value)}
-                className="h-8 w-full rounded border border-slate-200 px-2 text-[11px]"
+                className="h-8 w-full rounded border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] px-2 text-[11px]"
               />
             </div>
           </div>
         )}
       </div>
 
-      {/* Classes CSS contrôlées & isolées (Anti-XSS / Anti-JS) */}
+      {/* Classes CSS contrôlées & isolées (Liste blanche stricte) */}
       <div className="space-y-2 pt-2 border-t border-[var(--studio-border)]">
         <label className="text-[12px] font-semibold text-[var(--studio-black)] flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <Code2 className="w-3.5 h-3.5 text-[var(--studio-primary)]" />
             <span>Classes CSS contrôlées</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-500/15 px-1.5 py-0.5 rounded">
             <ShieldCheck className="w-3 h-3" /> Filtré
           </span>
         </label>
@@ -171,11 +178,12 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
               <button
                 key={preset.id}
                 type="button"
+                aria-pressed={isAct}
                 onClick={() => toggleCssPreset(preset.id)}
                 className={`px-2 py-1 rounded-md border text-[10.5px] font-semibold cursor-pointer ${
                   isAct
-                    ? "bg-[var(--studio-primary)] text-white border-[var(--studio-primary)]"
-                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                    ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
+                    : "bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
                 }`}
               >
                 {preset.label}
@@ -186,15 +194,17 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
         <input
           type="text"
           data-testid="advanced-css-classes-input"
-          value={customCssClasses}
-          onChange={(e) =>
-            onSettingsChange(
-              "customCssClasses",
-              sanitizeControlledCssClasses(e.target.value)
-            )
-          }
+          value={cssDraft}
+          onChange={(e) => setCssDraft(e.target.value)}
+          onBlur={() => commitCssDraft(cssDraft)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commitCssDraft(cssDraft);
+            }
+          }}
           placeholder="ex: olmart-card-elevated shadow-sm"
-          className="w-full h-9 px-3 bg-white border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] text-[12px] font-mono focus:outline-none focus:border-[var(--studio-primary)]"
+          className="w-full h-9 px-3 bg-[var(--studio-surface-elevated)] border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] text-[12px] font-mono focus:outline-none focus:border-[var(--studio-primary)]"
         />
       </div>
 
@@ -210,12 +220,12 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
           value={ariaLabel}
           onChange={(e) => onSettingsChange("ariaLabel", e.target.value)}
           placeholder="Description vocale de la section (aria-label)..."
-          className="w-full h-9 px-3 bg-white border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] text-[12px] focus:outline-none focus:border-[var(--studio-primary)]"
+          className="w-full h-9 px-3 bg-[var(--studio-surface-elevated)] border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] text-[12px] focus:outline-none focus:border-[var(--studio-primary)]"
         />
         <select
           value={ariaRole}
           onChange={(e) => onSettingsChange("ariaRole", e.target.value)}
-          className="h-9 w-full rounded-lg border border-[var(--studio-border)] bg-white px-2.5 text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
+          className="h-9 w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] px-2.5 text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
         >
           <option value="region">Région de contenu standard (region)</option>
           <option value="banner">Bannière principale (banner)</option>
@@ -225,7 +235,7 @@ export const SectionAdvancedTab: React.FC<SectionAdvancedTabProps> = ({
       </div>
 
       {/* ID Technique en lecture seule */}
-      <div className="pt-2 border-t border-[var(--studio-border)] flex items-center justify-between text-[11px] text-slate-400 font-mono">
+      <div className="pt-2 border-t border-[var(--studio-border)] flex items-center justify-between text-[11px] text-[var(--studio-muted)] font-mono">
         <span>ID Section :</span>
         <span className="select-all">{sectionId}</span>
       </div>

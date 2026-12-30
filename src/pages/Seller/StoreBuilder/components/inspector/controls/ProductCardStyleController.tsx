@@ -72,22 +72,23 @@ export const ProductCardStyleController: React.FC<ProductCardStyleControllerProp
               <button
                 key={st.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => onSettingsChange("cardStyle", st.id)}
-                className={`relative p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
+                className={`relative p-2.5 rounded-xl border text-start transition-colors cursor-pointer ${
                   isSelected
-                    ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] ring-1 ring-[var(--studio-primary)]/25 shadow-2xs"
-                    : "border-[var(--studio-border)] bg-slate-50/70 text-slate-600 hover:bg-white hover:border-[var(--studio-focus)]"
+                    ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-text)] ring-1 ring-[var(--studio-primary)]/25 shadow-2xs"
+                    : "border-[var(--studio-border)] bg-[var(--studio-surface-muted)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:border-[var(--studio-focus)]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-extrabold text-slate-900">{st.label}</span>
+                  <span className="text-[11px] font-extrabold text-[var(--studio-text)]">{st.label}</span>
                   {isSelected && (
-                    <span className="w-3.5 h-3.5 rounded-full bg-[var(--studio-primary)] text-white flex items-center justify-center shrink-0">
+                    <span className="w-3.5 h-3.5 rounded-full bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5" />
                     </span>
                   )}
                 </div>
-                <span className="text-[9.5px] text-slate-500 block truncate mt-0.5">{st.desc}</span>
+                <span className="text-[9.5px] text-[var(--studio-text-muted)] block truncate mt-0.5">{st.desc}</span>
               </button>
             );
           })}

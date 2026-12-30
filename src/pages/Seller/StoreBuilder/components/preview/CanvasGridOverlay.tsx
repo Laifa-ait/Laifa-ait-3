@@ -9,22 +9,20 @@ export const CanvasGridOverlay: React.FC<CanvasGridOverlayProps> = ({ showGrid }
 
   return (
     <div className="absolute inset-0 pointer-events-none z-30 select-none overflow-hidden">
-      {/* 12-Column Responsive Layout Grid */}
-      <div className="h-full w-full max-w-5xl mx-auto px-4 grid grid-cols-12 gap-3 opacity-20">
+      <div className="h-full w-full max-w-5xl mx-auto px-4 grid grid-cols-12 gap-3 opacity-25">
         {Array.from({ length: 12 }).map((_, idx) => (
           <div
             key={idx}
-            className="h-full bg-sky-500/25 border-x border-sky-500/50 flex items-start justify-center pt-2"
+            className="h-full bg-[var(--studio-focus)]/20 border-x border-[var(--studio-focus)]/45 flex items-start justify-center pt-2"
           >
-            <span className="text-[9px] font-mono font-semibold text-sky-700 bg-white/85 px-1 rounded">
+            <span className="text-[9px] font-mono font-semibold text-[var(--studio-focus)] bg-[var(--studio-surface-elevated)]/90 px-1 rounded">
               C{idx + 1}
             </span>
           </div>
         ))}
       </div>
 
-      {/* Center axis guide */}
-      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-sky-500/40 border-e border-dashed border-sky-600/60" />
+      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-[var(--studio-focus)]/40 border-e border-dashed border-[var(--studio-focus)]/60" />
     </div>
   );
 };

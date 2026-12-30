@@ -49,6 +49,7 @@ export const FaqListStepPanel: React.FC<FaqListStepPanelProps> = ({
           >
             <div className="flex gap-2">
               <input
+                aria-label={`Question ${index + 1}`}
                 value={String(item.question || "")}
                 onChange={(e) => onUpdate(index, { question: e.target.value })}
                 placeholder="Question"
@@ -56,18 +57,20 @@ export const FaqListStepPanel: React.FC<FaqListStepPanelProps> = ({
               />
               <button
                 type="button"
+                aria-label={`Supprimer la question ${index + 1}`}
                 onClick={() => onDelete(index)}
-                className="rounded-lg border border-rose-200 px-2 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-[var(--studio-red-ink,#be123c)]/30 px-2 text-[var(--studio-red-ink,#be123c)] hover:bg-[var(--studio-hover)] cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
             <textarea
               rows={2}
+              aria-label={`Réponse ${index + 1}`}
               value={String(item.answer || "")}
               onChange={(e) => onUpdate(index, { answer: e.target.value })}
               placeholder="Réponse"
-              className="w-full rounded-lg border border-[var(--studio-border)] p-2.5 text-xs focus:border-[var(--studio-focus)] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] p-2.5 text-xs focus:border-[var(--studio-focus)] focus:outline-none"
             />
           </div>
         );

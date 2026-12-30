@@ -29,7 +29,7 @@ export const CanvasSectionInsertBar: React.FC<CanvasSectionInsertBarProps> = ({
     >
       <div
         aria-hidden="true"
-        className="w-full h-px bg-slate-200/80 group-hover/insert:bg-slate-900/40 transition-colors"
+        className="w-full h-px bg-[var(--studio-border)] group-hover/insert:bg-[var(--studio-focus)]/50 transition-colors"
       />
       <button
         type="button"
@@ -40,14 +40,14 @@ export const CanvasSectionInsertBar: React.FC<CanvasSectionInsertBarProps> = ({
             ? `Insérer une nouvelle section après « ${sectionTitle} »`
             : "Insérer une nouvelle section ici"
         }
-        className="relative z-10 -my-1.5 inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-white/95 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200/90 hover:border-slate-900 shadow-2xs text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+        className="relative z-10 -my-1.5 inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[var(--studio-surface-elevated)] hover:bg-[var(--studio-primary)] text-[var(--studio-text)] hover:text-[var(--studio-white)] border border-[var(--studio-border-strong)] hover:border-[var(--studio-primary)] shadow-2xs text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
       >
         <Plus className="w-3.5 h-3.5 shrink-0" />
         <span>Insérer une section ici</span>
       </button>
       <div
         aria-hidden="true"
-        className="w-full h-px bg-slate-200/80 group-hover/insert:bg-slate-900/40 transition-colors"
+        className="w-full h-px bg-[var(--studio-border)] group-hover/insert:bg-[var(--studio-focus)]/50 transition-colors"
       />
     </div>
   );

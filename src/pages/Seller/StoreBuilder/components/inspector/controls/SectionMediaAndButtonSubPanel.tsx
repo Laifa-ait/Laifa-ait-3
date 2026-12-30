@@ -90,18 +90,18 @@ export const SectionMediaAndButtonSubPanel: React.FC<SectionMediaAndButtonSubPan
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-3 gap-2 text-[10.5px] font-medium text-slate-700 bg-white p-2 rounded-lg border border-slate-200 tabular-nums">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10.5px] font-medium text-[var(--studio-text)] bg-[var(--studio-surface)] p-2 rounded-lg border border-[var(--studio-border)] tabular-nums">
             <label>
               Luminosité ({styles.imageBrightness ?? 100}%)
-              <input type="range" min={50} max={150} step={5} value={styles.imageBrightness ?? 100} onChange={(e) => { const v = Number(e.target.value); syncHeroAndStyles({ imageBrightness: v }, { imageBrightness: v }); }} className="w-full accent-slate-900" />
+              <input type="range" min={50} max={150} step={5} value={styles.imageBrightness ?? 100} onChange={(e) => { const v = Number(e.target.value); syncHeroAndStyles({ imageBrightness: v }, { imageBrightness: v }); }} className="w-full accent-[var(--studio-primary)]" />
             </label>
             <label>
               Contraste ({styles.imageContrast ?? 100}%)
-              <input type="range" min={50} max={150} step={5} value={styles.imageContrast ?? 100} onChange={(e) => { const v = Number(e.target.value); syncHeroAndStyles({ imageContrast: v }, { imageContrast: v }); }} className="w-full accent-slate-900" />
+              <input type="range" min={50} max={150} step={5} value={styles.imageContrast ?? 100} onChange={(e) => { const v = Number(e.target.value); syncHeroAndStyles({ imageContrast: v }, { imageContrast: v }); }} className="w-full accent-[var(--studio-primary)]" />
             </label>
             <label>
               Couleurs ({styles.imageSaturation ?? 100}%)
-              <input type="range" min={0} max={200} step={5} value={styles.imageSaturation ?? 100} onChange={(e) => { const v = Number(e.target.value); syncHeroAndStyles({ imageSaturation: v }, { imageSaturation: v }); }} className="w-full accent-slate-900" />
+              <input type="range" min={0} max={200} step={5} value={styles.imageSaturation ?? 100} onChange={(e) => { const v = Number(e.target.value); syncHeroAndStyles({ imageSaturation: v }, { imageSaturation: v }); }} className="w-full accent-[var(--studio-primary)]" />
             </label>
           </div>
         </div>
@@ -109,15 +109,16 @@ export const SectionMediaAndButtonSubPanel: React.FC<SectionMediaAndButtonSubPan
 
       {(activeStep === "all" || activeStep === 4) && hasButtons && (
         <div
-          className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
+          className="p-2.5 rounded-xl bg-[var(--studio-surface-muted)] border border-[var(--studio-border)] space-y-2"
           data-testid="section-button-controls-box"
         >
-          <span className="text-[11.5px] font-semibold text-slate-900 flex items-center gap-1.5">
-            <Sliders className="w-3.5 h-3.5 text-slate-600" />
+          <span className="text-[11.5px] font-semibold text-[var(--studio-text)] flex items-center gap-1.5">
+            <Sliders className="w-3.5 h-3.5 text-[var(--studio-text-muted)]" />
             <span>Boutons de la section</span>
           </span>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             <select
+              aria-label="Style du bouton"
               data-testid="section-button-style-select"
               value={styles.buttonStyle || "solid"}
               onChange={(e) => {
@@ -130,7 +131,7 @@ export const SectionMediaAndButtonSubPanel: React.FC<SectionMediaAndButtonSubPan
                   { ctaStyle: mappedCta, ctaBorderRadiusPx: nextRad, ctaBorderWidthPx: nextBorderW }
                 );
               }}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-800"
+              className="h-9 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11px] font-medium text-[var(--studio-text)]"
             >
               <option value="solid">Normal</option>
               <option value="pill">Arrondi</option>
@@ -138,13 +139,14 @@ export const SectionMediaAndButtonSubPanel: React.FC<SectionMediaAndButtonSubPan
               <option value="outline">Contour</option>
             </select>
             <select
+              aria-label="Ombre du bouton"
               data-testid="section-button-shadow-select"
               value={styles.buttonShadow || "none"}
               onChange={(e) => {
                 const v = e.target.value as HeroShadowToken;
                 syncHeroAndStyles({ buttonShadow: v }, { ctaShadow: v });
               }}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-800"
+              className="h-9 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11px] font-medium text-[var(--studio-text)]"
             >
               <option value="none">Sans ombre</option>
               <option value="sm">Ombre légère</option>
@@ -152,34 +154,35 @@ export const SectionMediaAndButtonSubPanel: React.FC<SectionMediaAndButtonSubPan
               <option value="glow">Lumineuse</option>
               <option value="brutal">Nette</option>
             </select>
-            <label className="text-[11px] font-medium text-slate-700 flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-200">
+            <label className="col-span-2 sm:col-span-1 h-9 text-[11px] font-medium text-[var(--studio-text)] flex items-center justify-between bg-[var(--studio-surface)] px-2 rounded-lg border border-[var(--studio-border)]">
               <span>Arrondi</span>
               <input
                 type="number"
                 data-testid="section-button-radius-input"
                 min={0}
                 max={40}
-                value={styles.buttonBorderRadiusPx ?? 12}
+                value={Math.min(40, Math.max(0, Number.isFinite(styles.buttonBorderRadiusPx) ? (styles.buttonBorderRadiusPx as number) : 12))}
                 onChange={(e) => {
-                  const v = Number(e.target.value);
+                  const raw = Number(e.target.value);
+                  const v = Number.isFinite(raw) ? Math.min(40, Math.max(0, raw)) : 0;
                   syncHeroAndStyles({ buttonBorderRadiusPx: v }, { ctaBorderRadiusPx: v });
                 }}
-                className="w-10 text-end font-mono text-[11px]"
+                className="w-12 text-end font-mono text-[11px] bg-transparent text-[var(--studio-text)] tabular-nums"
               />
             </label>
           </div>
           <div className="grid grid-cols-3 gap-1.5">
-            <label className="text-[11px] font-medium text-slate-700 flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-200">
+            <label className="min-h-[34px] text-[11px] font-medium text-[var(--studio-text)] flex items-center justify-between bg-[var(--studio-surface)] px-2 py-1 rounded-lg border border-[var(--studio-border)]">
               <span>Fond</span>
-              <input type="color" data-testid="section-button-bg-color" value={styles.buttonBgColor || activeTheme.buttonColor} onChange={(e) => syncHeroAndStyles({ buttonBgColor: e.target.value }, { ctaBgColor: e.target.value })} className="w-5 h-5 rounded cursor-pointer" />
+              <input type="color" aria-label="Couleur de fond du bouton" data-testid="section-button-bg-color" value={styles.buttonBgColor || activeTheme.buttonColor} onChange={(e) => syncHeroAndStyles({ buttonBgColor: e.target.value }, { ctaBgColor: e.target.value })} className="w-5 h-5 rounded cursor-pointer bg-transparent" />
             </label>
-            <label className="text-[11px] font-medium text-slate-700 flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-200">
+            <label className="min-h-[34px] text-[11px] font-medium text-[var(--studio-text)] flex items-center justify-between bg-[var(--studio-surface)] px-2 py-1 rounded-lg border border-[var(--studio-border)]">
               <span>Texte</span>
-              <input type="color" data-testid="section-button-text-color" value={styles.buttonTextColor || activeTheme.buttonTextColor} onChange={(e) => syncHeroAndStyles({ buttonTextColor: e.target.value }, { ctaTextColor: e.target.value })} className="w-5 h-5 rounded cursor-pointer" />
+              <input type="color" aria-label="Couleur du texte du bouton" data-testid="section-button-text-color" value={styles.buttonTextColor || activeTheme.buttonTextColor} onChange={(e) => syncHeroAndStyles({ buttonTextColor: e.target.value }, { ctaTextColor: e.target.value })} className="w-5 h-5 rounded cursor-pointer bg-transparent" />
             </label>
-            <label className="text-[11px] font-medium text-slate-700 flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-200">
-              <span>Bordure</span>
-              <input type="color" data-testid="section-button-border-color" value={styles.buttonBorderColor || activeTheme.primaryColor} onChange={(e) => syncHeroAndStyles({ buttonBorderColor: e.target.value }, { ctaBorderColor: e.target.value })} className="w-5 h-5 rounded cursor-pointer" />
+            <label className="min-h-[34px] text-[11px] font-medium text-[var(--studio-text)] flex items-center justify-between bg-[var(--studio-surface)] px-2 py-1 rounded-lg border border-[var(--studio-border)]">
+              <span>Bord</span>
+              <input type="color" aria-label="Couleur de bordure du bouton" data-testid="section-button-border-color" value={styles.buttonBorderColor || activeTheme.primaryColor} onChange={(e) => syncHeroAndStyles({ buttonBorderColor: e.target.value }, { ctaBorderColor: e.target.value })} className="w-5 h-5 rounded cursor-pointer bg-transparent" />
             </label>
           </div>
         </div>

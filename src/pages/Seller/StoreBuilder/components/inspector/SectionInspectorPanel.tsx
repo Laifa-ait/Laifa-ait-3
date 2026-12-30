@@ -39,6 +39,7 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
   const selectSection = useStudioStore((s) => s.selectSection);
   const latestSectionRef = useRef<CustomPageSection | null>(section);
   latestSectionRef.current = section;
+  const prevSubElementRef = useRef<string | null>(selectedSubElement);
 
   const unifiedTab = resolveUnifiedTab(activeTab);
   const [showResponsiveGroup, setShowResponsiveGroup] = useState(activeTab === "responsive");
@@ -50,18 +51,28 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
   }, [activeTab]);
 
   useEffect(() => {
-    if (selectedSubElement && activeTab !== "content") setActiveTab("content");
-  }, [selectedSubElement, activeTab, setActiveTab]);
+    const prev = prevSubElementRef.current;
+    prevSubElementRef.current = selectedSubElement;
+    if (selectedSubElement && selectedSubElement !== prev) setActiveTab("content");
+  }, [selectedSubElement, setActiveTab]);
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const nextTab: UnifiedTab = unifiedTab === "content" ? "style" : "content";
+    setActiveTab(nextTab);
+    document.getElementById(`inspector-tab-btn-${nextTab}`)?.focus();
+  };
 
   if (!section) {
     const firstSection = sections[0];
     return (
-      <div className="w-full bg-white p-6 text-center text-[13px] flex flex-col items-center justify-center h-full space-y-3 min-w-0 min-h-0" data-testid="inspector-empty-state">
-        <div className="w-10 h-10 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 flex items-center justify-center">
+      <div className="w-full bg-[var(--studio-white)] p-6 text-center text-[13px] flex flex-col items-center justify-center h-full space-y-3 min-w-0 min-h-0" data-testid="inspector-empty-state">
+        <div className="w-10 h-10 rounded-lg bg-[var(--studio-surface-subtle)] text-[var(--studio-muted)] border border-[var(--studio-border)] flex items-center justify-center">
           <Sliders className="w-4 h-4" />
         </div>
-        <p className="font-semibold text-[13.5px] text-slate-900">Aucune section sélectionnée</p>
-        <p className="text-[12px] text-slate-500 leading-relaxed max-w-xs">
+        <p className="font-semibold text-[13.5px] text-[var(--studio-black)]">Aucune section sélectionnée</p>
+        <p className="text-[12px] text-[var(--studio-muted)] leading-relaxed max-w-xs">
           Cliquez directement sur une section dans l&apos;aperçu pour modifier son contenu ou son style.
         </p>
         <div className="flex flex-col gap-2 w-full max-w-[230px] pt-1">
@@ -69,7 +80,7 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
             <button
               type="button" data-testid="inspector-select-first-section-btn"
               onClick={() => { selectSection(firstSection.id, null); onSelectSection?.(firstSection.id); }}
-              className="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-medium transition-colors cursor-pointer"
+              className="w-full py-2 px-3 rounded-lg bg-[var(--studio-primary)] hover:opacity-90 text-[var(--studio-white)] text-[12px] font-medium transition-opacity cursor-pointer"
             >
               Modifier la 1re section
             </button>
@@ -77,7 +88,7 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
           <button
             type="button" data-testid="inspector-empty-add-section-btn"
             onClick={() => window.dispatchEvent(new CustomEvent("studio:open-add-section-modal"))}
-            className="w-full py-2 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[12px] font-medium transition-colors cursor-pointer"
+            className="w-full py-2 px-3 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] text-[12px] font-medium transition-colors cursor-pointer"
           >
             + Ajouter une section
           </button>
@@ -125,28 +136,29 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
   const sectionDisplayName = section.title || sectionTypeLabel;
 
   return (
-    <aside className="w-full bg-white flex flex-col h-full shrink-0 min-w-0 min-h-0" data-testid="section-inspector-panel">
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-[#E3E5E8] bg-white space-y-1.5">
+    <div className="w-full bg-[var(--studio-white)] flex flex-col h-full shrink-0 min-w-0 min-h-0" data-testid="section-inspector-panel">
+      <div className="px-3.5 pt-3 pb-2.5 border-b border-[var(--studio-border)] bg-[var(--studio-white)] space-y-1.5">
         <div className="min-w-0">
           <input
             type="text" value={section.title || ""}
+            aria-label="Nom de la section"
             onChange={(e) => onUpdateSection(section.id, { title: e.target.value })}
             placeholder={sectionTypeLabel}
-            className="font-semibold text-[13.5px] text-slate-900 w-full bg-transparent hover:bg-slate-50 focus:bg-white focus:border-slate-300 border border-transparent rounded px-1.5 py-0.5 focus:outline-none truncate"
+            className="font-semibold text-[13.5px] text-[var(--studio-black)] w-full bg-transparent hover:bg-[var(--studio-surface-hover)] focus:bg-[var(--studio-surface-elevated)] focus:border-[var(--studio-border-strong)] border border-transparent rounded px-1.5 py-0.5 focus:outline-none truncate"
           />
-          <span className="text-[11px] text-slate-500 px-1.5 block">{sectionTypeLabel}</span>
+          <span className="text-[11px] text-[var(--studio-muted)] px-1.5 block">{sectionTypeLabel}</span>
         </div>
 
         {selectedSubElement && (
-          <div className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 text-[11px]">
+          <div className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] text-[11px]">
             <div className="flex items-center gap-1 min-w-0">
-              <button type="button" onClick={() => selectSection(section.id, null)} className="font-medium text-slate-500 hover:text-slate-900 truncate max-w-[115px] cursor-pointer">
+              <button type="button" onClick={() => selectSection(section.id, null)} className="font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] truncate max-w-[115px] cursor-pointer">
                 {sectionDisplayName}
               </button>
-              <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />
-              <span className="font-semibold text-slate-900 truncate">{formatSubElementLabel(selectedSubElement)}</span>
+              <ChevronRight className="w-3 h-3 text-[var(--studio-muted)] shrink-0 rtl:rotate-180" />
+              <span className="font-semibold text-[var(--studio-black)] truncate">{formatSubElementLabel(selectedSubElement)}</span>
             </div>
-            <button type="button" onClick={() => selectSection(section.id, null)} className="p-0.5 rounded hover:bg-slate-200/70 text-slate-500 cursor-pointer shrink-0">
+            <button type="button" aria-label="Revenir à la section" onClick={() => selectSection(section.id, null)} className="p-0.5 rounded hover:bg-[var(--studio-surface-hover)] text-[var(--studio-muted)] cursor-pointer shrink-0">
               <X className="w-3 h-3" />
             </button>
           </div>
@@ -155,7 +167,7 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
 
       {/* 2 onglets unifiés : Contenu | Style */}
       <div className="px-3 py-2 border-b border-[var(--studio-border)] bg-[var(--studio-white)] shrink-0">
-        <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)]" data-testid="inspector-unified-2-tabs">
+        <div role="tablist" aria-label="Onglets de la section" className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)]" data-testid="inspector-unified-2-tabs">
           {[
             { id: "content" as const, testId: "inspector-tab-content", label: "Contenu", icon: Type },
             { id: "style" as const, testId: "inspector-tab-style", label: "Style", icon: Palette },
@@ -164,8 +176,9 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
             const isAct = unifiedTab === tab.id;
             return (
               <button
-                key={tab.id} type="button" data-testid={tab.testId}
-                onClick={() => setActiveTab(tab.id)}
+                key={tab.id} id={`inspector-tab-btn-${tab.id}`} type="button" role="tab"
+                aria-selected={isAct} aria-controls={`inspector-tabpanel-${tab.id}`}
+                data-testid={tab.testId} onClick={() => setActiveTab(tab.id)} onKeyDown={handleTabKeyDown}
                 className={`h-8 px-2 rounded-md text-[12px] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   isAct
                     ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs border border-[var(--studio-border)]"
@@ -180,7 +193,7 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-4 text-[13px]">
+      <div id={`inspector-tabpanel-${unifiedTab}`} role="tabpanel" aria-labelledby={`inspector-tab-btn-${unifiedTab}`} className="flex-1 overflow-y-auto p-3.5 space-y-4 text-[13px]">
         {unifiedTab === "content" ? (
           <SectionContentTab
             sectionId={section.id} sectionType={section.type} settings={settings} sections={sections}
@@ -195,22 +208,22 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
               onSettingsChange={handleSettingsChange} onSaveStep={onSaveStep}
             />
 
-            <div className="pt-3 border-t border-[#E3E5E8] space-y-3">
-              <span className="text-[12px] font-semibold text-slate-800 flex items-center gap-1.5">
-                <Layout className="w-3.5 h-3.5 text-slate-500" />
+            <div className="pt-3 border-t border-[var(--studio-border)] space-y-3">
+              <span className="text-[12px] font-semibold text-[var(--studio-black)] flex items-center gap-1.5">
+                <Layout className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
                 <span>Mise en page &amp; espacements</span>
               </span>
               <SectionLayoutTab sectionType={section.type} styles={styles} settings={settings} onStylesChange={handleStylesChange} onSettingsChange={handleSettingsChange} />
             </div>
 
-            <div className="pt-3 border-t border-[#E3E5E8] space-y-2">
+            <div className="pt-3 border-t border-[var(--studio-border)] space-y-2">
               <button
-                type="button" data-testid="inspector-group-responsive"
+                type="button" data-testid="inspector-group-responsive" aria-expanded={showResponsiveGroup}
                 onClick={() => setShowResponsiveGroup((prev) => !prev)}
-                className="w-full flex items-center justify-between py-2 px-2.5 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E3E5E8] text-[11.5px] font-semibold text-slate-800 cursor-pointer"
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-lg bg-[var(--studio-surface-subtle)] hover:bg-[var(--studio-surface-hover)] border border-[var(--studio-border)] text-[11.5px] font-semibold text-[var(--studio-black)] cursor-pointer"
               >
                 <span>Adaptation mobile &amp; tablette</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${showResponsiveGroup ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-3.5 h-3.5 text-[var(--studio-muted)] transition-transform ${showResponsiveGroup ? "rotate-180" : ""}`} />
               </button>
               {showResponsiveGroup && (
                 <SectionResponsiveTab section={section} settings={settings} styles={styles} theme={currentTheme} onSettingsChange={handleSettingsChange} onStylesChange={handleStylesChange} />
@@ -219,12 +232,12 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
 
             <div className="space-y-2">
               <button
-                type="button" data-testid="inspector-group-advanced"
+                type="button" data-testid="inspector-group-advanced" aria-expanded={showAdvancedGroup}
                 onClick={() => setShowAdvancedGroup((prev) => !prev)}
-                className="w-full flex items-center justify-between py-2 px-2.5 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#E3E5E8] text-[11.5px] font-semibold text-slate-800 cursor-pointer"
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-lg bg-[var(--studio-surface-subtle)] hover:bg-[var(--studio-surface-hover)] border border-[var(--studio-border)] text-[11.5px] font-semibold text-[var(--studio-black)] cursor-pointer"
               >
-                <span className="flex items-center gap-1.5"><Settings className="w-3.5 h-3.5 text-slate-500" /><span>Options avancées</span></span>
-                <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${showAdvancedGroup ? "rotate-180" : ""}`} />
+                <span className="flex items-center gap-1.5"><Settings className="w-3.5 h-3.5 text-[var(--studio-muted)]" /><span>Options avancées</span></span>
+                <ChevronDown className={`w-3.5 h-3.5 text-[var(--studio-muted)] transition-transform ${showAdvancedGroup ? "rotate-180" : ""}`} />
               </button>
               {showAdvancedGroup && (
                 <SectionAdvancedTab sectionId={section.id} settings={settings} styles={styles} onSettingsChange={handleSettingsChange} onStylesChange={handleStylesChange} />
@@ -233,6 +246,6 @@ export const SectionInspectorPanel: React.FC<SectionInspectorPanelProps> = ({
           </div>
         )}
       </div>
-    </aside>
+    </div>
   );
 };

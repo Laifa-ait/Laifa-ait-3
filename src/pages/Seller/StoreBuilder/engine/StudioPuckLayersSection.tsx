@@ -42,11 +42,11 @@ const PuckLayersInner: React.FC = () => {
 
   return (
     <div
-      className="pt-2 border-t border-[#E3E5E8] space-y-1.5"
+      className="pt-2 border-t border-[var(--studio-border)] space-y-1.5"
       data-testid="unified-puck-layers-section"
     >
-      <span className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-500 px-1">
-        <LayoutGrid className="w-3 h-3 text-[#005BD3] shrink-0" />
+      <span className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--studio-muted)] px-1">
+        <LayoutGrid className="w-3 h-3 text-[var(--studio-focus)] shrink-0" />
         <span>Arborescence de la page</span>
       </span>
       <Puck.Outline />

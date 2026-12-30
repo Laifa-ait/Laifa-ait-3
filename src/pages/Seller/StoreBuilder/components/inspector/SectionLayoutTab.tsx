@@ -80,8 +80,8 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
   return (
     <div className="space-y-4 select-none" data-testid="section-layout-tab">
       <div className="space-y-1.5">
-        <span className="text-[11.5px] font-semibold text-slate-900 block">Largeur sur la page</span>
-        <div className={`grid gap-1.5 ${isHero ? "grid-cols-2" : "grid-cols-3"}`}>
+        <span className="text-[11.5px] font-semibold text-[var(--studio-black)] block">Largeur sur la page</span>
+        <div className={`grid gap-1.5 ${isHero ? "grid-cols-2" : "grid-cols-1 min-[360px]:grid-cols-3"}`}>
           {widthOptions.map((item) => {
             const active = isHero
               ? item.id === "full" ? heroIsFull : !heroIsFull
@@ -90,60 +90,60 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
               <button
                 key={item.id} type="button" data-testid={`layout-width-${item.id}-btn`}
                 onClick={() => handleContainerWidthChange(item.id)}
-                className={`p-2 rounded-lg border text-start cursor-pointer transition-colors ${
-                  active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                className={`p-2 min-h-[44px] rounded-lg border text-start cursor-pointer transition-colors ${
+                  active ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]" : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                 }`}
               >
-                <div className="text-[11px] font-medium">{item.label}</div>
-                <div className={`text-[9.5px] ${active ? "text-white/75" : "text-slate-400"}`}>{item.desc}</div>
+                <div className="text-[11px] font-medium leading-tight">{item.label}</div>
+                <div className={`text-[9.5px] leading-tight mt-0.5 ${active ? "opacity-80" : "text-[var(--studio-muted)]"}`}>{item.desc}</div>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="space-y-2 pt-3 border-t border-slate-200">
-        <div className="flex justify-between items-center text-[11.5px] tabular-nums">
-          <span className="font-semibold text-slate-900">Espace haut et bas</span>
-          <span className="font-mono text-slate-900 font-semibold text-xs">{paddingValue}px</span>
+      <div className="space-y-2 pt-3 border-t border-[var(--studio-border)]">
+        <div className="flex justify-between items-center gap-2 text-[11.5px] tabular-nums">
+          <span className="font-semibold text-[var(--studio-black)]">Espace haut et bas</span>
+          <span className="font-mono text-[var(--studio-black)] font-semibold text-xs shrink-0">{paddingValue}px</span>
         </div>
-        <div className="grid grid-cols-8 gap-1">
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-1" data-testid="layout-padding-y-scale">
           {SPACING_SCALE.map((val) => (
             <button
               key={val} type="button" onClick={() => onStylesChange("paddingY", val)}
-              className={`h-6 rounded border text-[10px] font-mono font-medium cursor-pointer ${
-                paddingValue === val ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+              className={`min-h-[36px] sm:min-h-[26px] sm:h-6 rounded border text-[11px] sm:text-[10px] font-mono font-medium cursor-pointer ${
+                paddingValue === val ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
               }`}
             >
               {val}
             </button>
           ))}
         </div>
-        <input type="range" min={0} max={120} step={4} value={paddingValue} onChange={(e) => onStylesChange("paddingY", parseInt(e.target.value, 10))} className="w-full accent-slate-900 cursor-pointer" />
+        <input type="range" min={0} max={120} step={4} value={paddingValue} onChange={(e) => onStylesChange("paddingY", parseInt(e.target.value, 10))} className="w-full min-h-[28px] accent-[var(--studio-primary)] cursor-pointer" />
 
         {!heroIsFull && (
           <>
-            <div className="flex justify-between items-center text-[11.5px] pt-1 tabular-nums">
-              <span className="font-semibold text-slate-900">Espace gauche et droite</span>
-              <span className="font-mono text-slate-900 font-semibold text-xs">{paddingXValue}px</span>
+            <div className="flex justify-between items-center gap-2 text-[11.5px] pt-1 tabular-nums">
+              <span className="font-semibold text-[var(--studio-black)]">Espace gauche et droite</span>
+              <span className="font-mono text-[var(--studio-black)] font-semibold text-xs shrink-0">{paddingXValue}px</span>
             </div>
-            <input type="range" min={0} max={64} step={4} value={paddingXValue} onChange={(e) => onStylesChange("paddingX", parseInt(e.target.value, 10))} className="w-full accent-slate-900 cursor-pointer" />
+            <input type="range" min={0} max={64} step={4} value={paddingXValue} onChange={(e) => onStylesChange("paddingX", parseInt(e.target.value, 10))} className="w-full min-h-[28px] accent-[var(--studio-primary)] cursor-pointer" />
           </>
         )}
       </div>
 
       {showColumnsControl && (
-        <div className="space-y-1.5 pt-3 border-t border-slate-200" data-testid="layout-columns-control">
-          <label className="text-[11.5px] font-semibold text-slate-900 block">Nombre de colonnes (Ordinateur)</label>
-          <div className="grid grid-cols-3 gap-1.5">
-            {([2, 3, 4] as const).map((cols) => (
+        <div className="space-y-1.5 pt-3 border-t border-[var(--studio-border)]" data-testid="layout-columns-control">
+          <label className="text-[11.5px] font-semibold text-[var(--studio-black)] block">Nombre de colonnes (Ordinateur)</label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            {([1, 2, 3, 4] as const).map((cols) => (
               <button
                 key={cols} type="button" onClick={() => onSettingsChange("columnsDesktop", cols)}
-                className={`h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
-                  columnsDesktop === cols ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                className={`min-h-[36px] sm:h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                  columnsDesktop === cols ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]" : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                 }`}
               >
-                {cols} colonnes
+                {cols} col.
               </button>
             ))}
           </div>
@@ -151,8 +151,8 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
       )}
 
       {sectionType !== "kinetic_marquee" && (
-        <div className="space-y-2 pt-3 border-t border-slate-200" data-testid="layout-alignment-control">
-          <label className="text-[11.5px] font-semibold text-slate-900 block">Alignement du texte</label>
+        <div className="space-y-2 pt-3 border-t border-[var(--studio-border)]" data-testid="layout-alignment-control">
+          <label className="text-[11.5px] font-semibold text-[var(--studio-black)] block">Alignement du texte</label>
           <div className="grid grid-cols-3 gap-1.5">
             {([{ id: "left", label: "Début" }, { id: "center", label: "Centre" }, { id: "right", label: "Fin" }] as const).map((align) => (
               <button
@@ -167,8 +167,8 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
                     ...(isHero ? { textPosition9: nextPos, heroDesktopConfig: { ...deskCfg, textPosition9: nextPos, textAlign: align.id } } : {}),
                   });
                 }}
-                className={`h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
-                  resolvedPos.horizontal === align.id ? "border-slate-900 bg-slate-900 text-white font-semibold" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                className={`min-h-[36px] sm:h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                  resolvedPos.horizontal === align.id ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)] font-semibold" : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                 }`}
               >
                 {align.label}
@@ -191,8 +191,8 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
                       ...(isHero ? { textPosition9: nextPos, heroDesktopConfig: { ...deskCfg, textPosition9: nextPos } } : {}),
                     });
                   }}
-                  className={`h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
-                    resolvedPos.vertical === vAlign.id ? "border-slate-900 bg-slate-900 text-white font-semibold" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  className={`min-h-[36px] sm:h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                    resolvedPos.vertical === vAlign.id ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)] font-semibold" : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                   }`}
                 >
                   {vAlign.label}
@@ -203,14 +203,14 @@ export const SectionLayoutTab: React.FC<SectionLayoutTabProps> = ({
         </div>
       )}
 
-      <div className="space-y-1.5 pt-3 border-t border-slate-200">
-        <label className="text-[11.5px] font-semibold text-slate-900 block">Bordure du bas de section</label>
-        <div className="grid grid-cols-4 gap-1.5">
+      <div className="space-y-1.5 pt-3 border-t border-[var(--studio-border)]">
+        <label className="text-[11.5px] font-semibold text-[var(--studio-black)] block">Bordure du bas de section</label>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {[{ id: "none", label: "Droite" }, { id: "wave", label: "Vague" }, { id: "slant", label: "En biais" }, { id: "curve", label: "Courbe" }].map((div) => (
             <button
               key={div.id} type="button" onClick={() => onStylesChange("divider", div.id)}
-              className={`h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
-                (styles.divider || "none") === div.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              className={`min-h-[36px] sm:h-8 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                (styles.divider || "none") === div.id ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]" : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
               }`}
             >
               {div.label}

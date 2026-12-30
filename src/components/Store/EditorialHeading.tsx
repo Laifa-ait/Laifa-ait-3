@@ -230,7 +230,9 @@ export const EditorialDropCapParagraph: React.FC<EditorialDropCapParagraphProps>
         className={`${isArabic ? "float-right ms-3" : "float-left me-3"} text-4xl @3xl/store:text-5xl font-serif font-extrabold leading-none px-2.5 py-1.5 rounded-md border select-none`}
         style={{
           fontFamily: isArabic ? "'Amiri', Georgia, serif" : theme?.headingFontFamily || "'Playfair Display', Georgia, serif",
-          color: accentColor, borderColor: `${accentColor}30`, backgroundColor: `${accentColor}0D`,
+          color: accentColor,
+          borderColor: `color-mix(in srgb, ${accentColor} 19%, transparent)`,
+          backgroundColor: `color-mix(in srgb, ${accentColor} 5%, transparent)`,
         }}
       >
         {trimmed.charAt(0)}

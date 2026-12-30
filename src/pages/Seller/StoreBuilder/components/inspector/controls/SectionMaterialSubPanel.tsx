@@ -73,19 +73,20 @@ export const SectionMaterialSubPanel: React.FC<SectionMaterialSubPanelProps> = (
   };
 
   return (
-    <div className="space-y-3.5 pt-2 border-t border-slate-200" data-testid="section-aspect-useful-panel">
+    <div className="space-y-3.5 pt-2 border-t border-[var(--studio-border)]" data-testid="section-aspect-useful-panel">
       {/* 1. Bordure du bloc */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-semibold text-slate-900 flex items-center gap-1.5">
-            <Frame className="w-3.5 h-3.5 text-slate-500" />
+          <span className="text-[12px] font-semibold text-[var(--studio-text)] flex items-center gap-1.5">
+            <Frame className="w-3.5 h-3.5 text-[var(--studio-text-muted)]" />
             <span>Bordure du bloc</span>
           </span>
           {activeBorderWidth > 0 && (
-            <label className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[11px] font-medium text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[11px] font-medium text-[var(--studio-text)] cursor-pointer">
               <span>Couleur</span>
               <input
                 type="color"
+                aria-label="Couleur de bordure du bloc"
                 data-testid="section-aspect-border-color"
                 value={activeBorderColor}
                 onChange={(e) =>
@@ -94,23 +95,24 @@ export const SectionMaterialSubPanel: React.FC<SectionMaterialSubPanelProps> = (
                     sectionBorderWidthPx: activeBorderWidth || 1,
                   })
                 }
-                className="w-4 h-4 rounded cursor-pointer"
+                className="w-5 h-5 rounded cursor-pointer bg-transparent"
               />
             </label>
           )}
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {BORDER_WIDTH_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               type="button"
+              aria-pressed={activeBorderWidth === opt.value}
               data-testid={`section-border-width-${opt.value}`}
               onClick={() => handleBorderWidthPick(opt.value)}
-              className={`h-8 rounded-lg border text-[11px] font-medium cursor-pointer transition-colors ${
+              className={`min-h-[34px] rounded-lg border text-[11px] font-medium cursor-pointer transition-colors ${
                 activeBorderWidth === opt.value
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)]"
+                  : "border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]"
               }`}
             >
               {opt.label}
@@ -120,9 +122,9 @@ export const SectionMaterialSubPanel: React.FC<SectionMaterialSubPanelProps> = (
       </div>
 
       {/* 2. Animation à l'apparition */}
-      <div className="space-y-2 pt-3 border-t border-slate-200">
-        <span className="text-[12px] font-semibold text-slate-900 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-slate-500" />
+      <div className="space-y-2 pt-3 border-t border-[var(--studio-border)]">
+        <span className="text-[12px] font-semibold text-[var(--studio-text)] flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--studio-text-muted)]" />
           <span>Animation à l&apos;apparition</span>
         </span>
         <div className="grid grid-cols-2 gap-1.5">

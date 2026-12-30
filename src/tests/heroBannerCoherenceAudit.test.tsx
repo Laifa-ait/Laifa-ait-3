@@ -266,7 +266,7 @@ describe("Audit & Refonte Complète du Système de Création de Bannière", () =
     expect(archEl).not.toBeNull();
     // 50-50 doit utiliser @2xl:col-span-6 sur les deux colonnes
     const symmetricCols = Array.from(archEl.querySelectorAll("div")).filter((el) =>
-      el.className.includes("@2xl:col-span-6")
+      el.className.includes("@3xl/store:col-span-6")
     );
     expect(symmetricCols.length).toBe(2);
     // CTA vidé -> aucun bouton affiché (pas de fallback "Découvrir")

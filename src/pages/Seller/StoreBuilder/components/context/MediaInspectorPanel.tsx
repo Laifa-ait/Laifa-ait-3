@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CustomPageSection, MediaFolderCategory, MediaGalleryItem, SellerStoreConfig } from "../../../../../domains/seller/customPage.types";
+import type { Product } from "../../../../../domains/product/product.types";
 import { Image as ImageIcon, Loader2, Search, Upload } from "lucide-react";
 import { MediaCard } from "./MediaCard";
 import { MediaSelectedInspector } from "./MediaSelectedInspector";
@@ -10,6 +11,7 @@ export { findMediaUsageInSections };
 interface MediaInspectorPanelProps {
   mediaGallery: MediaGalleryItem[];
   sections?: CustomPageSection[];
+  products?: Product[];
   storeConfig?: SellerStoreConfig | null;
   onSelectMediaUrl?: (url: string) => void;
   onReplaceMediaUrl?: (oldUrl: string, newUrl: string) => Promise<number>;
@@ -27,7 +29,7 @@ const FOLDER_TABS: Array<{ id: "all" | MediaFolderCategory; label: string }> = [
 ];
 
 export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
-  mediaGallery, sections = [], storeConfig, onSelectMediaUrl, onReplaceMediaUrl,
+  mediaGallery, sections = [], products = [], storeConfig, onSelectMediaUrl, onReplaceMediaUrl,
   onUploadMedia, onDeleteMedia, isUploading: externalUploading = false,
   uploadProgress = 0, uploadError: externalUploadError = null, onSaveConfig,
 }) => {
@@ -67,7 +69,7 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
     });
   }, [enrichedGallery, searchQuery, folderFilter, typeFilter]);
 
-  const usageIndex = useMemo(() => buildMediaUsageIndex(sections, storeConfig), [sections, storeConfig]);
+  const usageIndex = useMemo(() => buildMediaUsageIndex(sections, storeConfig, products), [sections, storeConfig, products]);
   const selectedMedia = enrichedGallery.find((m) => m.id === selectedMediaId) || null;
   const selectedUsages = selectedMedia ? (usageIndex.get((selectedMedia.url || "").trim()) || []) : [];
 
@@ -125,9 +127,12 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
   const executeDelete = async (id: string) => {
     if (!onDeleteMedia || isSystemOrCatalogMedia(id)) return;
     setDeletingId(id);
+    setLocalUploadError(null);
     try {
       await onDeleteMedia(id);
       if (selectedMediaId === id) setSelectedMediaId(null);
+    } catch (err: unknown) {
+      setLocalUploadError(err instanceof Error ? err.message : "Échec de la suppression du média.");
     } finally {
       setDeletingId(null);
     }
@@ -139,15 +144,15 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
 
   return (
     <div className="p-4 space-y-4 select-none" data-testid="media-inspector-panel">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+      <div className="flex items-center justify-between pb-3 border-b border-[var(--studio-border)]">
         <div>
-          <h3 className="text-[13px] font-semibold text-slate-900">Médiathèque</h3>
-          <p className="text-[11px] text-slate-500 mt-0.5">Images, vidéos et vérification d&apos;usage</p>
+          <h3 className="text-[13px] font-semibold text-[var(--studio-black)]">Médiathèque</h3>
+          <p className="text-[11px] text-[var(--studio-muted)] mt-0.5">Images, vidéos et vérification d&apos;usage</p>
         </div>
         {onUploadMedia && (
           <div>
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm" onChange={handleFileChange} className="hidden" data-testid="media-file-input" />
-            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} data-testid="media-upload-btn" className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11.5px] font-medium disabled:opacity-60 cursor-pointer">
+            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} data-testid="media-upload-btn" className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] rounded-lg text-[11.5px] font-medium disabled:opacity-60 cursor-pointer">
               {isUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
               <span>Importer</span>
             </button>
@@ -156,40 +161,40 @@ export const MediaInspectorPanel: React.FC<MediaInspectorPanelProps> = ({
       </div>
 
       {isUploading && (
-        <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5" data-testid="media-upload-progress">
-          <div className="flex justify-between text-[11px] font-semibold text-slate-700">
+        <div className="p-2.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] space-y-1.5" data-testid="media-upload-progress">
+          <div className="flex justify-between text-[11px] font-semibold text-[var(--studio-text)]">
             <span>Envoi sécurisé en cours...</span>
-            <span>{Math.max(0, Math.min(100, Math.round(uploadProgress)))}%</span>
+            <span className="tabular-nums">{Math.max(0, Math.min(100, Math.round(uploadProgress)))}%</span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[var(--studio-border-strong)] overflow-hidden">
             <div className="h-full bg-[var(--studio-primary)] transition-[width] duration-200" style={{ width: `${Math.max(5, Math.min(100, uploadProgress))}%` }} />
           </div>
         </div>
       )}
 
       {displayedError && (
-        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-700 font-medium" data-testid="media-upload-error">{displayedError}</div>
+        <div role="alert" className="p-2.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-red-ink)]/40 text-[11px] text-[var(--studio-red-ink)] font-medium" data-testid="media-upload-error">{displayedError}</div>
       )}
 
       <div className="space-y-2">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute start-3 top-1/2 -translate-y-1/2" />
           <input
-            type="text" value={searchQuery} onChange={(e) => handleSearchChange(e.target.value)}
+            type="text" aria-label="Rechercher un média" value={searchQuery} onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Rechercher par nom de fichier..." data-testid="media-search-input"
-            className="w-full h-8.5 ps-8 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 focus:outline-none"
+            className="w-full h-8.5 ps-8 pe-3 text-xs bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] rounded-lg text-[var(--studio-black)] focus:bg-[var(--studio-white)] focus:border-[var(--studio-focus)] focus:outline-none"
           />
         </div>
-        <div className="flex gap-1" data-testid="media-type-tabs">
+        <div className="flex gap-1" role="group" aria-label="Filtrer par type" data-testid="media-type-tabs">
           {(["all", "image", "video"] as const).map((t) => (
-            <button key={t} type="button" data-testid={`media-type-tab-${t}`} onClick={() => handleTypeChange(t)} className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${typeFilter === t ? "bg-[var(--studio-primary)] text-white border-[var(--studio-primary)]" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
+            <button key={t} type="button" aria-pressed={typeFilter === t} data-testid={`media-type-tab-${t}`} onClick={() => handleTypeChange(t)} className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${typeFilter === t ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] border-[var(--studio-border)]"}`}>
               {t === "all" ? "Tout" : t === "image" ? "Images" : "Vidéos"}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-1" data-testid="media-folder-tabs">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrer par dossier" data-testid="media-folder-tabs">
           {FOLDER_TABS.map((tab) => (
-            <button key={tab.id} type="button" data-testid={`media-folder-tab-${tab.id}`} onClick={() => handleFolderChange(tab.id)} className={`px-2 py-1 rounded-md text-[10.5px] font-medium border cursor-pointer ${folderFilter === tab.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>
+            <button key={tab.id} type="button" aria-pressed={folderFilter === tab.id} data-testid={`media-folder-tab-${tab.id}`} onClick={() => handleFolderChange(tab.id)} className={`px-2 py-1 rounded-md text-[10.5px] font-medium border cursor-pointer ${folderFilter === tab.id ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary)] border-[var(--studio-primary)]" : "bg-[var(--studio-white)] text-[var(--studio-text)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"}`}>
               {tab.label}
             </button>
           ))}

@@ -100,25 +100,6 @@
   color: var(--studio-black);
 }
 
-.olmart-puck-blocks-drawer [class*="ComponentList"] {
-  padding: 0;
-}
-
-.olmart-puck-blocks-drawer [class*="ComponentList-title"] {
-  color: var(--studio-muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 6px 2px;
-}
-
-.olmart-puck-blocks-drawer [class*="ComponentList-content"] {
-  gap: 6px;
-}
-
-.olmart-puck-blocks-drawer [class*="Drawer-item"]:empty {
-  display: none;
-}
-
 /* Unified token-driven ActionBar (works identically in Light & Dark Studio chrome) */
 .olmart-unified-actionbar {
   --puck-actionbar-color-bg: transparent;

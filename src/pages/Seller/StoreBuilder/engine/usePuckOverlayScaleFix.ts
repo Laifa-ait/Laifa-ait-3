@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 const EPSILON_PX = 0.5;
 const SCALE_EPSILON = 0.005;
+const SCALED_ATTR = "data-olmart-scaled";
 
 function escapeSelectorId(id: string): string {
   if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
@@ -14,6 +15,17 @@ function setPxIfChanged(style: CSSStyleDeclaration, prop: "left" | "top" | "widt
   const prev = parseFloat(style[prop]);
   if (!Number.isFinite(prev) || Math.abs(prev - nextPx) > EPSILON_PX) {
     style[prop] = `${nextPx.toFixed(2)}px`;
+  }
+}
+
+function clearScaledOverlayStyles(root: ParentNode): void {
+  const marked = root.querySelectorAll<HTMLElement>(`[data-puck-overlay][${SCALED_ATTR}="true"]`);
+  for (const overlay of marked) {
+    overlay.style.left = "";
+    overlay.style.top = "";
+    overlay.style.width = "";
+    overlay.style.height = "";
+    overlay.removeAttribute(SCALED_ATTR);
   }
 }
 
@@ -40,17 +52,36 @@ export function computeUnscaledOverlayBox(
 
 /**
  * Keeps Puck selection/hover overlays and ActionBar glued pixel-for-pixel onto their target
- * section/block across all canvas zoom levels (40%..200%), scrolls, and resizes.
+ * section/block across all canvas zoom levels (40%..200%), scrolls, pans, late mounts, and resizes.
  */
 export function usePuckOverlayScaleFix(zoom: number, isInteractiveMode: boolean): void {
   useEffect(() => {
     if (isInteractiveMode || typeof document === "undefined") return;
 
     let rafId: number | null = null;
+    let observedPreview: HTMLElement | null = null;
+    let previewObserver: MutationObserver | null = null;
+
+    const attachPreviewObserver = (preview: HTMLElement | null) => {
+      if (preview === observedPreview) return;
+      previewObserver?.disconnect();
+      previewObserver = null;
+      observedPreview = preview;
+      if (preview && typeof MutationObserver !== "undefined") {
+        previewObserver = new MutationObserver(schedule);
+        previewObserver.observe(preview, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["style", "class"],
+        });
+      }
+    };
 
     const alignOverlays = () => {
       rafId = null;
       const preview = document.querySelector<HTMLElement>("[data-puck-preview]");
+      attachPreviewObserver(preview);
       if (!preview) return;
       const previewRect = preview.getBoundingClientRect();
       const baseW = preview.offsetWidth || previewRect.width;
@@ -60,7 +91,10 @@ export function usePuckOverlayScaleFix(zoom: number, isInteractiveMode: boolean)
       const scaleX = previewRect.width / baseW;
       const scaleY = previewRect.height / baseH;
       const isScaled = Math.abs(scaleX - 1) > SCALE_EPSILON || Math.abs(scaleY - 1) > SCALE_EPSILON;
-      if (!isScaled) return;
+      if (!isScaled) {
+        clearScaledOverlayStyles(preview);
+        return;
+      }
 
       const overlays = preview.querySelectorAll<HTMLElement>("[data-puck-overlay]");
       for (const overlay of overlays) {
@@ -75,6 +109,7 @@ export function usePuckOverlayScaleFix(zoom: number, isInteractiveMode: boolean)
         setPxIfChanged(overlay.style, "top", box.top);
         setPxIfChanged(overlay.style, "width", box.width);
         setPxIfChanged(overlay.style, "height", box.height);
+        overlay.setAttribute(SCALED_ATTR, "true");
       }
     };
 
@@ -84,25 +119,28 @@ export function usePuckOverlayScaleFix(zoom: number, isInteractiveMode: boolean)
     };
 
     alignOverlays();
-    const previewEl = document.querySelector<HTMLElement>("[data-puck-preview]");
-    const observer =
-      previewEl && typeof MutationObserver !== "undefined"
-        ? new MutationObserver(schedule)
+
+    // Watch for late [data-puck-preview] mounts (e.g., returning from empty/collection/interactive view)
+    const bodyObserver =
+      !observedPreview && typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (document.querySelector("[data-puck-preview]")) {
+              schedule();
+            }
+          })
         : null;
-    observer?.observe(previewEl as HTMLElement, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ["style", "class"],
-    });
+    bodyObserver?.observe(document.body, { childList: true, subtree: true });
 
     window.addEventListener("resize", schedule);
+    window.addEventListener("studio:canvas-pan-change", schedule);
     document.addEventListener("scroll", schedule, true);
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      observer?.disconnect();
+      previewObserver?.disconnect();
+      bodyObserver?.disconnect();
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("studio:canvas-pan-change", schedule);
       document.removeEventListener("scroll", schedule, true);
     };
   }, [zoom, isInteractiveMode]);

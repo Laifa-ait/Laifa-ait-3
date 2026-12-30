@@ -165,7 +165,7 @@ export function buildSectionContainerStyle(
   const boxShadowCss =
     styles.shadowEnabled === false
       ? undefined
-      : resolveHeroBoxShadowCss(styles.shadow, styles.shadowColor || theme?.accentColor || theme?.primaryColor);
+      : resolveHeroBoxShadowCss(styles.shadow, theme?.accentColor || theme?.primaryColor, styles.shadowColor);
   const filterCss = resolveSectionImageFilterCss(styles);
 
   const cornerMeshBg =

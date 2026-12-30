@@ -81,6 +81,9 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Palette de commandes Olmart Studio"
         className="w-full max-w-xl studio-chrome-popover studio-cmdk-root rounded-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -179,8 +182,8 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
                 <span className="flex items-center gap-2"><RotateCcw className="w-3.5 h-3.5" />Réinitialiser le zoom à 100 %</span>
                 <kbd className="text-[10px] font-mono text-[var(--studio-muted)]">Ctrl+0</kbd>
               </Command.Item>
-              <Command.Item value="Mode interactif tester aperçu edition" onSelect={() => run(onToggleInteractiveMode)} className={itemCls}>
-                <span className="flex items-center gap-2">{isInteractiveMode ? <Edit3 className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}{isInteractiveMode ? "Revenir en mode édition" : "Tester la boutique en direct"}</span>
+              <Command.Item value="Mode interactif tester aperçu client edition" onSelect={() => run(onToggleInteractiveMode)} className={itemCls}>
+                <span className="flex items-center gap-2">{isInteractiveMode ? <Edit3 className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}{isInteractiveMode ? "Revenir en édition" : "Aperçu client"}</span>
                 <kbd className="text-[10px] font-mono text-[var(--studio-muted)]">Ctrl+I</kbd>
               </Command.Item>
               <Command.Item value="QR mobile tester telephone" onSelect={() => run(onOpenQrModal)} className={itemCls}>

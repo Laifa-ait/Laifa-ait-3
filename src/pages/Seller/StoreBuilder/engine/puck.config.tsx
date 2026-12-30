@@ -15,10 +15,8 @@ import {
   ArtboardOverlayConfig,
   OverlayItemConfig,
 } from "./catalog/atelierOverlayContainers";
-import {
-  OLMART_ATOMIC_COMPONENT_TYPES,
-  OLMART_ATOMIC_COMPONENTS,
-} from "./catalog/atomicCatalogRegistry";
+import { OLMART_ATOMIC_COMPONENT_TYPES } from "./catalog/atomicComponentTypes";
+import { OLMART_ATOMIC_COMPONENTS } from "./catalog/atomicCatalogRegistry";
 import { buildDomainSectionPuckComponents } from "./catalog/domainSectionFactory";
 import { usePuckStoreRuntime } from "./puck.runtimeContext";
 import {

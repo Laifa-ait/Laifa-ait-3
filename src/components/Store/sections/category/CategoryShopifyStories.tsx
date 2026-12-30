@@ -62,7 +62,7 @@ export const CategoryShopifyStories: React.FC<CategoryShopifyStoriesProps> = ({
 
   const isMobile = previewViewport === "mobile";
   const isBorderless = cardSkin === "borderless";
-  const isDarkSkin = !isBorderless && (cardSkin === "dark-glass" || (cardSkin !== "editorial" && cardSkin !== "framed" && cardSkin !== "soft-tint" && d.isDarkSurface));
+  const isDarkSkin = !isBorderless && (cardSkin === "dark-glass" || d.isDarkSurface);
   const circleMaxWidthClass = isMobile
     ? effectiveScale === "compact" ? "max-w-[84px]" : effectiveScale === "large" ? "max-w-[120px]" : "max-w-[100px]"
     : effectiveScale === "compact" ? "max-w-[96px]" : effectiveScale === "large" ? "max-w-[156px]" : "max-w-[124px]";

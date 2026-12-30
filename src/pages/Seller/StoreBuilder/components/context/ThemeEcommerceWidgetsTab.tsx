@@ -79,8 +79,9 @@ export const ThemeEcommerceWidgetsTab: React.FC<ThemeEcommerceWidgetsTabProps> =
           </div>
           <button
             type="button"
+            aria-pressed={hasCountdown}
             onClick={() => patchAllFeeds({ showCountdown: !hasCountdown })}
-            className={`h-7 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 ${
+            className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               hasCountdown
                 ? "bg-[var(--studio-primary)] text-[var(--studio-white)] shadow-2xs"
                 : "bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] hover:bg-[var(--studio-border)]"
@@ -105,8 +106,9 @@ export const ThemeEcommerceWidgetsTab: React.FC<ThemeEcommerceWidgetsTabProps> =
           </div>
           <button
             type="button"
+            aria-pressed={hasStockProgress}
             onClick={() => patchAllFeeds({ showStockProgress: !hasStockProgress })}
-            className={`h-7 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 ${
+            className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               hasStockProgress
                 ? "bg-[var(--studio-primary)] text-[var(--studio-white)] shadow-2xs"
                 : "bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] hover:bg-[var(--studio-border)]"
@@ -131,13 +133,14 @@ export const ThemeEcommerceWidgetsTab: React.FC<ThemeEcommerceWidgetsTabProps> =
           </div>
           <button
             type="button"
+            aria-pressed={hasWishlist}
             onClick={() =>
               patchAllFeeds({
                 showWishlistButton: !hasWishlist,
                 showRatingStars: !hasWishlist,
               })
             }
-            className={`h-7 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 ${
+            className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               hasWishlist
                 ? "bg-[var(--studio-primary)] text-[var(--studio-white)] shadow-2xs"
                 : "bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] hover:bg-[var(--studio-border)]"

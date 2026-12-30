@@ -201,7 +201,7 @@ describe("Hero Banner Exhaustive Audit — Contrast, Sync, Responsive & All 5 Mo
         onStylesChange={vi.fn()}
       />
     );
-    expect(view.container.querySelector('[data-testid="section-style-preset-clean"]')?.className).toContain("bg-slate-900");
+    expect(view.container.querySelector('[data-testid="section-style-preset-clean"]')?.className).toContain("bg-[var(--studio-primary)]");
     expect((view.container.querySelector('[data-testid="section-hex-headingColor"]') as HTMLInputElement).value).toBe("#123456");
     expect((view.container.querySelector('[data-testid="section-hex-overlayColor"]') as HTMLInputElement).value).toBe("#090D16");
     view.unmount();

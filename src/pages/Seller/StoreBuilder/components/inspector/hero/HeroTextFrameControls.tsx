@@ -11,6 +11,7 @@ import {
   HERO_TEXT_FRAME_PRESETS,
   resolveHeroTextFrame,
 } from "../../../../../../components/Store/sections/hero/heroTextFrameHelper";
+import { resolveHeroRenderEngine } from "../../../../../../components/Store/sections/hero/heroLayoutModels";
 import {
   HeroTextFrameTabId,
   HeroTextFrameTabPanels,
@@ -38,16 +39,21 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
   profile,
   onSettingsChange,
 }) => {
+  const engine = resolveHeroRenderEngine(activeModel);
   const isGalleryDocked =
-    activeModel === "atelier-collage" &&
+    engine === "gallery" &&
     (settings.textFrame?.placement === "docked-below" || settings.textFrame?.placement === "docked-above");
   const isBentoCentered =
-    activeModel === "bento-hero" &&
+    engine === "diptych" &&
     (profile.textPosition9 === "center" || profile.textPosition9 === "top-center" || profile.textPosition9 === "bottom-center");
-  const defaultEnabled = (activeModel === "atelier-collage" && !isGalleryDocked) || isBentoCentered;
+  const defaultEnabled = (engine === "gallery" && !isGalleryDocked) || isBentoCentered;
   const resolved = resolveHeroTextFrame(settings, theme, profile, defaultEnabled);
   const [isOpen, setIsOpen] = useState<boolean>(defaultEnabled || resolved.enabled);
   const [activeTab, setActiveTab] = useState<HeroTextFrameTabId>("fond");
+
+  React.useEffect(() => {
+    if (defaultEnabled) setIsOpen(true);
+  }, [defaultEnabled]);
 
   const patchFrame = (patch: Partial<HeroTextFrameConfig>): void => {
     const next: HeroTextFrameConfig = {
@@ -58,10 +64,14 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
   };
 
   const applyPreset = (presetConfig: HeroTextFrameConfig): void => {
-    const currentPlacement = settings.textFrame?.placement;
+    const cur = settings.textFrame || {};
     onSettingsChange("textFrame", {
-      ...(currentPlacement ? { placement: currentPlacement } : {}),
       ...presetConfig,
+      ...(cur.placement ? { placement: cur.placement } : {}),
+      ...(typeof cur.paddingXPx === "number" ? { paddingXPx: cur.paddingXPx } : {}),
+      ...(typeof cur.paddingYPx === "number" ? { paddingYPx: cur.paddingYPx } : {}),
+      ...(typeof cur.maxWidthPx === "number" ? { maxWidthPx: cur.maxWidthPx } : {}),
+      ...(typeof cur.borderRadiusPx === "number" ? { borderRadiusPx: cur.borderRadiusPx } : {}),
     });
   };
 
@@ -77,44 +87,45 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
   return (
     <div
       data-testid="hero-text-frame-panel"
-      className="rounded-lg border border-slate-200 bg-slate-50/70 overflow-hidden"
+      className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[var(--studio-surface-elevated)] border-b border-[var(--studio-border)]">
         <button
           type="button"
           data-testid="hero-text-frame-expand"
+          aria-expanded={isOpen}
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-1.5 text-start text-[12px] font-semibold text-slate-900 cursor-pointer"
+          className="min-h-[34px] sm:min-h-0 flex items-center gap-1.5 text-start text-[12px] font-semibold text-[var(--studio-black)] cursor-pointer"
         >
-          <Frame className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+          <Frame className="w-3.5 h-3.5 text-[var(--studio-muted)] shrink-0" />
           <span>Cadre du texte</span>
           {isOpen ? (
-            <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronUp className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
           ) : (
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
           )}
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {Boolean(settings.textFrame) && (
             <button
               type="button"
               data-testid="hero-text-frame-reset"
               title="Réinitialiser le cadre par défaut"
               onClick={handleReset}
-              className="h-6 px-1.5 rounded text-[10.5px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
+              className="min-h-[32px] sm:h-6 px-2 sm:px-1.5 rounded text-[10.5px] font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Défaut</span>
             </button>
           )}
-          <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 cursor-pointer shrink-0">
+          <label className="min-h-[32px] sm:min-h-0 flex items-center gap-1.5 text-[11px] font-medium text-[var(--studio-text)] cursor-pointer shrink-0">
             <input
               type="checkbox"
               data-testid="hero-text-frame-toggle"
               checked={resolved.enabled}
               onChange={(e) => handleToggleEnabled(e.target.checked)}
-              className="accent-slate-900"
+              className="accent-[var(--studio-primary)]"
             />
             <span>{resolved.enabled ? "Activé" : "Masqué"}</span>
           </label>
@@ -124,8 +135,8 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
       {isOpen && (
         <div className="p-3 space-y-3">
           <div className="space-y-1.5">
-            <span className="text-[11px] font-medium text-slate-600 block">Styles rapides du cadre</span>
-            <div className="grid grid-cols-3 gap-1">
+            <span className="text-[11px] font-medium text-[var(--studio-muted)] block">Styles rapides du cadre</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-1">
               {HERO_TEXT_FRAME_PRESETS.map((preset) => {
                 const isNone = preset.config.enabled === false;
                 const swatchStyle: React.CSSProperties = isNone
@@ -146,7 +157,7 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
                     type="button"
                     data-testid={`hero-text-frame-preset-${preset.id}`}
                     onClick={() => applyPreset(preset.config)}
-                    className="h-7 px-2 rounded-md border border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 flex items-center gap-1.5 text-[10.5px] font-medium text-slate-700 transition-colors cursor-pointer"
+                    className="min-h-[36px] sm:h-7 px-2 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-surface-hover)] flex items-center gap-1.5 text-[11px] sm:text-[10.5px] font-medium text-[var(--studio-text)] transition-colors cursor-pointer min-w-0"
                   >
                     <span className="w-3 h-3 rounded-[3px] shrink-0" style={swatchStyle} />
                     <span className="truncate">{preset.label}</span>
@@ -158,17 +169,19 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
 
           <HeroTextFrameTransparencyBar resolved={resolved} onPatchFrame={patchFrame} />
 
-          <div className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-slate-200/70">
+          <div role="tablist" aria-label="Options du cadre de texte" className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-[var(--studio-surface-hover)]">
             {FRAME_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
                 data-testid={`hero-text-frame-tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`h-7 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[36px] sm:h-7 px-1 rounded text-[11px] font-semibold transition-colors cursor-pointer truncate ${
                   activeTab === tab.id
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-xs"
+                    : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
                 }`}
               >
                 {tab.label}
@@ -177,12 +190,12 @@ export const HeroTextFrameControls: React.FC<HeroTextFrameControlsProps> = ({
           </div>
 
           {!resolved.enabled && activeTab !== "taille" && (
-            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-slate-200 bg-white text-[11px] text-slate-600">
+            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[11px] text-[var(--studio-muted)]">
               <span>Cadre masqué : ajuster un réglage le réactivera.</span>
               <button
                 type="button"
                 onClick={() => patchFrame({ enabled: true })}
-                className="px-2 py-0.5 rounded bg-slate-900 text-white font-medium shrink-0 cursor-pointer"
+                className="px-2 py-0.5 rounded bg-[var(--studio-primary)] text-[var(--studio-white)] font-medium shrink-0 cursor-pointer"
               >
                 Activer
               </button>

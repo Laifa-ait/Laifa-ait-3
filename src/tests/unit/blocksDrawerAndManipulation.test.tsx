@@ -30,6 +30,7 @@ let mockPuckState: MockPuckState;
 
 vi.mock("@puckeditor/core", () => ({
   Puck: { Components: () => <div data-testid="mock-puck-components">Bloc flexible</div> },
+  useGetPuck: () => () => mockPuckState,
 }));
 vi.mock("react-hot-toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("../../pages/Seller/StoreBuilder/engine/atomicBlockMiniatures", () => ({

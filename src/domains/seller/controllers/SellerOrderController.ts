@@ -9,13 +9,6 @@ interface TimedDocument {
   [key: string]: unknown;
 }
 
-const getTimestamp = (doc: TimedDocument): number => {
-  if (doc.createdAt && typeof (doc.createdAt as { toDate?: () => Date }).toDate === "function") {
-    return (doc.createdAt as { toDate: () => Date }).toDate().getTime();
-  }
-  return new Date((doc.createdAt as string | number | Date) || 0).getTime();
-};
-
 const router = Router();
 
 const sanitizeOrderForSeller = (
@@ -72,9 +65,13 @@ router.get("/api/v1/seller/orders", authenticateToken, authorizeSeller, async (r
     const isAdmin = req.user.role === "admin" || req.user.role === "superadmin";
     const requestedLimit = typeof req.query.limit === "string" ? parseInt(req.query.limit, 10) : 250;
     const safeLimit = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 250) : 250;
-    const snap = await db.collection("orders").where("sellerIds", "array-contains", uid).limit(safeLimit).get();
+    const snap = await db
+      .collection("orders")
+      .where("sellerIds", "array-contains", uid)
+      .orderBy("createdAt", "desc")
+      .limit(safeLimit)
+      .get();
     const orders = snap.docs.map((doc) => sanitizeOrderForSeller(doc.id, doc.data(), uid, isAdmin));
-    orders.sort((a: TimedDocument, b: TimedDocument) => getTimestamp(b) - getTimestamp(a));
     return res.json({ orders });
   } catch (error: unknown) {
     safeLogger.error("[SellerOrder] ❌ Erreur lecture commandes vendeur", { err: error });

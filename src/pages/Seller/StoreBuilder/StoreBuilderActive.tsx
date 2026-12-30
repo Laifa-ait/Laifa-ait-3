@@ -4,13 +4,10 @@ import "./studio-tokens.css";
 import { useSellerStudio } from "./hooks/useSellerStudio";
 import { StudioWorkspace } from "./StudioWorkspace";
 import { lazyWithRetry } from "../../../utils/lazyWithRetry";
+import { SectionErrorBoundary } from "../../../components/ErrorBoundary";
 import { subscriptionApi } from "../../../services/api/subscription.api";
-import {
-  SubscriptionPlan,
-  SubscriptionRequest,
-  SellerSubscription,
-  SubscriptionStatusSummary,
-} from "../../../domains/seller/subscription.types";
+import type { SubscriptionStatusSummary } from "../../../domains/seller/subscription.types";
+import { useStudioStore } from "./store/useStudioStore";
 import { Loader2 } from "lucide-react";
 
 const StudioSubscriptionModal = lazyWithRetry(
@@ -19,27 +16,14 @@ const StudioSubscriptionModal = lazyWithRetry(
 );
 
 interface StoreBuilderActiveProps {
-  subscription?: SellerSubscription | null;
   hasActiveSubscription?: boolean;
-  daysRemaining?: number;
-  sellerId?: string;
-  plans?: SubscriptionPlan[];
-  pendingRequest?: SubscriptionRequest | null;
-  onRequestPlan?: (planId: string) => Promise<void>;
-  onSubmitProof?: (payload: {
-    requestId: string;
-    transactionReference: string;
-    paymentDate: string;
-    proofFileUrl?: string;
-    receiptNote?: string;
-  }) => Promise<void>;
-  onRefreshStatus?: () => Promise<void>;
 }
 
 export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
   hasActiveSubscription: hasActiveSubProp,
 }) => {
   const navigate = useNavigate();
+  const studioTheme = useStudioStore((s) => s.studioTheme);
   const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatusSummary | null>(null);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
 
@@ -70,6 +54,7 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
     loading,
     saveStatus,
     lastSaveError,
+    conflictServerRev,
     isPublishing,
     storeConfig,
     sections,
@@ -90,6 +75,7 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
     applyRecoveredBackup,
     dismissRecoveredBackup,
     addSection,
+    addSectionsBatch,
     updateSection,
     reorderSections,
     deleteSection,
@@ -115,13 +101,16 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[500px] h-full bg-[var(--studio-background)]">
-        <div className="text-center space-y-2.5 p-7 bg-[var(--studio-white)] rounded-xl border border-[var(--studio-border)] max-w-xs w-full">
-          <Loader2 className="w-6 h-6 text-slate-900 animate-spin mx-auto" />
-          <p className="text-[13px] font-semibold text-slate-900">
+      <div
+        data-studio-theme={studioTheme}
+        className="flex items-center justify-center min-h-[500px] h-full bg-[var(--studio-background)] text-[var(--studio-black)]"
+      >
+        <div className="text-center space-y-2.5 p-7 bg-[var(--studio-surface-elevated)] rounded-xl border border-[var(--studio-border-strong)] max-w-xs w-full">
+          <Loader2 className="w-6 h-6 text-[var(--studio-black)] animate-spin mx-auto" />
+          <p className="text-[13px] font-semibold text-[var(--studio-black)]">
             Chargement de l&apos;éditeur boutique
           </p>
-          <p className="text-[12px] text-slate-500">
+          <p className="text-[12px] text-[var(--studio-muted)]">
             Synchronisation de vos sections et du catalogue
           </p>
         </div>
@@ -130,10 +119,14 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--studio-background)] overflow-hidden">
+    <div
+      data-studio-theme={studioTheme}
+      className="flex flex-col h-full bg-[var(--studio-background)] overflow-hidden"
+    >
       <StudioWorkspace
         saveStatus={saveStatus}
         lastSaveError={lastSaveError}
+        conflictServerRev={conflictServerRev}
         isPublishing={isPublishing}
         hasActiveSubscription={hasActiveSubscription}
         onOpenSubscriptionModal={() => setIsSubscriptionModalOpen(true)}
@@ -163,6 +156,7 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
         onReloadServerVersion={() => refreshData(true)}
         onForceOverwriteDraft={forceOverwriteDraft}
         addSection={addSection}
+        addSectionsBatch={addSectionsBatch}
         updateSection={updateSection}
         reorderSections={reorderSections}
         deleteSection={deleteSection}
@@ -172,7 +166,7 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
         onSaveDraft={saveDraftNow}
         onReplaceSections={replaceSections}
         publishStudio={publishStudio}
-        onRollback={(versionNumber) => void rollbackVersion(versionNumber)}
+        onRollback={rollbackVersion}
         onExitStudio={() => navigate("/dashboard/seller")}
         onOpenSponsorships={() => navigate("/dashboard/seller/sponsorships")}
         undo={undo}
@@ -182,14 +176,16 @@ export const StoreBuilderActive: React.FC<StoreBuilderActiveProps> = ({
       />
 
       {isSubscriptionModalOpen && (
-        <Suspense fallback={null}>
-          <StudioSubscriptionModal
-            isOpen={isSubscriptionModalOpen}
-            onClose={() => setIsSubscriptionModalOpen(false)}
-            statusSummary={subscriptionStatus}
-            onStatusUpdated={refreshSubscriptionStatus}
-          />
-        </Suspense>
+        <SectionErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <StudioSubscriptionModal
+              isOpen={isSubscriptionModalOpen}
+              onClose={() => setIsSubscriptionModalOpen(false)}
+              statusSummary={subscriptionStatus}
+              onStatusUpdated={refreshSubscriptionStatus}
+            />
+          </Suspense>
+        </SectionErrorBoundary>
       )}
     </div>
   );

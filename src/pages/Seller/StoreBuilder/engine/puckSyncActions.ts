@@ -96,6 +96,7 @@ function collectNestedReplaceActions(
       return true;
     }
 
+    const slotActionsStart = out.length;
     for (let i = 0; i < currSlot.length; i += 1) {
       if (areStudioValuesEqual(currSlot[i], nextSlot[i])) continue;
       const childId = getNodeId(currSlot[i]);
@@ -111,6 +112,7 @@ function collectNestedReplaceActions(
         out
       );
       if (!ok) {
+        out.length = slotActionsStart;
         out.push({
           type: "replace",
           data: nextNode,

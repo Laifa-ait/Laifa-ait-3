@@ -21,7 +21,7 @@ export interface SafeVideoSource {
 }
 
 /**
- * Strictly converts YouTube/Vimeo links into privacy-enhanced embed URLs
+ * Strictly converts YouTube/Shorts/Vimeo links into privacy-enhanced embed URLs
  * (`youtube-nocookie.com`, `player.vimeo.com`) or allows direct HTTPS MP4/WebM videos.
  */
 export function resolveSafeVideoSource(rawUrl?: string): SafeVideoSource | null {
@@ -47,7 +47,10 @@ export function resolveSafeVideoSource(rawUrl?: string): SafeVideoSource | null 
   if (host === "youtube.com" || host === "www.youtube.com" || host === "www.youtube-nocookie.com") {
     const paramId = parsed.searchParams.get("v") || "";
     const pathParts = parsed.pathname.split("/").filter(Boolean);
-    const embedId = pathParts[0] === "embed" ? pathParts[1] || "" : paramId;
+    const embedId =
+      pathParts[0] === "embed" || pathParts[0] === "shorts"
+        ? pathParts[1] || ""
+        : paramId;
     return YOUTUBE_ID_RE.test(embedId)
       ? { kind: "embed", src: `https://www.youtube-nocookie.com/embed/${embedId}` }
       : null;
@@ -72,6 +75,7 @@ export function resolveSafeSocialEmbedUrl(rawUrl?: string): { url: string; host:
     if (parsed.protocol !== "https:") return null;
     const host = parsed.hostname.toLowerCase();
     if (!ALLOWED_SOCIAL_HOSTS.has(host)) return null;
+    if (host === "www.google.com" && !parsed.pathname.startsWith("/maps")) return null;
     return { url: parsed.toString(), host: host.replace(/^www\./, "") };
   } catch {
     return null;

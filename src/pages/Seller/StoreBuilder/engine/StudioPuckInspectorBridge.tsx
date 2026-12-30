@@ -57,15 +57,20 @@ const PuckInspectorModeHost: React.FC<StudioPuckInspectorBridgeProps> = ({
   // Structural blocks edit seamlessly in the single unified inspector via Puck.Fields (2 FieldTabs: Contenu / Style)
   if (isStructuralSelected && selectedItem) {
     const structuralLabel = STRUCTURAL_BLOCK_LABELS[selectedItem.type] || selectedItem.type;
+    const blockKindLabel = selectedItem.type in OLMART_ATOMIC_LABELS
+      ? "Brique boutique · Contenu & Style"
+      : selectedItem.type === "RichEditorialText" || selectedItem.type === "SpacerBlock"
+        ? "Bloc éditorial · Contenu & Style"
+        : "Bloc de mise en page · Contenu & Style";
     return (
       <div
-        className="olmart-puck-inspector-host flex flex-col flex-1 min-h-0 overflow-y-auto"
+        className="olmart-puck-inspector-host flex flex-col flex-1 min-h-0 overflow-hidden"
         data-testid="puck-structural-inspector"
       >
         <div className="px-3.5 py-2.5 border-b border-[var(--studio-border)] bg-[var(--studio-white)] flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
             <span className="block text-[10.5px] font-medium text-[var(--studio-muted)]">
-              Bloc de mise en page · Contenu &amp; Style
+              {blockKindLabel}
             </span>
             <h3 className="text-[13px] font-semibold text-[var(--studio-black)] truncate">
               {structuralLabel}
@@ -86,7 +91,7 @@ const PuckInspectorModeHost: React.FC<StudioPuckInspectorBridgeProps> = ({
           </div>
         </div>
         <PuckBlockActionToolbar />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           <Puck.Fields />
         </div>
       </div>

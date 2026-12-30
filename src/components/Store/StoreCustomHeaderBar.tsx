@@ -5,6 +5,7 @@ import { useOptionalCart } from "../../context/CartContext";
 import { useOptionalUI } from "../../context/UIContext";
 import { readableTextColor } from "./sections/themeColorUtils";
 import { safeNavigationHref } from "./sections/safeNavigationHref";
+import { buildSafeWhatsAppHref } from "./sections/contactLinkUtils";
 import { resolveThemeSchemeTokens } from "../../pages/Seller/StoreBuilder/constants/lockedThemePresets";
 
 interface StoreCustomHeaderBarProps {
@@ -70,17 +71,22 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
   const canvasColor = theme.canvasColor || "var(--store-canvas, #FAF9F6)";
   const darkScheme = resolveThemeSchemeTokens(theme, "dark");
   const sandScheme = resolveThemeSchemeTokens(theme, "sand");
-  // Barre d'annonce strictement alignée sur le thème actif (jamais d'orange vif arbitraire)
-  const isCustomSand = announcement?.bgColor && announcement.bgColor.toLowerCase() === sandScheme.bg.toLowerCase();
+  const isCustomSand =
+    Boolean(announcement?.bgColor) &&
+    (announcement!.bgColor!.toLowerCase() === sandScheme.bg.toLowerCase() ||
+      announcement!.bgColor!.toLowerCase() === "#efeae1");
   const announcementBg = isCustomSand ? sandScheme.bg : darkScheme.bg;
   const announcementText = isCustomSand ? sandScheme.ink : readableTextColor(announcementBg);
   const effectiveTextColor = isTransparentTop ? "#FFFFFF" : secondaryColor;
 
   const itemCount = cartContext?.cart ? cartContext.cart.reduce((acc, item) => acc + (item.quantity || 1), 0) : 0;
   const publishedCustomPages = (storeConfig?.customPages || []).filter((cp) => cp.isPublished !== false && !cp.isHome);
+  const unpublishedPageSlugs = new Set(
+    (storeConfig?.customPages || []).filter((cp) => cp.isPublished === false).map((cp) => cp.slug)
+  );
   const baseNavLinks: StoreNavMenuLink[] =
     headerCfg?.navLinks && headerCfg.navLinks.length > 0
-      ? headerCfg.navLinks
+      ? headerCfg.navLinks.filter((l) => l.target !== "page" || !l.pageSlug || !unpublishedPageSlugs.has(l.pageSlug))
       : [
           { id: "nav-home", label: "Accueil", target: "home" },
           { id: "nav-cat", label: "Catalogue", target: "collection" },
@@ -93,6 +99,14 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
       .filter((cp) => !existingPageSlugs.has(cp.slug))
       .map((cp) => ({ id: `nav-cp-${cp.id}`, label: cp.title, target: "page" as const, pageSlug: cp.slug })),
   ];
+  const safeLogoUrl = safeNavigationHref(storeConfig?.logoUrl);
+  const rawPrepTime = commerce?.preparationTimeHours;
+  const prepTimeLabel =
+    rawPrepTime !== undefined && rawPrepTime !== null && String(rawPrepTime).trim() !== ""
+      ? String(rawPrepTime).trim().toLowerCase().endsWith("h")
+        ? String(rawPrepTime).trim()
+        : `${String(rawPrepTime).trim()}h`
+      : "";
 
   const isNavLinkActive = (link: StoreNavMenuLink): boolean => {
     if (link.target === "home") return activeView === "home";
@@ -146,13 +160,17 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
 
   return (
     <header
-      onClick={handleHeaderSurfaceClick} data-testid="store-custom-header-bar"
+      onClick={handleHeaderSurfaceClick}
+      onKeyDown={isEditable ? (e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleHeaderSurfaceClick(); } } : undefined}
+      tabIndex={isEditable ? 0 : undefined}
+      aria-label={isEditable ? "Éditer l'en-tête de la boutique" : undefined}
+      data-testid="store-custom-header-bar"
       style={{
         backgroundColor: isTransparentTop ? "transparent" : surfaceColor,
         color: effectiveTextColor,
         fontFamily: theme.bodyFontFamily || theme.fontFamily || "var(--store-font-body, inherit)",
       }}
-      className={`w-full select-none transition-[background-color,color,border-color,box-shadow] duration-200 ${headerPositionClass} ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-slate-900/20" : ""}`}
+      className={`w-full select-none transition-[background-color,color,border-color,box-shadow] duration-200 ${headerPositionClass} ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-slate-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-focus,#2563EB)]" : ""}`}
     >
       {storeStatus && storeStatus.mode !== "open" && (
         <div className="px-4 py-1.5 bg-amber-50 border-b border-amber-200 text-amber-900 text-[11px] font-semibold flex items-center justify-center gap-2 text-center">
@@ -164,7 +182,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </div>
       )}
 
-      {(announcement?.enabled ?? true) && !announcementDismissed && !isTransparentTop && (
+      {(announcement?.enabled ?? true) && !announcementDismissed && (
         <div
           data-testid="header-announcement-bar"
           className="h-8 px-4 text-[11px] font-medium text-center tracking-wide flex items-center justify-center gap-2 relative"
@@ -184,9 +202,8 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </div>
       )}
 
-      {/* Barre unique compacte 56px mobile / 64px tablette+ — zones tactiles 44x44px */}
-      <div className="max-w-7xl mx-auto h-14 @3xl/store:h-16 px-2 @3xl/store:px-6 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 min-w-0">
+      <div className={`max-w-7xl mx-auto h-14 @3xl/store:h-16 px-2 @3xl/store:px-6 flex items-center justify-between gap-2 ${layout === "center" ? "@3xl/store:grid @3xl/store:grid-cols-3" : ""}`}>
+        <div className={`flex items-center gap-1 min-w-0 ${layout === "center" ? "@3xl/store:order-2 @3xl/store:justify-center" : ""}`}>
           {layout !== "minimal" && (
             <button
               type="button"
@@ -205,8 +222,8 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
             type="button" onClick={(e) => handleNavClick({ id: "logo-home", label: "Accueil", target: "home" }, e)}
             className="flex items-center gap-2 text-start cursor-pointer min-h-[44px] min-w-0 pe-2"
           >
-            {storeConfig?.logoUrl && !logoFailed ? (
-              <img src={storeConfig.logoUrl} alt={displayShopName} referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} className="w-8 h-8 rounded-sm object-cover border border-black/10 shrink-0 bg-neutral-100" />
+            {safeLogoUrl && !logoFailed ? (
+              <img src={safeLogoUrl} alt={displayShopName} referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} className="w-8 h-8 rounded-sm object-cover border border-black/10 shrink-0 bg-neutral-100" />
             ) : (
               <div className="w-8 h-8 rounded-sm flex items-center justify-center font-semibold text-[12px] tracking-tight shrink-0" style={{ backgroundColor: isTransparentTop ? "rgba(255,255,255,0.18)" : primaryColor, color: isTransparentTop ? "#FFFFFF" : readableTextColor(primaryColor) }}>
                 {displayShopName.trim() ? displayShopName.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") : <Store className="w-4 h-4" />}
@@ -222,12 +239,15 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </div>
 
         {layout !== "minimal" && (
-          <nav aria-label="Navigation de la boutique" className="hidden @3xl/store:flex items-center gap-6 text-[13px] font-medium shrink-0">
+          <nav aria-label="Navigation de la boutique" className={`hidden @3xl/store:flex items-center gap-6 text-[13px] font-medium shrink-0 ${layout === "center" ? "@3xl/store:order-1 @3xl/store:justify-start" : ""}`}>
             {navLinks.map((link) => {
               const isActive = !isEditable && isNavLinkActive(link);
               return (
                 <button
-                  key={link.id} type="button" data-testid={`header-nav-${link.target}`} aria-current={isActive ? "page" : undefined}
+                  key={link.id}
+                  type="button"
+                  data-testid={link.target === "page" && link.pageSlug ? `header-nav-page-${link.pageSlug}` : `header-nav-${link.target}`}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={(e) => handleNavClick(link, e)}
                   style={{ color: effectiveTextColor, borderBottomColor: isActive ? (isTransparentTop ? "#FFFFFF" : primaryColor) : "transparent" }}
                   className={`py-1.5 border-b transition-opacity cursor-pointer whitespace-nowrap ${isActive ? "opacity-100" : "opacity-75 hover:opacity-100"}`}
@@ -237,7 +257,7 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
           </nav>
         )}
 
-        <div className="flex items-center gap-0.5 @3xl/store:gap-1.5 shrink-0">
+        <div className={`flex items-center gap-0.5 @3xl/store:gap-1.5 shrink-0 ${layout === "center" ? "@3xl/store:order-3 @3xl/store:justify-end" : ""}`}>
           {showSearch && (
             <button
               type="button"
@@ -249,15 +269,25 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
               <Search className="w-5 h-5" />
             </button>
           )}
-          {commerce?.whatsappOrderEnabled && (
-            <span
-              title={commerce.whatsappNumber || "Commande directe WhatsApp"}
-              style={{ color: effectiveTextColor }}
-              className="hidden @3xl/store:inline-flex items-center justify-center min-w-[44px] min-h-[44px] opacity-80"
-            >
-              <MessageCircle className="w-5 h-5" />
-            </span>
-          )}
+          {commerce?.whatsappOrderEnabled && (() => {
+            const waHref = buildSafeWhatsAppHref(commerce.whatsappNumber);
+            if (!waHref) return null;
+            return (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="header-whatsapp-link"
+                aria-label="Commander sur WhatsApp"
+                title={commerce.whatsappNumber || "Commande directe WhatsApp"}
+                onClick={(e) => { if (isEditable) e.preventDefault(); e.stopPropagation(); }}
+                style={{ color: effectiveTextColor }}
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg hover:bg-black/5 opacity-85 hover:opacity-100 transition-opacity"
+              >
+                <MessageCircle className="w-5 h-5" />
+              </a>
+            );
+          })()}
           <button
             type="button" data-testid="header-cart-btn"
             aria-label="Panier d'achat"
@@ -302,17 +332,16 @@ export const StoreCustomHeaderBar: React.FC<StoreCustomHeaderBarProps> = ({
         </nav>
       )}
 
-      {/* Bandeau confiance affiché uniquement dès tablette/desktop pour garder le Hero au-dessus de la ligne de flottaison 360px */}
       {showTrustBar && (
         <div style={{ backgroundColor: canvasColor, color: secondaryColor }} className="hidden @3xl/store:flex px-4 py-1.5 border-t border-black/[0.06] flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-normal opacity-80">
           {(commerce?.codEnabled ?? true) && (
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 opacity-75" />Paiement à la livraison</span>
           )}
-          {(commerce?.freeShippingThresholdDZD ?? 8000) > 0 && (
-            <span className="inline-flex items-center gap-1.5"><Truck className="w-3.5 h-3.5 opacity-75" />Livraison offerte dès {(commerce?.freeShippingThresholdDZD ?? 8000).toLocaleString("fr-DZ")} DA</span>
+          {typeof commerce?.freeShippingThresholdDZD === "number" && commerce.freeShippingThresholdDZD > 0 && (
+            <span className="inline-flex items-center gap-1.5 tabular-nums"><Truck className="w-3.5 h-3.5 opacity-75" />Livraison offerte dès {commerce.freeShippingThresholdDZD.toLocaleString("fr-DZ")} DA</span>
           )}
-          {commerce?.preparationTimeHours && (
-            <span className="inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 opacity-75" />Préparation {commerce.preparationTimeHours}h</span>
+          {prepTimeLabel && (
+            <span className="inline-flex items-center gap-1.5 tabular-nums"><Clock className="w-3.5 h-3.5 opacity-75" />Préparation {prepTimeLabel}</span>
           )}
         </div>
       )}

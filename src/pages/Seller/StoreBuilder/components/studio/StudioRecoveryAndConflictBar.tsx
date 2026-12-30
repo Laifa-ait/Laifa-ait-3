@@ -61,24 +61,24 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
         <div
         role="alert"
         data-testid="studio-conflict-banner"
-        className="shrink-0 bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex flex-col gap-2 text-xs text-amber-950"
+        className="shrink-0 bg-[var(--studio-surface-subtle)] border-b border-[var(--studio-amber-ink)]/40 px-4 py-2.5 flex flex-col gap-2 text-xs text-[var(--studio-black)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[var(--studio-amber-ink)] shrink-0" />
             <span className="font-medium">
               Conflit de version : cette boutique a été modifiée sur un autre onglet ou appareil.
               {typeof localSectionCount === "number" ? ` (Brouillon local : ${localSectionCount} section(s)` : ""}
-              {typeof serverRevision === "number" ? ` • Révision connue : r${serverRevision})` : typeof localSectionCount === "number" ? ")" : ""}
+              {typeof serverRevision === "number" ? ` • Révision serveur : r${serverRevision})` : typeof localSectionCount === "number" ? ")" : ""}
             </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               disabled={isResolving}
               data-testid="studio-conflict-reload-btn"
               onClick={() => void handleReload()}
-              className="h-7 px-2.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100/60 text-amber-900 font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-[30px] px-2.5 rounded-lg border border-[var(--studio-amber-ink)]/40 bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-amber-ink)] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Charger la version serveur</span>
@@ -88,7 +88,7 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
               disabled={isResolving}
               data-testid="studio-conflict-overwrite-btn"
               onClick={() => setConfirmingOverwrite(true)}
-              className="h-7 px-2.5 rounded-lg bg-amber-900 hover:bg-amber-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-[30px] px-2.5 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
               <UploadCloud className="w-3.5 h-3.5" />
               <span>Conserver et forcer ma version</span>
@@ -98,11 +98,13 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
 
         {confirmingOverwrite && (
           <div
+            role="alertdialog"
+            aria-label="Confirmer l'écrasement serveur"
             data-testid="studio-conflict-confirm-box"
-            className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-950"
+            className="p-2.5 rounded-lg bg-[var(--studio-white)] border border-[var(--studio-red-ink)]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--studio-black)]"
           >
             <span className="flex items-center gap-1.5 font-medium">
-              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+              <ShieldAlert className="w-4 h-4 text-[var(--studio-red-ink)] shrink-0" />
               <span>
                 Attention : forcer votre version locale écrasera les modifications enregistrées depuis l&apos;autre écran. Confirmez-vous cet écrasement ?
               </span>
@@ -113,7 +115,7 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
                 disabled={isResolving}
                 data-testid="studio-conflict-cancel-overwrite-btn"
                 onClick={() => setConfirmingOverwrite(false)}
-                className="h-6.5 px-2.5 rounded-md border border-rose-200 bg-white hover:bg-rose-100 text-rose-800 font-semibold cursor-pointer"
+                className="min-h-[28px] px-2.5 rounded-md border border-[var(--studio-border-strong)] bg-[var(--studio-surface-subtle)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] font-semibold cursor-pointer"
               >
                 Annuler
               </button>
@@ -122,7 +124,7 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
                 disabled={isResolving}
                 data-testid="studio-conflict-confirm-overwrite-btn"
                 onClick={() => void handleConfirmForceOverwrite()}
-                className="h-6.5 px-2.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer disabled:opacity-50"
+                className="min-h-[28px] px-2.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer disabled:opacity-50"
               >
                 Confirmer l&apos;écrasement serveur
               </button>
@@ -141,10 +143,10 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
         <div
           role="status"
           data-testid="studio-backup-recovery-banner"
-          className="shrink-0 bg-sky-50 border-b border-sky-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950"
+          className="shrink-0 bg-[var(--studio-highlight-soft)] border-b border-[var(--studio-accent-ink)]/30 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--studio-black)]"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-sky-600 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[var(--studio-accent-ink)] shrink-0" />
             <span className="font-medium truncate">
               Brouillon local plus récent détecté ({recoverableBackup.sections.length} section{recoverableBackup.sections.length > 1 ? "s" : ""}). Souhaitez-vous le restaurer ?
             </span>
@@ -155,7 +157,7 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
                 type="button"
                 data-testid="studio-dismiss-backup-btn"
                 onClick={onDismissBackup}
-                className="h-7 px-2.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100/60 text-sky-900 font-semibold transition-colors cursor-pointer"
+                className="min-h-[30px] px-2.5 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] font-semibold transition-colors cursor-pointer"
               >
                 Ignorer
               </button>
@@ -164,7 +166,7 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
               type="button"
               data-testid="studio-restore-backup-btn"
               onClick={onRestoreBackup}
-              className="h-7 px-2.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[30px] px-2.5 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Restaurer le brouillon</span>
@@ -192,10 +194,10 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
         <div
           role="alert"
           data-testid="studio-save-error-banner"
-          className="shrink-0 bg-rose-50 border-b border-rose-200 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-950"
+          className="shrink-0 bg-[var(--studio-surface-subtle)] border-b border-[var(--studio-red-ink)]/40 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--studio-black)]"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[var(--studio-red-ink)] shrink-0" />
             <span className="font-medium truncate">
               {lastSaveError?.trim() || "Erreur lors de l'enregistrement des modifications."}
             </span>
@@ -206,7 +208,7 @@ export const StudioRecoveryAndConflictBar: React.FC<StudioRecoveryAndConflictBar
               disabled={isResolving}
               data-testid="studio-retry-save-btn"
               onClick={() => void handleRetry()}
-              className="h-7 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              className="min-h-[30px] px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Réessayer</span>

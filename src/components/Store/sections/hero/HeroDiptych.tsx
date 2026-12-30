@@ -61,9 +61,9 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
   const textFrame = resolveHeroTextFrame(settings, theme, profile, isCenteredOverlay);
 
   const col1Span =
-    prop === "70-30" ? "@2xl:col-span-8" : prop === "60-40" ? "@2xl:col-span-7" : "@2xl:col-span-6";
+    prop === "70-30" ? "@3xl/store:col-span-8" : prop === "60-40" ? "@3xl/store:col-span-7" : "@3xl/store:col-span-6";
   const col2Span =
-    prop === "70-30" ? "@2xl:col-span-4" : prop === "60-40" ? "@2xl:col-span-5" : "@2xl:col-span-6";
+    prop === "70-30" ? "@3xl/store:col-span-4" : prop === "60-40" ? "@3xl/store:col-span-5" : "@3xl/store:col-span-6";
 
   return (
     <div
@@ -107,7 +107,7 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
 
       <div
         className={`grid grid-cols-1 ${
-          !isMobile ? (isCenteredOverlay ? "@2xl:grid-cols-2" : "@2xl:grid-cols-12") : ""
+          !isMobile ? (isCenteredOverlay ? "@3xl/store:grid-cols-2" : "@3xl/store:grid-cols-12") : ""
         } items-stretch w-full`}
         style={{ gap: `${gapPx}px` }}
       >
@@ -117,8 +117,8 @@ export const HeroDiptych: React.FC<HeroArchitecturalStyleProps> = ({
             className={`${
               !isMobile
                 ? profile.textPosition9.endsWith("right")
-                  ? "@2xl:col-span-4 @2xl:order-3"
-                  : "@2xl:col-span-4 @2xl:order-1"
+                  ? "@3xl/store:col-span-4 @3xl/store:order-3"
+                  : "@3xl/store:col-span-4 @3xl/store:order-1"
                 : textFirstOnMobile
                   ? "order-1"
                   : "order-2"

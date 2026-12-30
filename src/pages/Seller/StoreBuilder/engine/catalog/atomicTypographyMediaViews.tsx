@@ -4,6 +4,7 @@ import { Film } from "lucide-react";
 import { usePuckStoreRuntime } from "../puck.runtimeContext";
 import { resolveVisibilityClasses } from "../adapters/theme.adapter";
 import { clampAtelierNumber, resolveAtelierStyleAstCss } from "../adapters/atelierStyleAstHelper";
+import { SAFE_COLOR_RE } from "../adapters/atelierBoxStyleHelper";
 import {
   resolveBoundMediaUrl,
   resolveDataBindingText,
@@ -20,11 +21,15 @@ import type {
 } from "../puckAtomic.types";
 
 const ALIGN_MAP = { start: "text-start", center: "text-center", end: "text-end" } as const;
+const pickSafeColor = (raw?: string): string | undefined => {
+  const trimmed = typeof raw === "string" ? raw.trim() : "";
+  return trimmed && SAFE_COLOR_RE.test(trimmed) ? trimmed : undefined;
+};
 
 export const AtomHeadingView: React.FC<Parameters<ComponentConfig<AtomHeadingProps>["render"]>[0]> = ({
   id, text, tag = "h2", fontSizePx = 28, weight = "700", align = "start", color, visibility, styleAst, puck,
 }) => {
-  const { isEditable, previewViewport, theme, storeConfig } = usePuckStoreRuntime();
+  const { isEditable, previewViewport, storeConfig } = usePuckStoreRuntime();
   const product = useBoundProduct();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
   if (vis.hiddenInPublic && !isEditable) return <></>;
@@ -37,12 +42,12 @@ export const AtomHeadingView: React.FC<Parameters<ComponentConfig<AtomHeadingPro
       style={{
         fontSize: `${clampAtelierNumber(fontSizePx, 14, 96, 28)}px`,
         fontWeight: Number(weight) || 700,
-        color: color || theme.textColor || "var(--store-text, #0F172A)",
+        color: pickSafeColor(color) || "var(--store-text, #0F172A)",
         fontFamily: "var(--store-font-heading, inherit)",
         ...resolveAtelierStyleAstCss(styleAst, previewViewport),
       }}
     >
-      {resolved || "Titre"}
+      {resolved || (isEditable ? "Titre" : "")}
     </Tag>
   );
 };
@@ -50,7 +55,7 @@ export const AtomHeadingView: React.FC<Parameters<ComponentConfig<AtomHeadingPro
 export const AtomTextView: React.FC<Parameters<ComponentConfig<AtomTextProps>["render"]>[0]> = ({
   id, text, fontSizePx = 15, maxWidthCh = 65, align = "start", color, visibility, styleAst, puck,
 }) => {
-  const { isEditable, previewViewport, theme, storeConfig } = usePuckStoreRuntime();
+  const { isEditable, previewViewport, storeConfig } = usePuckStoreRuntime();
   const product = useBoundProduct();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
   if (vis.hiddenInPublic && !isEditable) return <></>;
@@ -62,7 +67,7 @@ export const AtomTextView: React.FC<Parameters<ComponentConfig<AtomTextProps>["r
       style={{
         fontSize: `${clampAtelierNumber(fontSizePx, 11, 32, 15)}px`,
         maxWidth: `${clampAtelierNumber(maxWidthCh, 20, 120, 65)}ch`,
-        color: color || theme.mutedTextColor || "var(--store-muted-text, #475569)",
+        color: pickSafeColor(color) || "var(--store-muted-text, #475569)",
         ...resolveAtelierStyleAstCss(styleAst, previewViewport),
       }}
     >
@@ -80,11 +85,12 @@ export const AtomImageView: React.FC<Parameters<ComponentConfig<AtomImageProps>[
   if (vis.hiddenInPublic && !isEditable) return <></>;
   const resolvedUrl = resolveBoundMediaUrl(imageUrl, product, storeConfig);
   const safeSrc = resolvedUrl && isSafeClientPuckUrl(resolvedUrl) ? resolvedUrl : "";
+  if (!safeSrc && !isEditable) return <></>;
   const resolvedAlt = resolveDataBindingText(alt, product, storeConfig, false) || "Visuel boutique";
   return (
     <div
       ref={puck?.dragRef} id={`studio-atom-${id}`} data-puck-atom="AtomImage"
-      className={`w-full overflow-hidden bg-slate-100 ${vis.className}`.trim()}
+      className={`w-full overflow-hidden bg-[var(--store-surface,#F1F5F9)] ${vis.className}`.trim()}
       style={{
         aspectRatio: aspectRatio === "auto" ? undefined : aspectRatio,
         borderRadius: `${clampAtelierNumber(borderRadiusPx, 0, 64, 12)}px`,
@@ -97,7 +103,7 @@ export const AtomImageView: React.FC<Parameters<ComponentConfig<AtomImageProps>[
           style={{ objectFit, objectPosition: resolveObjectPositionCss(focalPosition) }}
         />
       ) : (
-        <div className="w-full h-full min-h-[140px] flex items-center justify-center text-[12px] text-slate-400">
+        <div className="w-full h-full min-h-[140px] flex items-center justify-center text-[12px] text-[var(--store-muted-text,#64748B)] px-3 text-center">
           Choisissez une image ou liez {"{{product.image}}"}
         </div>
       )}
@@ -106,18 +112,21 @@ export const AtomImageView: React.FC<Parameters<ComponentConfig<AtomImageProps>[
 };
 
 export const AtomVideoView: React.FC<Parameters<ComponentConfig<AtomVideoProps>["render"]>[0]> = ({
-  id, videoUrl, posterUrl, title, aspectRatio = "16/9", muted = true, borderRadiusPx = 12, visibility, puck,
+  id, videoUrl, posterUrl, title, aspectRatio = "16/9", muted = true, borderRadiusPx = 12, visibility, styleAst, puck,
 }) => {
-  const { isEditable, previewViewport } = usePuckStoreRuntime();
+  const { isEditable, previewViewport, storeConfig } = usePuckStoreRuntime();
+  const product = useBoundProduct();
   const vis = resolveVisibilityClasses(visibility, isEditable, previewViewport);
   if (vis.hiddenInPublic && !isEditable) return <></>;
   const source = resolveSafeVideoSource(videoUrl);
-  const safePoster = posterUrl && isSafeClientPuckUrl(posterUrl) ? posterUrl : undefined;
+  if (!source && !isEditable) return <></>;
+  const resolvedPoster = resolveBoundMediaUrl(posterUrl, product, storeConfig);
+  const safePoster = resolvedPoster && isSafeClientPuckUrl(resolvedPoster) ? resolvedPoster : undefined;
   return (
     <div
       ref={puck?.dragRef} id={`studio-atom-${id}`} data-puck-atom="AtomVideo"
       className={`w-full overflow-hidden bg-slate-950 ${vis.className}`.trim()}
-      style={{ aspectRatio, borderRadius: `${clampAtelierNumber(borderRadiusPx, 0, 48, 12)}px` }}
+      style={{ aspectRatio, borderRadius: `${clampAtelierNumber(borderRadiusPx, 0, 48, 12)}px`, ...resolveAtelierStyleAstCss(styleAst, previewViewport) }}
     >
       {source?.kind === "embed" ? (
         <iframe src={source.src} title={title || "Vidéo"} loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen className="w-full h-full border-0" />

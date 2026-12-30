@@ -162,7 +162,7 @@ export function resolveCategoryActiveCols(
   }
   if (layout === "mesh-3d") return Math.min(2, Math.max(1, columnsDesktop || 2));
 
-  let dCols = Math.min(4, Math.max(2, columnsDesktop || 3));
+  let dCols = Math.min(4, Math.max(1, columnsDesktop || 3));
   const isSymmetric = !layout || SYMMETRIC_GRID_LAYOUTS.has(layout);
   if (isSymmetric && typeof totalItems === "number" && totalItems > 0) {
     if (totalItems < dCols) dCols = Math.max(1, totalItems);

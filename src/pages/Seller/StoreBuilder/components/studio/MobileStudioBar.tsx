@@ -1,18 +1,30 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useState } from "react";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
 import { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
-import { CustomPageSection, SellerStoreConfig } from "../../../../../domains/seller/customPage.types";
+import { useStudioPublishModalController } from "../../hooks/useStudioPublishModalController";
+import { CustomPageSection, SellerStoreConfig, StoreHistoryEntry } from "../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../domains/product/product.types";
 import { StudioNavMode } from "./studio.types";
 import { MobileStudioHeader } from "./MobileStudioHeader";
 import { MobileStudioNavigation, MobileStudioColumn } from "./MobileStudioNavigation";
 import { MobileGuidedJourneyBar } from "./MobileGuidedJourneyBar";
 import { StudioMobileMenu } from "./StudioMobileMenu";
-import { StudioDirectPublishModal } from "../topbar/StudioDirectPublishModal";
-import { evaluatePublishReadiness } from "../../utils/publishReadinessChecks";
+import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import { SectionErrorBoundary } from "../../../../../components/ErrorBoundary";
+
+const StudioDirectPublishModal = lazyWithRetry(
+  () => import("../topbar/StudioDirectPublishModal").then((m) => ({ default: m.StudioDirectPublishModal })),
+  "StudioDirectPublishModal"
+);
+const StudioHistoryModal = lazyWithRetry(
+  () => import("../topbar/StudioHistoryModal").then((m) => ({ default: m.StudioHistoryModal })),
+  "StudioHistoryModal"
+);
 
 interface MobileStudioBarProps {
   shopName?: string;
+  shopSlug?: string;
+  sellerId?: string;
   isPublished: boolean;
   isPublishing?: boolean;
   hasActiveSubscription?: boolean;
@@ -33,89 +45,41 @@ interface MobileStudioBarProps {
   products: Product[];
   catalogStatus?: CatalogLoadStatus;
   storeConfig?: SellerStoreConfig | null;
+  historyList?: StoreHistoryEntry[];
   onSaveDraft?: () => unknown | Promise<unknown>;
   onPublish: (changeSummary?: string) => boolean | void | Promise<boolean | void>;
+  onRollback?: (versionNumber: number) => boolean | void | Promise<boolean | void>;
+  onOpenAudit?: () => void;
+  onOpenSponsorships?: () => void;
   onExitStudio?: () => void;
 }
 
 export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
-  shopName,
-  isPublished,
-  isPublishing = false,
-  hasActiveSubscription = true,
-  onOpenSubscriptionModal,
-  versionNumber = 1,
-  draftRevision,
-  saveStatus,
-  lastSaveError,
-  canUndo,
-  canRedo,
-  onUndo,
-  onRedo,
-  mobileColumn,
-  setMobileColumn,
-  navMode,
-  onSelectNavMode,
-  sections,
-  products,
-  catalogStatus,
-  storeConfig,
-  onSaveDraft,
-  onPublish,
-  onExitStudio,
+  shopName, shopSlug, sellerId, isPublished, isPublishing = false,
+  hasActiveSubscription = true, onOpenSubscriptionModal, versionNumber = 1,
+  draftRevision, saveStatus, lastSaveError, canUndo, canRedo, onUndo, onRedo,
+  mobileColumn, setMobileColumn, navMode, onSelectNavMode, sections, products,
+  catalogStatus, storeConfig, historyList = [], onSaveDraft, onPublish,
+  onRollback, onOpenAudit, onOpenSponsorships, onExitStudio,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
-  const [changeSummary, setChangeSummary] = useState("");
-  const [localPublishing, setLocalPublishing] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
-  const [publishFailed, setPublishFailed] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
-  const readinessReport = useMemo(() => {
-    if (!isPublishModalOpen) return undefined;
-    return evaluatePublishReadiness({
-      storeConfig,
-      sections,
-      products,
-      catalogStatus,
-      draftRevision,
-      currentVersionNumber: versionNumber,
-      hasUnsavedChanges: saveStatus === "unsaved" || saveStatus === "saving",
-    });
-  }, [isPublishModalOpen, catalogStatus, draftRevision, products, saveStatus, sections, storeConfig, versionNumber]);
+  const {
+    isPublishModalOpen, changeSummary, setChangeSummary, effectivePublishing,
+    modalPublishError, readinessReport, openPublishModal, closePublishModal, handleConfirmPublish,
+  } = useStudioPublishModalController({
+    hasActiveSubscription, onOpenSubscriptionModal, isPublishing, lastSaveError,
+    saveStatus, sections, products, catalogStatus, storeConfig, draftRevision, versionNumber, onPublish,
+  });
 
-  const effectivePublishing = isPublishing || localPublishing;
-  const publishingLockRef = React.useRef(false);
-  const modalPublishError =
-    publishError ?? (publishFailed ? lastSaveError || "La publication a échoué. Vérifiez votre connexion ou les alertes puis réessayez." : null);
-
-  const handleConfirmPublish = async () => {
-    if (effectivePublishing || publishingLockRef.current) return;
-    publishingLockRef.current = true;
-    setPublishError(null);
-    setPublishFailed(false);
-    try {
-      const outcome = onPublish(changeSummary.trim() || undefined);
-      if (outcome !== null && typeof outcome === "object" && "then" in outcome && typeof outcome.then === "function") {
-        setLocalPublishing(true);
-        const resolved = await outcome;
-        if (resolved === false) {
-          setPublishFailed(true);
-          return;
-        }
-      } else if (outcome === false) {
-        setPublishFailed(true);
-        return;
-      }
-      setChangeSummary("");
-      setIsPublishModalOpen(false);
-    } catch (err: unknown) {
-      setPublishError(err instanceof Error ? err.message : "Échec de la publication. Veuillez réessayer.");
-    } finally {
-      publishingLockRef.current = false;
-      setLocalPublishing(false);
-    }
-  };
+  const hasPendingEdits =
+    saveStatus === "unsaved" ||
+    saveStatus === "saving" ||
+    saveStatus === "retrying" ||
+    saveStatus === "offline" ||
+    saveStatus === "error" ||
+    saveStatus === "conflict";
 
   return (
     <>
@@ -123,6 +87,7 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
         <MobileStudioHeader
           shopName={shopName}
           isPublished={isPublished}
+          versionNumber={versionNumber}
           hasActiveSubscription={hasActiveSubscription}
           saveStatus={saveStatus}
           canUndo={canUndo}
@@ -130,13 +95,7 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
           onUndo={onUndo}
           onRedo={onRedo}
           onSaveDraft={onSaveDraft}
-          onPublish={() => {
-            if (!hasActiveSubscription && onOpenSubscriptionModal) {
-              onOpenSubscriptionModal();
-              return;
-            }
-            setIsPublishModalOpen(true);
-          }}
+          onPublish={openPublishModal}
           onOpenMenu={() => setIsMobileMenuOpen(true)}
           onExitStudio={onExitStudio}
         />
@@ -160,27 +119,45 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
           navMode={navMode}
           onSelectNavMode={onSelectNavMode}
           onSaveDraft={onSaveDraft}
+          saveStatus={saveStatus}
           lastSaveError={lastSaveError}
           shopName={shopName}
+          shopSlug={shopSlug}
+          sellerId={sellerId}
+          isPublished={isPublished}
+          versionNumber={versionNumber}
+          onOpenHistory={onRollback ? () => setIsHistoryOpen(true) : undefined}
+          onOpenAudit={onOpenAudit}
+          onOpenSponsorships={onOpenSponsorships}
+          onExitStudio={onExitStudio}
         />
       )}
 
+      {onRollback && isHistoryOpen && (
+        <SectionErrorBoundary fallback={null}><Suspense fallback={null}>
+          <StudioHistoryModal
+            isOpen={isHistoryOpen}
+            onClose={() => setIsHistoryOpen(false)}
+            historyList={historyList}
+            currentPublishedVersion={isPublished ? versionNumber : undefined}
+            draftSectionCount={sections.length}
+            hasUnsavedChanges={hasPendingEdits}
+            onRollback={onRollback}
+          />
+        </Suspense></SectionErrorBoundary>
+      )}
+
       {isPublishModalOpen && (
-        <StudioDirectPublishModal
-          isOpen={isPublishModalOpen}
-          onClose={() => {
-            setPublishError(null);
-            setPublishFailed(false);
-            setIsPublishModalOpen(false);
-          }}
-          changeSummary={changeSummary}
-          setChangeSummary={setChangeSummary}
-          isPublishing={effectivePublishing}
-          publishError={modalPublishError}
-          readinessReport={readinessReport}
-          onNavigateToFix={onSelectNavMode}
-          onConfirm={() => void handleConfirmPublish()}
-        />
+        <SectionErrorBoundary fallback={null}><Suspense fallback={null}>
+          <StudioDirectPublishModal
+            isOpen={isPublishModalOpen}
+            onClose={closePublishModal}
+            changeSummary={changeSummary} setChangeSummary={setChangeSummary}
+            isPublishing={effectivePublishing} publishError={modalPublishError}
+            readinessReport={readinessReport} onNavigateToFix={onSelectNavMode}
+            onConfirm={() => void handleConfirmPublish()}
+          />
+        </Suspense></SectionErrorBoundary>
       )}
     </>
   );

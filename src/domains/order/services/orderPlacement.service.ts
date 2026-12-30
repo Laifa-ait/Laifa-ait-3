@@ -229,9 +229,15 @@ export class OrderPlacementService {
             }
           }
 
-          // Anti-TOCTOU: Atomically read and verify seller status inside the transaction
+          const sellerCommerceConfigs = new Map<string, { codEnabled?: boolean; minOrderAmountDZD?: number; freeShippingThresholdDZD?: number }>();
+
+          // Anti-TOCTOU: Atomically read and verify seller status & commerceConfig inside the transaction
           if (sellerRefs.length > 0) {
-            const sellerSnaps = await t.getAll(...sellerRefs);
+            const storeConfigRefs = sellerIdsArray.map((sId) => db.collection("store_configs").doc(sId));
+            const [sellerSnaps, storeConfigSnaps] = await Promise.all([
+              t.getAll(...sellerRefs),
+              t.getAll(...storeConfigRefs),
+            ]);
             sellerSnaps.forEach((shopSnap, idx) => {
               const sellerId = sellerIdsArray[idx];
               if (shopSnap.exists) {
@@ -244,6 +250,15 @@ export class OrderPlacementService {
                 shopSnapshots.set(sellerId, sd as unknown as firestore.DocumentSnapshot);
               } else {
                 shopSnapshots.set(sellerId, {} as firestore.DocumentSnapshot);
+              }
+            });
+            storeConfigSnaps.forEach((cfgSnap, idx) => {
+              const sellerId = sellerIdsArray[idx];
+              if (cfgSnap?.exists) {
+                const cfgData = cfgSnap.data() as { commerceConfig?: { codEnabled?: boolean; minOrderAmountDZD?: number; freeShippingThresholdDZD?: number } } | undefined;
+                if (cfgData?.commerceConfig && typeof cfgData.commerceConfig === "object") {
+                  sellerCommerceConfigs.set(sellerId, cfgData.commerceConfig);
+                }
               }
             });
           }
@@ -733,9 +748,39 @@ export class OrderPlacementService {
               });
             }
 
+            const sellerCommerceCfg = sellerCommerceConfigs.get(sellerId);
+            if (sellerCommerceCfg?.codEnabled === false) {
+              const codErr = new Error(
+                `La boutique "${resolvedSellerName}" n'accepte pas le paiement à la livraison (COD).`
+              ) as Error & { code?: string };
+              codErr.code = "COD_DISABLED_BY_SELLER";
+              throw codErr;
+            }
+            const sellerMinOrder =
+              typeof sellerCommerceCfg?.minOrderAmountDZD === "number" &&
+              Number.isFinite(sellerCommerceCfg.minOrderAmountDZD) &&
+              sellerCommerceCfg.minOrderAmountDZD > 0
+                ? sellerCommerceCfg.minOrderAmountDZD
+                : 0;
+            if (sellerMinOrder > 0 && sellerSubtotal < sellerMinOrder) {
+              const minErr = new Error(
+                `La boutique "${resolvedSellerName}" requiert un montant minimum de commande de ${sellerMinOrder} DA.`
+              ) as Error & { code?: string };
+              minErr.code = "MIN_ORDER_AMOUNT_NOT_MET";
+              throw minErr;
+            }
+
             let sellerShippingCost: number;
+            const freeShippingThreshold =
+              typeof sellerCommerceCfg?.freeShippingThresholdDZD === "number" &&
+              Number.isFinite(sellerCommerceCfg.freeShippingThresholdDZD) &&
+              sellerCommerceCfg.freeShippingThresholdDZD > 0
+                ? sellerCommerceCfg.freeShippingThresholdDZD
+                : 0;
             const tariffs = shop?.shippingTariffs as Record<string, number> | undefined;
-            if (shop && tariffs && tariffs[userWilaya] != null) {
+            if (freeShippingThreshold > 0 && sellerSubtotal >= freeShippingThreshold) {
+              sellerShippingCost = 0;
+            } else if (shop && tariffs && tariffs[userWilaya] != null) {
               const rawTariff = Number(tariffs[userWilaya]);
               sellerShippingCost =
                 deliveryMethod === "stopdesk" ? Math.max(400, rawTariff - 200) : rawTariff;

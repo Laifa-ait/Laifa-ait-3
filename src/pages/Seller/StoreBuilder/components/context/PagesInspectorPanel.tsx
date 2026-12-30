@@ -79,18 +79,28 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
     }
   };
 
+  const makeUniqueSlug = (raw: string, excludeId?: string): string => {
+    const base = slugifyPagePath(raw) || "page";
+    const used = new Set(customPages.filter((p) => p.id !== excludeId).map((p) => p.slug));
+    if (!used.has(base)) return base;
+    let i = 2;
+    while (used.has(`${base}-${i}`)) i += 1;
+    return `${base}-${i}`;
+  };
+
   const handleSavePage = async (page: StoreCustomPageItem) => {
-    const exists = customPages.some((p) => p.id === page.id);
-    const ok = await persistPages(exists ? customPages.map((p) => (p.id === page.id ? { ...p, ...page } : p)) : [...customPages, page]);
+    const uniquePage = { ...page, slug: makeUniqueSlug(page.slug || page.title, page.id) };
+    const exists = customPages.some((p) => p.id === uniquePage.id);
+    const ok = await persistPages(exists ? customPages.map((p) => (p.id === uniquePage.id ? { ...p, ...uniquePage } : p)) : [...customPages, uniquePage]);
     if (!ok) return;
     setShowEditor(false); setEditingPage(null);
-    navigateCanvasTo({ viewMode: "custom-page", customPage: page });
+    navigateCanvasTo({ viewMode: "custom-page", customPage: uniquePage });
   };
 
   const handleDuplicatePage = async (page: StoreCustomPageItem) => {
     await persistPages([
       ...customPages,
-      { ...page, id: `page_${Date.now()}`, title: `${page.title} (Copie)`, slug: slugifyPagePath(`${page.slug}-copie`), updatedAt: new Date().toISOString() },
+      { ...page, id: `page_${Date.now()}`, title: `${page.title} (Copie)`, slug: makeUniqueSlug(`${page.slug}-copie`), updatedAt: new Date().toISOString() },
     ]);
   };
 
@@ -106,6 +116,7 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
   };
 
   const updateCollectionField = async <K extends keyof CollectionPageDesignConfig>(key: K, val: CollectionPageDesignConfig[K]) => {
+    const prev = collectionConfig;
     const next = { ...collectionConfig, [key]: val };
     setCollectionConfig(next);
     setSaveError(null);
@@ -114,6 +125,8 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
       try {
         await onSaveConfig({ collectionPageConfig: next });
       } catch (err: unknown) {
+        setCollectionConfig(prev);
+        if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("studio:collection-config-updated", { detail: { collectionPageConfig: prev } }));
         setSaveError(extractSaveErrorMessage(err, "Impossible d'enregistrer le style d'en-tête."));
       }
     }
@@ -121,33 +134,33 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
 
   return (
     <div className="p-4 space-y-4 select-none" data-testid="pages-inspector-panel">
-      <div className="pb-3 border-b border-slate-200">
-        <h3 className="text-[13px] font-semibold text-slate-900">Pages &amp; Architecture</h3>
-        <p className="text-[11px] text-slate-500 mt-0.5">8 pages système, pages personnalisées et SEO</p>
+      <div className="pb-3 border-b border-[var(--studio-border)]">
+        <h3 className="text-[13px] font-semibold text-[var(--studio-black)]">Pages &amp; Architecture</h3>
+        <p className="text-[11px] text-[var(--studio-muted)] mt-0.5">8 pages système, pages personnalisées et SEO</p>
       </div>
 
       {saveError && (
-        <div role="alert" data-testid="pages-save-error" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium flex items-start gap-1.5">
+        <div role="alert" data-testid="pages-save-error" className="p-2.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-red-ink)]/40 text-[var(--studio-red-ink)] text-[11px] font-medium flex items-start gap-1.5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /><span>{saveError}</span>
         </div>
       )}
 
       <div className="space-y-1.5">
-        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--studio-muted)]">
           Pages système ({systemPages.length})
         </span>
         <div className="grid grid-cols-2 gap-1.5" data-testid="system-pages-grid">
           {systemPages.map((page) => {
             const Icon = page.icon;
             return (
-              <button key={page.id} type="button" onClick={() => navigateCanvasTo({ viewMode: page.view })} className="p-2 rounded-lg border border-slate-200 hover:border-slate-400 bg-white flex items-center gap-2 text-start transition-colors cursor-pointer">
-                <Icon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <button key={page.id} type="button" onClick={() => navigateCanvasTo({ viewMode: page.view })} className="p-2 rounded-lg border border-[var(--studio-border)] hover:border-[var(--studio-border-strong)] bg-[var(--studio-white)] flex items-center gap-2 text-start transition-colors cursor-pointer">
+                <Icon className="w-3.5 h-3.5 text-[var(--studio-muted)] shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11.5px] font-semibold text-slate-900 truncate">{page.title}</span>
-                    <span className="text-[10px] font-medium text-emerald-700 shrink-0 tabular-nums">{page.status}</span>
+                    <span className="text-[11.5px] font-semibold text-[var(--studio-black)] truncate">{page.title}</span>
+                    <span className="text-[10px] font-medium text-[var(--studio-green-ink)] shrink-0 tabular-nums">{page.status}</span>
                   </div>
-                  <p className="text-[9.5px] font-mono text-slate-400 truncate">{page.path}</p>
+                  <p className="text-[9.5px] font-mono text-[var(--studio-muted)] truncate">{page.path}</p>
                 </div>
               </button>
             );
@@ -155,10 +168,10 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-200 space-y-2.5">
+      <div className="pt-3 border-t border-[var(--studio-border)] space-y-2.5">
         <div className="flex items-center justify-between">
-          <h4 className="text-[12px] font-semibold text-slate-900">Pages personnalisées ({customPages.length})</h4>
-          <button type="button" data-testid="open-create-page-btn" onClick={() => { setEditingPage(null); setShowEditor(true); }} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-medium cursor-pointer">
+          <h4 className="text-[12px] font-semibold text-[var(--studio-black)]">Pages personnalisées ({customPages.length})</h4>
+          <button type="button" data-testid="open-create-page-btn" onClick={() => { setEditingPage(null); setShowEditor(true); }} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] text-[11px] font-medium cursor-pointer">
             <Plus className="w-3.5 h-3.5" /><span>Nouvelle page</span>
           </button>
         </div>
@@ -167,48 +180,48 @@ export const PagesInspectorPanel: React.FC<PagesInspectorPanelProps> = ({
           <PageEditorDrawer initialPage={editingPage} shopSlug={shopSlug} sections={sections} isSaving={isSaving} onSave={handleSavePage} onCancel={() => { setShowEditor(false); setEditingPage(null); }} />
         )}
 
-        <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white" data-testid="custom-pages-list">
+        <div className="divide-y divide-[var(--studio-border)] border border-[var(--studio-border)] rounded-xl overflow-hidden bg-[var(--studio-white)]" data-testid="custom-pages-list">
           {customPages.length === 0 ? (
-            <p className="p-4 text-center text-[11.5px] text-slate-400">Aucune page personnalisée</p>
+            <p className="p-4 text-center text-[11.5px] text-[var(--studio-muted)]">Aucune page personnalisée</p>
           ) : (
             customPages.map((cp) => {
               const isPublished = cp.isPublished ?? true;
               const isPendingDelete = pendingDeletePageId === cp.id;
               const isActiveOnCanvas = activeCustomPageId === cp.id;
               return (
-                <div key={cp.id} className={`p-2.5 space-y-2 ${isActiveOnCanvas ? "bg-blue-50/40" : "bg-white"}`}>
+                <div key={cp.id} className={`p-2.5 space-y-2 ${isActiveOnCanvas ? "bg-[var(--studio-highlight-soft)]" : "bg-[var(--studio-white)]"}`}>
                   <div className="flex items-center justify-between gap-2">
                     <button type="button" onClick={() => navigateCanvasTo({ viewMode: "custom-page", customPage: cp })} className="flex items-center gap-2 min-w-0 flex-1 text-start cursor-pointer">
-                      <FileText className={`w-3.5 h-3.5 shrink-0 ${isActiveOnCanvas ? "text-[#005BD3]" : "text-slate-500"}`} />
+                      <FileText className={`w-3.5 h-3.5 shrink-0 ${isActiveOnCanvas ? "text-[var(--studio-accent-ink)]" : "text-[var(--studio-muted)]"}`} />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[12px] font-semibold text-slate-900 truncate">{cp.title}</span>
-                          <span className={`text-[10px] font-medium shrink-0 ${isActiveOnCanvas ? "text-[#005BD3]" : isPublished ? "text-emerald-700" : "text-slate-400"}`}>
+                          <span className="text-[12px] font-semibold text-[var(--studio-black)] truncate">{cp.title}</span>
+                          <span className={`text-[10px] font-medium shrink-0 ${isActiveOnCanvas ? "text-[var(--studio-accent-ink)]" : isPublished ? "text-[var(--studio-green-ink)]" : "text-[var(--studio-muted)]"}`}>
                             · {isActiveOnCanvas ? "Ouverte" : isPublished ? "Publiée" : "Masquée"}
                           </span>
                         </div>
-                        <p className="text-[10px] font-mono text-slate-400 truncate">/p/{cp.slug} · {cp.templateId || "default"}</p>
+                        <p className="text-[10px] font-mono text-[var(--studio-muted)] truncate">/p/{cp.slug} · {cp.templateId || "default"}</p>
                       </div>
                     </button>
                     <div className="flex items-center gap-0.5 shrink-0">
-                      <button type="button" onClick={() => void handleTogglePublish(cp.id)} data-testid={`toggle-page-visibility-${cp.id}`} title={isPublished ? "Masquer la page" : "Publier la page"} aria-label={isPublished ? "Masquer la page" : "Publier la page"} className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">{isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}</button>
-                      <button type="button" onClick={() => { setEditingPage(cp); setShowEditor(true); }} data-testid={`edit-page-${cp.id}`} title="Modifier les paramètres de la page" aria-label="Modifier les paramètres de la page" className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"><Edit3 className="w-3.5 h-3.5" /></button>
-                      <button type="button" onClick={() => void handleDuplicatePage(cp)} data-testid={`duplicate-page-${cp.id}`} title="Dupliquer la page" aria-label="Dupliquer la page" className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
-                      <button type="button" onClick={() => setPendingDeletePageId(cp.id)} data-testid={`request-delete-page-${cp.id}`} title="Supprimer la page" aria-label="Supprimer la page" className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button type="button" disabled={isSaving} onClick={() => void handleTogglePublish(cp.id)} data-testid={`toggle-page-visibility-${cp.id}`} title={isPublished ? "Masquer la page" : "Publier la page"} aria-label={isPublished ? "Masquer la page" : "Publier la page"} className="p-1.5 rounded-md text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] disabled:opacity-40 cursor-pointer">{isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}</button>
+                      <button type="button" disabled={isSaving} onClick={() => { setEditingPage(cp); setShowEditor(true); }} data-testid={`edit-page-${cp.id}`} title="Modifier les paramètres de la page" aria-label="Modifier les paramètres de la page" className="p-1.5 rounded-md text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] disabled:opacity-40 cursor-pointer"><Edit3 className="w-3.5 h-3.5" /></button>
+                      <button type="button" disabled={isSaving} onClick={() => void handleDuplicatePage(cp)} data-testid={`duplicate-page-${cp.id}`} title="Dupliquer la page" aria-label="Dupliquer la page" className="p-1.5 rounded-md text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] disabled:opacity-40 cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
+                      <button type="button" disabled={isSaving} onClick={() => setPendingDeletePageId(cp.id)} data-testid={`request-delete-page-${cp.id}`} title="Supprimer la page" aria-label="Supprimer la page" className="p-1.5 rounded-md text-[var(--studio-muted)] hover:text-[var(--studio-red-ink)] hover:bg-[var(--studio-surface-hover)] disabled:opacity-40 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
 
                   {isPendingDelete && (
-                    <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 space-y-2" data-testid={`confirm-delete-page-banner-${cp.id}`}>
-                      <div className="flex items-start gap-2 text-rose-900">
-                        <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
+                    <div role="alertdialog" aria-label="Confirmer la suppression de la page" className="p-2.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-red-ink)]/40 space-y-2" data-testid={`confirm-delete-page-banner-${cp.id}`}>
+                      <div className="flex items-start gap-2 text-[var(--studio-black)]">
+                        <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--studio-red-ink)] mt-0.5" />
                         <p className="text-[11px] font-medium">
                           {isPublished ? `La page « ${cp.title} » est actuellement publiée. Sa suppression désactivera son URL publique.` : `Confirmer la suppression de « ${cp.title} » ?`}
                         </p>
                       </div>
                       <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setPendingDeletePageId(null)} className="px-2.5 py-1 rounded bg-white border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer">Annuler</button>
-                        <button type="button" data-testid={`confirm-delete-page-btn-${cp.id}`} onClick={() => void handleConfirmDelete(cp.id)} className="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer">Supprimer</button>
+                        <button type="button" disabled={isSaving} onClick={() => setPendingDeletePageId(null)} className="px-2.5 py-1 rounded bg-[var(--studio-white)] border border-[var(--studio-border-strong)] text-[11px] font-medium text-[var(--studio-text)] cursor-pointer disabled:opacity-40">Annuler</button>
+                        <button type="button" disabled={isSaving} data-testid={`confirm-delete-page-btn-${cp.id}`} onClick={() => void handleConfirmDelete(cp.id)} className="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-semibold cursor-pointer disabled:opacity-40">Supprimer</button>
                       </div>
                     </div>
                   )}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Share2, Check, Sparkles, ShieldCheck, UserPlus, UserCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -27,6 +27,11 @@ export const StoreBoutiqueNavbar: React.FC<StoreBoutiqueNavbarProps> = ({
 }) => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
 
   const shopName =
     storeInfo.shopName || storeInfo.displayName || storeInfo.brand || "Boutique Officielle";
@@ -74,9 +79,10 @@ export const StoreBoutiqueNavbar: React.FC<StoreBoutiqueNavbarProps> = ({
       await navigator.clipboard.writeText(cleanUrl);
       setCopied(true);
       toast.success("Lien de la boutique copié !");
-      setTimeout(() => setCopied(false), 2500);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast.success("Lien disponible");
+      toast.error("Impossible de copier le lien automatiquement.");
     }
   };
 

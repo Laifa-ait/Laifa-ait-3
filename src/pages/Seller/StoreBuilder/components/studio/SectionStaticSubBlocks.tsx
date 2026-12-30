@@ -105,6 +105,37 @@ interface SectionStaticSubBlocksProps {
   onFocusSubBlock: (subKey: string, e: React.MouseEvent) => void;
 }
 
+function resolveStaticSubBlocks(sec: CustomPageSection): SubBlockItemDef[] {
+  const settings = (sec.settings || {}) as Record<string, unknown>;
+  if (sec.type === "lookbook_hotspots") {
+    const spots = Array.isArray(settings.hotspots) ? settings.hotspots : [];
+    const items: SubBlockItemDef[] = [
+      { key: "title", label: "Titre du lookbook", icon: Type },
+      { key: "background", label: "Photo & cadrage", icon: ImageIcon },
+    ];
+    if (spots.length === 0) items.push({ key: "hotspot-0", label: "Repères produit", icon: MousePointerClick });
+    else spots.forEach((_, idx) => items.push({ key: `hotspot-${idx}`, label: `Repère produit #${idx + 1}`, icon: MousePointerClick }));
+    return items;
+  }
+  if (sec.type === "editorial_mosaic") {
+    const tiles = Array.isArray(settings.tiles) ? settings.tiles : [];
+    const items: SubBlockItemDef[] = [{ key: "title", label: "Titre de la mosaïque", icon: Type }];
+    if (tiles.length === 0) items.push({ key: "tile-0", label: "Cadres visuels", icon: Grid });
+    else tiles.forEach((_, idx) => items.push({ key: `tile-${idx}`, label: `Cadre visuel #${idx + 1}`, icon: Grid }));
+    return items;
+  }
+  if (sec.type === "verified_reviews") {
+    const revs = Array.isArray(settings.customReviews) ? settings.customReviews : [];
+    const items: SubBlockItemDef[] = [{ key: "title", label: "Titre des avis", icon: Type }];
+    const count = revs.length > 0 ? Math.min(revs.length, 6) : 3;
+    for (let idx = 0; idx < count; idx += 1) {
+      items.push({ key: `review-${idx}`, label: `Avis client #${idx + 1}`, icon: Star });
+    }
+    return items;
+  }
+  return STATIC_SUB_BLOCKS_BY_TYPE[sec.type] || [];
+}
+
 export const SectionStaticSubBlocks: React.FC<SectionStaticSubBlocksProps> = ({
   sec,
   selectedSectionId,
@@ -112,12 +143,12 @@ export const SectionStaticSubBlocks: React.FC<SectionStaticSubBlocksProps> = ({
   onHoverSubBlock,
   onFocusSubBlock,
 }) => {
-  const items = STATIC_SUB_BLOCKS_BY_TYPE[sec.type];
-  if (!items || items.length === 0) return null;
+  const items = resolveStaticSubBlocks(sec);
+  if (items.length === 0) return null;
 
   return (
     <div
-      className="mt-1.5 ms-3 ps-2.5 border-s border-slate-200 space-y-0.5"
+      className="mt-1.5 ms-3 ps-2.5 border-s border-[var(--studio-border-strong)] space-y-0.5"
       onClick={(e) => e.stopPropagation()}
       data-testid={`subblocks-tree-${sec.type}`}
     >
@@ -136,8 +167,8 @@ export const SectionStaticSubBlocks: React.FC<SectionStaticSubBlocksProps> = ({
             onClick={(e) => onFocusSubBlock(item.key, e)}
             className={`w-full flex items-center gap-2 px-2 py-1 rounded-md text-start text-[11.5px] cursor-pointer transition-colors ${
               isAct
-                ? "bg-slate-900 text-white font-medium"
-                : "text-slate-600 hover:bg-slate-100 font-normal"
+                ? "bg-[var(--studio-primary)] text-[var(--studio-white)] font-medium"
+                : "text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] font-normal"
             }`}
           >
             <Icon className="w-3 h-3 shrink-0 opacity-75" />

@@ -107,12 +107,13 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
           <button
             key={u.id}
             type="button"
+            aria-pressed={selectedUniverse === u.id}
             data-testid={`universe-filter-${u.id}`}
             onClick={() => setSelectedUniverse(u.id)}
-            className={`px-2 py-1 rounded-md text-[10.5px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-h-[30px] px-2 py-1 rounded-md text-[10.5px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
               selectedUniverse === u.id
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] border-[var(--studio-primary)]"
+                : "bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] border-[var(--studio-border)] hover:bg-[var(--studio-hover)]"
             }`}
           >
             {u.label}
@@ -121,26 +122,26 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
       </div>
 
       {previewArchetype && (
-        <div className="p-3 rounded-xl border border-slate-300 bg-slate-50 space-y-2" data-testid="archetype-preview-modal">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-semibold text-slate-900">Aperçu : {previewArchetype.name}</h4>
-            <button type="button" onClick={() => setPreviewArchetype(null)} className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+        <div role="dialog" aria-label={`Aperçu ${previewArchetype.name}`} className="p-3 rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface-muted)] space-y-2" data-testid="archetype-preview-modal">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-xs font-semibold text-[var(--studio-text)] truncate">Aperçu : {previewArchetype.name}</h4>
+            <button type="button" aria-label="Fermer l'aperçu" onClick={() => setPreviewArchetype(null)} className="p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)] cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[11px] text-slate-600">{previewArchetype.tagline}</p>
+          <p className="text-[11px] text-[var(--studio-text-secondary)]">{previewArchetype.tagline}</p>
           <div className="space-y-1">
             {previewArchetype.generateSections().map((sec, i) => (
-              <div key={sec.id} className="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-medium text-slate-700">
-                {i + 1}. {sec.title || sec.type} <span className="text-slate-400 font-mono text-[10px]">({sec.type})</span>
+              <div key={sec.id} className="px-2 py-1 rounded bg-[var(--studio-surface)] border border-[var(--studio-border)] text-[11px] font-medium text-[var(--studio-text)]">
+                {i + 1}. {sec.title || sec.type} <span className="text-[var(--studio-text-muted)] font-mono text-[10px]">({sec.type})</span>
               </div>
             ))}
           </div>
           <div className="flex gap-2 pt-1">
-            <button type="button" onClick={() => applyColorsOnly(previewArchetype)} className="flex-1 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <button type="button" onClick={() => applyColorsOnly(previewArchetype)} className="flex-1 min-h-[34px] py-1.5 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[11px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)] cursor-pointer">
               Palette seule
             </button>
-            <button type="button" onClick={() => { setPendingConfirmArchetype(previewArchetype); setPreviewArchetype(null); }} className="flex-1 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-medium hover:bg-slate-800 cursor-pointer">
+            <button type="button" onClick={() => { setPendingConfirmArchetype(previewArchetype); setPreviewArchetype(null); }} className="flex-1 min-h-[34px] py-1.5 rounded-lg bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] text-[11px] font-medium hover:opacity-90 cursor-pointer">
               Appliquer le template...
             </button>
           </div>
@@ -148,21 +149,21 @@ export const ThemeArchetypesTab: React.FC<ThemeArchetypesTabProps> = ({
       )}
 
       {pendingConfirmArchetype && (
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2" data-testid="confirm-apply-archetype-banner">
-          <div className="flex items-start gap-2 text-amber-900">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+        <div role="alertdialog" aria-label="Confirmation de remplacement" className="p-3 rounded-xl bg-[var(--studio-surface-muted)] border border-[var(--studio-amber-ink,#b45309)]/40 space-y-2" data-testid="confirm-apply-archetype-banner">
+          <div className="flex items-start gap-2 text-[var(--studio-amber-ink,#b45309)]">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="text-[11px]">
               <p className="font-semibold">Remplacer la mise en page actuelle ?</p>
-              <p className="mt-0.5 text-amber-800">
+              <p className="mt-0.5 opacity-90">
                 « {pendingConfirmArchetype.name} » remplacera vos {sections.length} section(s).
               </p>
             </div>
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" data-testid="cancel-apply-archetype-btn" onClick={() => setPendingConfirmArchetype(null)} className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer">
+            <button type="button" data-testid="cancel-apply-archetype-btn" onClick={() => setPendingConfirmArchetype(null)} className="min-h-[32px] px-2.5 py-1 rounded-md bg-[var(--studio-surface)] border border-[var(--studio-border)] text-[11px] font-medium text-[var(--studio-text)] cursor-pointer">
               Annuler
             </button>
-            <button type="button" data-testid="confirm-apply-archetype-btn" onClick={() => executeApplyFull(pendingConfirmArchetype)} className="px-3 py-1 rounded-md bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">
+            <button type="button" data-testid="confirm-apply-archetype-btn" onClick={() => executeApplyFull(pendingConfirmArchetype)} className="min-h-[32px] px-3 py-1 rounded-md bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] text-[11px] font-semibold cursor-pointer">
               Confirmer
             </button>
           </div>

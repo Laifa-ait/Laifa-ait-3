@@ -190,9 +190,12 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
         />
       </MemoryRouter>
     );
-    act(() => {
+    await act(async () => {
       blocked.container.querySelector<HTMLButtonElement>('[data-testid="topbar-publish-btn"]')?.click();
     });
+    for (let i = 0; i < 40 && !blocked.container.querySelector('[data-testid="publish-blockers-list"]'); i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+    }
     expect(blocked.container.querySelector('[data-testid="publish-blockers-list"]')).not.toBeNull();
     expect(blocked.container.querySelector<HTMLButtonElement>('[data-testid="confirm-publish-btn"]')?.disabled).toBe(true);
     blocked.unmount();
@@ -212,9 +215,12 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
       </MemoryRouter>
     );
 
-    act(() => {
+    await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="topbar-publish-btn"]')?.click();
     });
+    for (let i = 0; i < 40 && !container.querySelector("#publish-note-input"); i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+    }
     const noteInput = container.querySelector<HTMLTextAreaElement>("#publish-note-input");
     act(() => {
       if (noteInput) setInputValue(noteInput, "Collection Automne 2026");

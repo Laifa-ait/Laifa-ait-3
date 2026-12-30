@@ -26,42 +26,45 @@ export const TypographySliders: React.FC<TypographySlidersProps> = ({
   setBodyFontSizePx,
 }) => {
   return (
-    <div className="space-y-3 pt-3 border-t border-slate-200">
+    <div className="space-y-3 pt-3 border-t border-[var(--studio-border)]">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-[11px] uppercase tracking-wider text-slate-500">
+        <h3 className="font-semibold text-[11px] uppercase tracking-wider text-[var(--studio-text-muted)]">
           Typographie &amp; Métriques
         </h3>
       </div>
 
       <div className="space-y-1">
-        <label className="font-medium text-slate-700 text-[11px] block">Police principale</label>
+        <label htmlFor="identity-font-family" className="font-medium text-[var(--studio-text)] text-[11px] block">Police principale</label>
         <select
+          id="identity-font-family"
           value={fontFamily}
           onChange={(e) => setFontFamily(e.target.value)}
-          className="w-full h-8.5 px-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs focus:outline-none focus:border-slate-900"
+          className="w-full h-9 px-2.5 bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-lg text-[var(--studio-text)] text-xs focus:outline-none focus:border-[var(--studio-primary)]"
         >
           <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans — Moderne</option>
           <option value="'Playfair Display', serif">Playfair Display — Éditorial</option>
           <option value="'Outfit', sans-serif">Outfit — Contemporain</option>
           <option value="'DM Sans', sans-serif">DM Sans — Minimaliste</option>
           <option value="'Cairo', sans-serif">Cairo — Franco-Arabe</option>
+          <option value="'Noto Sans Arabic', sans-serif">Noto Sans Arabic — Arabe moderne</option>
         </select>
       </div>
 
       <div className="grid grid-cols-2 gap-3 pt-1">
         <div className="space-y-1">
           <div className="flex justify-between items-center text-[11px] tabular-nums">
-            <span className="text-slate-600">Arrondi</span>
-            <span className="font-mono text-slate-900 font-semibold">{borderRadiusPx}px</span>
+            <label htmlFor="identity-radius" className="text-[var(--studio-text-secondary)]">Arrondi</label>
+            <span className="font-mono text-[var(--studio-text)] font-semibold">{borderRadiusPx}px</span>
           </div>
           <input
+            id="identity-radius"
             type="range"
             min={0}
             max={32}
             step={2}
             value={borderRadiusPx}
             onChange={(e) => setBorderRadiusPx(parseInt(e.target.value, 10))}
-            className="w-full accent-slate-900 cursor-pointer"
+            className="w-full accent-[var(--studio-primary)] cursor-pointer"
           />
         </div>
 

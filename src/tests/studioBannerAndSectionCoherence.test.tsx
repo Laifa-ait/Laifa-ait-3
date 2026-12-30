@@ -8,7 +8,7 @@ import { buildSectionContainerStyle } from "../components/Store/sections/section
 import { HeroContentEditor } from "../pages/Seller/StoreBuilder/components/inspector/content/HeroContentEditor";
 import { SectionInspectorPanel } from "../pages/Seller/StoreBuilder/components/inspector/SectionInspectorPanel";
 import { SectionStyleTab } from "../pages/Seller/StoreBuilder/components/inspector/SectionStyleTab";
-import { ThemeColorPaletteTab } from "../pages/Seller/StoreBuilder/components/context/ThemeColorPaletteTab";
+import { ThemeStyleUnifiedTab } from "../pages/Seller/StoreBuilder/components/context/ThemeStyleUnifiedTab";
 import { stripHardcodedSectionColors } from "../pages/Seller/StoreBuilder/components/context/ThemeInspectorPanel";
 import { ARTISTIC_STUDIO_PRESETS } from "../pages/Seller/StoreBuilder/constants/artisticStudioPresets";
 import { DEFAULT_STUDIO_THEME } from "../pages/Seller/StoreBuilder/constants/sectorCoherenceDefaults";
@@ -185,8 +185,19 @@ describe("Audit & Refonte Studio Vendeur : Sélecteur de Couleurs par Élément,
     expect(cleaned[0].styles?.headingColor).toBeUndefined();
     expect(cleaned[0].styles?.cardBgColor).toBeUndefined();
 
-    await act(async () => { root.render(<ThemeColorPaletteTab theme={DEFAULT_STUDIO_THEME} onUpdateTheme={() => undefined} onErrorChange={() => undefined} />); });
-    expect(container.querySelector('[data-testid="locked-theme-presets-grid"]')).not.toBeNull();
+    await act(async () => {
+      root.render(
+        <ThemeStyleUnifiedTab
+          theme={DEFAULT_STUDIO_THEME}
+          sections={[dirtySection]}
+          onUpdateTheme={() => undefined}
+          onApplyThemeOnly={() => undefined}
+          onErrorChange={() => undefined}
+        />
+      );
+    });
+    expect(container.querySelector('[data-testid="unified-theme-presets-grid"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="theme-materials-accordion"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="global-color-canvasColor"]')).toBeNull();
   });
 

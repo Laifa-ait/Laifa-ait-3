@@ -1,17 +1,18 @@
 import React, { Suspense, useState, useEffect, useRef } from "react";
-import { Plus, Layers, Phone, ChevronRight, Search, LayoutGrid } from "lucide-react";
+import { Plus, Layers, Phone, ChevronRight, Search, LayoutGrid, X } from "lucide-react";
 import { CustomPageSection, CustomPageSectionType, SellerStoreConfig, StoreThemeSector } from "../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../domains/product/product.types";
-import { SectionCard } from "./SectionCard";
+import { SectionCard, getSectionTypeLabel } from "./SectionCard";
 import { DeleteSectionModal } from "./DeleteSectionModal";
 import { StudioNavMode } from "./studio.types";
-import { StudioPuckBlocksDrawer } from "../../engine/StudioPuckBlocksDrawer";
 import { PuckStructuralStateBridge, StudioPuckLayersSection } from "../../engine/StudioPuckLayersSection";
 import { useIsInsidePuckEditor } from "../../engine/PuckEditorAdapter";
+import { matchesBlockSearch } from "../../engine/puckBlockFilterContext";
 import { useStudioStore } from "../../store/useStudioStore";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
 
-const AddSectionModal = lazyWithRetry(() => import("../AddSectionModal"), "AddSectionModal");
+const AddSectionModal = lazyWithRetry(() => import("../AddSectionModal").then((m) => ({ default: m.AddSectionModal })), "AddSectionModal");
+const StudioPuckBlocksDrawer = lazyWithRetry(() => import("../../engine/StudioPuckBlocksDrawer").then((m) => ({ default: m.StudioPuckBlocksDrawer })), "StudioPuckBlocksDrawer");
 
 interface SectionTreePanelProps {
   sections: CustomPageSection[];
@@ -30,6 +31,7 @@ interface SectionTreePanelProps {
   onDeleteSection: (id: string) => void;
   onDuplicateSection?: (id: string) => void;
   onAddSection: (type: CustomPageSectionType, defaultSettings: Record<string, unknown>, defaultTitle?: string, insertAtIndex?: number) => void;
+  onAddSectionsBatch?: (items: Array<{ type: CustomPageSectionType; defaultSettings: Record<string, unknown>; defaultTitle?: string }>, insertAtIndex?: number) => void;
   onSaveDraft?: () => unknown | Promise<unknown>;
   lastSaveError?: string | null;
 }
@@ -37,7 +39,7 @@ interface SectionTreePanelProps {
 export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
   sections, selectedSectionId, products = [], activeSector, storeConfig,
   navMode = "sections", leftTab, onLeftTabChange, onSelectNavMode, onSelectSection, onUpdateSection,
-  onReorder, onToggleVisibility, onDeleteSection, onDuplicateSection, onAddSection,
+  onReorder, onToggleVisibility, onDeleteSection, onDuplicateSection, onAddSection, onAddSectionsBatch,
 }) => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [pendingInsertIndex, setPendingInsertIndex] = useState<number | undefined>(undefined);
@@ -53,10 +55,6 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
 
   const activeTab = leftTab ?? internalTab;
   const setActiveTab = (tab: "structure" | "blocks") => { setInternalTab(tab); onLeftTabChange?.(tab); };
-
-  useEffect(() => {
-    if (activeCustomPageId && isInsidePuck && !leftTab) setInternalTab("blocks");
-  }, [activeCustomPageId, isInsidePuck, leftTab]);
 
   useEffect(() => {
     const handleRequestDelete = (e: Event) => {
@@ -77,21 +75,21 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
     };
   }, []);
 
-  const bodySections = sections.map((sec, idx) => ({ sec, idx })).filter(({ sec }) => sec.type !== "contact_footer" && sec.type !== "return_policy");
+  const isFooterType = (t: CustomPageSectionType) => t === "contact_footer" || t === "return_policy";
+  const bodySections = sections.map((sec, idx) => ({ sec, idx })).filter(({ sec }) => !isFooterType(sec.type));
   const filteredBodySections = searchQuery.trim()
-    ? bodySections.filter(({ sec }) => (sec.title || sec.type).toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    ? bodySections.filter(({ sec }) => matchesBlockSearch([sec.title, sec.type, getSectionTypeLabel(sec.type)], searchQuery))
     : bodySections;
-  const footerSections = sections.map((sec, idx) => ({ sec, idx })).filter(({ sec }) => sec.type === "contact_footer" || sec.type === "return_policy");
+  const footerSections = sections.map((sec, idx) => ({ sec, idx })).filter(({ sec }) => isFooterType(sec.type));
   const resolvedSector: StoreThemeSector = activeSector || storeConfig?.theme?.sector || "mode";
   const showUnifiedPuckTree = isInsidePuck && hasStructuralBlocks;
 
   const handleAddContactFooter = () => {
+    if (sections.some((s) => s.type === "contact_footer")) return;
     const wilaya = (storeConfig?.wilaya || "").trim();
     const commune = storeConfig?.commune ? `${storeConfig.commune}, ` : "";
     const address = wilaya ? `${commune}${wilaya}, Algérie` : "";
-    onAddSection("contact_footer", {
-      shopPhone: "", shopEmail: "", socialInstagram: "", wilaya, address, workingHours: "Sam - Jeu : 09h00 - 18h00",
-    }, "Pied de boutique & Contact");
+    onAddSection("contact_footer", { shopPhone: "", shopEmail: "", socialInstagram: "", wilaya, address, workingHours: "Sam - Jeu : 09h00 - 18h00" }, "Pied de boutique & Contact");
   };
 
   return (
@@ -114,13 +112,11 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
 
       {isInsidePuck && (
         <div className="px-2.5 py-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] shrink-0">
-          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--studio-border)]">
-            <button type="button" data-testid="tree-tab-sections-btn" onClick={() => setActiveTab("structure")}
-              className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "structure" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"}`}>
+          <div role="tablist" aria-label="Calques et bibliothèque" className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--studio-border)]">
+            <button type="button" role="tab" aria-selected={activeTab === "structure"} data-testid="tree-tab-sections-btn" onClick={() => setActiveTab("structure")} className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "structure" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"}`}>
               Calques
             </button>
-            <button type="button" data-testid="tree-tab-puck-blocks-btn" onClick={() => setActiveTab("blocks")}
-              className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "blocks" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"}`}>
+            <button type="button" role="tab" aria-selected={activeTab === "blocks"} data-testid="tree-tab-puck-blocks-btn" onClick={() => setActiveTab("blocks")} className={`py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === "blocks" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"}`}>
               Ajouter
             </button>
           </div>
@@ -138,7 +134,9 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
         )}
 
         {activeTab === "blocks" ? (
-          <StudioPuckBlocksDrawer />
+          <Suspense fallback={<div className="p-3 text-center text-[11px] text-[var(--studio-muted)]">Chargement des blocs…</div>}>
+            <StudioPuckBlocksDrawer />
+          </Suspense>
         ) : (
           <>
             {onSelectNavMode && (
@@ -147,13 +145,11 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
                 <button
                   type="button" data-testid="tree-header-quick-btn" onClick={() => onSelectNavMode("header")}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md border text-[11.5px] font-medium transition-colors cursor-pointer ${
-                    navMode === "header"
-                      ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
-                      : "bg-[var(--studio-surface-elevated)] border-[var(--studio-border)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
+                    navMode === "header" ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface-elevated)] border-[var(--studio-border)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
                   }`}
                 >
                   <span className="truncate">Barre d&apos;annonce &amp; Menu</span>
-                  <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0 rtl:rotate-180" />
                 </button>
               </div>
             )}
@@ -161,11 +157,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
             {showUnifiedPuckTree ? (
               <>
                 <StudioPuckLayersSection />
-                <button
-                  type="button" data-testid="tree-bottom-add-section-btn"
-                  onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }}
-                  className="w-full h-8 px-2.5 rounded-lg border border-dashed border-[var(--studio-border-strong)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
+                <button type="button" data-testid="tree-bottom-add-section-btn" onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }} className="w-full h-8 px-2.5 rounded-lg border border-dashed border-[var(--studio-border-strong)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
                   <Plus className="w-3.5 h-3.5 shrink-0" /><span>Ajouter une section</span>
                 </button>
               </>
@@ -173,39 +165,42 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
               <>
                 {bodySections.length > 5 && (
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute start-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Filtrer..."
-                      className="w-full h-8 ps-8 pe-2.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[11.5px] text-[var(--studio-black)] placeholder:text-[var(--studio-muted)] focus:bg-[var(--studio-surface-elevated)] focus:border-[var(--studio-focus)] focus:outline-none"
+                      type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Filtrer..." aria-label="Filtrer les sections"
+                      className="w-full h-8 ps-8 pe-7 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[11.5px] text-[var(--studio-black)] placeholder:text-[var(--studio-muted)] focus:bg-[var(--studio-surface-elevated)] focus:border-[var(--studio-focus)] focus:outline-none"
                     />
+                    {searchQuery && (
+                      <button type="button" aria-label="Effacer le filtre" onClick={() => setSearchQuery("")} className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[var(--studio-muted)] hover:text-[var(--studio-black)] cursor-pointer">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 )}
 
                 {filteredBodySections.length === 0 ? (
                   <div className="p-4 text-center rounded-lg border border-dashed border-[var(--studio-border-strong)] space-y-2">
                     <p className="text-[12px] font-medium text-[var(--studio-muted)]">{bodySections.length === 0 ? "Aucune section sur l'accueil" : "Aucun résultat"}</p>
-                    {bodySections.length === 0 && (
-                      <button type="button" onClick={() => setIsAddModalOpen(true)} className="w-full h-8 bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-white)] text-[12px] font-medium rounded-md transition-colors cursor-pointer">
-                        + Ajouter une section
-                      </button>
+                    {bodySections.length === 0 ? (
+                      <button type="button" onClick={() => setIsAddModalOpen(true)} className="w-full h-8 bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-white)] text-[12px] font-medium rounded-md transition-colors cursor-pointer">+ Ajouter une section</button>
+                    ) : (
+                      <button type="button" onClick={() => setSearchQuery("")} className="text-[11px] font-semibold text-[var(--studio-focus)] hover:underline cursor-pointer">Réinitialiser le filtre</button>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-1" data-testid="tree-flat-sections-list">
-                    {filteredBodySections.map(({ sec, idx }) => (
+                    {filteredBodySections.map(({ sec, idx }, listIdx) => (
                       <SectionCard
-                        key={sec.id} sec={sec} idx={idx} totalSections={sections.length}
+                        key={sec.id} sec={sec} idx={idx} displayOrder={listIdx + 1} totalSections={sections.length}
+                        disableMoveUp={idx === 0 || (listIdx === 0 && !searchQuery.trim())}
+                        disableMoveDown={idx === sections.length - 1 || (listIdx === bodySections.length - 1 && !searchQuery.trim())}
                         isSelected={sec.id === selectedSectionId} products={products}
                         onSelectSection={onSelectSection} onUpdateSection={onUpdateSection}
                         onReorder={onReorder} onToggleVisibility={onToggleVisibility}
                         onRequestDelete={(targetSec) => setDeletingSection(targetSec)} onDuplicateSection={onDuplicateSection}
                       />
                     ))}
-                    <button
-                      type="button" data-testid="tree-bottom-add-section-btn"
-                      onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }}
-                      className="w-full h-8 px-2.5 mt-1 rounded-lg text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)] text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
+                    <button type="button" data-testid="tree-bottom-add-section-btn" onClick={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(true); }} className="w-full h-8 px-2.5 mt-1 rounded-lg text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)] text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
                       <Plus className="w-3.5 h-3.5 shrink-0" /><span>Ajouter une section</span>
                     </button>
                   </div>
@@ -213,17 +208,19 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
 
                 <div className="pt-2.5 border-t border-[var(--studio-border)] space-y-1">
                   <span className="block text-[10.5px] font-medium text-[var(--studio-muted)] px-1">Pied de page</span>
-                  {footerSections.map(({ sec, idx }) => (
+                  {footerSections.map(({ sec, idx }, fIdx) => (
                     <SectionCard
-                      key={sec.id} sec={sec} idx={idx} totalSections={sections.length} isSelected={sec.id === selectedSectionId}
-                      products={products} onSelectSection={onSelectSection} onUpdateSection={onUpdateSection} onReorder={onReorder}
+                      key={sec.id} sec={sec} idx={idx} displayOrder={fIdx + 1} totalSections={sections.length}
+                      disableMoveUp={fIdx === 0} disableMoveDown={fIdx === footerSections.length - 1}
+                      isSelected={sec.id === selectedSectionId} products={products}
+                      onSelectSection={onSelectSection} onUpdateSection={onUpdateSection} onReorder={onReorder}
                       onToggleVisibility={onToggleVisibility} onRequestDelete={(targetSec) => setDeletingSection(targetSec)} onDuplicateSection={onDuplicateSection}
                     />
                   ))}
                   {footerSections.length === 0 && (
                     <button type="button" onClick={handleAddContactFooter} className="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-dashed border-[var(--studio-border-strong)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium text-[var(--studio-text)] cursor-pointer">
                       <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-[var(--studio-muted)]" /><span>Activer le pied de page</span></span>
-                      <ChevronRight className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
+                      <ChevronRight className="w-3.5 h-3.5 text-[var(--studio-muted)] rtl:rotate-180" />
                     </button>
                   )}
                 </div>
@@ -236,7 +233,7 @@ export const SectionTreePanel: React.FC<SectionTreePanelProps> = ({
       <DeleteSectionModal section={deletingSection} onClose={() => setDeletingSection(null)} onConfirm={onDeleteSection} />
       {isAddModalOpen && (
         <Suspense fallback={null}>
-          <AddSectionModal isOpen={isAddModalOpen} activeSector={resolvedSector} insertAtIndex={pendingInsertIndex} onClose={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(false); }} onAddSection={onAddSection} />
+          <AddSectionModal isOpen={isAddModalOpen} activeSector={resolvedSector} insertAtIndex={pendingInsertIndex} onClose={() => { setPendingInsertIndex(undefined); setIsAddModalOpen(false); }} onAddSection={onAddSection} onAddSectionsBatch={onAddSectionsBatch} />
         </Suspense>
       )}
     </div>

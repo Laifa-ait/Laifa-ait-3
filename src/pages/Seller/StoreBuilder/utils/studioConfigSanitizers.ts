@@ -57,6 +57,13 @@ export function validateThemeHexColors(theme: CustomPageTheme): string | null {
     ["canvasColor", "Arrière-plan global"],
     ["surfaceColor", "Surface / Cartes"],
     ["textColor", "Couleur du texte"],
+    ["mutedTextColor", "Texte secondaire"],
+    ["borderColor", "Couleur de bordure"],
+    ["buttonColor", "Fond du bouton"],
+    ["buttonTextColor", "Texte du bouton"],
+    ["priceColor", "Couleur du prix"],
+    ["accentBadgeColor", "Fond du badge"],
+    ["badgeTextColor", "Texte du badge"],
   ];
   for (const [key, label] of checks) {
     if (!isValidThemeHexColor(theme[key])) {
@@ -104,7 +111,12 @@ export function buildStoreSettingsFormDefaults(storeConfig?: SellerStoreConfig |
       vacationMessage:
         storeConfig?.storeStatus?.vacationMessage ||
         "Notre boutique est momentanément en pause logistique. De retour très vite !",
-      passwordProtectionCode: storeConfig?.storeStatus?.passwordProtectionCode || "",
+      passwordProtectionCode: "",
+      isPasswordProtected: Boolean(
+        storeConfig?.storeStatus?.isPasswordProtected ||
+          storeConfig?.storeStatus?.passwordProtectionCode?.trim() ||
+          storeConfig?.storeStatus?.storefrontPassword?.trim()
+      ),
     },
     pixels: {
       metaPixelId: storeConfig?.pixelsConfig?.metaPixelId || "",

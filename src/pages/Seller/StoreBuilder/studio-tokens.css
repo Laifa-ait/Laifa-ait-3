@@ -29,12 +29,22 @@
   --studio-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --studio-shadow-float: 0 8px 30px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --studio-green: #16a34a;
+  --studio-green-ink: #047857;
   --studio-red: #dc2626;
+  --studio-red-ink: #be123c;
   --studio-amber: #d97706;
+  --studio-amber-ink: #b45309;
   --studio-radius: 10px;
   --studio-sidebar-width: 248px;
   --studio-inspector-width: 320px;
   --studio-topbar-height: 48px;
+  --studio-surface: var(--studio-white);
+  --studio-hover: var(--studio-surface-hover);
+  --studio-surface-muted: var(--studio-surface-subtle);
+  --studio-text-muted: var(--studio-muted);
+  --studio-text-secondary: var(--studio-text);
+  --studio-on-primary: #ffffff;
+  --studio-accent-soft: var(--studio-highlight-soft);
 }
 
 [data-studio-theme="light"] {
@@ -67,6 +77,19 @@
   --studio-glass: rgba(18, 21, 27, 0.88);
   --studio-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --studio-shadow-float: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --studio-green: #34d399;
+  --studio-green-ink: #6ee7b7;
+  --studio-red: #fb7185;
+  --studio-red-ink: #fda4af;
+  --studio-amber: #fbbf24;
+  --studio-amber-ink: #fcd34d;
+  --studio-surface: var(--studio-white);
+  --studio-hover: var(--studio-surface-hover);
+  --studio-surface-muted: var(--studio-surface-subtle);
+  --studio-text-muted: var(--studio-muted);
+  --studio-text-secondary: var(--studio-text);
+  --studio-on-primary: #0f172a;
+  --studio-accent-soft: var(--studio-highlight-soft);
   color: var(--studio-black);
   background-color: var(--studio-background);
 }

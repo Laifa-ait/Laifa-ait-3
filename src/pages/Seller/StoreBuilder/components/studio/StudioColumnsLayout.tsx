@@ -15,6 +15,21 @@ import { Product } from "../../../../../domains/product/product.types";
 
 const LEFT_DEFAULT_PX = 228;
 const RIGHT_DEFAULT_PX = 296;
+const LEFT_WIDTH_KEY = "olmart:studio:left-width";
+const RIGHT_WIDTH_KEY = "olmart:studio:right-width";
+
+function readStoredWidth(key: string, fallback: number, min: number, max: number): number {
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed)) return Math.min(max, Math.max(min, Math.round(parsed)));
+  } catch { /* ignore storage errors */ }
+  return fallback;
+}
+
+function writeStoredWidth(key: string, value: number): void {
+  try { window.localStorage.setItem(key, String(Math.round(value))); } catch { /* ignore */ }
+}
 
 interface StudioColumnsLayoutProps {
   mobileColumn: MobileStudioColumn;
@@ -34,6 +49,7 @@ interface StudioColumnsLayoutProps {
   deleteSection: (id: string) => void;
   duplicateSection?: (id: string) => void;
   addSection: (type: CustomPageSectionType, settings: Record<string, unknown>, title?: string, insertAtIndex?: number) => void;
+  addSectionsBatch?: (items: Array<{ type: CustomPageSectionType; defaultSettings: Record<string, unknown>; defaultTitle?: string }>, insertAtIndex?: number) => void;
   currentTheme: CustomPageTheme;
   products: Product[];
   catalogStatus?: CatalogLoadStatus;
@@ -69,7 +85,7 @@ interface StudioColumnsLayoutProps {
 export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
   mobileColumn, showLeftSidebar, showRightSidebar, sections, puckData, selectedSectionId,
   navMode, onSelectNavMode, setSelectedSectionId, setNavMode, setShowRightSidebar, setMobileColumn,
-  reorderSections, toggleVisibility, deleteSection, duplicateSection, addSection, currentTheme,
+  reorderSections, toggleVisibility, deleteSection, duplicateSection, addSection, addSectionsBatch, currentTheme,
   products, catalogStatus, catalogError, catalogTruncated, onReloadCatalog, storeConfig,
   viewport, setViewport, isFullWidthCanvas, onSetFullWidthCanvas, setShowLeftSidebar,
   selectedSection, mediaGallery, handleSelectMediaUrl, onReplaceMediaUrl, onUploadMedia,
@@ -79,8 +95,17 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
 }) => {
   const [mobileSplitPreviewOpen, setMobileSplitPreviewOpen] = useState(true);
   const [leftTab, setLeftTab] = useState<"structure" | "blocks">("structure");
-  const [leftWidth, setLeftWidth] = useState<number>(LEFT_DEFAULT_PX);
-  const [rightWidth, setRightWidth] = useState<number>(RIGHT_DEFAULT_PX);
+  const [leftWidth, setLeftWidth] = useState<number>(() => readStoredWidth(LEFT_WIDTH_KEY, LEFT_DEFAULT_PX, 200, 340));
+  const [rightWidth, setRightWidth] = useState<number>(() => readStoredWidth(RIGHT_WIDTH_KEY, RIGHT_DEFAULT_PX, 268, 420));
+
+  const handleLeftWidthChange = (next: number) => {
+    setLeftWidth(next);
+    writeStoredWidth(LEFT_WIDTH_KEY, next);
+  };
+  const handleRightWidthChange = (next: number) => {
+    setRightWidth(next);
+    writeStoredWidth(RIGHT_WIDTH_KEY, next);
+  };
 
   const isMobileSplitActive = mobileColumn === "inspector" && mobileSplitPreviewOpen;
   const shouldRenderLeft = showLeftSidebar || mobileColumn === "tree";
@@ -107,7 +132,7 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
       setShowRightSidebar(true);
       return;
     }
-    onSelectNavMode(navMode === "media" ? "catalog" : "media");
+    onSelectNavMode("media");
     setShowRightSidebar(true);
   };
 
@@ -135,13 +160,13 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
               setSelectedSectionId(id); setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector");
             }}
             onUpdateSection={updateSection} onReorder={reorderSections} onToggleVisibility={toggleVisibility}
-            onDeleteSection={deleteSection} onDuplicateSection={duplicateSection} onAddSection={addSection}
+            onDeleteSection={deleteSection} onDuplicateSection={duplicateSection} onAddSection={addSection} onAddSectionsBatch={addSectionsBatch}
             onSaveDraft={onSaveDraft} lastSaveError={lastSaveError}
           />
         </div>
       )}
       {showLeftSidebar && (
-        <StudioResizeHandle side="left" width={leftWidth} minWidth={200} maxWidth={340} onResize={setLeftWidth} testId="studio-resize-left" />
+        <StudioResizeHandle side="left" width={leftWidth} minWidth={200} maxWidth={340} onResize={handleLeftWidthChange} testId="studio-resize-left" />
       )}
 
       <div
@@ -171,7 +196,7 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
         />
       </div>
       {showRightSidebar && (
-        <StudioResizeHandle side="right" width={rightWidth} minWidth={268} maxWidth={420} onResize={setRightWidth} testId="studio-resize-right" />
+        <StudioResizeHandle side="right" width={rightWidth} minWidth={268} maxWidth={420} onResize={handleRightWidthChange} testId="studio-resize-right" />
       )}
 
       {shouldRenderRight && (

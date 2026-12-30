@@ -218,16 +218,23 @@ export const ColorSchemePicker: React.FC<ColorSchemePickerProps> = ({
               <div className="flex items-center gap-1.5">
                 <input
                   type="color"
-                  value={styles[row.field] || row.def}
+                  aria-label={row.label}
+                  value={/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(styles[row.field] || "") ? (styles[row.field] as string) : row.def}
                   onChange={(e) => onStylesChange({ colorScheme: "custom", [row.field]: e.target.value })}
-                  className="w-7 h-7 rounded border border-[var(--studio-border)] cursor-pointer"
+                  className="w-7 h-7 rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] cursor-pointer"
                 />
                 <input
                   type="text"
-                  value={styles[row.field] || ""}
+                  aria-label={`Code hexadécimal ${row.label}`}
+                  defaultValue={styles[row.field] || ""}
+                  key={`${row.field}-${styles[row.field] || ""}`}
                   placeholder={row.def.toUpperCase()}
-                  onChange={(e) => onStylesChange({ colorScheme: "custom", [row.field]: e.target.value || undefined })}
-                  className="w-24 h-7 px-2 border border-[var(--studio-border)] rounded text-[11px] font-mono"
+                  onBlur={(e) => {
+                    const v = e.target.value.trim();
+                    if (!v) onStylesChange({ colorScheme: "custom", [row.field]: undefined });
+                    else if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v)) onStylesChange({ colorScheme: "custom", [row.field]: v });
+                  }}
+                  className="w-24 h-7 px-2 border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] rounded text-[11px] font-mono focus:border-[var(--studio-primary)] focus:outline-none"
                 />
               </div>
             </div>

@@ -20,7 +20,7 @@ export const HeroModelWireframe: React.FC<HeroModelWireframeProps> = ({ modelId,
     <svg
       viewBox="0 0 88 48"
       data-testid={`hero-wireframe-${modelId}`}
-      className="w-full h-11 rounded-md bg-white border shrink-0 overflow-hidden shadow-2xs"
+      className="w-full h-11 rounded-md bg-[var(--studio-surface-elevated)] border shrink-0 overflow-hidden shadow-2xs"
       style={{ borderColor: frameStroke }}
       aria-hidden="true"
     >

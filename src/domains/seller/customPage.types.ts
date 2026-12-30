@@ -922,6 +922,8 @@ export interface StoreStatusConfig {
   vacationMessage?: string;
   storefrontPassword?: string;
   passwordProtectionCode?: string;
+  isPasswordProtected?: boolean;
+  clearPassword?: boolean;
 }
 
 export interface StorePixelsConfig {

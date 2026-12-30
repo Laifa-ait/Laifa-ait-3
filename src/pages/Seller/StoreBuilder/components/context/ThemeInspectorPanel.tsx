@@ -102,16 +102,18 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
   };
 
   const handleApplyFullArchetype = async (newSections: CustomPageSection[], newTheme: CustomPageTheme) => {
-    setTheme(newTheme); onThemeChangeLive?.(newTheme);
+    const mergedTheme: CustomPageTheme = { ...DEFAULT_GLOBAL_DESIGN_SYSTEM, ...newTheme };
+    setTheme(mergedTheme); onThemeChangeLive?.(mergedTheme);
     await runThemeMutation("Échec de l'application du modèle.", async () => {
-      if (onApplyFullArchetype) await onApplyFullArchetype(newSections, newTheme);
-      else { onReplaceSections?.(newSections); await onSaveTheme(newTheme); }
+      if (onApplyFullArchetype) await onApplyFullArchetype(newSections, mergedTheme);
+      else { onReplaceSections?.(newSections); await onSaveTheme(mergedTheme); }
     });
   };
 
   const handleApplyThemeOnly = async (newTheme: CustomPageTheme) => {
-    setTheme(newTheme); onThemeChangeLive?.(newTheme);
-    await runThemeMutation("Échec de l'enregistrement du thème.", () => onSaveTheme(newTheme));
+    const mergedTheme: CustomPageTheme = { ...DEFAULT_GLOBAL_DESIGN_SYSTEM, ...newTheme };
+    setTheme(mergedTheme); onThemeChangeLive?.(mergedTheme);
+    await runThemeMutation("Échec de l'enregistrement du thème.", () => onSaveTheme(mergedTheme));
   };
 
   const handleClearSectionOverrides = () => {
@@ -127,16 +129,25 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
     if (heroSec && patch && onUpdateSection) onUpdateSection(heroSec.id, patch);
   };
 
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+    const delta = e.key === "ArrowRight" ? (isRtl ? -1 : 1) : e.key === "ArrowLeft" ? (isRtl ? 1 : -1) : 0;
+    if (!delta) return;
+    e.preventDefault();
+    const nextIdx = (idx + delta + THEME_TABS.length) % THEME_TABS.length;
+    setActiveTab(THEME_TABS[nextIdx].id);
+  };
+
   return (
-    <div className="flex h-full flex-col bg-white select-none" data-testid="theme-inspector-panel">
-      <div className="border-b border-slate-200 px-4 py-3 flex items-center justify-between shrink-0">
-        <div>
-          <h2 className="text-[13px] font-semibold text-slate-900">Design System Global</h2>
-          <p className="text-[11px] text-slate-500">Direction artistique, modèles &amp; vente</p>
+    <div className="flex h-full flex-col bg-[var(--studio-white)] select-none" data-testid="theme-inspector-panel">
+      <div className="border-b border-[var(--studio-border)] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="min-w-0">
+          <h2 className="text-[13px] font-semibold text-[var(--studio-text)] truncate">Design System Global</h2>
+          <p className="text-[11px] text-[var(--studio-muted)] truncate">Direction artistique, modèles &amp; vente</p>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {savedSuccess && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+            <span role="status" className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--studio-green-ink)]">
               <Check className="h-3.5 w-3.5" /> Synchronisé
             </span>
           )}
@@ -145,7 +156,7 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
             title="Réinitialiser le thème global"
             data-testid="reset-global-theme-btn"
             onClick={handleResetGlobalTheme}
-            className="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+            className="min-h-[32px] px-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] text-[11px] font-medium flex items-center gap-1 cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" /><span>Réinitialiser</span>
           </button>
@@ -155,44 +166,48 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
       {overrideCount > 0 && onReplaceSections && (
         <div
           data-testid="section-overrides-notice"
-          className="border-b border-amber-200 bg-amber-50/80 px-3.5 py-2 flex items-center justify-between gap-2 shrink-0"
+          className="border-b border-[var(--studio-amber-ink)]/30 bg-[var(--studio-surface-subtle)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0"
         >
-          <span className="text-[10.5px] font-medium text-amber-900 leading-tight">
+          <span className="text-[10.5px] font-medium text-[var(--studio-amber-ink)] leading-tight">
             {overrideCount} section{overrideCount > 1 ? "s ont" : " a"} des couleurs locales personnalisées.
           </span>
           <button
             type="button"
             data-testid="clear-section-overrides-btn"
             onClick={handleClearSectionOverrides}
-            className="shrink-0 h-6 px-2 rounded-md border border-amber-300 bg-white hover:bg-amber-100 text-[10px] font-bold text-amber-900 cursor-pointer whitespace-nowrap"
+            className="shrink-0 min-h-[28px] px-2 rounded-md border border-[var(--studio-amber-ink)]/40 bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[10px] font-bold text-[var(--studio-amber-ink)] cursor-pointer whitespace-nowrap"
           >
             Harmoniser au thème global
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-3 border-b border-slate-200 bg-white px-2 shrink-0 gap-1">
-        {THEME_TABS.map((tab) => {
+      <div role="tablist" aria-label="Onglets Design System" className="grid grid-cols-3 border-b border-[var(--studio-border)] bg-[var(--studio-white)] px-2 shrink-0 gap-1">
+        {THEME_TABS.map((tab, idx) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`theme-tabpanel-${tab.id}`}
               data-testid={`theme-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-2 border-b-2 text-[11.5px] transition-colors cursor-pointer whitespace-nowrap ${
-                isActive ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-500 hover:text-slate-900 font-medium"
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={`min-h-[38px] flex items-center justify-center gap-1 py-2 px-1.5 border-b-2 text-[11px] transition-colors cursor-pointer min-w-0 ${
+                isActive ? "border-[var(--studio-primary)] text-[var(--studio-text)] font-semibold" : "border-transparent text-[var(--studio-muted)] hover:text-[var(--studio-text)] font-medium"
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span>{tab.label}</span>
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div id={`theme-tabpanel-${activeTab}`} role="tabpanel" className="flex-1 overflow-y-auto p-4 space-y-4">
         {activeTab === "style" && (
           <ThemeStyleUnifiedTab
             theme={theme}
@@ -204,7 +219,7 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
           />
         )}
         {activeTab !== "style" && (
-          <Suspense fallback={<div className="p-4 text-center text-xs text-slate-400">Chargement…</div>}>
+          <Suspense fallback={<div className="p-4 text-center text-xs text-[var(--studio-muted)]">Chargement…</div>}>
             {activeTab === "architectures" && (
               <ThemeArchetypesTab
                 currentTheme={theme}
@@ -226,19 +241,19 @@ export const ThemeInspectorPanel: React.FC<ThemeInspectorPanelProps> = ({
           </Suspense>
         )}
         {error && (
-          <p role="alert" className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-[11px] font-medium text-rose-700">
+          <p role="alert" className="rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-red-ink)]/40 p-3 text-[11px] font-medium text-[var(--studio-red-ink)]">
             {error}
           </p>
         )}
       </div>
 
-      <div className="shrink-0 border-t border-slate-200 bg-white p-3">
+      <div className="shrink-0 border-t border-[var(--studio-border)] bg-[var(--studio-white)] p-3">
         <button
           type="button"
           data-testid="theme-save-btn"
           onClick={() => void handleSave()}
           disabled={saving}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-xs font-medium text-[var(--studio-white)] transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
         >
           {saving ? (<><RefreshCw className="h-3.5 w-3.5 animate-spin" /> Enregistrement…</>) : "Enregistrer le thème global"}
         </button>

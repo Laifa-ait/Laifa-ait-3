@@ -91,7 +91,7 @@ export const BrandMediaSlotCard: React.FC<BrandMediaSlotCardProps> = ({
         {value && (
           <button
             type="button" data-testid={`brand-media-remove-${slotKey}`} onClick={() => onChange("")}
-            className="text-[10.5px] font-medium text-rose-600 hover:text-rose-800 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+            className="text-[10.5px] font-medium text-[var(--studio-red-ink,#be123c)] hover:opacity-80 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
           >
             <Trash2 className="w-3 h-3" /><span>Retirer</span>
           </button>
@@ -99,42 +99,44 @@ export const BrandMediaSlotCard: React.FC<BrandMediaSlotCardProps> = ({
       </div>
 
       <div className="flex items-center gap-2.5">
-        <div
+        <button
+          type="button"
           onClick={() => fileInputRef.current?.click()} title={`Importer : ${title}`}
-          className={`${aspectClass} border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center cursor-pointer relative group`}
+          aria-label={`Importer ou changer : ${title}`}
+          className={`${aspectClass} border border-[var(--studio-border)] bg-[var(--studio-surface)] overflow-hidden shrink-0 flex items-center justify-center cursor-pointer relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-focus)]`}
         >
           {value && !isBroken ? (
             <img src={value} alt={title} onError={() => setBrokenUrl(value)} className="w-full h-full object-cover" />
           ) : value && isBroken ? (
-            <div className="flex flex-col items-center justify-center text-rose-600 p-1">
+            <div className="flex flex-col items-center justify-center text-[var(--studio-red-ink,#be123c)] p-1">
               <AlertCircle className="w-3.5 h-3.5" /><span className="text-[8px] font-semibold">Brisée</span>
             </div>
           ) : (
-            <ImageIcon className="w-4 h-4 text-slate-400" />
+            <ImageIcon className="w-4 h-4 text-[var(--studio-text-muted)]" />
           )}
           <div className="absolute inset-0 bg-slate-900/55 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[9px] font-semibold transition-opacity">Changer</div>
-        </div>
+        </button>
 
         <div className="flex-1 min-w-0 space-y-1.5">
           <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(e) => void handleUpload(e)} className="hidden" data-testid={`brand-media-file-${slotKey}`} />
           <button
             type="button" disabled={isUploading} data-testid={`brand-media-upload-${slotKey}`} onClick={() => fileInputRef.current?.click()}
-            className="w-full h-7.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[34px] px-2.5 rounded-lg bg-[var(--studio-primary)] hover:opacity-90 text-[var(--studio-on-primary,#FFFFFF)] text-[11px] font-medium flex items-center justify-center gap-1.5 transition-opacity cursor-pointer disabled:opacity-60"
           >
             <Upload className="w-3 h-3" /><span>{isUploading ? `Envoi ${Math.round(uploadProgress)}%...` : "Importer"}</span>
           </button>
           <div className="grid grid-cols-2 gap-1.5">
             <button
-              type="button" data-testid={`brand-media-library-btn-${slotKey}`}
+              type="button" aria-pressed={drawerMode === "library"} data-testid={`brand-media-library-btn-${slotKey}`}
               onClick={() => { setShowAllFolders(false); setDrawerMode(drawerMode === "library" ? "none" : "library"); }}
-              className={`h-7 px-2 rounded-md border text-[10.5px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${drawerMode === "library" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}`}
+              className={`min-h-[32px] px-2 rounded-md border text-[10.5px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${drawerMode === "library" ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] border-[var(--studio-border)] hover:bg-[var(--studio-hover)]"}`}
             >
               <FolderOpen className="w-3 h-3 shrink-0" /><span className="truncate">Médiathèque</span>
             </button>
             <button
-              type="button" data-testid={`brand-media-url-btn-${slotKey}`}
+              type="button" aria-pressed={drawerMode === "url"} data-testid={`brand-media-url-btn-${slotKey}`}
               onClick={() => { setUrlDraft(value); setDrawerMode(drawerMode === "url" ? "none" : "url"); }}
-              className={`h-7 px-2 rounded-md border text-[10.5px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${drawerMode === "url" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}`}
+              className={`min-h-[32px] px-2 rounded-md border text-[10.5px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${drawerMode === "url" ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] border-[var(--studio-border)] hover:bg-[var(--studio-hover)]"}`}
             >
               <Link2 className="w-3 h-3 shrink-0" /><span>URL</span>
             </button>
@@ -143,7 +145,7 @@ export const BrandMediaSlotCard: React.FC<BrandMediaSlotCardProps> = ({
       </div>
 
       {error && (
-        <p role="alert" data-testid={`brand-media-error-${slotKey}`} className="text-[10.5px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-2 py-1.5">
+        <p role="alert" data-testid={`brand-media-error-${slotKey}`} className="text-[10.5px] font-medium text-[var(--studio-red-ink,#be123c)] bg-[var(--studio-surface-muted)] border border-[var(--studio-red-ink,#be123c)]/40 rounded-md px-2 py-1.5">
           {error}
         </p>
       )}
@@ -151,22 +153,22 @@ export const BrandMediaSlotCard: React.FC<BrandMediaSlotCardProps> = ({
       {drawerMode === "url" && (
         <div className="flex items-center gap-1.5 pt-1">
           <input
-            type="url" value={urlDraft} data-testid={`brand-media-url-input-${slotKey}`}
+            type="url" aria-label={`URL ${title}`} value={urlDraft} data-testid={`brand-media-url-input-${slotKey}`}
             onChange={(e) => setUrlDraft(e.target.value)} placeholder="https://..."
-            className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] font-mono text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[11px] font-mono text-[var(--studio-text)] focus:border-[var(--studio-primary)] focus:outline-none"
           />
-          <button type="button" data-testid={`brand-media-url-apply-${slotKey}`} onClick={applyManualUrl} className="h-8 px-2.5 rounded-lg bg-slate-900 text-white text-[11px] font-medium cursor-pointer shrink-0">OK</button>
+          <button type="button" data-testid={`brand-media-url-apply-${slotKey}`} onClick={applyManualUrl} className="h-8 px-2.5 rounded-lg bg-[var(--studio-primary)] text-[var(--studio-on-primary,#FFFFFF)] text-[11px] font-medium cursor-pointer shrink-0">OK</button>
         </div>
       )}
 
       {drawerMode === "library" && (
-        <div className="pt-2 border-t border-slate-200 space-y-2" data-testid={`brand-media-library-grid-${slotKey}`}>
+        <div className="pt-2 border-t border-[var(--studio-border)] space-y-2" data-testid={`brand-media-library-grid-${slotKey}`}>
           {folderMatches.length > 0 && folderMatches.length < allImages.length && (
             <div className="flex items-center justify-between text-[10px]">
-              <span className="font-medium text-slate-500">
+              <span className="font-medium text-[var(--studio-text-muted)]">
                 {showAllFolders ? `Toutes les images (${allImages.length})` : `Dossier conseillé (${folderMatches.length})`}
               </span>
-              <button type="button" onClick={() => setShowAllFolders((prev) => !prev)} className="font-semibold text-[#005BD3] hover:underline cursor-pointer">
+              <button type="button" onClick={() => setShowAllFolders((prev) => !prev)} className="font-semibold text-[var(--studio-focus)] hover:underline cursor-pointer">
                 {showAllFolders ? "Filtrer le dossier" : "Voir toute la médiathèque"}
               </button>
             </div>

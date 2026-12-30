@@ -143,7 +143,7 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
                     <Camera className="w-2.5 h-2.5" /><span className="hidden @[768px]:inline">Photo</span>
                   </button>
                   <button type="button" onClick={(e) => onOpenPage(cat, e)} className="hidden @[768px]:inline-block bg-slate-900/90 hover:bg-slate-950 text-white text-[9px] font-bold px-1.5 py-1 rounded-md shadow-xs cursor-pointer border border-white/15">
-                    Page →
+                    Page <span className="inline-block rtl:rotate-180">→</span>
                   </button>
                 </div>
               )}
@@ -170,14 +170,14 @@ export const CategoryShopifyBento: React.FC<CategoryShopifyBentoProps> = ({
                       style={glassmorphism ? { backgroundColor: d.accentColor, color: d.badgeTextColor } : undefined}
                       className={`w-6 h-6 @[768px]:w-7 @[768px]:h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${glassmorphism ? "" : "bg-white text-slate-950"}`}
                     >
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                     </span>
                   </div>
                 </div>
               ) : (
                 <div className="absolute bottom-3 end-3 z-10 pointer-events-none">
                   <span className="w-7 h-7 rounded-full bg-white/85 backdrop-blur-md text-slate-950 border border-white/60 shadow-sm flex items-center justify-center">
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                   </span>
                 </div>
               )}

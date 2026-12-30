@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { AlertTriangle, Image as ImageIcon, Upload, X, FolderOpen, Loader2 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { AlertTriangle, Film, Image as ImageIcon, Upload, X, FolderOpen, Loader2 } from "lucide-react";
 import { useStudioMediaContext } from "../../context/StudioMediaContext";
 import { isSafeClientPuckUrl } from "../puck.data";
 import { evaluateImageRatioMismatch } from "../../utils/imageRatioCheck";
@@ -10,6 +10,15 @@ export interface MediaPickerFieldProps {
   onChange: (nextUrl: string) => void;
   allowVideo?: boolean;
   expectedAspectRatio?: number;
+}
+
+const STRICT_IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
+const STRICT_MEDIA_ACCEPT = `${STRICT_IMAGE_ACCEPT},video/mp4,video/webm`;
+
+function isVideoPreviewUrl(url: string, galleryType?: "image" | "video"): boolean {
+  if (galleryType === "video") return true;
+  if (galleryType === "image") return false;
+  return /\.(mp4|webm)(\?|#|$)/i.test(url);
 }
 
 export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
@@ -24,12 +33,21 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [ratioWarning, setRatioWarning] = useState<string | null>(null);
+  const [previewBroken, setPreviewBroken] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const safeValue = value && isSafeClientPuckUrl(value) ? value : "";
+  const selectedGalleryItem = safeValue
+    ? mediaGallery.find((item) => item.url === safeValue)
+    : undefined;
+  const isSelectedVideo = Boolean(safeValue) && isVideoPreviewUrl(safeValue, selectedGalleryItem?.type);
   const eligibleItems = mediaGallery.filter((item) =>
     allowVideo ? true : item.type === "image"
   );
+
+  useEffect(() => {
+    setPreviewBroken(false);
+  }, [safeValue]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -63,12 +81,12 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
   return (
     <div className="space-y-2 text-start">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11.5px] font-semibold text-slate-700">{label}</span>
+        <span className="text-[11.5px] font-semibold text-[var(--studio-black)]">{label}</span>
         {safeValue && (
           <button
             type="button"
-            onClick={() => { setRatioWarning(null); onChange(""); }}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 hover:text-rose-700 cursor-pointer"
+            onClick={() => { setRatioWarning(null); setUrlError(null); onChange(""); }}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--studio-red-ink)] hover:underline cursor-pointer"
           >
             <X className="w-3 h-3" />
             <span>Retirer</span>
@@ -76,24 +94,31 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
         )}
       </div>
 
-      {safeValue ? (
-        <div className="relative rounded-lg border border-slate-200 overflow-hidden bg-slate-50 aspect-[16/9]">
-          <img
-            src={safeValue}
-            alt={label}
-            referrerPolicy="no-referrer"
-            onLoad={(e) => {
-              if (!expectedAspectRatio) return;
-              const advice = evaluateImageRatioMismatch(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, expectedAspectRatio);
-              setRatioWarning(advice.hasMismatch ? advice.message : null);
-            }}
-            className="w-full h-full object-cover"
-          />
+      {safeValue && !previewBroken ? (
+        <div className="relative rounded-lg border border-[var(--studio-border)] overflow-hidden bg-[var(--studio-surface-subtle)] aspect-[16/9]">
+          {isSelectedVideo ? (
+            <video src={safeValue} muted controls playsInline preload="metadata" onError={() => setPreviewBroken(true)} className="w-full h-full object-cover" aria-label={label} />
+          ) : (
+            <img
+              src={safeValue} alt={label} referrerPolicy="no-referrer" onError={() => setPreviewBroken(true)}
+              onLoad={(e) => {
+                if (!expectedAspectRatio) return;
+                const advice = evaluateImageRatioMismatch(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, expectedAspectRatio);
+                setRatioWarning(advice.hasMismatch ? advice.message : null);
+              }}
+              className="w-full h-full object-cover"
+            />
+          )}
+        </div>
+      ) : safeValue && previewBroken ? (
+        <div className="rounded-lg border border-dashed border-[var(--studio-red)]/50 bg-[var(--studio-surface-subtle)] px-3 py-4 text-center">
+          {isSelectedVideo ? <Film className="w-5 h-5 text-[var(--studio-red-ink)] mx-auto mb-1" /> : <ImageIcon className="w-5 h-5 text-[var(--studio-red-ink)] mx-auto mb-1" />}
+          <p className="text-[11px] text-[var(--studio-red-ink)]">Aperçu indisponible. Vérifiez le lien ou remplacez le fichier.</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center">
-          <ImageIcon className="w-5 h-5 text-slate-400 mx-auto mb-1" />
-          <p className="text-[11px] text-slate-500">Aucun média sélectionné</p>
+        <div className="rounded-lg border border-dashed border-[var(--studio-border-strong)] bg-[var(--studio-surface-subtle)] px-3 py-4 text-center">
+          <ImageIcon className="w-5 h-5 text-[var(--studio-muted)] mx-auto mb-1" />
+          <p className="text-[11px] text-[var(--studio-muted)]">Aucun média sélectionné</p>
         </div>
       )}
 
@@ -102,7 +127,7 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
           type="button"
           disabled={!onUploadMedia || Boolean(isUploading)}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[11.5px] font-medium text-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--studio-border-strong)] bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium text-[var(--studio-black)] disabled:opacity-50 cursor-pointer whitespace-nowrap"
         >
           {isUploading ? (
             <>
@@ -119,8 +144,9 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
 
         <button
           type="button"
+          aria-expanded={galleryOpen}
           onClick={() => setGalleryOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[11.5px] font-medium text-slate-800 cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--studio-border-strong)] bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[11.5px] font-medium text-[var(--studio-black)] cursor-pointer whitespace-nowrap"
         >
           <FolderOpen className="w-3.5 h-3.5" />
           <span>Médiathèque ({eligibleItems.length})</span>
@@ -130,7 +156,7 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept={allowVideo ? "image/*,video/mp4,video/webm" : "image/*"}
+        accept={allowVideo ? STRICT_MEDIA_ACCEPT : STRICT_IMAGE_ACCEPT}
         className="hidden"
         onChange={(e) => void handleFileChange(e)}
       />
@@ -138,28 +164,35 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
       <input
         type="url"
         value={value}
+        aria-label={`URL de ${label}`}
         onChange={(e) => handleManualUrlChange(e.target.value)}
         placeholder="https://..."
-        className="w-full h-8 px-2.5 rounded-md border border-slate-200 bg-white text-[11.5px] text-slate-800 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+        className={`w-full h-8 px-2.5 rounded-md border bg-[var(--studio-white)] text-[11.5px] text-[var(--studio-black)] placeholder:text-[var(--studio-muted)] focus:outline-none ${
+          urlError
+            ? "border-[var(--studio-red)] focus:border-[var(--studio-red)]"
+            : "border-[var(--studio-border-strong)] focus:border-[var(--studio-focus)]"
+        }`}
       />
 
       {(urlError || uploadError) && (
-        <p className="text-[11px] text-rose-600">{urlError || uploadError}</p>
+        <p role="alert" className="text-[11px] text-[var(--studio-red-ink)]">
+          {urlError || uploadError}
+        </p>
       )}
       {ratioWarning && (
         <p
           data-testid="media-picker-ratio-warning"
-          className="flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800"
+          className="flex items-start gap-1.5 rounded-md border border-[var(--studio-amber)]/40 bg-[var(--studio-amber)]/10 px-2.5 py-1.5 text-[11px] text-[var(--studio-amber-ink)]"
         >
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600" />
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--studio-amber-ink)]" />
           <span>{ratioWarning}</span>
         </p>
       )}
 
       {galleryOpen && (
-        <div className="p-2 rounded-lg border border-slate-200 bg-slate-50 max-h-44 overflow-y-auto">
+        <div className="p-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] max-h-44 overflow-y-auto">
           {eligibleItems.length === 0 ? (
-            <p className="text-[11px] text-slate-500 text-center py-3">
+            <p className="text-[11px] text-[var(--studio-muted)] text-center py-3">
               Médiathèque vide. Importez un visuel ci-dessus.
             </p>
           ) : (
@@ -168,23 +201,39 @@ export const MediaPickerField: React.FC<MediaPickerFieldProps> = ({
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={value === item.url}
                   onClick={() => {
                     onChange(item.url);
+                    setUrlError(null);
                     setGalleryOpen(false);
                   }}
                   title={item.name || "Sélectionner"}
-                  className={`aspect-square rounded overflow-hidden border transition-colors cursor-pointer ${
+                  className={`relative aspect-square rounded overflow-hidden border transition-colors cursor-pointer bg-[var(--studio-white)] ${
                     value === item.url
-                      ? "border-[#005BD3] ring-2 ring-[#005BD3]/30"
-                      : "border-slate-200 hover:border-slate-400"
+                      ? "border-[var(--studio-accent-teal)] ring-2 ring-[var(--studio-focus-ring)]"
+                      : "border-[var(--studio-border)] hover:border-[var(--studio-border-strong)]"
                   }`}
                 >
-                  <img
-                    src={item.url}
-                    alt={item.name || "Média"}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
+                  {item.type === "video" ? (
+                    <>
+                      <video
+                        src={item.url}
+                        muted
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-1 end-1 px-1 py-0.5 rounded bg-black/70 text-white text-[9px] font-semibold inline-flex items-center gap-0.5">
+                        <Film className="w-2.5 h-2.5" />
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={item.url}
+                      alt={item.name || "Média"}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </button>
               ))}
             </div>

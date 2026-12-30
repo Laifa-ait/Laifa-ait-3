@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { CustomPageSection } from "../../../../../domains/seller/customPage.types";
+import { useStudioStore } from "../../store/useStudioStore";
 
 interface DeleteSectionModalProps {
   section: CustomPageSection | null;
@@ -14,24 +15,39 @@ export const DeleteSectionModal: React.FC<DeleteSectionModalProps> = ({
   onClose,
   onConfirm,
 }) => {
+  const studioTheme = useStudioStore((s) => s.studioTheme);
+
+  useEffect(() => {
+    if (!section) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [section, onClose]);
+
   if (!section) return null;
 
   const modalContent = (
     <div
+      data-studio-theme={studioTheme}
       data-testid="delete-section-modal"
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+      className="fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl border border-[var(--studio-border)] shadow-xl max-w-md w-full p-6 space-y-4 text-start"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-section-modal-title"
+        className="bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] rounded-xl border border-[var(--studio-border-strong)] shadow-[var(--studio-shadow-float)] max-w-md w-full p-6 space-y-4 text-start"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+            <div className="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-[var(--studio-red)] shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h3 className="text-[16px] font-bold text-[var(--studio-black)]">
+            <h3 id="delete-section-modal-title" className="text-[16px] font-bold text-[var(--studio-black)]">
               Supprimer la section
             </h3>
           </div>
@@ -39,7 +55,7 @@ export const DeleteSectionModal: React.FC<DeleteSectionModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fermer la confirmation"
-            className="p-1 text-[var(--studio-muted)] hover:text-[var(--studio-black)] rounded-lg cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-[var(--studio-muted)] hover:text-[var(--studio-black)] hover:bg-[var(--studio-surface-hover)] rounded-lg cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -63,7 +79,7 @@ export const DeleteSectionModal: React.FC<DeleteSectionModalProps> = ({
             type="button"
             data-testid="cancel-delete-section-btn"
             onClick={onClose}
-            className="h-[40px] px-4 rounded-lg border border-[var(--studio-border)] bg-white hover:bg-[var(--studio-surface-subtle)] text-[var(--studio-black)] text-[13px] font-semibold cursor-pointer"
+            className="h-[40px] px-4 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface-elevated)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-black)] text-[13px] font-semibold cursor-pointer"
           >
             Annuler
           </button>

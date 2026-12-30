@@ -107,11 +107,6 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
     archShape: rawSettings.archShape || mappedFrameArch || "roman-arch",
   };
 
-  const sectionOpacity =
-    typeof (section.settings as unknown as Record<string, unknown>)?.sectionOpacity === "number"
-      ? Number((section.settings as unknown as Record<string, unknown>).sectionOpacity)
-      : 100;
-
   const profile = resolveHeroDeviceProfile(settings, previewViewport);
   const resolvedSubElement =
     activeSubElement !== undefined
@@ -236,9 +231,8 @@ export const SectionHeroBanner: React.FC<SectionHeroBannerProps> = ({
       data-scheme={heroSchemeId}
       className="@container relative w-full overflow-visible transition-colors duration-300 motion-reduce:transition-none"
       style={{
-        backgroundColor: rawHeroScheme ? heroSchemeTokens.bg : (theme.canvasColor || "var(--store-canvas, #FAF9F6)"),
-        color: rawHeroScheme ? heroSchemeTokens.ink : (styles.textColor || theme.secondaryColor || "var(--store-text, #141414)"),
-        ...(sectionOpacity < 100 ? { opacity: sectionOpacity / 100 } : {}),
+        backgroundColor: rawHeroScheme ? heroSchemeTokens.bg : `var(--store-canvas, ${theme.canvasColor || "#FAF9F6"})`,
+        color: rawHeroScheme ? heroSchemeTokens.ink : (styles.textColor || `var(--store-text, ${theme.secondaryColor || "#141414"})`),
         ...(padY !== undefined ? { paddingTop: `${padY}px`, paddingBottom: `${padY}px` } : {}),
         ...(padX !== undefined ? { paddingLeft: `${padX}px`, paddingRight: `${padX}px` } : {}),
       }}

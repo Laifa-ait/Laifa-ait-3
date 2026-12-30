@@ -113,24 +113,28 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
     });
   };
 
-  const handleSelectModel = (modelId: HeroLayoutModelId): void => {
+  const handleSelectModel = (modelId: HeroLayoutModelId, extraPatch?: Record<string, unknown>): void => {
     const preset = HERO_LAYOUT_MODELS.find((m) => m.id === modelId);
     if (deviceTab === "desktop") {
-      const modelDefaults = buildHeroModelSwitchPatch(
-        settings,
-        activeModel,
-        modelId,
-        preset?.defaultSettings as Record<string, unknown> | undefined,
-        resolvedTheme
-      );
+      const modelDefaults =
+        modelId === "minimal"
+          ? {}
+          : buildHeroModelSwitchPatch(
+              settings,
+              activeModel,
+              modelId,
+              preset?.defaultSettings as Record<string, unknown> | undefined,
+              resolvedTheme
+            );
       const nextDesktopConfig: HeroDeviceMeasureConfig = {
         ...(typedSettings.heroDesktopConfig || {}),
         styleId: modelId,
         ...(typeof modelDefaults.borderRadiusPx === "number" ? { borderRadiusPx: modelDefaults.borderRadiusPx } : {}),
       };
-      onSettingsChange({ ...modelDefaults, heroLayout: modelId, heroDesktopConfig: nextDesktopConfig });
+      onSettingsChange({ ...modelDefaults, ...(extraPatch || {}), heroLayout: modelId, heroDesktopConfig: nextDesktopConfig });
     } else {
       onSettingsChange({
+        ...(extraPatch || {}),
         [deviceTab === "tablet" ? "heroLayoutTablet" : "heroLayoutMobile"]: modelId,
         [deviceConfigKey]: { ...currentDeviceConfig, styleId: modelId },
       });
@@ -150,9 +154,9 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
 
   return (
     <div className="space-y-3.5 pt-1" data-testid="hero-content-editor">
-      <div className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-        <span className="text-[11.5px] font-medium text-slate-700 flex items-center gap-1.5 truncate">
-          <Sparkles className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+      <div className="px-3 py-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] flex items-center justify-between gap-2">
+        <span className="text-[11.5px] font-medium text-[var(--studio-text)] flex items-center gap-1.5 truncate">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--studio-muted)] shrink-0" />
           <span className="truncate">
             {hasProducts ? "Remplir avec un produit du catalogue" : "Ajoutez un produit pour le remplissage auto"}
           </span>
@@ -162,7 +166,7 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
           data-testid="hero-magic-catalog-sync-btn"
           disabled={!hasProducts}
           onClick={() => hasProducts && onSettingsChange(buildSmartHeroFromCatalog(products, storeSector, "", activeModel) as Record<string, unknown>)}
-          className="h-7 px-2.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-[11px] font-medium flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
+          className="h-7 px-2.5 rounded-md bg-[var(--studio-primary)] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--studio-white)] text-[11px] font-medium flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
         >
           <Wand2 className="w-3 h-3" /> <span>Remplir</span>
         </button>
@@ -178,7 +182,7 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
       {(activeStep === 3 || activeStep === 4) && (
         <div
           data-testid="hero-step-device-bar"
-          className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg"
+          className="grid grid-cols-3 gap-1 bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] p-1 rounded-lg"
         >
           {(
             [
@@ -191,11 +195,12 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
               key={d.id}
               type="button"
               data-testid={`hero-step-device-${d.id}`}
+              aria-pressed={deviceTab === d.id}
               onClick={() => handleSelectDeviceTab(d.id)}
               className={`h-7 rounded-md text-[11.5px] cursor-pointer ${
                 deviceTab === d.id
-                  ? "bg-white text-slate-900 font-semibold shadow-2xs"
-                  : "text-slate-600 font-medium hover:text-slate-900"
+                  ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs"
+                  : "text-[var(--studio-muted)] font-medium hover:text-[var(--studio-black)]"
               }`}
             >
               {d.label}
@@ -217,14 +222,14 @@ export const HeroContentEditor: React.FC<HeroContentEditorProps> = ({
       )}
 
       {contrastDiag.warningMessage && (
-        <div data-testid="hero-contrast-warning-box" className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-amber-900">{contrastDiag.warningMessage}</span>
-          <button type="button" data-testid="hero-contrast-fix-btn" onClick={() => onSettingsChange(contrastDiag.suggestedPatch as Record<string, unknown>)} className="h-7 px-2.5 rounded-md bg-amber-900 text-white text-[11px] font-medium shrink-0 cursor-pointer whitespace-nowrap">Améliorer</button>
+        <div data-testid="hero-contrast-warning-box" className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-[var(--studio-amber-ink)]">{contrastDiag.warningMessage}</span>
+          <button type="button" data-testid="hero-contrast-fix-btn" onClick={() => onSettingsChange(contrastDiag.suggestedPatch as Record<string, unknown>)} className="h-7 px-2.5 rounded-md bg-amber-600 text-white text-[11px] font-medium shrink-0 cursor-pointer whitespace-nowrap">Améliorer</button>
         </div>
       )}
 
       {densityDiag.isDense && (
-        <div data-testid="hero-density-warning-box" className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+        <div data-testid="hero-density-warning-box" className="p-2.5 rounded-lg bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] text-[11px] text-[var(--studio-muted)]">
           Conseil de lecture : {densityDiag.warnings.join(" · ")}.
         </div>
       )}

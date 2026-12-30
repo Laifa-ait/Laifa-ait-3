@@ -1,0 +1,26 @@
+/* Olmart Atelier Blocks Drawer — Category layout, search auto-expand & empty hiding */
+
+.olmart-puck-blocks-drawer [class*="ComponentList"] {
+  padding: 0;
+}
+
+.olmart-puck-blocks-drawer [class*="ComponentList-title"] {
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 6px 2px;
+}
+
+.olmart-puck-blocks-drawer [class*="ComponentList-content"] {
+  gap: 6px;
+}
+
+.olmart-puck-blocks-drawer[data-search-active="true"] [class*="ComponentList-content"] {
+  display: block;
+}
+
+.olmart-puck-blocks-drawer [data-puck-drawer-item]:empty,
+.olmart-puck-blocks-drawer [class*="Drawer_"] > div:has(> [class*="Drawer-draggable"] > [data-puck-drawer-item]:empty),
+.olmart-puck-blocks-drawer [class*="ComponentList_"]:not(:has([data-puck-drawer-item]:not(:empty))) {
+  display: none;
+}

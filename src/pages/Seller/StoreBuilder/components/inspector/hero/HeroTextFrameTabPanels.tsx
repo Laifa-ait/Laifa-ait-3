@@ -4,6 +4,7 @@ import type {
   HeroTextFrameConfig,
 } from "../../../../../../domains/seller/customPage.types";
 import type { ResolvedHeroTextFrame } from "../../../../../../components/Store/sections/hero/heroTextFrameHelper";
+import { resolveHeroRenderEngine } from "../../../../../../components/Store/sections/hero/heroLayoutModels";
 import {
   FrameRangeField,
   frameSegBtnClass,
@@ -52,9 +53,9 @@ export const HeroTextFrameTabPanels: React.FC<HeroTextFrameTabPanelsProps> = ({
 
   return (
     <div className="space-y-2.5" data-testid="hero-text-frame-panel-taille">
-      {activeModel === "atelier-collage" && (
+      {resolveHeroRenderEngine(activeModel) === "gallery" && (
         <div className="space-y-1">
-          <span className="text-[11px] text-slate-600 block">Placement du cadre</span>
+          <span className="text-[11px] text-[var(--studio-muted)] block">Placement du cadre</span>
           <div className="grid grid-cols-4 gap-1">
             {PLACEMENT_OPTIONS.map((opt) => (
               <button
@@ -72,7 +73,7 @@ export const HeroTextFrameTabPanels: React.FC<HeroTextFrameTabPanelsProps> = ({
       )}
 
       <div className="space-y-1.5">
-        <span className="text-[11px] text-slate-600 block">Largeur du cadre</span>
+        <span className="text-[11px] text-[var(--studio-muted)] block">Largeur du cadre</span>
         <div className="grid grid-cols-3 gap-1">
           {WIDTH_MODES.map((m) => (
             <button
@@ -121,15 +122,15 @@ export const HeroTextFrameTabPanels: React.FC<HeroTextFrameTabPanelsProps> = ({
         />
       </div>
 
-      <div className="space-y-1.5 pt-1 border-t border-slate-100">
+      <div className="space-y-1.5 pt-1 border-t border-[var(--studio-border)]">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] text-slate-600">Décalage fin (X / Y)</span>
+          <span className="text-[11px] text-[var(--studio-muted)]">Décalage fin (X / Y)</span>
           {(v.offsetXPx !== 0 || v.offsetYPx !== 0) && (
             <button
               type="button"
               data-testid="hero-text-frame-center-offset"
               onClick={() => onPatchFrame({ offsetXPx: 0, offsetYPx: 0 })}
-              className="text-[10.5px] font-medium text-slate-600 hover:text-slate-900 underline cursor-pointer"
+              className="text-[10.5px] font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] underline cursor-pointer"
             >
               Centrer (0, 0)
             </button>

@@ -200,7 +200,7 @@ describe("Olmart Studio 3.1.0.0 — Full Puck Capabilities & Security Suite", ()
     expect(onRestore).toHaveBeenLastCalledWith(nextPuck);
   });
 
-  it("inserts 1-click Multi-Column Preset 3.1 and renders custom campaign page safely via PuckPublicRenderer", () => {
+  it("inserts 1-click Multi-Column Preset 3.1 and renders custom campaign page safely via PuckPublicRenderer", async () => {
     const onPuckDataChange = vi.fn();
     const dom = mount(
       <StudioWorkspace
@@ -214,7 +214,11 @@ describe("Olmart Studio 3.1.0.0 — Full Puck Capabilities & Security Suite", ()
 
     const blocksTab = dom.querySelector('[data-testid="tree-tab-puck-blocks-btn"]') as HTMLButtonElement | null;
     act(() => { blocksTab?.click(); });
-    const presetBtn = dom.querySelector('[data-testid="puck-preset-insert-parapharmacie-soins"]') as HTMLButtonElement | null;
+    let presetBtn: HTMLButtonElement | null = null;
+    for (let i = 0; i < 40 && !presetBtn; i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+      presetBtn = dom.querySelector('[data-testid="puck-preset-insert-parapharmacie-soins"]') as HTMLButtonElement | null;
+    }
     expect(presetBtn).toBeTruthy();
     act(() => { presetBtn?.click(); });
 

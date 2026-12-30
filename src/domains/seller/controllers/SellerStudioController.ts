@@ -9,7 +9,7 @@ import {
   rollbackLayoutSchema,
 } from "../validators/storeLayout.schema";
 import { safeLogger } from "../../../utils/logger";
-import { isSafeStudioUrl, sanitizeStudioPayloadDeep } from "../../../security/studioCyberSecurity";
+import { isSafeStudioUrl, redactStorePasswordHashForSeller, sanitizeStudioPayloadDeep } from "../../../security/studioCyberSecurity";
 import { isOversizedInlineDataUri, OVERSIZED_INLINE_MEDIA_ERROR_MSG } from "../../../security/studioInlineMediaGuard";
 import { FirestoreTimeoutError } from "../../../utils/firestoreDeadline";
 
@@ -84,7 +84,10 @@ router.get("/api/v1/seller/studio", authenticateToken, authorizeSeller, async (r
     const sellerId = req.user?.uid;
     if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
     const data = await StoreLayoutService.getOrInitStudioData(sellerId);
-    return res.json({ success: true, data });
+    return res.json({
+      success: true,
+      data: { ...data, storeConfig: redactStorePasswordHashForSeller(data.storeConfig) },
+    });
   } catch (error: unknown) {
     return sendStudioError(res, "GET /studio", error, "Erreur interne lors du chargement du Studio.", 500);
   }
@@ -101,7 +104,7 @@ router.put(
       const sellerId = req.user?.uid;
       if (!sellerId) return res.status(401).json({ error: "Non authentifié" });
       const updatedConfig = await StoreLayoutService.updateStoreConfig(sellerId, req.body);
-      return res.json({ success: true, data: updatedConfig });
+      return res.json({ success: true, data: redactStorePasswordHashForSeller(updatedConfig) });
     } catch (error: unknown) {
       return sendStudioError(res, "PUT /store/config", error, "Erreur lors de la mise à jour de la boutique");
     }
@@ -139,7 +142,7 @@ router.patch(
         ...(typeof avgPreparationTime === "string" ? { avgPreparationTime: avgPreparationTime.slice(0, 80) } : {}),
         ...(typeof returnPolicy === "string" ? { returnPolicy: returnPolicy.slice(0, 3000) } : {}),
       });
-      return res.json({ success: true, data: updatedConfig });
+      return res.json({ success: true, data: redactStorePasswordHashForSeller(updatedConfig) });
     } catch (error: unknown) {
       return sendStudioError(res, "PATCH /store/profile", error, "Erreur de mise à jour du profil boutique");
     }

@@ -117,7 +117,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
                     {showTitle && <h3 className="font-bold text-sm @[768px]:text-base tracking-tight truncate">{cat.name}</h3>}
                     {showItemCount && countText && <p className="text-[11px] text-white/80 truncate tabular-nums">{countText}</p>}
                   </div>
-                  <span className="w-8 h-8 rounded-full bg-white text-slate-950 flex items-center justify-center shrink-0 shadow-xs"><ArrowUpRight className="w-4 h-4" /></span>
+                  <span className="w-8 h-8 rounded-full bg-white text-slate-950 flex items-center justify-center shrink-0 shadow-xs"><ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" /></span>
                 </div>
               </article>
             );
@@ -161,7 +161,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
                     : <span className="text-[10px] font-mono tracking-widest uppercase text-white/80 tabular-nums">AFFICHE #{idxLabel}</span>}
                   {showTitle && showItemCount && countText && <p className="text-[10px] font-mono text-white/75 truncate tabular-nums">{countText}</p>}
                 </div>
-                <span className="w-7 h-7 rounded-sm bg-white/15 backdrop-blur-xs border border-white/35 text-white flex items-center justify-center shrink-0"><ArrowUpRight className="w-3.5 h-3.5" /></span>
+                <span className="w-7 h-7 rounded-sm bg-white/15 backdrop-blur-xs border border-white/35 text-white flex items-center justify-center shrink-0"><ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" /></span>
               </div>
             </article>
           );
@@ -217,11 +217,11 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
                       {showItemCount && countText && <p style={{ color: d.mutedTextColor }} className="text-[10px] truncate tabular-nums">{countText}</p>}
                     </div>
                   </div>
-                  <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><ArrowUpRight className="w-4 h-4" /></span>
+                  <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" /></span>
                 </div>
               ) : (
                 <span style={{ backgroundColor: glassDockBg, borderColor: d.cardBorderColor, color: resolvedText }} className="absolute bottom-3 end-3 z-10 w-8 h-8 rounded-full border backdrop-blur-md flex items-center justify-center shadow-xs">
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
                 </span>
               )}
             </article>
@@ -238,7 +238,7 @@ export const CategoryShopifyCards: React.FC<CategoryShopifyCardsProps> = ({
             <div style={{ backgroundColor: pillBg, borderColor: gridSurfaceStyle.borderColor }} className="relative z-10 -mt-4 mx-auto px-3.5 py-1.5 rounded-full border shadow-xs flex items-center gap-2 max-w-[92%]">
               <span style={{ color: d.mutedTextColor }} className="text-[10px] font-mono font-bold tabular-nums shrink-0">N°{idxLabel}</span>
               {showTitle && <h3 className={`font-bold tracking-tight truncate ${cardSize === "large" ? "text-sm @[768px]:text-base" : "text-xs @[768px]:text-sm"}`} style={{ color: resolvedText }}>{cat.name}</h3>}
-              <ArrowUpRight style={{ color: d.accentColor }} className="w-3.5 h-3.5 shrink-0" />
+              <ArrowUpRight style={{ color: d.accentColor }} className="w-3.5 h-3.5 shrink-0 rtl:-scale-x-100" />
             </div>
             {showTitle && showItemCount && countText && <p style={{ color: d.mutedTextColor }} className="text-[10px] text-center mt-1.5 truncate tabular-nums">{countText}</p>}
           </article>

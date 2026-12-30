@@ -51,6 +51,7 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
   isEditable, selectedSectionId, selectedSubElement, sectionId, getCountLabel, onCardClick, onEditItem,
 }) => {
   const [activeIdx, setActiveIdx] = useState<number>(0);
+  const safeActiveIdx = categories.length > 0 ? Math.min(activeIdx, categories.length - 1) : 0;
   const d = design;
   const resolvedText = textColor || d.cardTextColor;
   const isDarkSkin = cardSkin === "dark-glass" || d.isDarkSurface;
@@ -69,14 +70,14 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
           const photoUrl = resolveCategoryPhoto(cat, idx);
           const { posClass, fitClass } = resolveCategoryImageClasses(cat, imagePosition, imageFit);
           const countText = getCountLabel(cat);
-          const isExpanded = activeIdx === idx;
+          const isExpanded = safeActiveIdx === idx;
           const idxLabel = String(idx + 1).padStart(2, "0");
           return (
             <article
               key={cat.id || idx}
               onMouseEnter={() => setActiveIdx(idx)}
               onClick={(e) => { if (!isExpanded) { e.stopPropagation(); setActiveIdx(idx); return; } onCardClick(cat, idx, e); }}
-              style={{ transition: "all 400ms cubic-bezier(0.16, 1, 0.3, 1)", borderColor: d.cardBorderColor }}
+              style={{ transition: "flex 400ms cubic-bezier(0.16, 1, 0.3, 1), height 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 250ms ease", borderColor: d.cardBorderColor }}
               className={`group relative overflow-hidden ${outerRadiusClass} cursor-pointer select-none bg-slate-900 ${isFramed ? "border-2 ring-1 ring-slate-900/15" : "border"} ${hoverCardClass} ${
                 isMobileSim ? (isExpanded ? `${mobileRowH} shadow-md` : "h-[68px] opacity-90") : isExpanded ? "flex-[3.5] shadow-md" : "flex-1 opacity-90 hover:opacity-100"
               }`}
@@ -90,7 +91,7 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
                 )}
               </div>
               {isEditable && (
-                <button type="button" onClick={(e) => onEditItem(idx, e)} className="absolute top-3 end-3 z-20 bg-slate-900/90 text-white text-[10px] font-medium px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer border border-white/20"><Camera className="w-3 h-3" /></button>
+                <button type="button" aria-label={`Modifier l'image de ${cat.name}`} onClick={(e) => onEditItem(idx, e)} className="absolute top-3 end-3 z-20 bg-slate-900/90 text-white text-[10px] font-medium px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer border border-white/20"><Camera className="w-3 h-3" /></button>
               )}
               <div className="absolute inset-x-3 bottom-3 z-10">
                 {isExpanded ? (
@@ -100,18 +101,18 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
                         <h3 className="font-semibold text-sm @[768px]:text-base tracking-tight truncate">{cat.name}</h3>
                         <p style={{ color: d.mutedTextColor }} className="text-xs truncate mt-0.5 tabular-nums">{showItemCount && countText ? countText : cat.subtitle || "Découvrir"}</p>
                       </div>
-                      <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-7 h-7 rounded-md flex items-center justify-center shrink-0"><ArrowUpRight className="w-3.5 h-3.5" /></span>
+                      <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-7 h-7 rounded-md flex items-center justify-center shrink-0"><ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" /></span>
                     </div>
                   ) : (
                     <div className="flex items-center justify-end gap-2">
                       {showItemCount && countText && <span style={{ ...cardSurfaceStyle, color: resolvedText }} className="px-2.5 py-1 rounded-md border text-[11px] font-medium tabular-nums backdrop-blur-md">{countText}</span>}
-                      <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm"><ArrowUpRight className="w-4 h-4" /></span>
+                      <span style={{ backgroundColor: d.accentColor, color: d.badgeTextColor }} className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm"><ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" /></span>
                     </div>
                   )
                 ) : (
                   <div className="flex items-center justify-between gap-2 px-1">
                     {showTitle && <span className="font-semibold text-xs text-white truncate drop-shadow-xs">{cat.name}</span>}
-                    <ArrowUpRight className="w-3.5 h-3.5 text-white shrink-0 ms-auto" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-white shrink-0 ms-auto rtl:-scale-x-100" />
                   </div>
                 )}
               </div>
@@ -123,8 +124,8 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
   }
 
   if (layout === "magazine") {
-    const activeCat = categories[activeIdx] || categories[0];
-    const activePhoto = activeCat ? resolveCategoryPhoto(activeCat, activeIdx) : "";
+    const activeCat = categories[safeActiveIdx];
+    const activePhoto = activeCat ? resolveCategoryPhoto(activeCat, safeActiveIdx) : "";
     const activeImg = activeCat ? resolveCategoryImageClasses(activeCat, imagePosition, imageFit) : { posClass: "object-center", fitClass: "object-cover" };
     const desktopMagH = cardSize === "compact" ? "h-[380px]" : cardSize === "large" ? "h-[540px]" : "h-[460px]";
     const mobileMagH = cardSize === "compact" ? "h-[180px]" : cardSize === "large" ? "h-[270px]" : "h-[220px]";
@@ -133,13 +134,13 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
     return (
       <div className={`flex ${isMobileSim ? "flex-col" : `flex-row ${desktopMagH}`} ${gapClass} w-full items-stretch`} data-category-model="magazine">
         {activeCat && (
-          <div onClick={(e) => onCardClick(activeCat, activeIdx, e)} style={{ borderColor: d.cardBorderColor }} className={`${isMobileSim ? `w-full ${mobileMagH} order-1` : "w-[55%] h-full order-2"} relative ${outerRadiusClass} overflow-hidden bg-slate-100 ${isFramed ? "border-2 ring-1 ring-slate-900/10 shadow-sm" : "border shadow-xs"} cursor-pointer group aspect-[4/3] transition-all duration-200 ${hoverCardClass}`}>
-            <img src={activePhoto} alt={activeCat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, activeIdx)} style={{ filter: d.imageFilter }} className={`absolute inset-0 w-full h-full ${activeImg.posClass} ${activeImg.fitClass} transition-transform duration-500 ${hoverImgClass}`} />
+          <div onClick={(e) => onCardClick(activeCat, safeActiveIdx, e)} style={{ borderColor: d.cardBorderColor }} className={`${isMobileSim ? `w-full ${mobileMagH} order-1` : "w-[55%] h-full order-2"} relative ${outerRadiusClass} overflow-hidden bg-slate-100 ${isFramed ? "border-2 ring-1 ring-slate-900/10 shadow-sm" : "border shadow-xs"} cursor-pointer group aspect-[4/3] transition-shadow duration-200 ${hoverCardClass}`}>
+            <img src={activePhoto} alt={activeCat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, safeActiveIdx)} style={{ filter: d.imageFilter }} className={`absolute inset-0 w-full h-full ${activeImg.posClass} ${activeImg.fitClass} transition-transform duration-500 ${hoverImgClass}`} />
             <div data-testid="category-card-scrim" className="absolute inset-0 pointer-events-none" style={{ background: magScrim }} />
             <div style={{ ...cardSurfaceStyle, color: resolvedText }} className="absolute inset-x-3 bottom-3 p-3 rounded-lg backdrop-blur-md border flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span style={{ color: d.mutedTextColor }} className="text-[10px] font-mono tabular-nums uppercase tracking-wider block">
-                  {String(activeIdx + 1).padStart(2, "0")}{showBadge && activeCat.badge ? ` · ${activeCat.badge}` : ""}
+                  {String(safeActiveIdx + 1).padStart(2, "0")}{showBadge && activeCat.badge ? ` · ${activeCat.badge}` : ""}
                 </span>
                 {showTitle && <h4 className="text-sm font-semibold truncate">{activeCat.name}</h4>}
               </div>
@@ -153,7 +154,7 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
             const { posClass, fitClass } = resolveCategoryImageClasses(cat, imagePosition, imageFit);
             const countText = getCountLabel(cat);
             return (
-              <div key={cat.id || idx} onMouseEnter={() => setActiveIdx(idx)} onClick={(e) => { setActiveIdx(idx); onCardClick(cat, idx, e); }} className={`group flex-1 flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors cursor-pointer ${activeIdx === idx ? (isDarkSkin ? "bg-white/10" : "bg-slate-900/[0.04]") : isDarkSkin ? "hover:bg-white/5" : "hover:bg-slate-50"}`}>
+              <div key={cat.id || idx} onMouseEnter={() => setActiveIdx(idx)} onClick={(e) => { setActiveIdx(idx); onCardClick(cat, idx, e); }} className={`group flex-1 flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors cursor-pointer ${safeActiveIdx === idx ? (isDarkSkin ? "bg-white/10" : "bg-slate-900/[0.04]") : isDarkSkin ? "hover:bg-white/5" : "hover:bg-slate-50"}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   <span style={{ color: d.mutedTextColor }} className="text-xs font-mono font-bold tabular-nums">{String(idx + 1).padStart(2, "0")}</span>
                   <div className={`w-11 h-11 ${mediaRadiusClass} overflow-hidden shrink-0 bg-slate-100 ring-1 ring-black/5`}><img src={photoUrl} alt={cat.name} referrerPolicy="no-referrer" onError={(e) => handleCategoryImageError(e, idx)} style={{ filter: d.imageFilter }} className={`w-full h-full ${posClass} ${fitClass}`} /></div>
@@ -162,7 +163,7 @@ export const CategoryEditorialModels: React.FC<CategoryEditorialModelsProps> = (
                     {showItemCount && countText && <p style={{ color: d.mutedTextColor }} className="text-[11px] truncate tabular-nums">{countText}</p>}
                   </div>
                 </div>
-                <ArrowUpRight style={{ color: d.mutedTextColor }} className="w-3.5 h-3.5 shrink-0 transition-colors" />
+                <ArrowUpRight style={{ color: d.mutedTextColor }} className="w-3.5 h-3.5 shrink-0 transition-colors rtl:-scale-x-100" />
               </div>
             );
           })}

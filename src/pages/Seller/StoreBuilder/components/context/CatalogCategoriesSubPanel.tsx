@@ -128,29 +128,33 @@ export const CatalogCategoriesSubPanel: React.FC<CatalogCategoriesSubPanelProps>
         </h4>
         <input
           type="text"
+          aria-label="Nom du rayon"
           value={newCatName}
           onChange={(e) => setNewCatName(e.target.value)}
           placeholder="Nom du rayon (ex: Nouveautés)"
-          className="w-full h-8 px-2.5 rounded-lg bg-white border border-[var(--studio-border)] text-xs font-medium text-[var(--studio-black)] focus:outline-none focus:border-[var(--studio-primary)]"
+          className="w-full h-8 px-2.5 rounded-lg bg-[var(--studio-white)] border border-[var(--studio-border)] text-xs font-medium text-[var(--studio-black)] focus:outline-none focus:border-[var(--studio-focus)]"
           required
         />
         <input
           type="text"
+          aria-label="Sous-titre du rayon"
           value={newCatSubtitle}
           onChange={(e) => setNewCatSubtitle(e.target.value)}
           placeholder="Sous-titre (ex: Édition limitée)"
-          className="w-full h-8 px-2.5 rounded-lg bg-white border border-[var(--studio-border)] text-xs font-medium text-[var(--studio-black)] focus:outline-none focus:border-[var(--studio-primary)]"
+          className="w-full h-8 px-2.5 rounded-lg bg-[var(--studio-white)] border border-[var(--studio-border)] text-xs font-medium text-[var(--studio-black)] focus:outline-none focus:border-[var(--studio-focus)]"
         />
         <input
           type="url"
+          dir="ltr"
+          aria-label="URL photo du rayon"
           value={newCatImage}
           onChange={(e) => setNewCatImage(e.target.value)}
           placeholder="URL photo (optionnel — visuel auto sinon)"
-          className="w-full h-8 px-2.5 rounded-lg bg-white border border-[var(--studio-border)] text-xs font-medium text-[var(--studio-black)] focus:outline-none focus:border-[var(--studio-primary)]"
+          className="w-full h-8 px-2.5 rounded-lg bg-[var(--studio-white)] border border-[var(--studio-border)] text-xs font-medium text-[var(--studio-black)] focus:outline-none focus:border-[var(--studio-focus)]"
         />
         <button
           type="submit"
-          className="w-full h-8 bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
+          className="w-full h-8 bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] rounded-lg text-xs font-bold transition-colors cursor-pointer"
         >
           + Ajouter cette catégorie
         </button>
@@ -160,19 +164,25 @@ export const CatalogCategoriesSubPanel: React.FC<CatalogCategoriesSubPanelProps>
         <span className="text-[11px] font-bold text-[var(--studio-muted)] uppercase tracking-wider block">
           Rayons actifs sur la vitrine ({categoriesList.length})
         </span>
-        {categoriesList.map((cat) => {
+        {categoriesList.length === 0 ? (
+          <p className="p-4 rounded-xl border border-dashed border-[var(--studio-border)] text-center text-[11px] text-[var(--studio-muted)]">
+            Aucun rayon configuré pour le moment.
+          </p>
+        ) : categoriesList.map((cat) => {
           const resolved = products.length > 0 ? resolveCategoryAssignedProducts(cat, products) : null;
           const activeCount = resolved ? resolved.items.length : (cat.itemCount ?? 0);
           return (
             <div
               key={cat.id}
-              className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-[var(--studio-border)] bg-white"
+              className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-white)]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {cat.imageUrl ? (
                   <img
                     src={cat.imageUrl}
                     alt={cat.name}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
                     className="w-9 h-9 rounded-lg object-cover border border-[var(--studio-border)] shrink-0"
                   />
                 ) : (
@@ -187,7 +197,7 @@ export const CatalogCategoriesSubPanel: React.FC<CatalogCategoriesSubPanelProps>
                     {products.length > 0 && (
                       <span
                         className={`inline-flex items-center gap-0.5 font-semibold ${
-                          activeCount === 0 ? "text-amber-700" : "text-emerald-700"
+                          activeCount === 0 ? "text-[var(--studio-amber-ink)]" : "text-[var(--studio-green-ink)]"
                         }`}
                       >
                         {activeCount === 0 && <AlertTriangle className="w-2.5 h-2.5" />}
@@ -199,8 +209,10 @@ export const CatalogCategoriesSubPanel: React.FC<CatalogCategoriesSubPanelProps>
               </div>
               <button
                 type="button"
+                aria-label={`Supprimer le rayon ${cat.name}`}
+                title={`Supprimer ${cat.name}`}
                 onClick={() => handleRemoveCategory(cat.id)}
-                className="p-1.5 rounded-lg text-[var(--studio-muted)] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--studio-muted)] hover:text-[var(--studio-red-ink)] hover:bg-[var(--studio-surface-hover)] transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

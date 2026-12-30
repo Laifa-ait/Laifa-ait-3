@@ -9,6 +9,7 @@ import {
 } from "../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../domains/product/product.types";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import { SectionErrorBoundary } from "../../../../../components/ErrorBoundary";
 
 const StoreIdentityEditor = lazyWithRetry(
   () => import("../identity/StoreIdentityEditor").then((m) => ({ default: m.StoreIdentityEditor })),
@@ -79,21 +80,21 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
             {onToggleMobileSplitPreview && (
               <button
                 type="button" data-testid="mobile-toggle-split-preview-btn" onClick={onToggleMobileSplitPreview}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1 min-h-[32px] px-2.5 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${
                   mobileSplitPreviewOpen
                     ? "bg-[var(--studio-primary)] border-[var(--studio-primary)] text-[var(--studio-white)]"
                     : "bg-[var(--studio-surface-elevated)] border-[var(--studio-border)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                 }`}
               >
-                {mobileSplitPreviewOpen ? (<><EyeOff className="w-3 h-3" /><span>Masquer aperçu</span></>) : (<><Eye className="w-3 h-3" /><span>Aperçu direct</span></>)}
+                {mobileSplitPreviewOpen ? (<><EyeOff className="w-3.5 h-3.5" /><span>Masquer</span></>) : (<><Eye className="w-3.5 h-3.5" /><span>Afficher</span></>)}
               </button>
             )}
             <button
-              type="button" data-testid="mobile-return-to-canvas-btn" onClick={onReturnToCanvas}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--studio-surface-elevated)] border border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)] text-[10.5px] font-semibold text-[var(--studio-black)] cursor-pointer"
+              type="button" data-testid="mobile-return-to-canvas-btn" onClick={onReturnToCanvas} aria-label="Retour à l'aperçu"
+              className="inline-flex items-center gap-1 min-h-[32px] px-2.5 rounded-md bg-[var(--studio-surface-elevated)] border border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)] text-[11px] font-semibold text-[var(--studio-black)] cursor-pointer"
             >
-              <Maximize2 className="w-3 h-3 text-[var(--studio-muted)]" />
-              <span>Retour à l&apos;aperçu</span>
+              <Maximize2 className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
+              <span>Plein aperçu</span>
             </button>
           </div>
         </div>
@@ -104,41 +105,45 @@ export const PropertiesInspector: React.FC<PropertiesInspectorProps> = ({
           currentTheme={currentTheme} onUpdateSection={onUpdateSection} onSelectSection={onSelectSection} onSaveStep={onSaveDraft}
         />
       ) : navMode === "identity" ? (
-        <Suspense fallback={<div className="p-6 text-center text-xs text-slate-400">Chargement de l&apos;identité…</div>}>
-          <StoreIdentityEditor storeConfig={storeConfig} onLiveChange={onLiveStorePatch} onThemeChangeLive={onThemeChangeLive} onSave={onSaveConfig} />
-        </Suspense>
+        <SectionErrorBoundary>
+          <Suspense fallback={<div className="p-6 text-center text-xs text-[var(--studio-muted)]">Chargement de l&apos;identité…</div>}>
+            <StoreIdentityEditor storeConfig={storeConfig} onLiveChange={onLiveStorePatch} onThemeChangeLive={onThemeChangeLive} onSave={onSaveConfig} />
+          </Suspense>
+        </SectionErrorBoundary>
       ) : (
-        <Suspense fallback={<div className="p-6 text-center text-xs text-slate-400">Chargement du panneau…</div>}>
-          {navMode === "launchpad" ? (
-            <SetupGuideInspectorPanel storeConfig={storeConfig} sections={sections} products={products} onSelectNavMode={onSelectNavMode || (() => { /* no-op */ })} />
-          ) : navMode === "header" ? (
-            <HeaderNavigationInspectorPanel storeConfig={storeConfig} onLiveChange={onLiveStorePatch} onSaveConfig={onSaveConfig} />
-          ) : navMode === "pages" ? (
-            <PagesInspectorPanel storeConfig={storeConfig} sections={sections} onSaveConfig={onSaveConfig} />
-          ) : navMode === "theme" || navMode === "atelier" ? (
-            <ThemeInspectorPanel
-              storeConfig={storeConfig} currentTheme={currentTheme} initialTab={navMode === "atelier" ? "atelier" : "architectures"}
-              sections={sections} mediaGallery={mediaGallery} onUploadMedia={onUploadMedia} onUpdateSection={onUpdateSection}
-              onReplaceSections={onReplaceSections} onSaveTheme={onSaveTheme} onThemeChangeLive={onThemeChangeLive} onApplyFullArchetype={onApplyFullArchetype}
-            />
-          ) : navMode === "media" ? (
-            <MediaInspectorPanel
-              mediaGallery={mediaGallery} sections={sections} storeConfig={storeConfig} onSelectMediaUrl={onSelectMediaUrl}
-              onReplaceMediaUrl={onReplaceMediaUrl} onUploadMedia={onUploadMedia} onDeleteMedia={onDeleteMedia}
-              isUploading={isMediaUploading} uploadProgress={mediaUploadProgress} uploadError={mediaUploadError} onSaveConfig={onSaveConfig}
-            />
-          ) : navMode === "catalog" ? (
-            <CatalogInspectorPanel
-              products={products} catalogStatus={catalogStatus} catalogError={catalogError} catalogTruncated={catalogTruncated}
-              onReloadCatalog={onReloadCatalog} sections={sections} storeConfig={storeConfig} activeSector={currentTheme?.sector}
-              onUpdateSection={onUpdateSection} onAddSection={onAddSection || (() => { /* no-op */ })} onSaveConfig={onSaveConfig}
-            />
-          ) : navMode === "orders" ? (
-            <OrdersInspectorPanel />
-          ) : (
-            <StoreSettingsInspectorPanel storeConfig={storeConfig ?? null} onLiveChange={onLiveStorePatch} onSaveConfig={onSaveConfig} />
-          )}
-        </Suspense>
+        <SectionErrorBoundary>
+          <Suspense fallback={<div className="p-6 text-center text-xs text-[var(--studio-muted)]">Chargement du panneau…</div>}>
+            {navMode === "launchpad" ? (
+              <SetupGuideInspectorPanel storeConfig={storeConfig} sections={sections} products={products} onSelectNavMode={onSelectNavMode || (() => { /* no-op */ })} />
+            ) : navMode === "header" ? (
+              <HeaderNavigationInspectorPanel storeConfig={storeConfig} onLiveChange={onLiveStorePatch} onSaveConfig={onSaveConfig} />
+            ) : navMode === "pages" ? (
+              <PagesInspectorPanel storeConfig={storeConfig} sections={sections} onSaveConfig={onSaveConfig} />
+            ) : navMode === "theme" || navMode === "atelier" ? (
+              <ThemeInspectorPanel
+                storeConfig={storeConfig} currentTheme={currentTheme} initialTab={navMode === "atelier" ? "atelier" : "architectures"}
+                sections={sections} mediaGallery={mediaGallery} onUploadMedia={onUploadMedia} onUpdateSection={onUpdateSection}
+                onReplaceSections={onReplaceSections} onSaveTheme={onSaveTheme} onThemeChangeLive={onThemeChangeLive} onApplyFullArchetype={onApplyFullArchetype}
+              />
+            ) : navMode === "media" ? (
+              <MediaInspectorPanel
+                mediaGallery={mediaGallery} sections={sections} products={products} storeConfig={storeConfig} onSelectMediaUrl={onSelectMediaUrl}
+                onReplaceMediaUrl={onReplaceMediaUrl} onUploadMedia={onUploadMedia} onDeleteMedia={onDeleteMedia}
+                isUploading={isMediaUploading} uploadProgress={mediaUploadProgress} uploadError={mediaUploadError} onSaveConfig={onSaveConfig}
+              />
+            ) : navMode === "catalog" ? (
+              <CatalogInspectorPanel
+                products={products} catalogStatus={catalogStatus} catalogError={catalogError} catalogTruncated={catalogTruncated}
+                onReloadCatalog={onReloadCatalog} sections={sections} storeConfig={storeConfig} activeSector={currentTheme?.sector}
+                onUpdateSection={onUpdateSection} onAddSection={onAddSection || (() => { /* no-op */ })} onSaveConfig={onSaveConfig}
+              />
+            ) : navMode === "orders" ? (
+              <OrdersInspectorPanel />
+            ) : (
+              <StoreSettingsInspectorPanel storeConfig={storeConfig ?? null} onLiveChange={onLiveStorePatch} onSaveConfig={onSaveConfig} />
+            )}
+          </Suspense>
+        </SectionErrorBoundary>
       )}
     </aside>
   );

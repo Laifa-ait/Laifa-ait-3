@@ -77,7 +77,9 @@ export const StoreSectionRenderer: React.FC<StoreSectionRendererProps> = React.m
   const anchorId = sanitizeAnchorId((settingsRecord.anchorId as string) || "") || undefined;
   const safeCustomClasses = sanitizeControlledCssClasses((settingsRecord.customCssClasses as string) || "");
   const ariaLabel = typeof settingsRecord.ariaLabel === "string" && settingsRecord.ariaLabel.trim() ? settingsRecord.ariaLabel.trim() : undefined;
-  const ariaRole = typeof settingsRecord.ariaRole === "string" && settingsRecord.ariaRole.trim() ? settingsRecord.ariaRole.trim() : undefined;
+  const ALLOWED_ROLES = new Set(["region", "banner", "complementary", "contentinfo", "main", "navigation", "group", "article"]);
+  const rawAriaRole = typeof settingsRecord.ariaRole === "string" ? settingsRecord.ariaRole.trim().toLowerCase() : "";
+  const ariaRole = ALLOWED_ROLES.has(rawAriaRole) ? rawAriaRole : undefined;
   const sectionOpacity = typeof settingsRecord.sectionOpacity === "number" ? Math.min(100, Math.max(0, settingsRecord.sectionOpacity)) / 100 : 1;
 
   const responsiveVals = React.useMemo(

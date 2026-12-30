@@ -6,6 +6,8 @@ import { EditorialHeading } from "../../EditorialHeading";
 import { StudioViewportDevice } from "../responsiveInheritanceHelper";
 import { handleSmartLinkClick } from "../safeNavigationHref";
 import { ELEGANT_HERO_FALLBACK_IMG, HeroCompositionGuides, resolvePosition9FlexClasses } from "../hero/HeroMinimalTextAndGuides";
+import { usePuckStoreRuntime } from "../../../../pages/Seller/StoreBuilder/engine/puck.runtimeContext";
+import { useStudioStore } from "../../../../pages/Seller/StoreBuilder/store/useStudioStore";
 import { ResolvedHeroDeviceProfile, sanitizeHeroTitle } from "../hero/heroResponsiveHelper";
 import {
   resolveBannerEffectiveShadow, resolveHeroBackgroundStyle, resolveHeroBorderCss, resolveHeroBoxShadowCss, resolveHeroImageFilterCss, resolveHeroTextShadowCss,
@@ -35,6 +37,8 @@ export interface CinematicBannerRendererProps {
 export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = ({
   settings, sectionStyles, theme, profile, previewViewport = "desktop", products = [], isEditable = false, isEdgeToEdge = false, selectSub, getSubRing,
 }) => {
+  const { previewDir: runtimePreviewDir } = usePuckStoreRuntime();
+  const studioPreviewDir = useStudioStore((s) => s.previewDir);
   const config = resolveCinematicBannerConfig(settings, theme);
   const deviceState = resolveCinematicDeviceState(config, previewViewport);
   const [imgError, setImgError] = useState(false);
@@ -49,16 +53,16 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
   const ctaLabel = (config.button.text || "").trim();
   const showCta = !settings.hideAllText && settings.showCta !== false && Boolean(ctaLabel);
 
-  const resolvedDir: "ltr" | "rtl" =
-    typeof document !== "undefined" &&
-    ((document.querySelector('[data-studio-preview-dir]') as HTMLElement | null)?.dataset.studioPreviewDir === "rtl" ||
-      document.documentElement.dir === "rtl")
+  const resolvedDir: "ltr" | "rtl" = isEditable
+    ? studioPreviewDir
+    : runtimePreviewDir === "rtl" || (typeof document !== "undefined" && document.documentElement.dir === "rtl")
       ? "rtl"
       : "ltr";
   const effectiveTextAlign = config.responsive?.[previewViewport]?.textAlign || deviceState.textAlign || profile.textAlign;
   const posFlex = resolvePosition9FlexClasses(deviceState.textPosition9);
   const alignClass = effectiveTextAlign === "center" ? "items-center text-center" : effectiveTextAlign === "right" ? "items-end text-end" : "items-start text-start";
-  const overlayCss = settings.overlayEnabled === false ? {} : buildCinematicOverlayCss(config.overlay, deviceState.textPosition9, settings.overlayColor || sectionStyles?.overlayColor, resolvedDir);
+  const isOverlayDisabled = settings.overlayEnabled === false || config.overlay.intensity === 0;
+  const overlayCss = isOverlayDisabled ? {} : buildCinematicOverlayCss(config.overlay, deviceState.textPosition9, settings.overlayColor || sectionStyles?.overlayColor, resolvedDir);
   const filterCss = resolveHeroImageFilterCss(settings);
   const textShadowCss = resolveHeroTextShadowCss(settings.textShadow);
   const bannerShadowCss = resolveBannerEffectiveShadow(settings, theme);
@@ -133,16 +137,18 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
           />
         </div>
 
-        <div
-          data-testid="cinematic-directional-veil"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[5] transition-all duration-300"
-          style={{
-            background:
-              overlayCss.bannerOverlayBackground ||
-              "linear-gradient(180deg, rgba(14,14,14,0.12) 0%, rgba(14,14,14,0.42) 65%, rgba(14,14,14,0.68) 100%)",
-          }}
-        />
+        {!isOverlayDisabled && (
+          <div
+            data-testid="cinematic-directional-veil"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[5] transition-opacity duration-300"
+            style={{
+              background:
+                overlayCss.bannerOverlayBackground ||
+                "linear-gradient(180deg, rgba(14,14,14,0.12) 0%, rgba(14,14,14,0.42) 65%, rgba(14,14,14,0.68) 100%)",
+            }}
+          />
+        )}
 
         <HeroCompositionGuides isEditable={isEditable} showGuides={config.layout.showCompositionGuides} safePaddingPx={deviceState.innerPaddingPx} />
 
@@ -150,7 +156,7 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
           <div
             data-testid="cinematic-localized-veil"
             data-text-frame-enabled={String(textFrame.enabled)}
-            className="pointer-events-auto rounded-2xl transition-all max-w-full"
+            className="pointer-events-auto rounded-2xl transition-opacity max-w-full"
             style={{
               ...textFrame.frameStyle,
               marginLeft: `${deviceState.textBlockMarginX}px`, marginRight: `${deviceState.textBlockMarginX}px`,
@@ -212,10 +218,10 @@ export const CinematicBannerRenderer: React.FC<CinematicBannerRendererProps> = (
                       borderBottom: isMinimal ? `2px solid ${settings.ctaBorderColor || transparentCtaColor}` : undefined,
                       borderRadius: `${btnRadiusPx}px`, boxShadow: ctaShadowCss,
                     }}
-                    className={`inline-flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 max-w-full truncate cursor-pointer ${getSubRing("ctaPrimary")}`}
+                    className={`inline-flex items-center justify-center gap-2 transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 max-w-full truncate cursor-pointer ${getSubRing("ctaPrimary")}`}
                   >
                     <span className="truncate">{ctaLabel}</span>
-                    {config.button.showArrow !== false && <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
+                    {config.button.showArrow !== false && <ArrowRight className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" />}
                   </a>
                 </div>
               )}

@@ -36,6 +36,7 @@ export function hexToRgba(
   fallbackRgb: [number, number, number] = [2, 6, 23]
 ): string {
   const clamped = Math.max(0, Math.min(1, Number.isFinite(alpha) ? alpha : 0));
+  if (rawColor?.trim().toLowerCase() === "transparent") return "transparent";
   const [r, g, b] = parseHexToRgbTuple(rawColor) ?? fallbackRgb;
   return `rgba(${r}, ${g}, ${b}, ${Math.round(clamped * 1000) / 1000})`;
 }

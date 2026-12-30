@@ -109,7 +109,7 @@ describe("Bouclier Cyber-Sécurité Studio & Vitrine (Anti-Hacker Defense Suite)
   it("5. Bloque l'injection CSS dans customCssClasses, focalPoint et safeNavigationHref", () => {
     const maliciousCss = `shadow-lg expression(alert(1)) url(javascript:alert(1)) bg-white;background:url(//evil.com) valid-token`;
     const safeCss = sanitizeControlledCssClasses(maliciousCss);
-    expect(safeCss).toBe("shadow-lg valid-token");
+    expect(safeCss).toBe("shadow-lg");
 
     expect(sanitizeCssPositionValue("50% 50%; background-image: url(https://evil.com)")).toBe("50% 50%");
     expect(sanitizeCssPositionValue("35% 70%")).toBe("35% 70%");

@@ -8,6 +8,7 @@ import {
 } from "../../../../../../domains/seller/customPage.types";
 import { Product } from "../../../../../../domains/product/product.types";
 import { ResolvedHeroDeviceProfile } from "../../../../../../components/Store/sections/hero/heroResponsiveHelper";
+import { resolveHeroRenderEngine } from "../../../../../../components/Store/sections/hero/heroLayoutModels";
 import { getHeroModelCapabilities } from "../../../constants/heroBannerModels";
 import { FOCAL_PRESETS } from "../../../../../../components/Store/sections/CinematicBanner/cinematicBanner.defaults";
 import { StudioImagePicker } from "../content/StudioImagePicker";
@@ -66,7 +67,7 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
 
             {caps.maxImages >= 2 && (
               <StudioImagePicker
-                label={activeModel === "bento-hero" ? "2e photo (recommandée pour le diptyque)" : "2e photo (optionnelle)"}
+                label={resolveHeroRenderEngine(activeModel) === "diptych" ? "2e photo (recommandée pour le diptyque)" : "2e photo (optionnelle)"}
                 value={s.secondaryImageUrl || ""}
                 onChange={(val) => onSettingsChange("secondaryImageUrl", val)}
                 products={products}
@@ -83,39 +84,39 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
             )}
           </div>
 
-          <div className="space-y-2 pt-3 border-t border-slate-200">
-            <span className="block text-[12px] font-semibold text-slate-900">Affichage dans le cadre</span>
-            <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg">
+          <div className="space-y-2 pt-3 border-t border-[var(--studio-border)]">
+            <span className="block text-[12px] font-semibold text-[var(--studio-black)]">Affichage dans le cadre</span>
+            <div className="grid grid-cols-2 gap-1 bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] p-1 rounded-lg">
               <button
-                type="button" onClick={() => onSettingsChange("imageFit", "cover")}
-                className={`h-7 rounded-md text-[11.5px] cursor-pointer ${(s.imageFit || "cover") === "cover" ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 font-medium"}`}
+                type="button" aria-pressed={(s.imageFit || "cover") === "cover"} onClick={() => onSettingsChange("imageFit", "cover")}
+                className={`h-7 rounded-md text-[11.5px] cursor-pointer ${(s.imageFit || "cover") === "cover" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] font-medium"}`}
               >
                 Remplir tout le cadre
               </button>
               <button
-                type="button" onClick={() => onSettingsChange("imageFit", "contain")}
-                className={`h-7 rounded-md text-[11.5px] cursor-pointer ${s.imageFit === "contain" ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 font-medium"}`}
+                type="button" aria-pressed={s.imageFit === "contain"} onClick={() => onSettingsChange("imageFit", "contain")}
+                className={`h-7 rounded-md text-[11.5px] cursor-pointer ${s.imageFit === "contain" ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] font-medium"}`}
               >
                 Voir l&apos;image entière
               </button>
             </div>
             {s.imageFit === "contain" && (
               <div className="flex items-center justify-between gap-2 pt-1">
-                <span className="text-[11.5px] font-medium text-slate-700">Fond autour de la photo</span>
+                <span className="text-[11.5px] font-medium text-[var(--studio-text)]">Fond autour de la photo</span>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="color"
                     data-testid="hero-image-studio-bg-color"
                     value={s.imageStudioBg || "#F4F4F5"}
                     onChange={(e) => onSettingsChange("imageStudioBg", e.target.value)}
-                    className="w-7 h-7 rounded border border-slate-200 bg-white p-0.5 cursor-pointer"
+                    className="w-7 h-7 rounded border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] p-0.5 cursor-pointer"
                   />
                   {s.imageStudioBg && (
                     <button
                       type="button"
                       data-testid="hero-image-studio-bg-reset"
                       onClick={() => onSettingsChange("imageStudioBg", undefined)}
-                      className="text-[11px] font-medium text-slate-500 hover:text-slate-900 underline cursor-pointer"
+                      className="text-[11px] font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] underline cursor-pointer"
                     >
                       Transparent
                     </button>
@@ -125,13 +126,13 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
             )}
           </div>
 
-          <div className="space-y-2.5 pt-3 border-t border-slate-200 tabular-nums">
+          <div className="space-y-2.5 pt-3 border-t border-[var(--studio-border)] tabular-nums">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-slate-900">Cadrage &amp; Zoom ({deviceLabel})</span>
+              <span className="text-[12px] font-semibold text-[var(--studio-black)]">Cadrage &amp; Zoom ({deviceLabel})</span>
               <button
                 type="button"
                 onClick={() => { handleFocalChange(50, 50); handleZoomChange(1); }}
-                className="text-[11px] font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Centrer
               </button>
@@ -143,8 +144,8 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
                   key={fp.id} type="button" onClick={() => handleFocalChange(fp.x, fp.y)}
                   className={`h-7 rounded-md text-[11px] font-medium border cursor-pointer ${
                     profile.focalX === fp.x && profile.focalY === fp.y
-                      ? "bg-slate-900 text-white border-slate-900"
-                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                      ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
+                      : "bg-[var(--studio-surface-elevated)] text-[var(--studio-muted)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
                   }`}
                 >
                   {fp.label}
@@ -152,41 +153,41 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-600">
+            <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-[var(--studio-muted)]">
               <label>
-                Gauche ↔ Droite ({profile.focalX}%)
-                <input type="range" data-testid="hero-focal-x-slider" min={0} max={100} value={profile.focalX} onChange={(e) => handleFocalChange(Number(e.target.value), profile.focalY)} className="w-full accent-slate-900" />
+                Début ↔ Fin ({profile.focalX}%)
+                <input type="range" data-testid="hero-focal-x-slider" min={0} max={100} value={profile.focalX} onChange={(e) => handleFocalChange(Number(e.target.value), profile.focalY)} className="w-full accent-[var(--studio-primary)]" />
               </label>
               <label>
                 Haut ↕ Bas ({profile.focalY}%)
-                <input type="range" data-testid="hero-focal-y-slider" min={0} max={100} value={profile.focalY} onChange={(e) => handleFocalChange(profile.focalX, Number(e.target.value))} className="w-full accent-slate-900" />
+                <input type="range" data-testid="hero-focal-y-slider" min={0} max={100} value={profile.focalY} onChange={(e) => handleFocalChange(profile.focalX, Number(e.target.value))} className="w-full accent-[var(--studio-primary)]" />
               </label>
               <label>
                 Zoom ({Math.round(profile.zoom * 100)}%)
-                <input type="range" data-testid="hero-zoom-slider" min={100} max={200} step={5} value={Math.round(profile.zoom * 100)} onChange={(e) => handleZoomChange(Number(e.target.value) / 100)} className="w-full accent-slate-900" />
+                <input type="range" data-testid="hero-zoom-slider" min={100} max={200} step={5} value={Math.round(profile.zoom * 100)} onChange={(e) => handleZoomChange(Number(e.target.value) / 100)} className="w-full accent-[var(--studio-primary)]" />
               </label>
             </div>
 
             {hasSecondaryPhoto && (
-              <div className="space-y-1.5 pt-2 border-t border-slate-100">
+              <div className="space-y-1.5 pt-2 border-t border-[var(--studio-border)]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11.5px] font-semibold text-slate-800">Cadrage de la 2e photo</span>
+                  <span className="text-[11.5px] font-semibold text-[var(--studio-black)]">Cadrage de la 2e photo</span>
                   <button
                     type="button"
                     onClick={() => onSettingsChange({ secondaryFocalX: 50, secondaryFocalY: 50 })}
-                    className="text-[11px] font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-medium text-[var(--studio-muted)] hover:text-[var(--studio-black)] flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" /> Centrer
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-600">
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-[var(--studio-muted)]">
                   <label>
-                    Gauche ↔ Droite ({profile.secondaryFocalX}%)
-                    <input type="range" data-testid="hero-secondary-focal-x-slider" min={0} max={100} value={profile.secondaryFocalX} onChange={(e) => onSettingsChange("secondaryFocalX", Number(e.target.value))} className="w-full accent-slate-900" />
+                    Début ↔ Fin ({profile.secondaryFocalX}%)
+                    <input type="range" data-testid="hero-secondary-focal-x-slider" min={0} max={100} value={profile.secondaryFocalX} onChange={(e) => onSettingsChange("secondaryFocalX", Number(e.target.value))} className="w-full accent-[var(--studio-primary)]" />
                   </label>
                   <label>
                     Haut ↕ Bas ({profile.secondaryFocalY}%)
-                    <input type="range" data-testid="hero-secondary-focal-y-slider" min={0} max={100} value={profile.secondaryFocalY} onChange={(e) => onSettingsChange("secondaryFocalY", Number(e.target.value))} className="w-full accent-slate-900" />
+                    <input type="range" data-testid="hero-secondary-focal-y-slider" min={0} max={100} value={profile.secondaryFocalY} onChange={(e) => onSettingsChange("secondaryFocalY", Number(e.target.value))} className="w-full accent-[var(--studio-primary)]" />
                   </label>
                 </div>
               </div>
@@ -199,8 +200,8 @@ export const HeroPhotoAndCtaStepPanels: React.FC<HeroPhotoAndCtaStepPanelsProps>
             onSettingsChange={onSettingsChange}
           />
 
-          <div className="space-y-1.5 pt-3 border-t border-slate-200">
-            <label className="block text-[11.5px] font-medium text-slate-700">
+          <div className="space-y-1.5 pt-3 border-t border-[var(--studio-border)]">
+            <label className="block text-[11.5px] font-medium text-[var(--studio-text)]">
               Description de la photo (SEO &amp; accessibilité)
             </label>
             <input

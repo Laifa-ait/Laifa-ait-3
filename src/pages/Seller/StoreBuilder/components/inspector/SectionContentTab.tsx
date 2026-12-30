@@ -8,6 +8,7 @@ import { ListContentEditor } from "./content/ListContentEditor";
 import { InfoContentEditor } from "./content/InfoContentEditor";
 import { CategoryContentEditor } from "./content/CategoryContentEditor";
 import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import { SectionErrorBoundary } from "../../../../../components/ErrorBoundary";
 
 const KineticMarqueeContentEditor = lazyWithRetry(
   () => import("./content/KineticMarqueeContentEditor").then((m) => ({ default: m.KineticMarqueeContentEditor })),
@@ -40,7 +41,7 @@ interface SectionContentTabProps {
 }
 
 const inputClass =
-  "h-9 w-full rounded-lg border border-[var(--studio-border)] bg-white px-3 text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none";
+  "h-9 w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] px-3 text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none";
 const labelClass = "block space-y-1 text-[12px] font-semibold text-[var(--studio-muted)]";
 
 export const SectionContentTab: React.FC<SectionContentTabProps> = ({
@@ -56,43 +57,49 @@ export const SectionContentTab: React.FC<SectionContentTabProps> = ({
 }) => {
   if (sectionType === "kinetic_marquee") {
     return (
-      <Suspense fallback={EDITOR_FALLBACK}>
-        <KineticMarqueeContentEditor
-          settings={settings}
-          onSettingsChange={onSettingsChange}
-          inputClass={inputClass}
-          labelClass={labelClass}
-        />
-      </Suspense>
+      <SectionErrorBoundary>
+        <Suspense fallback={EDITOR_FALLBACK}>
+          <KineticMarqueeContentEditor
+            settings={settings}
+            onSettingsChange={onSettingsChange}
+            inputClass={inputClass}
+            labelClass={labelClass}
+          />
+        </Suspense>
+      </SectionErrorBoundary>
     );
   }
 
   if (sectionType === "lookbook_hotspots") {
     return (
-      <Suspense fallback={EDITOR_FALLBACK}>
-        <LookbookHotspotsEditor
-          sectionId={sectionId}
-          settings={settings}
-          products={products}
-          onSettingsChange={onSettingsChange}
-          inputClass={inputClass}
-          labelClass={labelClass}
-        />
-      </Suspense>
+      <SectionErrorBoundary>
+        <Suspense fallback={EDITOR_FALLBACK}>
+          <LookbookHotspotsEditor
+            sectionId={sectionId}
+            settings={settings}
+            products={products}
+            onSettingsChange={onSettingsChange}
+            inputClass={inputClass}
+            labelClass={labelClass}
+          />
+        </Suspense>
+      </SectionErrorBoundary>
     );
   }
 
   if (sectionType === "editorial_mosaic") {
     return (
-      <Suspense fallback={EDITOR_FALLBACK}>
-        <EditorialMosaicEditor
-          settings={settings}
-          products={products}
-          onSettingsChange={onSettingsChange}
-          inputClass={inputClass}
-          labelClass={labelClass}
-        />
-      </Suspense>
+      <SectionErrorBoundary>
+        <Suspense fallback={EDITOR_FALLBACK}>
+          <EditorialMosaicEditor
+            settings={settings}
+            products={products}
+            onSettingsChange={onSettingsChange}
+            inputClass={inputClass}
+            labelClass={labelClass}
+          />
+        </Suspense>
+      </SectionErrorBoundary>
     );
   }
 
@@ -196,10 +203,18 @@ export const SectionContentTab: React.FC<SectionContentTabProps> = ({
         />
       )}
 
-      <p className="text-[10px] text-slate-400 px-1 flex items-center gap-1">
-        <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
-        <span>Astuce : utilisez *mot* (italique) ou &#123;mot&#125; (souligné) dans vos titres.</span>
-      </p>
+      {!isHeroOrVideo && !isProductSection && !isListSection && !isInfoSection && (
+        <div className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-4 text-center text-[12px] text-[var(--studio-muted)]">
+          Aucun éditeur de contenu spécifique n&apos;est disponible pour ce type de section.
+        </div>
+      )}
+
+      {(isHeroOrVideo || isProductSection || (sectionType === "promo_carousel" || sectionType === "curated_collections" || sectionType === "brand_story")) && (
+        <p className="text-[10px] text-[var(--studio-muted)] px-1 flex items-center gap-1">
+          <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
+          <span>Astuce : utilisez *mot* (italique) ou &#123;mot&#125; (souligné) dans vos titres.</span>
+        </p>
+      )}
     </div>
   );
 };

@@ -107,22 +107,22 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
 
   return (
     <div className="space-y-3.5 select-none" data-testid="section-style-tab">
-      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3" data-testid="section-essential-style">
+      <div className="p-3 rounded-xl bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] space-y-3" data-testid="section-essential-style">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11.5px] font-semibold text-slate-900">Schéma de surface</span>
+            <span className="text-[11.5px] font-semibold text-[var(--studio-black)]">Schéma de surface</span>
             {hasHexOverrides && (
               <button
                 type="button"
                 data-testid="section-revert-theme-link"
                 onClick={handleResetSectionStyles}
-                className="text-[10.5px] font-medium text-amber-800 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
+                className="text-[10.5px] font-medium text-amber-600 hover:text-[var(--studio-black)] underline underline-offset-2 cursor-pointer"
               >
                 Revenir au thème
               </button>
             )}
           </div>
-          <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-slate-200/70" data-testid="section-surface-scheme-control">
+          <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-[var(--studio-surface-hover)]" data-testid="section-surface-scheme-control">
             {SURFACE_SCHEMES.map((opt) => (
               <button
                 key={opt.id}
@@ -131,7 +131,7 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
                 aria-pressed={activeScheme === opt.id}
                 onClick={() => handleSelectSurfaceScheme(opt.id)}
                 className={`py-1.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  activeScheme === opt.id ? "bg-white text-slate-900 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                  activeScheme === opt.id ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] font-semibold shadow-2xs" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
                 }`}
               >
                 {opt.label}
@@ -141,7 +141,7 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
         </div>
 
         <div className="space-y-1.5" data-testid="section-style-presets">
-          <span className="block text-[11.5px] font-semibold text-slate-900">Style rapide &amp; densité</span>
+          <span className="block text-[11.5px] font-semibold text-[var(--studio-black)]">Style rapide &amp; densité</span>
           <div className="grid grid-cols-3 gap-1.5">
             {QUICK_STYLE_PRESETS.map((preset) => {
               const isPresetActive =
@@ -156,8 +156,8 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
                   onClick={() => syncHeroAndStyles(preset.styles, preset.heroPatch)}
                   className={`h-8 px-2 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     isPresetActive
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-200 bg-white hover:border-slate-900 text-slate-700"
+                      ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-white)]"
+                      : "border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:border-[var(--studio-border-strong)] text-[var(--studio-text)]"
                   }`}
                 >
                   {preset.label}
@@ -170,22 +170,28 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
 
       <details
         data-testid="section-style-advanced-details"
-        className="group rounded-xl border border-slate-200 bg-white overflow-hidden"
+        className="group rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] overflow-hidden"
       >
-        <summary className="px-3 py-2.5 text-[11.5px] font-semibold text-slate-800 flex items-center justify-between cursor-pointer list-none hover:bg-slate-50 transition-colors">
+        <summary className="px-3 py-2.5 text-[11.5px] font-semibold text-[var(--studio-black)] flex items-center justify-between cursor-pointer list-none hover:bg-[var(--studio-surface-hover)] transition-colors">
           <span>Personnalisation avancée</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-500 transition-transform group-open:rotate-180" />
+          <ChevronDown className="w-3.5 h-3.5 text-[var(--studio-muted)] transition-transform group-open:rotate-180" />
         </summary>
-        <div className="p-3 pt-2 space-y-3 border-t border-slate-100">
+        <div className="p-3 pt-2 space-y-3 border-t border-[var(--studio-border)]">
           <ColorSchemePicker
             styles={styles}
             theme={theme}
             onStylesChange={(fieldOrPatch, val) => {
               onStylesChange(fieldOrPatch, val);
-              if (sectionType === "hero_banner" && onSettingsChange && typeof fieldOrPatch === "string") {
-                if (fieldOrPatch === "backgroundColor" && typeof val === "string") onSettingsChange("bannerBgColor", unwrapCssHexColor(val));
-                else if (fieldOrPatch === "textColor" && typeof val === "string") onSettingsChange("titleColor", unwrapCssHexColor(val));
-              }
+              if (sectionType !== "hero_banner" || !onSettingsChange) return;
+              const patchObj = typeof fieldOrPatch === "string" ? { [fieldOrPatch]: val } : fieldOrPatch;
+              const heroPatch: Record<string, unknown> = {};
+              if ("backgroundColor" in patchObj && typeof patchObj.backgroundColor === "string") heroPatch.bannerBgColor = unwrapCssHexColor(patchObj.backgroundColor);
+              if ("headingColor" in patchObj && typeof patchObj.headingColor === "string") heroPatch.titleColor = unwrapCssHexColor(patchObj.headingColor);
+              if ("textColor" in patchObj && typeof patchObj.textColor === "string" && !("headingColor" in patchObj)) heroPatch.titleColor = unwrapCssHexColor(patchObj.textColor);
+              if ("subtitleColor" in patchObj && typeof patchObj.subtitleColor === "string") heroPatch.subtitleColor = unwrapCssHexColor(patchObj.subtitleColor);
+              if ("buttonBgColor" in patchObj && typeof patchObj.buttonBgColor === "string") heroPatch.ctaBgColor = unwrapCssHexColor(patchObj.buttonBgColor);
+              if ("buttonTextColor" in patchObj && typeof patchObj.buttonTextColor === "string") heroPatch.ctaTextColor = unwrapCssHexColor(patchObj.buttonTextColor);
+              if (Object.keys(heroPatch).length > 0) onSettingsChange(heroPatch);
             }}
           />
           <SectionElementColorMatrix
@@ -218,7 +224,7 @@ export const SectionStyleTab: React.FC<SectionStyleTabProps> = ({
         type="button"
         data-testid="reset-section-styles-btn"
         onClick={handleResetSectionStyles}
-        className="w-full h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+        className="w-full h-8 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-muted)] hover:text-[var(--studio-black)] text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
       >
         <RotateCcw className="w-3.5 h-3.5" />
         <span>Hériter du Thème Global</span>

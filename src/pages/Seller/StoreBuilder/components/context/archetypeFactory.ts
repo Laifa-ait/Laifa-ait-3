@@ -5,6 +5,7 @@ import {
 } from "../../../../../domains/seller/customPage.types";
 import { getSectorCategoryPreset } from "../../constants/sectorCoherenceDefaults";
 import { getSectorMediaAsset } from "../../constants/studioThemeDefaults";
+import { readableTextColor } from "../../../../../components/Store/sections/themeColorUtils";
 
 export interface MasterThemeArchetype {
   id: string;
@@ -64,9 +65,17 @@ export function createModernArchetype(cfg: ArchetypeBlueprint): MasterThemeArche
       secondaryColor: cfg.secondary,
       accentColor: cfg.accent,
       accentBadgeColor: cfg.primary,
+      badgeTextColor: readableTextColor(cfg.primary),
+      buttonColor: cfg.primary,
+      buttonTextColor: readableTextColor(cfg.primary),
+      buttonStyle: cfg.borderRadiusPx === 0 ? "sharp" : "solid",
+      priceColor: cfg.secondary,
+      textColor: readableTextColor(cfg.surface || cfg.canvas),
       canvasColor: cfg.canvas,
       surfaceColor: cfg.surface || "#FFFFFF",
       fontFamily: cfg.font,
+      headingFontFamily: cfg.font,
+      bodyFontFamily: cfg.font,
       borderRadiusPx: cfg.borderRadiusPx ?? 12,
       spacingYPx: 28,
       titleFontSizePx: 34,

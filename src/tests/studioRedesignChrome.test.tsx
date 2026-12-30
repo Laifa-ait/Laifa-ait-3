@@ -83,7 +83,10 @@ describe("Studio Redesign Chrome, Section Filter & Catalog Page Wiring", () => {
     expect(onOpenAudit).toHaveBeenCalledTimes(1);
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
 
-    act(() => { container.querySelector<HTMLButtonElement>('[data-testid="topbar-history-btn"]')?.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('[data-testid="topbar-history-btn"]')?.click(); });
+    for (let i = 0; i < 40 && !container.textContent?.includes("Refonte bannière d'automne"); i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+    }
     expect(container.textContent).toContain("Refonte bannière d'automne");
 
     const rollbackBtn = Array.from(container.querySelectorAll("button")).find((btn) => btn.textContent?.includes("Restaurer"));
@@ -94,7 +97,10 @@ describe("Studio Redesign Chrome, Section Filter & Catalog Page Wiring", () => {
     }
     expect(onRollback).toHaveBeenCalledWith(4);
 
-    act(() => { container.querySelector<HTMLButtonElement>('[data-testid="topbar-publish-btn"]')?.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('[data-testid="topbar-publish-btn"]')?.click(); });
+    for (let i = 0; i < 40 && !container.querySelector("#publish-note-input"); i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+    }
     const noteInput = container.querySelector<HTMLTextAreaElement>("#publish-note-input");
     act(() => { if (noteInput) setInputValue(noteInput, "Nouvelle collection hiver"); });
     act(() => { container.querySelector<HTMLButtonElement>('[data-testid="confirm-publish-btn"]')?.click(); });

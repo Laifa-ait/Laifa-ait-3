@@ -136,26 +136,49 @@ export function buildSectionMutationHandlers(params: {
 }) {
   const { sections, selectedSectionId, setSelectedSectionId, pushState, activeSector, storeWilaya, products } = params;
 
+  const addSectionsBatch = (
+    items: Array<{
+      type: CustomPageSectionType;
+      defaultSettings: Record<string, unknown>;
+      defaultTitle?: string;
+    }>,
+    insertAtIndex?: number
+  ) => {
+    if (items.length === 0) return;
+    const targetIdx =
+      typeof insertAtIndex === "number" && insertAtIndex >= 0 && insertAtIndex <= sections.length
+        ? insertAtIndex
+        : sections.length;
+    const created = items.map((item, offset) =>
+      createNewStudioSection({
+        type: item.type,
+        defaultSettings: item.defaultSettings,
+        defaultTitle: item.defaultTitle,
+        activeSector,
+        storeWilaya,
+        products,
+        order: targetIdx + offset,
+      })
+    );
+    const nextSections = [...sections];
+    nextSections.splice(targetIdx, 0, ...created);
+    const normalized = nextSections.map((sec, idx) => ({ ...sec, order: idx }));
+    pushState(
+      normalized,
+      undefined,
+      items.length > 1 ? `Ajout pack (${items.length} sections)` : `Ajout section: ${created[0]?.title || items[0]?.type}`
+    );
+    if (created[0]) setSelectedSectionId(created[0].id);
+    toast.success(items.length > 1 ? `${items.length} sections ajoutées` : "Nouvelle section ajoutée");
+    return normalized;
+  };
+
   const addSection = (
     type: CustomPageSectionType,
     defaultSettings: Record<string, unknown>,
     defaultTitle?: string,
     insertAtIndex?: number
-  ) => {
-    const targetIdx =
-      typeof insertAtIndex === "number" && insertAtIndex >= 0 && insertAtIndex <= sections.length
-        ? insertAtIndex
-        : sections.length;
-    const newSection = createNewStudioSection({
-      type, defaultSettings, defaultTitle, activeSector, storeWilaya, products, order: targetIdx,
-    });
-    const nextSections = [...sections];
-    nextSections.splice(targetIdx, 0, newSection);
-    const normalized = nextSections.map((sec, idx) => ({ ...sec, order: idx }));
-    pushState(normalized, undefined, `Ajout section: ${newSection.title || type}`);
-    setSelectedSectionId(newSection.id);
-    toast.success("Nouvelle section ajoutée");
-  };
+  ) => addSectionsBatch([{ type, defaultSettings, defaultTitle }], insertAtIndex);
 
   const updateSection = (sectionId: string, updates: Partial<CustomPageSection>) => {
     const target = sections.find((s) => s.id === sectionId);
@@ -164,9 +187,11 @@ export function buildSectionMutationHandlers(params: {
   };
 
   const reorderSections = (fromIndex: number, toIndex: number) => {
-    if (toIndex < 0 || toIndex >= sections.length) return;
+    if (toIndex < 0 || toIndex >= sections.length || fromIndex < 0 || fromIndex >= sections.length) return;
     const movingSec = sections[fromIndex];
+    const targetSec = sections[toIndex];
     if (movingSec && Boolean((movingSec.settings as Record<string, unknown> | undefined)?.isLocked)) return;
+    if (targetSec && Boolean((targetSec.settings as Record<string, unknown> | undefined)?.isLocked)) return;
     const updated = [...sections];
     const [moved] = updated.splice(fromIndex, 1);
     updated.splice(toIndex, 0, moved);
@@ -206,7 +231,7 @@ export function buildSectionMutationHandlers(params: {
     toast.success("Architecture du thème appliquée avec succès !");
   };
 
-  return { addSection, updateSection, reorderSections, deleteSection, toggleVisibility, duplicateSection, replaceSections };
+  return { addSection, addSectionsBatch, updateSection, reorderSections, deleteSection, toggleVisibility, duplicateSection, replaceSections };
 }
 
 export type SectionMutationParams = Parameters<typeof buildSectionMutationHandlers>[0];
@@ -217,7 +242,16 @@ export function createStableSectionMutationHandlers(
 ): SectionMutationHandlers {
   const get = () => buildSectionMutationHandlers(ctxRef.current);
   return {
-    addSection: (...args) => get().addSection(...args),
+    addSection: (...args) => {
+      const next = get().addSection(...args);
+      if (next) ctxRef.current = { ...ctxRef.current, sections: next };
+      return next;
+    },
+    addSectionsBatch: (...args) => {
+      const next = get().addSectionsBatch(...args);
+      if (next) ctxRef.current = { ...ctxRef.current, sections: next };
+      return next;
+    },
     updateSection: (...args) => get().updateSection(...args),
     reorderSections: (...args) => get().reorderSections(...args),
     deleteSection: (...args) => get().deleteSection(...args),

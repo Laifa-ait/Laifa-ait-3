@@ -386,3 +386,27 @@ html[dir="rtl"] textarea {
     grid-template-rows: subgrid;
   }
 }
+
+/* Olmart Studio — Controlled CSS section presets (dark/light aware) */
+.olmart-card-elevated {
+  border-radius: var(--store-border-radius, 1rem);
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.olmart-border-subtle {
+  border-radius: var(--store-border-radius, 1rem);
+  border: 1px solid var(--store-border, #e2e8f0);
+}
+
+.olmart-glass-panel {
+  border-radius: var(--store-border-radius, 1rem);
+  background-color: color-mix(in srgb, var(--store-surface, #ffffff) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--store-border, #e2e8f0) 65%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.olmart-editorial-frame {
+  border: 1px solid var(--store-border, #e2e8f0);
+  outline: 1px solid color-mix(in srgb, var(--store-border, #e2e8f0) 55%, transparent);
+  outline-offset: 6px;
+}

@@ -163,7 +163,7 @@ export const CategoryShopifyPills: React.FC<CategoryShopifyPillsProps> = ({
             <ChevronRight
               aria-hidden="true"
               style={{ color: d.mutedTextColor }}
-              className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5 ${hideChevronOnNarrowMultiCol ? "hidden @[560px]:block" : ""}`}
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 ${hideChevronOnNarrowMultiCol ? "hidden @[560px]:block" : ""}`}
             />
           </article>
         );

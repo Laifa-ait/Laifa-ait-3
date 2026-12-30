@@ -138,28 +138,24 @@ export const SmartLinkProductMultiPicker: React.FC<SmartLinkProductMultiPickerPr
             return (
               <label
                 key={prod.id}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleToggleProduct(prod.id);
-                }}
-                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-start text-[11px] cursor-pointer transition-colors ${
+                className={`w-full min-h-[34px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-start text-[11px] cursor-pointer transition-colors ${
                   isSel
-                    ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-black)] font-bold"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "border-[var(--studio-primary)] bg-[var(--studio-highlight-soft)] text-[var(--studio-text)] font-bold"
+                    : "border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]"
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <input
                     type="checkbox"
                     checked={isSel}
-                    readOnly
-                    className="rounded accent-[var(--studio-primary)] shrink-0 pointer-events-none"
+                    onChange={() => handleToggleProduct(prod.id)}
+                    className="rounded accent-[var(--studio-primary)] shrink-0"
                   />
                   {thumb && (
                     <img
                       src={thumb}
                       alt={prod.name}
-                      className="w-6 h-6 rounded object-cover border border-slate-200 shrink-0"
+                      className="w-6 h-6 rounded object-cover border border-[var(--studio-border)] shrink-0"
                     />
                   )}
                   <span className="truncate font-semibold">{prod.name}</span>

@@ -14,8 +14,7 @@ import {
   OlmartPuckData,
 } from "./puck.types";
 import { PUCK_MAX_NESTING_DEPTH } from "../../../../security/puckComponentAllowlist";
-
-const SLOT_PROP_KEYS = ["children", "columnOne", "columnTwo", "columnThree"] as const;
+import { SLOT_PROP_KEYS } from "./puck.merge";
 
 export function olmartSectionToPuckItem(
   section: CustomPageSection,

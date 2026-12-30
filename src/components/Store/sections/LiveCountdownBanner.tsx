@@ -12,23 +12,37 @@ interface LiveCountdownBannerProps {
   bannerTextColor?: string;
   accentColor?: string;
   themePrimaryColor?: string;
+  isEditable?: boolean;
+  dir?: "ltr" | "rtl";
 }
 
-interface TimeRemaining { days: number; hours: number; minutes: number; seconds: number; }
+interface TimeRemaining { days: number; hours: number; minutes: number; seconds: number; expired: boolean; }
 
-function computeTimeRemaining(endDate?: string, fallbackTargetMs?: number): TimeRemaining {
+function computeTimeRemaining(endDate?: string, fallbackTargetMs?: number, allowFallback = true): TimeRemaining {
   const now = Date.now();
-  let targetMs = fallbackTargetMs || now + (2 * 86400 + 14 * 3600 + 36 * 60 + 48) * 1000;
   if (endDate) {
     const parsed = new Date(endDate).getTime();
-    if (!Number.isNaN(parsed) && parsed > now) targetMs = parsed;
+    if (!Number.isNaN(parsed)) {
+      if (parsed <= now) return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+      const diffSec = Math.max(0, Math.floor((parsed - now) / 1000));
+      return {
+        days: Math.floor(diffSec / 86400),
+        hours: Math.floor((diffSec % 86400) / 3600),
+        minutes: Math.floor((diffSec % 3600) / 60),
+        seconds: diffSec % 60,
+        expired: false,
+      };
+    }
   }
+  if (!allowFallback) return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+  const targetMs = fallbackTargetMs || now + (2 * 86400 + 14 * 3600 + 36 * 60 + 48) * 1000;
   const diffSec = Math.max(0, Math.floor((targetMs - now) / 1000));
   return {
     days: Math.floor(diffSec / 86400),
     hours: Math.floor((diffSec % 86400) / 3600),
     minutes: Math.floor((diffSec % 3600) / 60),
     seconds: diffSec % 60,
+    expired: false,
   };
 }
 
@@ -48,12 +62,15 @@ function resolveStylePreset(style: CountdownBannerStyle, themePrimaryColor: stri
   switch (style) {
     case "minimal-pill":
       return {
-        containerClass: "bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.05)]",
-        defaultText: "#0F172A", defaultSubtitle: "#64748B", defaultAccent: "#E11D48",
-        badgeClass: "bg-rose-50 text-rose-600 border border-rose-200/80",
-        digitBoxClass: "bg-slate-50 text-slate-900 border border-slate-200/90 rounded-xl shadow-2xs",
-        secondsBoxClass: "bg-rose-50 text-rose-600 border border-rose-200 rounded-xl shadow-2xs",
-        separatorClass: "text-slate-300",
+        containerClass: "border border-[var(--store-border,#E2E8F0)] shadow-[0_8px_24px_rgba(15,23,42,0.06)]",
+        defaultBg: "var(--store-surface, #FFFFFF)",
+        defaultText: "var(--store-text, #0F172A)",
+        defaultSubtitle: "var(--store-muted-text, #64748B)",
+        defaultAccent: "#E11D48",
+        badgeClass: "bg-rose-500/15 text-rose-600 border border-rose-500/30",
+        digitBoxClass: "bg-[var(--store-canvas,#F8FAFC)] text-[var(--store-text,#0F172A)] border border-[var(--store-border,#E2E8F0)] rounded-xl shadow-2xs",
+        secondsBoxClass: "bg-rose-500/15 text-rose-600 border border-rose-500/30 rounded-xl shadow-2xs",
+        separatorClass: "text-[var(--store-muted-text,#94A3B8)]",
       };
     case "warm-sunset":
       return {
@@ -113,16 +130,30 @@ export const LiveCountdownBanner: React.FC<LiveCountdownBannerProps> = ({
   bannerTextColor,
   accentColor,
   themePrimaryColor = "#0F172A",
+  isEditable = true,
+  dir,
 }) => {
+  const effectiveDir: "ltr" | "rtl" =
+    dir ?? (typeof document !== "undefined" && document.documentElement?.dir === "rtl" ? "rtl" : "ltr");
+  const isRtl = effectiveDir === "rtl";
+  const allowFallback = isEditable !== false;
   const [fallbackTargetMs] = useState<number>(() => Date.now() + (2 * 86400 + 14 * 3600 + 36 * 60 + 48) * 1000);
-  const calc = useCallback(() => computeTimeRemaining(endDate, fallbackTargetMs), [endDate, fallbackTargetMs]);
+  const calc = useCallback(() => computeTimeRemaining(endDate, fallbackTargetMs, allowFallback), [endDate, fallbackTargetMs, allowFallback]);
   const [timeLeft, setTimeLeft] = useState<TimeRemaining>(calc);
 
   useEffect(() => {
-    setTimeLeft(calc());
-    const timer = setInterval(() => setTimeLeft(calc()), 1000);
+    const initial = calc();
+    setTimeLeft(initial);
+    if (!allowFallback && initial.expired) return undefined;
+    const timer = setInterval(() => {
+      const next = calc();
+      setTimeLeft(next);
+      if (!allowFallback && next.expired) clearInterval(timer);
+    }, 1000);
     return () => clearInterval(timer);
-  }, [calc]);
+  }, [calc, allowFallback]);
+
+  if (!allowFallback && timeLeft.expired) return null;
 
   const pad = (n: number) => String(n).padStart(2, "0");
   const preset = resolveStylePreset(countdownStyle, themePrimaryColor);
@@ -130,17 +161,24 @@ export const LiveCountdownBanner: React.FC<LiveCountdownBannerProps> = ({
   const resolvedBg = bannerBgColor || preset.defaultBg;
   const resolvedText = bannerTextColor || preset.defaultText;
 
-  const units = [
-    { value: pad(timeLeft.days), unitLabel: "Jours", isSeconds: false },
-    { value: pad(timeLeft.hours), unitLabel: "Heures", isSeconds: false },
-    { value: pad(timeLeft.minutes), unitLabel: "Min", isSeconds: false },
-    { value: pad(timeLeft.seconds), unitLabel: "Sec", isSeconds: true },
-  ];
+  const units = isRtl
+    ? [
+        { value: pad(timeLeft.days), unitLabel: "أيام", isSeconds: false },
+        { value: pad(timeLeft.hours), unitLabel: "ساعات", isSeconds: false },
+        { value: pad(timeLeft.minutes), unitLabel: "دقائق", isSeconds: false },
+        { value: pad(timeLeft.seconds), unitLabel: "ثوانٍ", isSeconds: true },
+      ]
+    : [
+        { value: pad(timeLeft.days), unitLabel: "Jours", isSeconds: false },
+        { value: pad(timeLeft.hours), unitLabel: "Heures", isSeconds: false },
+        { value: pad(timeLeft.minutes), unitLabel: "Min", isSeconds: false },
+        { value: pad(timeLeft.seconds), unitLabel: "Sec", isSeconds: true },
+      ];
 
   return (
     <div
       style={{ backgroundColor: resolvedBg, color: resolvedText }}
-      className={`mb-6 flex flex-col @3xl/store:flex-row @3xl/store:items-center justify-between gap-3.5 rounded-2xl px-4 py-3.5 @3xl/store:px-5 @3xl/store:py-4 transition-all select-none ${preset.containerClass}`}
+      className={`mb-6 flex flex-col @3xl/store:flex-row @3xl/store:items-center justify-between gap-3.5 rounded-2xl px-4 py-3.5 @3xl/store:px-5 @3xl/store:py-4 transition-colors select-none ${preset.containerClass}`}
     >
       <div className="flex items-start @3xl/store:items-center gap-3 min-w-0">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm shrink-0" style={{ backgroundColor: resolvedAccent }}>
@@ -151,7 +189,7 @@ export const LiveCountdownBanner: React.FC<LiveCountdownBannerProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-widest ${preset.badgeClass}`}>
               <Sparkles className="h-2.5 w-2.5 shrink-0" />
-              <span>Édition Limitée</span>
+              <span>{isRtl ? "عرض محدود" : "Édition Limitée"}</span>
             </span>
             <h4 className="text-xs @3xl/store:text-sm font-extrabold uppercase tracking-wider truncate" style={{ color: resolvedText }}>
               {label}
@@ -172,7 +210,7 @@ export const LiveCountdownBanner: React.FC<LiveCountdownBannerProps> = ({
               className={`flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[44px] @3xl/store:min-w-[48px] transition-colors ${
                 u.isSeconds ? preset.secondsBoxClass : preset.digitBoxClass
               }`}
-              style={u.isSeconds && accentColor ? { borderColor: `${accentColor}66`, color: bannerTextColor || accentColor } : undefined}
+              style={u.isSeconds && accentColor ? { borderColor: accentColor, color: bannerTextColor || accentColor } : undefined}
             >
               <span className="text-sm @3xl/store:text-base font-black leading-none tracking-tight">{u.value}</span>
               <span className="text-[8px] font-sans font-bold uppercase tracking-widest opacity-75 mt-1">{u.unitLabel}</span>

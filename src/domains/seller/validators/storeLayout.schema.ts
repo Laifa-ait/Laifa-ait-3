@@ -41,7 +41,17 @@ function isUnsafePuckNode(node: unknown, depth: number): string | null {
     return null;
   }
   if (typeof node === "string") {
-    if (PUCK_UNSAFE_STRING_REGEX.test(node)) {
+    let candidate = node;
+    for (let p = 0; p < 2; p++) {
+      try {
+        const next = decodeURIComponent(candidate);
+        if (next === candidate) break;
+        candidate = next;
+      } catch {
+        break;
+      }
+    }
+    if (PUCK_UNSAFE_STRING_REGEX.test(node) || PUCK_UNSAFE_STRING_REGEX.test(candidate)) {
       return "Contenu non sécurisé détecté dans puckData.";
     }
     return null;
@@ -1122,6 +1132,7 @@ export const storeConfigSchema = z
         vacationMessage: optStr(500),
         storefrontPassword: optStr(100),
         passwordProtectionCode: optStr(100),
+        clearPassword: z.boolean().optional(),
       })
       .passthrough()
       .optional(),

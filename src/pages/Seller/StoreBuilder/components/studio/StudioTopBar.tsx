@@ -1,15 +1,24 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useState } from "react";
 import { ArrowLeft, Undo2, Redo2, Monitor, Tablet, Smartphone, Maximize2, Eye, Pencil } from "lucide-react";
 import { StudioViewport } from "../../store/useStudioStore";
 import { SaveStatus } from "../../hooks/useStudioSaveManager";
+import { useStudioPublishModalController } from "../../hooks/useStudioPublishModalController";
 import type { CustomPageSection, SellerStoreConfig, StoreHistoryEntry } from "../../../../../domains/seller/customPage.types";
 import type { Product } from "../../../../../domains/product/product.types";
 import type { CatalogLoadStatus } from "../../hooks/studioCatalogLoader";
-import { StudioHistoryModal } from "../topbar/StudioHistoryModal";
-import { StudioDirectPublishModal } from "../topbar/StudioDirectPublishModal";
+import { lazyWithRetry } from "../../../../../utils/lazyWithRetry";
+import { SectionErrorBoundary } from "../../../../../components/ErrorBoundary";
 import { StudioTopBarRightActions } from "./StudioTopBarRightActions";
 import { StudioNavMode } from "./studio.types";
-import { evaluatePublishReadiness } from "../../utils/publishReadinessChecks";
+
+const StudioHistoryModal = lazyWithRetry(
+  () => import("../topbar/StudioHistoryModal").then((m) => ({ default: m.StudioHistoryModal })),
+  "StudioHistoryModal"
+);
+const StudioDirectPublishModal = lazyWithRetry(
+  () => import("../topbar/StudioDirectPublishModal").then((m) => ({ default: m.StudioDirectPublishModal })),
+  "StudioDirectPublishModal"
+);
 
 interface StudioTopBarProps {
   shopName?: string;
@@ -46,7 +55,7 @@ interface StudioTopBarProps {
   onOpenCommandPalette?: () => void;
   onSaveDraft?: () => unknown | Promise<unknown>;
   onPublish: (changeSummary?: string) => boolean | void | Promise<boolean | void>;
-  onRollback?: (versionNumber: number) => void;
+  onRollback?: (versionNumber: number) => boolean | void | Promise<boolean | void>;
   onExitStudio?: () => void;
   onOpenSponsorships?: () => void;
 }
@@ -60,58 +69,27 @@ const VIEWPORT_OPTIONS = [
 export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   shopName, shopSlug, sellerId, isPublished = false, isPublishing = false,
   hasActiveSubscription = true, onOpenSubscriptionModal, versionNumber = 1, draftRevision,
-  sectionCount, productCount: _productCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
+  sectionCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
   historyList = [], saveStatus, lastSaveError, canUndo = false, canRedo = false, onUndo, onRedo,
   viewport, setViewport, onViewportChange, isFullWidthCanvas = false, onSetFullWidthCanvas, previewMode = "edit", onPreviewModeChange,
   onOpenAudit, onOpenCommandPalette, onSaveDraft, onPublish, onRollback,
   onExitStudio, onOpenSponsorships,
 }) => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
-  const [changeSummary, setChangeSummary] = useState("");
-  const [localPublishing, setLocalPublishing] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
-  const [publishFailed, setPublishFailed] = useState(false);
-
-  const readinessReport = useMemo(() => {
-    if (!isPublishModalOpen || !sections) return undefined;
-    return evaluatePublishReadiness({
-      storeConfig, sections, products, catalogStatus,
-      draftRevision,
-      currentVersionNumber: versionNumber,
-      hasUnsavedChanges: saveStatus === "unsaved" || saveStatus === "saving",
-    });
-  }, [isPublishModalOpen, catalogStatus, draftRevision, products, saveStatus, sections, storeConfig, versionNumber]);
-
-  const effectivePublishing = isPublishing || localPublishing;
-  const publishingLockRef = React.useRef(false);
-  const modalPublishError =
-    publishError ?? (publishFailed ? lastSaveError || "La publication a échoué. Vérifiez votre connexion ou corrigez les blocages puis réessayez." : null);
-
-  const handleConfirmPublish = async () => {
-    if (effectivePublishing || publishingLockRef.current) return;
-    publishingLockRef.current = true;
-    setPublishError(null);
-    setPublishFailed(false);
-    try {
-      const outcome = onPublish(changeSummary.trim() || undefined);
-      if (outcome !== null && typeof outcome === "object" && "then" in outcome && typeof outcome.then === "function") {
-        setLocalPublishing(true);
-        const resolved = await outcome;
-        if (resolved === false) { setPublishFailed(true); return; }
-      } else if (outcome === false) {
-        setPublishFailed(true);
-        return;
-      }
-      setChangeSummary("");
-      setIsPublishModalOpen(false);
-    } catch (err: unknown) {
-      setPublishError(err instanceof Error ? err.message : "Échec de la publication. Veuillez réessayer.");
-    } finally {
-      publishingLockRef.current = false;
-      setLocalPublishing(false);
-    }
-  };
+  const hasPendingEdits =
+    saveStatus === "unsaved" ||
+    saveStatus === "saving" ||
+    saveStatus === "retrying" ||
+    saveStatus === "offline" ||
+    saveStatus === "error" ||
+    saveStatus === "conflict";
+  const {
+    isPublishModalOpen, changeSummary, setChangeSummary, effectivePublishing,
+    modalPublishError, readinessReport, openPublishModal, closePublishModal, handleConfirmPublish,
+  } = useStudioPublishModalController({
+    hasActiveSubscription, onOpenSubscriptionModal, isPublishing, lastSaveError,
+    saveStatus, sections, products, catalogStatus, storeConfig, draftRevision, versionNumber, onPublish,
+  });
 
   const handleViewport = (vp: StudioViewport) => {
     onSetFullWidthCanvas?.(false);
@@ -123,9 +101,9 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
     <>
       <header
         data-testid="studio-topbar"
-        className="h-[48px] bg-[var(--studio-white)] border-b border-[var(--studio-border)] px-3 flex items-center justify-between gap-3 sticky top-0 z-30 shrink-0"
+        className="h-[48px] bg-[var(--studio-white)] border-b border-[var(--studio-border)] px-2 lg:px-3 flex items-center justify-between gap-1.5 lg:gap-3 sticky top-0 z-30 shrink-0"
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-1.5 lg:gap-2 min-w-0">
           {onExitStudio && (
             <button
               type="button" data-testid="topbar-exit-dashboard-btn" onClick={onExitStudio} aria-label="Retour au tableau de bord" title="Retour au tableau de bord marchand"
@@ -136,7 +114,7 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
             </button>
           )}
           <div className="min-w-0 flex items-baseline gap-2">
-            <h1 className="text-[13px] font-semibold tracking-tight text-[var(--studio-black)] truncate max-w-[160px] lg:max-w-[220px]">
+            <h1 className="text-[12.5px] lg:text-[13px] font-semibold tracking-tight text-[var(--studio-black)] truncate max-w-[110px] lg:max-w-[200px]">
               {shopName || "Ma Boutique"}
             </h1>
             <span className="hidden xl:inline-flex items-center gap-1.5 text-[11.5px] text-[var(--studio-muted)] whitespace-nowrap shrink-0 tabular-nums">
@@ -144,11 +122,14 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
               <span className={isPublished ? "text-[var(--studio-green)] font-medium" : "text-[var(--studio-text)] font-medium"}>
                 {isPublished ? `Publié v${versionNumber}` : "Brouillon"}
               </span>
+              {isPublished && hasPendingEdits && (
+                <span className="text-[var(--studio-amber)] font-medium">· Modifié</span>
+              )}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
           <div className="flex items-center bg-[var(--studio-surface-subtle)] p-0.5 rounded-lg border border-[var(--studio-border)]" role="group" aria-label="Historique">
             <button
               type="button" onClick={onUndo} disabled={!canUndo} title="Annuler (Ctrl+Z)" aria-label="Annuler"
@@ -170,8 +151,8 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
               const active = !isFullWidthCanvas && viewport === vp.id;
               return (
                 <button
-                  key={vp.id} type="button" data-testid={`topbar-vp-${vp.id}`} aria-pressed={active} title={vp.title} onClick={() => handleViewport(vp.id)}
-                  className={`h-6.5 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                  key={vp.id} type="button" data-testid={`topbar-vp-${vp.id}`} aria-pressed={active} aria-label={vp.title} title={vp.title} onClick={() => handleViewport(vp.id)}
+                  className={`h-6.5 px-1.5 lg:px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                     active ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-2xs font-semibold" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
                   }`}
                 >
@@ -181,8 +162,8 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
             })}
             {onSetFullWidthCanvas && (
               <button
-                type="button" data-testid="topbar-vp-full" aria-pressed={isFullWidthCanvas} title="Pleine largeur" onClick={() => { setViewport?.("desktop"); onViewportChange?.("desktop"); onSetFullWidthCanvas(true); }}
-                className={`h-6.5 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                type="button" data-testid="topbar-vp-full" aria-pressed={isFullWidthCanvas} aria-label="Pleine largeur" title="Pleine largeur" onClick={() => { setViewport?.("desktop"); onViewportChange?.("desktop"); onSetFullWidthCanvas(true); }}
+                className={`h-6.5 px-1.5 lg:px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isFullWidthCanvas ? "bg-[var(--studio-surface-elevated)] text-[var(--studio-black)] shadow-2xs font-semibold" : "text-[var(--studio-muted)] hover:text-[var(--studio-black)]"
                 }`}
               >
@@ -193,15 +174,16 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
 
           {onPreviewModeChange && (
             <button
-              type="button" aria-pressed={previewMode === "preview"} onClick={() => onPreviewModeChange(previewMode === "edit" ? "preview" : "edit")}
-              className={`h-7 px-2.5 rounded-lg text-[11.5px] font-medium border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              type="button" aria-pressed={previewMode === "preview"} aria-label={previewMode === "preview" ? "Édition" : "Aperçu client"} title={previewMode === "preview" ? "Revenir en édition (Ctrl+I)" : "Aperçu client (Ctrl+I)"}
+              onClick={() => onPreviewModeChange(previewMode === "edit" ? "preview" : "edit")}
+              className={`h-7 px-2 lg:px-2.5 rounded-lg text-[11.5px] font-medium border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 previewMode === "preview"
                   ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
                   : "bg-[var(--studio-surface-elevated)] text-[var(--studio-text)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
               }`}
             >
               {previewMode === "preview" ? <Pencil className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span>{previewMode === "preview" ? "Édition" : "Aperçu client"}</span>
+              <span className="hidden lg:inline">{previewMode === "preview" ? "Édition" : "Aperçu client"}</span>
             </button>
           )}
         </div>
@@ -212,35 +194,31 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
           onSaveDraft={onSaveDraft} onOpenHistory={onRollback ? () => setIsHistoryOpen(true) : undefined}
           onOpenAudit={onOpenAudit} onOpenCommandPalette={onOpenCommandPalette}
           onOpenSponsorships={onOpenSponsorships}
-          onOpenPublishModal={() => {
-            if (!hasActiveSubscription && onOpenSubscriptionModal) {
-              onOpenSubscriptionModal();
-              return;
-            }
-            setIsPublishModalOpen(true);
-          }}
+          onOpenPublishModal={openPublishModal}
         />
       </header>
 
       {onRollback && isHistoryOpen && (
-        <StudioHistoryModal
-          isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} historyList={historyList}
-          currentPublishedVersion={isPublished ? versionNumber : undefined}
-          draftSectionCount={sections?.length ?? sectionCount}
-          hasUnsavedChanges={saveStatus === "unsaved" || saveStatus === "saving"}
-          onRollback={onRollback}
-        />
+        <SectionErrorBoundary fallback={null}><Suspense fallback={null}>
+          <StudioHistoryModal
+            isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} historyList={historyList}
+            currentPublishedVersion={isPublished ? versionNumber : undefined}
+            draftSectionCount={sections?.length ?? sectionCount}
+            hasUnsavedChanges={hasPendingEdits} onRollback={onRollback}
+          />
+        </Suspense></SectionErrorBoundary>
       )}
-
       {isPublishModalOpen && (
-        <StudioDirectPublishModal
-          isOpen={isPublishModalOpen}
-          onClose={() => { setPublishError(null); setPublishFailed(false); setIsPublishModalOpen(false); }}
-          changeSummary={changeSummary} setChangeSummary={setChangeSummary}
-          isPublishing={effectivePublishing} publishError={modalPublishError}
-          readinessReport={readinessReport} onNavigateToFix={onSelectNavMode}
-          onConfirm={() => void handleConfirmPublish()}
-        />
+        <SectionErrorBoundary fallback={null}><Suspense fallback={null}>
+          <StudioDirectPublishModal
+            isOpen={isPublishModalOpen}
+            onClose={closePublishModal}
+            changeSummary={changeSummary} setChangeSummary={setChangeSummary}
+            isPublishing={effectivePublishing} publishError={modalPublishError}
+            readinessReport={readinessReport} onNavigateToFix={onSelectNavMode}
+            onConfirm={() => void handleConfirmPublish()}
+          />
+        </Suspense></SectionErrorBoundary>
       )}
     </>
   );

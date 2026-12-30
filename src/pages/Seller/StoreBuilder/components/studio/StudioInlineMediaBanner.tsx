@@ -92,11 +92,11 @@ export const StudioInlineMediaBanner: React.FC<StudioInlineMediaBannerProps> = (
   };
 
   return (
-    <div role="alert" data-testid="studio-oversized-media-banner" className="shrink-0 bg-amber-50 border-b border-amber-300 px-4 py-2 flex flex-col gap-2 text-xs text-amber-950">
+    <div role="alert" data-testid="studio-oversized-media-banner" className="shrink-0 bg-[var(--studio-surface-subtle)] border-b border-[var(--studio-amber-ink)]/40 px-4 py-2 flex flex-col gap-2 text-xs text-[var(--studio-black)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[var(--studio-amber-ink)] shrink-0" />
             <span className="font-medium">
               {diag.oversizedDataUriCount} image{diag.oversizedDataUriCount > 1 ? "s" : ""} Base64 détectée{diag.oversizedDataUriCount > 1 ? "s" : ""} (~{totalKb} Ko
               {diag.duplicateOversizedFieldCount > 0 ? `, dont ${diag.duplicateOversizedFieldCount} doublon${diag.duplicateOversizedFieldCount > 1 ? "s" : ""}` : ""}) — sauvegarde serveur bloquée.
@@ -105,29 +105,29 @@ export const StudioInlineMediaBanner: React.FC<StudioInlineMediaBannerProps> = (
           {uniquePaths.length > 0 && (
             <div data-testid="studio-inline-media-paths" className="flex flex-wrap gap-1 ps-6">
               {uniquePaths.map((p) => (
-                <code key={p} className="px-1.5 py-0.5 rounded bg-amber-100/90 border border-amber-200 text-[10px] font-mono text-amber-900">{p}</code>
+                <code key={p} className="px-1.5 py-0.5 rounded bg-[var(--studio-white)] border border-[var(--studio-amber-ink)]/30 text-[10px] font-mono text-[var(--studio-amber-ink)]">{p}</code>
               ))}
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {canMigrateRaster && (
-            <button type="button" disabled={isWorking} data-testid="studio-migrate-inline-media-btn" onClick={() => void handleMigrateToStorage()} className="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={isWorking} data-testid="studio-migrate-inline-media-btn" onClick={() => void handleMigrateToStorage()} className="min-h-[30px] px-2.5 rounded-lg bg-[var(--studio-primary)] hover:bg-[var(--studio-primary-hover)] text-[var(--studio-on-primary)] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
               <UploadCloud className="w-3.5 h-3.5" /><span>{isWorking ? "Migration..." : "Migrer vers Storage"}</span>
             </button>
           )}
-          <button type="button" disabled={isWorking} data-testid="studio-clear-inline-media-btn" onClick={() => setConfirmClear(true)} className="h-7 px-2.5 rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
+          <button type="button" disabled={isWorking} data-testid="studio-clear-inline-media-btn" onClick={() => setConfirmClear(true)} className="min-h-[30px] px-2.5 rounded-lg border border-[var(--studio-amber-ink)]/40 bg-[var(--studio-white)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-amber-ink)] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
             <Trash2 className="w-3.5 h-3.5" /><span>Retirer pour débloquer</span>
           </button>
         </div>
       </div>
 
       {actionError && (
-        <div data-testid="studio-inline-media-error" className="text-[11px] font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-md px-2.5 py-1.5">{actionError}</div>
+        <div role="alert" data-testid="studio-inline-media-error" className="text-[11px] font-medium text-[var(--studio-red-ink)] bg-[var(--studio-white)] border border-[var(--studio-red-ink)]/40 rounded-md px-2.5 py-1.5">{actionError}</div>
       )}
 
       {confirmClear && (
-        <div data-testid="studio-clear-inline-media-confirm" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] text-rose-950">
+        <div role="alertdialog" aria-label="Confirmer le retrait des images Base64" data-testid="studio-clear-inline-media-confirm" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--studio-white)] border border-[var(--studio-red-ink)]/40 px-3 py-2 text-[11px] text-[var(--studio-black)]">
           <span className="font-medium">
             Les images Base64 seront vidées mais tous vos textes, couleurs et réglages resteront intacts (annulable avec Ctrl+Z). Cliquez ensuite « Ignorer » sur la bannière bleue de brouillon local si elle s&apos;affiche.
           </span>
@@ -136,7 +136,7 @@ export const StudioInlineMediaBanner: React.FC<StudioInlineMediaBannerProps> = (
               type="button"
               disabled={isWorking}
               onClick={() => setConfirmClear(false)}
-              className="h-6.5 px-2.5 rounded-md border border-rose-200 bg-white hover:bg-rose-100 text-rose-800 font-semibold cursor-pointer"
+              className="min-h-[28px] px-2.5 rounded-md border border-[var(--studio-border-strong)] bg-[var(--studio-surface-subtle)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] font-semibold cursor-pointer"
             >
               Annuler
             </button>
@@ -145,7 +145,7 @@ export const StudioInlineMediaBanner: React.FC<StudioInlineMediaBannerProps> = (
               disabled={isWorking}
               data-testid="studio-confirm-clear-inline-media-btn"
               onClick={handleConfirmClear}
-              className="h-6.5 px-2.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer disabled:opacity-50"
+              className="min-h-[28px] px-2.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer disabled:opacity-50"
             >
               Confirmer le retrait
             </button>

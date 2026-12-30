@@ -38,13 +38,13 @@ export const HeroFreeFrameControls: React.FC<HeroFreeFrameControlsProps> = ({
   const safeRadius = Math.min(48, Math.max(0, Math.round(currentRadiusPx || 0)));
 
   return (
-    <div className="space-y-3 pt-3 border-t border-slate-200" data-testid="hero-free-frame-controls">
+    <div className="space-y-3 pt-3 border-t border-[var(--studio-border)]" data-testid="hero-free-frame-controls">
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="hero-custom-height-range" className="text-[11.5px] font-medium text-slate-700">
+          <label htmlFor="hero-custom-height-range" className="text-[11.5px] font-medium text-[var(--studio-text)]">
             Hauteur libre
           </label>
-          <span className="text-[11px] font-semibold tabular-nums text-slate-900">{safeHeight} px</span>
+          <span className="text-[11px] font-semibold tabular-nums text-[var(--studio-black)]">{safeHeight} px</span>
         </div>
         <input
           id="hero-custom-height-range"
@@ -59,16 +59,16 @@ export const HeroFreeFrameControls: React.FC<HeroFreeFrameControlsProps> = ({
             const px = Number(e.target.value);
             onDeviceConfigChange({ heightPx: px }, { heightPx: px });
           }}
-          className="w-full h-2 accent-slate-900 cursor-pointer"
+          className="w-full h-2 accent-[var(--studio-primary)] cursor-pointer"
         />
       </div>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="hero-border-radius-range" className="text-[11.5px] font-medium text-slate-700">
+          <label htmlFor="hero-border-radius-range" className="text-[11.5px] font-medium text-[var(--studio-text)]">
             Arrondi des coins
           </label>
-          <span className="text-[11px] font-semibold tabular-nums text-slate-900">{safeRadius} px</span>
+          <span className="text-[11px] font-semibold tabular-nums text-[var(--studio-black)]">{safeRadius} px</span>
         </div>
         <input
           id="hero-border-radius-range"
@@ -80,12 +80,12 @@ export const HeroFreeFrameControls: React.FC<HeroFreeFrameControlsProps> = ({
           value={safeRadius}
           aria-valuetext={`${safeRadius} pixels`}
           onChange={(e) => onSettingsChange("borderRadiusPx", Number(e.target.value))}
-          className="w-full h-2 accent-slate-900 cursor-pointer"
+          className="w-full h-2 accent-[var(--studio-primary)] cursor-pointer"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="hero-shadow-select" className="block text-[11.5px] font-medium text-slate-700">
+        <label htmlFor="hero-shadow-select" className="block text-[11.5px] font-medium text-[var(--studio-text)]">
           Ombre du cadre
         </label>
         <select

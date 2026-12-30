@@ -19,6 +19,24 @@ export function isSystemOrCatalogMedia(id: string): boolean {
   return id === "logo" || id === "banner" || id.startsWith("prod_");
 }
 
+const AVIF_BRANDS = new Set(["avif", "avis"]);
+const AVIF_CONTAINER_BRANDS = new Set(["mif1", "miaf"]);
+const MP4_BRANDS = new Set([
+  "isom", "iso2", "iso3", "iso4", "iso5", "iso6",
+  "mp41", "mp42", "M4V ", "M4A ", "avc1", "dash",
+  "f4v ", "qt  ", "MSNV", "3gp4", "3gp5", "3gp6",
+]);
+
+function readAscii4(bytes: Uint8Array, offset: number): string {
+  if (bytes.length < offset + 4) return "";
+  return String.fromCharCode(
+    bytes[offset],
+    bytes[offset + 1],
+    bytes[offset + 2],
+    bytes[offset + 3]
+  );
+}
+
 function matchesMagicBytes(bytes: Uint8Array, mime: string): boolean {
   if (bytes.length < 4) return false;
   if (mime === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -31,7 +49,24 @@ function matchesMagicBytes(bytes: Uint8Array, mime: string): boolean {
       bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
   }
   if (mime === "image/avif" || mime === "video/mp4") {
-    return bytes.length >= 8 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70;
+    if (bytes.length < 12) return false;
+    if (readAscii4(bytes, 4) !== "ftyp") return false;
+    const majorBrand = readAscii4(bytes, 8);
+    if (mime === "image/avif") {
+      if (AVIF_BRANDS.has(majorBrand)) return true;
+      if (AVIF_CONTAINER_BRANDS.has(majorBrand)) {
+        for (let offset = 16; offset + 4 <= bytes.length; offset += 4) {
+          if (AVIF_BRANDS.has(readAscii4(bytes, offset))) return true;
+        }
+      }
+      return false;
+    }
+    if (AVIF_BRANDS.has(majorBrand)) return false;
+    if (MP4_BRANDS.has(majorBrand)) return true;
+    for (let offset = 16; offset + 4 <= bytes.length; offset += 4) {
+      if (MP4_BRANDS.has(readAscii4(bytes, offset))) return true;
+    }
+    return false;
   }
   if (mime === "video/webm") {
     return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
@@ -64,7 +99,7 @@ export async function validateMediaFile(
     throw new Error(isVideo ? "Vidéo trop lourde (25 Mo maximum)." : "Image trop lourde (5 Mo maximum).");
   }
   if (typeof file.slice === "function" && typeof file.arrayBuffer === "function") {
-    const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
     if (!matchesMagicBytes(bytes, mime)) {
       throw new Error(`Signature binaire invalide : le contenu réel du fichier ne correspond pas au format ${mime}.`);
     }
@@ -104,7 +139,7 @@ export async function optimizeImageFileAndReadDimensions(
       canvas.toBlob(
         (outBlob) => {
           if (outBlob && outBlob.size > 0 && (needsResize || outBlob.size < file.size)) {
-            resolve({ blob: outBlob, mimeType: outputMime, width: targetW, height: targetH });
+            resolve({ blob: outBlob, mimeType: outBlob.type || outputMime, width: targetW, height: targetH });
           } else {
             resolve({ blob: file, mimeType: file.type, width: origW, height: origH });
           }
@@ -128,5 +163,5 @@ export function isValidDirectVideoUrl(rawUrl: string): boolean {
   if (/(?:youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|facebook\.com)/i.test(lower)) {
     return false;
   }
-  return /^https?:\/\/.+/i.test(trimmed) || trimmed.startsWith("/");
+  return /^https:\/\/.+/i.test(trimmed) || (trimmed.startsWith("/") && !trimmed.startsWith("//"));
 }

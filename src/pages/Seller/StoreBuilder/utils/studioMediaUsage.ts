@@ -20,17 +20,28 @@ function collectExactUrlValues(node: unknown, out: Set<string>): void {
   }
 }
 
+export interface MediaUsageProductRef {
+  id?: string;
+  title?: string;
+  image?: string;
+  images?: string[];
+}
+
 export function buildMediaUsageIndex(
   sections: CustomPageSection[] = [],
-  storeConfig?: SellerStoreConfig | null
+  storeConfig?: SellerStoreConfig | null,
+  products?: MediaUsageProductRef[]
 ): Map<string, string[]> {
   const index = new Map<string, string[]>();
   const addUsage = (rawUrl: string | undefined, label: string) => {
     const clean = (rawUrl || "").trim();
     if (!clean) return;
     const list = index.get(clean);
-    if (list) list.push(label);
-    else index.set(clean, [label]);
+    if (list) {
+      if (!list.includes(label)) list.push(label);
+    } else {
+      index.set(clean, [label]);
+    }
   };
 
   addUsage(storeConfig?.logoUrl, "Logo de la boutique");
@@ -38,7 +49,19 @@ export function buildMediaUsageIndex(
   addUsage(storeConfig?.seo?.ogImage, "Image OpenGraph SEO");
   if (Array.isArray(storeConfig?.customPages)) {
     for (const page of storeConfig.customPages) {
-      addUsage(page.bannerUrl, `Page : ${page.title || page.slug}`);
+      const pageLabel = `Page : ${page.title || page.slug}`;
+      addUsage(page.bannerUrl, pageLabel);
+      const pageExtra = page as unknown as { puckData?: unknown; sections?: CustomPageSection[] };
+      if (pageExtra.puckData) {
+        const urls = new Set<string>();
+        collectExactUrlValues(pageExtra.puckData, urls);
+        urls.forEach((url) => addUsage(url, pageLabel));
+      }
+      if (Array.isArray(pageExtra.sections)) {
+        const urls = new Set<string>();
+        collectExactUrlValues(pageExtra.sections, urls);
+        urls.forEach((url) => addUsage(url, pageLabel));
+      }
     }
   }
 
@@ -49,17 +72,28 @@ export function buildMediaUsageIndex(
     const label = sec.title || `Section ${sec.type}`;
     urls.forEach((url) => addUsage(url, label));
   }
+
+  if (Array.isArray(products)) {
+    for (const prod of products) {
+      const label = `Produit : ${prod.title || prod.id || "Sans titre"}`;
+      addUsage(prod.image, label);
+      if (Array.isArray(prod.images)) {
+        for (const imgUrl of prod.images) addUsage(imgUrl, label);
+      }
+    }
+  }
   return index;
 }
 
 export function findMediaUsageInSections(
   url: string,
   sections: CustomPageSection[] = [],
-  storeConfig?: SellerStoreConfig | null
+  storeConfig?: SellerStoreConfig | null,
+  products?: MediaUsageProductRef[]
 ): string[] {
   const cleanUrl = (url || "").trim();
   if (!cleanUrl) return [];
-  return buildMediaUsageIndex(sections, storeConfig).get(cleanUrl) || [];
+  return buildMediaUsageIndex(sections, storeConfig, products).get(cleanUrl) || [];
 }
 
 function replaceUrlDeep(node: unknown, oldUrl: string, newUrl: string): { value: unknown; count: number } {

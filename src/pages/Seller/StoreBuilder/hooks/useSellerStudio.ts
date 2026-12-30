@@ -51,8 +51,8 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   const {
     saveStatus, setSaveStatus, hasUnsavedChanges, setHasUnsavedChanges,
     saveDraft, triggerAutoSave, syncServerDraftRevision, setLatestPuckData, markSyncedFromServer,
-    cancelPendingAutoSave, setExternalWriteLock, hasPendingOrInFlightSave, retryCount, lastSaveError, setLastSaveError,
-    recoverableBackup, checkRecoverableBackup, clearLocalBackup, dismissRecoveryBanner, confirmedServerRevision,
+    cancelPendingAutoSave, setExternalWriteLock, hasPendingOrInFlightSave, isSaveInFlight, getConfirmedServerRevision,
+    retryCount, lastSaveError, setLastSaveError, recoverableBackup, checkRecoverableBackup, clearLocalBackup, dismissRecoveryBanner, confirmedServerRevision, conflictServerRev,
   } = saveManager;
 
   const persistThemeRestore = useCallback(async (restoredTheme: CustomPageTheme) => {
@@ -144,10 +144,12 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
             setProducts([]); setCatalogTruncated(false); setCatalogStatus("error"); setCatalogError(bundle.catalog.errorMessage);
           }
         }
-        if (!(silent && hasPendingOrInFlightSave())) { setSaveStatus("idle"); setHasUnsavedChanges(false); }
+        if (!(silent && hasPendingOrInFlightSave())) { setSaveStatus((prev) => (prev === "conflict" ? "conflict" : "idle")); setHasUnsavedChanges(false); }
       } catch {
-        toast.error("Impossible de charger votre studio boutique");
-        setSaveStatus("error");
+        if (!silent) {
+          toast.error("Impossible de charger votre studio boutique");
+          setSaveStatus("error");
+        }
       } finally {
         if (!silent) setLoading(false);
       }
@@ -208,11 +210,12 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
     const restoredPuck = (restored.puckData as Record<string, unknown> | undefined) ?? null;
     puckDataRef.current = restoredPuck; setPuckData(restoredPuck);
     markSyncedFromServer(restored.sections, restoredPuck);
-    setSectionsDirectly(restored.sections, undefined, true, restoredPuck);
+    setSectionsDirectly(restored.sections, undefined, true, restoredPuck, true);
   }, [markSyncedFromServer, setSectionsDirectly]);
 
   const { isPublishing, publishStudio, rollbackVersion } = useStudioPublishActions({
     sectionsRef: latestMutationCtxRef, saveDraft, confirmedServerRevision: confirmedServerRevision ?? null,
+    getConfirmedServerRevision, isSaveInFlight,
     syncServerDraftRevision, setPublishedLayout, setDraftLayout, setSaveStatus, setHasUnsavedChanges,
     setLastSaveError, clearLocalBackup, cancelPendingAutoSave, setExternalWriteLock, hasPendingOrInFlightSave,
     pushState, currentTheme: storeConfig?.theme, onRollbackApplied: handleRollbackApplied,
@@ -229,7 +232,7 @@ export function useSellerStudio(options?: UseSellerStudioOptions) {
   }, [pushState, setLatestPuckData]);
 
   return {
-    loading, saveStatus, isPublishing, hasUnsavedChanges, retryCount, lastSaveError, recoverableBackup,
+    loading, saveStatus, isPublishing, hasUnsavedChanges, retryCount, lastSaveError, conflictServerRev, recoverableBackup,
     applyRecoveredBackup, dismissRecoveredBackup, storeConfig, draftLayout, publishedLayout,
     sections, puckData, handlePuckDataChange, historyList, mediaGallery, products, catalogStatus, catalogError, catalogTruncated, reloadCatalog,
     selectedSectionId, setSelectedSectionId, ...sectionMutations, saveStoreConfig, saveDraftNow, forceOverwriteDraft,

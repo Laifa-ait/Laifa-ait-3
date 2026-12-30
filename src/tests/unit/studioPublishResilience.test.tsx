@@ -194,6 +194,9 @@ describe("Studio Publish & Save Pipeline Resilience", () => {
     );
     expect(openBtn).toBeDefined();
     await act(async () => { openBtn?.click(); });
+    for (let i = 0; i < 40 && !document.body.querySelector('[data-testid="confirm-publish-btn"]'); i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+    }
 
     const confirmBtn = document.body.querySelector<HTMLButtonElement>('[data-testid="confirm-publish-btn"]');
     expect(confirmBtn).not.toBeNull();

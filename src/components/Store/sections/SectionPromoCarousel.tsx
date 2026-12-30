@@ -49,10 +49,11 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
   const controlsOverlayRef = usePuckOverlayPortal<HTMLDivElement>(Boolean(isEditable), true);
 
   useEffect(() => {
-    if (!settings.autoplay || slides.length <= 1 || isStudioSlideFocused || isPaused || prefersReducedMotion) return;
+    if (settings.autoplay === false || slides.length <= 1 || isStudioSlideFocused || isPaused || prefersReducedMotion) return;
+    const safeSec = Math.max(1, Number(settings.intervalSec) || 5);
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, (settings.intervalSec || 5) * 1000);
+    }, safeSec * 1000);
     return () => clearInterval(interval);
   }, [slides.length, settings.autoplay, settings.intervalSec, isStudioSlideFocused, isPaused, prefersReducedMotion]);
 
@@ -89,17 +90,22 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
   const baseContainerStyle = buildSectionContainerStyle(styles, "transparent", "#FFFFFF", theme);
   const shadowClass = styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow);
   const widthClass = resolveContainerWidthClass(styles.containerWidth);
-  const showPause = Boolean(settings.autoplay);
+  const showPause = settings.autoplay !== false;
   const showCounter = settings.showSlideCounter !== false;
   const showDots = settings.showDots !== false;
   const showLeftControls = showPause || showCounter || showDots;
   const showArrows = settings.showArrows !== false;
 
+  if (!isEditable && slides.length === 0) return null;
+
   return (
     <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={section.title || "Bannières promotionnelles"}
       onClick={isEditable ? onSelect : undefined}
       style={baseContainerStyle}
-      className={`relative overflow-hidden transition-all select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${shadowClass} ${resolveAnimationClass(styles.animation)} ${
+      className={`relative overflow-hidden transition-shadow select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${shadowClass} ${resolveAnimationClass(styles.animation)} ${
         isEditable && isSelected
           ? "ring-2 ring-[var(--studio-primary,#0F172A)] shadow-xl z-10"
           : isEditable
@@ -109,8 +115,8 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
     >
       <div data-testid="promo-carousel-width-frame" data-container-width={styles.containerWidth || "contained"} className={`w-full ${widthClass}`}>
         {slides.length === 0 ? (
-          <div data-testid="promo-carousel-empty-state" className="p-10 text-center bg-slate-100 rounded-2xl text-slate-600 text-xs font-semibold flex flex-col items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[var(--studio-primary,#0F172A)]" />
+          <div data-testid="promo-carousel-empty-state" className="p-10 text-center bg-[var(--store-canvas,#F1F5F9)] rounded-2xl text-[var(--store-muted-text,#475569)] text-xs font-semibold flex flex-col items-center gap-2">
+            <Sparkles className="w-5 h-5 text-[var(--store-primary,#0F172A)]" />
             <span>Aucune diapositive configurée. Ouvrez l&apos;onglet Réglages pour ajouter vos offres.</span>
           </div>
         ) : (
@@ -123,7 +129,8 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
                 {slides.map((_, idx) => (
                   <button
                     key={idx} type="button" onClick={(e) => handleGoToSlide(idx, e)}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold transition-all cursor-pointer ${
+                    aria-current={idx === safeIdx ? "true" : undefined}
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold transition-colors cursor-pointer ${
                       idx === safeIdx ? "bg-[var(--studio-focus,#2563EB)] text-white shadow-2xs" : "text-white/75 hover:text-white hover:bg-white/10"
                     }`}
                   >
@@ -145,13 +152,14 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
             {slides.length > 1 && (showLeftControls || showArrows) && (
               <div ref={controlsOverlayRef} onClick={(e) => e.stopPropagation()} className="absolute bottom-3.5 start-4 end-4 z-20 flex items-center justify-between gap-3 pointer-events-none">
                 {showLeftControls ? (
-                  <div data-testid="promo-carousel-indicator-pill" className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/15">
+                  <div data-testid="promo-carousel-indicator-pill" className="pointer-events-auto flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/15">
                     {showPause && (
                       <button
                         type="button" data-testid="promo-carousel-pause-btn"
                         aria-label={isPaused ? "Reprendre le carrousel" : "Mettre en pause le carrousel"}
+                        aria-pressed={isPaused}
                         onClick={() => setIsPaused((p) => !p)}
-                        className={`text-white/90 hover:text-white cursor-pointer ${showCounter || showDots ? "pe-1.5 border-e border-white/20" : ""}`}
+                        className={`min-w-[24px] min-h-[24px] flex items-center justify-center text-white/90 hover:text-white cursor-pointer ${showCounter || showDots ? "pe-1.5 border-e border-white/20" : ""}`}
                       >
                         {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
                       </button>
@@ -162,13 +170,14 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
                       </span>
                     )}
                     {showDots && (
-                      <div data-testid="promo-carousel-dots" className="flex items-center gap-1.5">
+                      <div data-testid="promo-carousel-dots" className="flex items-center gap-1">
                         {slides.map((_, idx) => (
                           <button
                             key={idx} type="button" aria-label={`Aller à la diapositive ${idx + 1}`}
+                            aria-current={idx === safeIdx ? "true" : undefined}
                             onClick={(e) => handleGoToSlide(idx, e)}
                             style={idx === safeIdx ? { backgroundColor: resolvedColors.accentColor } : undefined}
-                            className={`h-2 rounded-full transition-all cursor-pointer ${idx === safeIdx ? "w-6" : "w-2 bg-white/55 hover:bg-white"}`}
+                            className={`h-2.5 rounded-full transition-[width,background-color] cursor-pointer ${idx === safeIdx ? "w-6" : "w-2.5 bg-white/55 hover:bg-white"}`}
                           />
                         ))}
                       </div>
@@ -181,14 +190,14 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
                     <button
                       type="button" aria-label="Diapositive précédente"
                       onClick={(e) => handleGoToSlide((safeIdx - 1 + slides.length) % slides.length, e)}
-                      className="w-8 h-8 @3xl/store:w-9 @3xl/store:h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
+                      className="w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
                     >
                       <ChevronLeft className="w-4 h-4 @3xl/store:w-5 @3xl/store:h-5 rtl:rotate-180" />
                     </button>
                     <button
                       type="button" aria-label="Diapositive suivante"
                       onClick={(e) => handleGoToSlide((safeIdx + 1) % slides.length, e)}
-                      className="w-8 h-8 @3xl/store:w-9 @3xl/store:h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
+                      className="w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
                     >
                       <ChevronRight className="w-4 h-4 @3xl/store:w-5 @3xl/store:h-5 rtl:rotate-180" />
                     </button>
@@ -200,7 +209,7 @@ export const SectionPromoCarousel: React.FC<SectionPromoCarouselProps> = ({
             {carouselStyle === "editorial_luxury" && slides.length > 1 && (
               <div data-testid="promo-carousel-progress-bar" className="absolute bottom-0 inset-x-0 h-[3px] bg-white/20 z-20 pointer-events-none">
                 <div
-                  className={prefersReducedMotion ? "h-full" : "h-full transition-all duration-500"}
+                  className={prefersReducedMotion ? "h-full" : "h-full transition-[width] duration-500"}
                   style={{ width: `${((safeIdx + 1) / slides.length) * 100}%`, backgroundColor: resolvedColors.accentColor }}
                 />
               </div>

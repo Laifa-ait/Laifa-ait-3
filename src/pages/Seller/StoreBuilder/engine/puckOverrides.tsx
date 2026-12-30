@@ -112,7 +112,7 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
             data-testid="dock-open-content"
             onClick={(e) => openInspectorTab("content", e)}
             title="Éditer le contenu"
-            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-[var(--studio-primary)] text-[var(--studio-white)] text-[11px] font-semibold hover:bg-[var(--studio-primary-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Contenu</span>
@@ -123,7 +123,8 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
             data-testid="dock-open-design"
             onClick={(e) => openInspectorTab("style", e)}
             title="Personnaliser le design"
-            className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors shrink-0"
+            aria-label="Personnaliser le design"
+            className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)] transition-colors shrink-0 cursor-pointer"
           >
             <Paintbrush className="w-3.5 h-3.5" />
           </button>
@@ -150,20 +151,22 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
               type="button"
               data-testid="dock-toggle-visibility"
               onClick={handleToggleVisibility}
+              aria-label={isVisible ? "Masquer sur la vitrine" : "Afficher sur la vitrine"}
               title={isVisible ? "Masquer sur la vitrine" : "Afficher sur la vitrine"}
               className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)] transition-colors shrink-0 cursor-pointer"
             >
-              {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-600" />}
+              {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-[var(--studio-amber)]" />}
             </button>
           )}
           <button
             type="button"
             data-testid="dock-toggle-lock"
             onClick={handleToggleLock}
+            aria-label={isLocked ? "Déverrouiller le bloc" : "Verrouiller le bloc"}
             title={isLocked ? "Déverrouiller le bloc" : "Verrouiller le bloc"}
             className={`inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-colors shrink-0 cursor-pointer ${
               isLocked
-                ? "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                ? "bg-amber-500/15 text-[var(--studio-amber)] hover:bg-amber-500/25"
                 : "text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-black)]"
             }`}
           >

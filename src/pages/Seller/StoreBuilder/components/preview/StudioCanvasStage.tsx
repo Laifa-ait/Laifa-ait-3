@@ -27,38 +27,37 @@ function clampPan(raw: number, maxExtent: number): number {
   return Math.min(limit, Math.max(-limit, Math.round(raw)));
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || target.isContentEditable;
+}
+
 /**
  * Center-locked, bounded canvas stage replacing unguarded transform-origin:0 0 zooming.
  * - Uses transform: none at zoom === 1 and pan === 0 so Puck drag ghosts (position: fixed) stay exact.
  * - Scales from "top center" inside a layout-sized spacer so zooming never shifts the page off-frame.
- * - Clamps Hand/Space+Drag panning so the storefront always remains anchored in view.
+ * - Clamps Hand/Space+Drag panning and supports Ctrl/Meta+0 zoom reset.
  */
 export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
-  zoom,
-  setZoom,
-  canvasPanEnabled,
-  isInteractiveMode,
-  showResizeHandles,
-  frameRef,
-  layoutKey,
-  onWidthChange,
-  onResetWidth,
-  children,
+  zoom, setZoom, canvasPanEnabled, isInteractiveMode, showResizeHandles,
+  frameRef, layoutKey, onWidthChange, onResetWidth, children,
 }) => {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const panOriginRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null);
+  const safeZoom = clampZoom(zoom);
+  const zoomRef = useRef(safeZoom);
+  zoomRef.current = safeZoom;
 
   const [isSpaceHeld, setIsSpaceHeld] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
 
-  const safeZoom = clampZoom(zoom);
   const isZoomed = Math.abs(safeZoom - 1) >= 0.005;
   const isPanActive = (canvasPanEnabled || isSpaceHeld) && !isInteractiveMode;
 
-  // Measure unscaled storefront dimensions so outer scroll spacer matches scaled footprint
   const measureNatural = useCallback(() => {
     const el = frameRef.current || contentRef.current;
     if (!el) return;
@@ -82,30 +81,31 @@ export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
     };
   }, [frameRef, layoutKey, measureNatural]);
 
-  // Reset pan cleanly when returning to 100% or zooming out to fit
   useEffect(() => {
     if (safeZoom <= 1.005) {
       setPan((prev) => (prev.x === 0 && prev.y === 0 ? prev : { x: 0, y: 0 }));
     }
   }, [safeZoom]);
 
-  // Spacebar temporary hand-tool toggle (ignores form inputs/contentEditable)
+  useEffect(() => {
+    if (!isZoomed || typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent("studio:canvas-pan-change"));
+  }, [pan.x, pan.y, isZoomed]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
-      const target = e.target;
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName.toLowerCase();
-        if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || target.isContentEditable) {
-          return;
-        }
+      if ((e.ctrlKey || e.metaKey) && e.key === "0" && !isEditableTarget(e.target)) {
+        e.preventDefault();
+        zoomRef.current = 1;
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        return;
       }
+      if (e.code !== "Space" || isEditableTarget(e.target)) return;
       e.preventDefault();
       setIsSpaceHeld(true);
     };
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "Space") setIsSpaceHeld(false);
-    };
+    const onKeyUp = (e: KeyboardEvent) => { if (e.code === "Space") setIsSpaceHeld(false); };
     const onBlur = () => setIsSpaceHeld(false);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -115,9 +115,8 @@ export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, []);
+  }, [setZoom]);
 
-  // Desktop Ctrl/Meta+Wheel zoom anchored cleanly around the center of the canvas
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -125,30 +124,30 @@ export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       const delta = e.deltaY < 0 ? WHEEL_ZOOM_STEP : -WHEEL_ZOOM_STEP;
-      const nextZoom = clampZoom(safeZoom + delta);
-      if (nextZoom !== safeZoom) setZoom(nextZoom);
+      const nextZoom = clampZoom(zoomRef.current + delta);
+      if (nextZoom !== zoomRef.current) {
+        zoomRef.current = nextZoom;
+        setZoom(nextZoom);
+      }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [safeZoom, setZoom]);
+  }, [setZoom]);
 
-  // Bounded drag panning (only when Hand tool / Space / Middle-click is active)
   useEffect(() => {
     if (!isPanning) return;
     const handleMove = (e: PointerEvent) => {
       const origin = panOriginRef.current;
       if (!origin) return;
-      const maxX = naturalSize.width > 0 ? Math.max(120, naturalSize.width * safeZoom * 0.4) : 320;
-      const maxY = naturalSize.height > 0 ? Math.max(120, naturalSize.height * safeZoom * 0.25) : 240;
+      const z = zoomRef.current;
+      const maxX = naturalSize.width > 0 ? Math.max(120, naturalSize.width * z * 0.4) : 320;
+      const maxY = naturalSize.height > 0 ? Math.max(120, naturalSize.height * z * 0.25) : 240;
       setPan({
         x: clampPan(origin.baseX + (e.clientX - origin.startX), maxX),
         y: clampPan(origin.baseY + (e.clientY - origin.startY), maxY),
       });
     };
-    const handleUp = () => {
-      panOriginRef.current = null;
-      setIsPanning(false);
-    };
+    const handleUp = () => { panOriginRef.current = null; setIsPanning(false); };
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
     window.addEventListener("pointercancel", handleUp);
@@ -157,7 +156,7 @@ export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
       window.removeEventListener("pointerup", handleUp);
       window.removeEventListener("pointercancel", handleUp);
     };
-  }, [isPanning, naturalSize.height, naturalSize.width, safeZoom]);
+  }, [isPanning, naturalSize.height, naturalSize.width]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const isMiddleButton = e.button === 1;
@@ -179,9 +178,7 @@ export const StudioCanvasStage: React.FC<StudioCanvasStageProps> = ({
         transformOrigin: "top center",
         willChange: isPanning ? "transform" : undefined,
       }
-    : {
-        transformOrigin: "top center",
-      };
+    : { transformOrigin: "top center" };
 
   return (
     <div

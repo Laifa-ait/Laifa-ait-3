@@ -144,19 +144,19 @@ describe("useStudioSaveManager Real Production Hook Tests", () => {
     expect(result.current.saveStatus).toBe("retrying");
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1250);
     });
     expect(apiModule.apiPut).toHaveBeenCalledTimes(2);
     expect(result.current.saveStatus).toBe("retrying");
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2000);
+      await vi.advanceTimersByTimeAsync(2250);
     });
     expect(apiModule.apiPut).toHaveBeenCalledTimes(3);
 
     let finalRev: number | null = 99;
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(3000);
+      await vi.advanceTimersByTimeAsync(4250);
       finalRev = await savePromise;
     });
     expect(finalRev).toBeNull();

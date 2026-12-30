@@ -12,11 +12,6 @@ interface ContactFooterContentEditorProps {
   labelClass: string;
   onSettingsChange: (fieldOrPatch: string | Record<string, unknown>, value?: unknown) => void;
   onSaveStep?: () => unknown | Promise<unknown>;
-  justSavedStep?: number | null;
-  isSavingStep?: boolean;
-  saveStepError?: string | null;
-  onPrev?: () => void;
-  onSaveAndNext?: () => void;
 }
 
 const CONTACT_FOOTER_STEPS: StepDefinition[] = [

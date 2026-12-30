@@ -165,7 +165,7 @@ describe("Olmart Studio 3.0 — Puck Visual Editor & Public Renderer Integration
     expect(container.textContent).toContain("Collection Hiver Oran");
   });
 
-  it("mounts StudioWorkspace with PuckEditorAdapter, exposes Blocs Puck drawer, and emits onPuckDataChange on insert", () => {
+  it("mounts StudioWorkspace with PuckEditorAdapter, exposes Blocs Puck drawer, and emits onPuckDataChange on insert", async () => {
     const onPuckDataChange = vi.fn();
     const container = mount(
       <StudioWorkspace
@@ -202,7 +202,12 @@ describe("Olmart Studio 3.0 — Puck Visual Editor & Public Renderer Integration
       puckBlocksTabBtn?.click();
     });
 
-    expect(container.querySelector('[data-testid="studio-puck-blocks-drawer"]')).toBeTruthy();
+    let drawerEl: Element | null = null;
+    for (let i = 0; i < 40 && !drawerEl; i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+      drawerEl = container.querySelector('[data-testid="studio-puck-blocks-drawer"]');
+    }
+    expect(drawerEl).toBeTruthy();
 
     const insertContainerBtn = container.querySelector(
       '[data-testid="puck-quick-insert-SectionContainer"]'

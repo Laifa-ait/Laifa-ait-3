@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe("Studio Vendeur Olmart — Phase 3 : Design System Unifié, RTL Arabe & Audit Local", () => {
-  it("1. Calques masque la liste plate SectionCard dès qu'un bloc structurel Puck est présent", () => {
+  it("1. Calques masque la liste plate SectionCard dès qu'un bloc structurel Puck est présent", async () => {
     const storeConfig: SellerStoreConfig = {
       sellerId: "seller_p3",
       shopName: "Maison Phase 3",
@@ -79,7 +79,13 @@ describe("Studio Vendeur Olmart — Phase 3 : Design System Unifié, RTL Arabe &
     const ajouterBtn = dom.querySelector('[data-testid="tree-tab-puck-blocks-btn"]') as HTMLButtonElement;
     expect(dom.querySelector('[data-testid="tree-flat-sections-list"]')).not.toBeNull();
     act(() => { ajouterBtn.click(); });
-    act(() => { (dom.querySelector('[data-testid="puck-quick-insert-SpacerBlock"]') as HTMLButtonElement).click(); });
+    let spacerBtn: HTMLButtonElement | null = null;
+    for (let i = 0; i < 40 && !spacerBtn; i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+      spacerBtn = dom.querySelector('[data-testid="puck-quick-insert-SpacerBlock"]') as HTMLButtonElement | null;
+    }
+    expect(spacerBtn).not.toBeNull();
+    act(() => { spacerBtn!.click(); });
     act(() => { calquesBtn.click(); });
     expect(dom.querySelector('[data-testid="unified-puck-layers-section"]')).not.toBeNull();
     expect(dom.querySelector('[data-testid="tree-flat-sections-list"]')).toBeNull();

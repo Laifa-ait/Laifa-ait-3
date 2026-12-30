@@ -22,12 +22,13 @@ export const HeroShadowControlsBox: React.FC<HeroShadowControlsBoxProps> = ({
     : "#0F172A";
 
   return (
-    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2" data-testid="hero-shadow-controls-box">
+    <div className="p-2.5 rounded-xl bg-[var(--studio-surface-subtle)] border border-[var(--studio-border)] space-y-2" data-testid="hero-shadow-controls-box">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11.5px] font-semibold text-slate-900">Ombre de la bannière</span>
+        <span className="text-[11.5px] font-semibold text-[var(--studio-black)]">Ombre de la bannière</span>
         <button
           type="button"
           data-testid="hero-shadow-enabled-toggle"
+          aria-pressed={isShadowActive}
           onClick={() => {
             if (isShadowActive) {
               onSettingsChange({ bannerShadowEnabled: false, bannerShadow: "none" });
@@ -39,7 +40,7 @@ export const HeroShadowControlsBox: React.FC<HeroShadowControlsBoxProps> = ({
             }
           }}
           className={`h-6 px-2.5 rounded-md text-[10.5px] font-semibold border cursor-pointer transition-colors ${
-            isShadowActive ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+            isShadowActive ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]" : "bg-[var(--studio-surface-elevated)] text-[var(--studio-muted)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
           }`}
         >
           {isShadowActive ? "Activée" : "Désactivée"}
@@ -65,8 +66,8 @@ export const HeroShadowControlsBox: React.FC<HeroShadowControlsBoxProps> = ({
             <option value="brutal">Nette décalée</option>
           </select>
 
-          <div className="h-9 px-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between gap-1.5">
-            <span className="text-[11px] font-medium text-slate-700 truncate">Couleur</span>
+          <div className="h-9 px-2 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] flex items-center justify-between gap-1.5">
+            <span className="text-[11px] font-medium text-[var(--studio-text)] truncate">Couleur</span>
             <div className="flex items-center gap-1 shrink-0">
               <input
                 type="color"
@@ -80,8 +81,9 @@ export const HeroShadowControlsBox: React.FC<HeroShadowControlsBoxProps> = ({
                   type="button"
                   data-testid="hero-shadow-color-reset"
                   title="Réinitialiser la couleur d'ombre"
+                  aria-label="Réinitialiser la couleur d'ombre"
                   onClick={() => onSettingsChange("bannerShadowColor", undefined)}
-                  className="p-0.5 text-slate-400 hover:text-slate-900 cursor-pointer"
+                  className="p-0.5 text-[var(--studio-muted)] hover:text-[var(--studio-black)] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                 </button>

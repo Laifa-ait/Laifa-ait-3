@@ -71,7 +71,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
         {isOwner && (
           <label className="absolute top-3 end-3 sm:top-4 sm:end-4 cursor-pointer z-20">
             <input type="file" accept="image/*" className="hidden" onChange={onBannerSelect} disabled={uploadingBanner} />
-            <div className="px-3 py-1.5 bg-black/70 hover:bg-black/85 backdrop-blur-md text-white rounded-lg text-xs font-semibold border border-white/15 transition-all flex items-center gap-1.5 shadow-sm">
+            <div className="px-3 py-1.5 bg-black/70 hover:bg-black/85 backdrop-blur-md text-white rounded-lg text-xs font-semibold border border-white/15 transition-colors flex items-center gap-1.5 shadow-sm">
               {uploadingBanner ? <Spinner size="sm" className="text-white" /> : <Camera className="w-3.5 h-3.5" style={{ color: "var(--store-accent, #2563EB)" }} />}
               <span>{uploadingBanner ? d("uploadingCover") : d("editCover")}</span>
             </div>
@@ -90,7 +90,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
                   <div
                     style={{
                       backgroundColor: "var(--store-primary, #0F172A)",
-                      color: "#FFFFFF",
+                      color: "var(--store-btn-text, #FFFFFF)",
                       fontFamily: "var(--store-font-heading, inherit)",
                     }}
                     className="w-full h-full font-black text-2xl sm:text-3xl flex items-center justify-center rounded-xl"
@@ -101,8 +101,8 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
               </div>
 
               {isOwner && (
-                <label className="absolute inset-0 cursor-pointer z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/65 rounded-2xl backdrop-blur-xs">
-                  <input type="file" accept="image/*" className="hidden" onChange={onLogoSelect} disabled={uploadingLogo} />
+                <label className="absolute inset-0 cursor-pointer z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity bg-black/65 rounded-2xl backdrop-blur-xs">
+                  <input type="file" accept="image/*" aria-label="Modifier le logo de la boutique" className="sr-only" onChange={onLogoSelect} disabled={uploadingLogo} />
                   <div className="text-white text-center p-1">
                     {uploadingLogo ? <Spinner size="sm" className="mx-auto text-white" /> : <Camera className="w-4 h-4 mx-auto mb-0.5 text-white" />}
                     <span className="text-[10px] font-semibold block">Photo</span>
@@ -136,12 +136,15 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
                   </>
                 )}
 
-                <span style={{ color: "var(--store-secondary, #0F172A)" }} className="inline-flex items-center gap-1 font-semibold">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                  {storeInfo.rating != null && storeInfo.rating > 0 ? storeInfo.rating.toFixed(1) : "5.0"}
-                </span>
-
-                <span aria-hidden="true" className="opacity-40">·</span>
+                {storeInfo.rating != null && storeInfo.rating > 0 && (
+                  <>
+                    <span style={{ color: "var(--store-secondary, #0F172A)" }} className="inline-flex items-center gap-1 font-semibold">
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+                      {storeInfo.rating.toFixed(1)}
+                    </span>
+                    <span aria-hidden="true" className="opacity-40">·</span>
+                  </>
+                )}
 
                 <span className="inline-flex items-center gap-1">
                   <Package className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--store-primary, #0F172A)" }} />
@@ -166,7 +169,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
                 style={
                   isFollowing
                     ? { backgroundColor: "var(--store-canvas, #F8FAFC)", color: "var(--store-secondary, #0F172A)", borderRadius: "var(--store-border-radius, 10px)" }
-                    : { backgroundColor: "var(--store-primary, #0F172A)", color: "#FFFFFF", borderRadius: "var(--store-border-radius, 10px)" }
+                    : { backgroundColor: "var(--store-primary, #0F172A)", color: "var(--store-btn-text, #FFFFFF)", borderRadius: "var(--store-border-radius, 10px)" }
                 }
                 className={`px-5 py-2 font-bold text-xs sm:text-sm transition-opacity duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                   isFollowing ? "border border-slate-200 hover:opacity-85" : "shadow-xs hover:opacity-90"

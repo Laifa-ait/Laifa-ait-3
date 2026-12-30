@@ -77,6 +77,8 @@ export async function getAuthHeaders(includeCsrf = false, forceRefresh = false):
 
 export interface ApiError extends Error {
   status?: number;
+  code?: string;
+  serverRevision?: number;
   isProxyHtml?: boolean;
   isTimeout?: boolean;
 }
@@ -87,12 +89,17 @@ async function handleResponseError(res: Response): Promise<never> {
   let errMsg = proxyHtml
     ? `Accès temporairement bloqué par le proxy réseau (HTTP ${res.status}). Veuillez réessayer.`
     : text;
+  let errCode: string | undefined;
+  let serverRevision: number | undefined;
 
   if (!proxyHtml) {
     try {
       const parsed = JSON.parse(text);
       if (parsed && typeof parsed === "object") {
         if (parsed.error === "MFA_REQUIRED" && typeof window !== "undefined") window.dispatchEvent(new Event("open-2fa-modal"));
+        if (typeof parsed.code === "string") errCode = parsed.code;
+        if (typeof parsed.serverRevision === "number") serverRevision = parsed.serverRevision;
+        else if (typeof parsed.data?.serverRevision === "number") serverRevision = parsed.data.serverRevision;
         const details = Array.isArray(parsed.details)
           ? (parsed.details as Array<{ path?: string; message?: string }>)
               .slice(0, 3)
@@ -106,6 +113,8 @@ async function handleResponseError(res: Response): Promise<never> {
   }
   const error: ApiError = new Error(errMsg || `API Error ${res.status}`);
   error.status = res.status;
+  if (errCode) error.code = errCode;
+  if (typeof serverRevision === "number") error.serverRevision = serverRevision;
   if (proxyHtml) error.isProxyHtml = true;
   throw error;
 }
@@ -187,8 +196,7 @@ export async function apiPost<T>(path: string, body: unknown = {}, retries = 2):
       const res = await fetchWithTimeout(path, { method: "POST", headers, credentials: "same-origin", body: JSON.stringify(body) }, DEFAULT_API_TIMEOUT_MS);
       if (!res.ok) {
         if (res.status === 401 && i === 0 && auth.currentUser) continue;
-        if (res.status === 403 && i === 0) {
-          shouldSwitchToProxySafeAuth(res, headers);
+        if (res.status === 403 && i === 0 && shouldSwitchToProxySafeAuth(res, headers)) {
           clearCsrfTokenCache();
           continue;
         }
@@ -201,7 +209,8 @@ export async function apiPost<T>(path: string, body: unknown = {}, retries = 2):
         if (err?.status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:unauthorized"));
         throw error;
       }
-      if (err?.status === 401 || err?.status === 403) continue;
+      if (err?.status === 401) continue;
+      if (err?.status === 403 && err.isProxyHtml) continue;
       if (isRetryableApiError(err, false)) await backoffDelay(i);
       else throw error;
     }
@@ -213,9 +222,11 @@ async function apiMutate<T>(method: "PATCH" | "PUT" | "DELETE", path: string, bo
   let headers = await getAuthHeaders(true, false);
   const init: RequestInit = { method, headers, credentials: "same-origin", ...(body !== undefined ? { body: JSON.stringify(body) } : {}) };
   let res = await fetchWithTimeout(path, init, DEFAULT_API_TIMEOUT_MS);
-  if ((res.status === 401 && auth.currentUser) || res.status === 403) {
-    if (res.status === 403) { shouldSwitchToProxySafeAuth(res, headers); clearCsrfTokenCache(); }
-    headers = await getAuthHeaders(true, res.status === 401);
+  const retryForAuth = res.status === 401 && Boolean(auth.currentUser);
+  const retryForProxy = shouldSwitchToProxySafeAuth(res, headers);
+  if (retryForAuth || retryForProxy) {
+    if (retryForProxy) clearCsrfTokenCache();
+    headers = await getAuthHeaders(true, retryForAuth);
     res = await fetchWithTimeout(path, { ...init, headers }, DEFAULT_API_TIMEOUT_MS);
   }
   if (!res.ok) {

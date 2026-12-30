@@ -101,11 +101,6 @@ describe("Audit Remédiation P0/P1 — Coordonnées Footer, Erreur Catalogue & P
         settings={{ shopPhone: "", shopEmail: "" }}
         storeConfig={SAMPLE_STORE_CONFIG}
         onSettingsChange={onSettingsChange}
-        justSavedStep={null}
-        isSavingStep={false}
-        saveStepError={null}
-        onPrev={vi.fn()}
-        onSaveAndNext={vi.fn()}
         inputClass="input"
         labelClass="label"
       />
@@ -127,7 +122,7 @@ describe("Audit Remédiation P0/P1 — Coordonnées Footer, Erreur Catalogue & P
     editor.unmount();
   });
 
-  it("5. Catalogue error/retry distinct de stock vide & parité MobileStudioBar Undo/Redo/Publish", () => {
+  it("5. Catalogue error/retry distinct de stock vide & parité MobileStudioBar Undo/Redo/Publish", async () => {
     const onReloadCatalog = vi.fn();
     const catalogView = mount(
       <MemoryRouter>
@@ -197,9 +192,12 @@ describe("Audit Remédiation P0/P1 — Coordonnées Footer, Erreur Catalogue & P
     expect(onUndo).toHaveBeenCalledTimes(1);
     expect(onRedo).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(async () => {
       mobileBar.container.querySelector<HTMLButtonElement>('[data-testid="mobile-publish-btn"]')?.click();
     });
+    for (let i = 0; i < 40 && !mobileBar.container.querySelector('[data-testid="studio-publish-modal"]'); i += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
+    }
     expect(mobileBar.container.querySelector('[data-testid="studio-publish-modal"]')).not.toBeNull();
     mobileBar.unmount();
   });

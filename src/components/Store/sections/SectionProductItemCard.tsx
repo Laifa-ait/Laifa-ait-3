@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Check } from "lucide-react";
 import { ArtisticCardMaterial, ArtisticFrameShape, CustomPageTheme } from "../../../domains/seller/customPage.types";
@@ -40,7 +40,7 @@ interface SectionProductItemCardProps {
 }
 
 export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
-  product, cardIndex, layoutMode = "grid", cardStyle = "modern", aspectRatio = "3/4", imagePosition = "center", imageFit = "cover",
+  product, cardIndex, layoutMode = "grid", cardStyle = "modern", aspectRatio = "4/5", imagePosition = "center", imageFit = "cover",
   accentColor, cardBgColor, cardTextColor, cardBorderColor, priceColor, badgeBgColor, badgeTextColor,
   cardMaterial, frameShape, showCategory = true, showStockBadge = true, showQuickWishlist = true,
   showStockProgressBar = false, showCompareAtPrice = true, showStarRating = true, ctaText, theme, isEditable, triggerDesignFocus,
@@ -48,6 +48,17 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const navigate = useNavigate();
   const cartContext = useOptionalCart();
   const [justAdded, setJustAdded] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  const flashJustAdded = () => {
+    setJustAdded(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setJustAdded(false), 1600);
+  };
 
   const isHorizontalList = layoutMode === "vertical" || layoutMode === "list";
   const effectiveShape = resolveEffectiveFrameShape(theme, frameShape);
@@ -55,7 +66,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const aspectClass =
     aspectRatio === "1/1" ? "aspect-square" : aspectRatio === "16/9" ? "aspect-video" : aspectRatio === "4/3" ? "aspect-[4/3]" : aspectRatio === "3/4" ? "aspect-[3/4]" : "aspect-[4/5]";
   const posClass = imagePosition === "top" ? "object-top" : imagePosition === "bottom" ? "object-bottom" : "object-center";
-  const fitClass = imageFit === "contain" ? "object-contain p-3 bg-slate-50" : "object-cover";
+  const fitClass = imageFit === "contain" ? "object-contain p-3 bg-[var(--store-canvas,#F8FAFC)]" : "object-cover";
 
   const rawPrice = Number(product.price || 0);
   const rawPromo = Number(product.promoPrice || 0);
@@ -66,8 +77,9 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   const discountPct = comparePrice && comparePrice > displayPrice ? Math.round(((comparePrice - displayPrice) / comparePrice) * 100) : 0;
 
   const soldCount = Number(product.salesCount || 0);
-  const stockCount = typeof product.stock === "number" ? Math.max(0, product.stock) : 1;
-  const isOutOfStock = stockCount <= 0;
+  const hasNumericStock = typeof product.stock === "number" && Number.isFinite(product.stock);
+  const stockCount = hasNumericStock ? Math.max(0, product.stock as number) : null;
+  const isOutOfStock = stockCount !== null && stockCount <= 0;
   const reviewsCount = Number(product.stats?.reviewCount || 0);
   const ratingValue = Number(product.stats?.averageRating || product.rating || 0);
 
@@ -86,11 +98,12 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
     ? "Rupture"
     : showCompareAtPrice !== false && discountPct > 0
       ? `-${discountPct}%`
-      : stockCount <= 3
+      : stockCount !== null && stockCount <= 3
         ? `Limité (${stockCount})`
         : null;
   const swatches = resolveProductSwatches(product);
   const polaroidIndex = isGalleryFrame && typeof cardIndex === "number" && Number.isFinite(cardIndex) ? String(cardIndex + 1).padStart(2, "0") : null;
+  const productHref = `/product/${encodeURIComponent(product.id)}`;
 
   const handleCardActivate = (e: React.MouseEvent<HTMLElement>) => {
     if (isEditable) { triggerDesignFocus?.(e, "selection"); return; }
@@ -99,7 +112,20 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
       window.dispatchEvent(new CustomEvent("studio:simulate-cart-add", { detail: { product } }));
       return;
     }
-    navigate(`/product/${product.id}`);
+    navigate(productHref);
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (isEditable) return;
+      if (e.currentTarget.closest('[data-studio-interactive="true"]')) {
+        window.dispatchEvent(new CustomEvent("studio:simulate-cart-add", { detail: { product } }));
+        return;
+      }
+      navigate(productHref);
+    }
   };
 
   const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -108,17 +134,15 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
     if (isEditable) { triggerDesignFocus?.(e, "selection"); return; }
     if (e.currentTarget.closest('[data-studio-interactive="true"]')) {
       window.dispatchEvent(new CustomEvent("studio:simulate-cart-add", { detail: { product } }));
-      setJustAdded(true);
-      setTimeout(() => setJustAdded(false), 1600);
+      flashJustAdded();
       return;
     }
     if (cartContext?.addToCart) {
       cartContext.addToCart(product);
-      setJustAdded(true);
-      setTimeout(() => setJustAdded(false), 1600);
+      flashJustAdded();
       return;
     }
-    navigate(`/product/${product.id}`);
+    navigate(productHref);
   };
 
   const quickAddButton = (
@@ -144,7 +168,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
             }`
           : "w-full px-3 text-[13px] font-medium transition-[opacity,transform] duration-200"
       } flex items-center justify-center gap-1.5 whitespace-nowrap ${
-        isOutOfStock ? "bg-white/90 text-slate-500 border border-slate-200 cursor-not-allowed" : "hover:opacity-95 active:scale-[0.99] cursor-pointer"
+        isOutOfStock ? "bg-[var(--store-surface,#FFFFFF)]/90 text-[var(--store-muted-text,#64748B)] border border-[var(--store-border,#E2E8F0)] cursor-not-allowed" : "hover:opacity-95 active:scale-[0.99] cursor-pointer"
       }`}
     >
       {isOutOfStock ? <span>Rupture</span> : justAdded ? (<><Check className="w-4 h-4 shrink-0" /><span>Ajouté</span></>) : (<><Plus className="w-4 h-4 shrink-0" /><span>{ctaText || "Ajouter au panier"}</span></>)}
@@ -154,13 +178,16 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
   return (
     <article
       id={`product-${product.id}`}
+      role="link"
+      tabIndex={0}
       onClick={handleCardActivate}
+      onKeyDown={handleCardKeyDown}
       style={cardOuterStyle}
       data-testid="section-product-card"
       data-artistic-frame={effectiveShape}
       data-card-style={cardStyle}
-      className={`group relative flex text-start ${isHorizontalList ? "flex-row items-center gap-3.5 @3xl/store:gap-5" : "flex-col h-full"} cursor-pointer select-none ${tokens.outer} ${materialClass} ${
-        isGalleryFrame ? "bg-white p-2.5 pb-3 border border-slate-200/80 rounded-sm shadow-2xs" : ""
+      className={`group relative flex text-start ${isHorizontalList ? "flex-row items-center gap-3.5 @3xl/store:gap-5" : "flex-col h-full"} cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--store-primary,#0F172A)] ${tokens.outer} ${materialClass} ${
+        isGalleryFrame ? "bg-[var(--store-surface,#FFFFFF)] p-2.5 pb-3 border border-[var(--store-border,#E2E8F0)] rounded-sm shadow-2xs" : ""
       }`}
     >
       <ProductCardMedia
@@ -204,7 +231,7 @@ export const SectionProductItemCard: React.FC<SectionProductItemCardProps> = ({
             </div>
           )}
           {showStockProgressBar && (
-            <div className="mt-2"><ProductStockProgressBar sold={soldCount} stock={stockCount} accentColor={palette.primaryColor} /></div>
+            <div className="mt-2"><ProductStockProgressBar sold={soldCount} stock={stockCount ?? undefined} accentColor={palette.primaryColor} /></div>
           )}
         </div>
 

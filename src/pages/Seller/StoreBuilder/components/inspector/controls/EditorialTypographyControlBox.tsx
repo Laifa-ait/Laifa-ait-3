@@ -41,7 +41,7 @@ export const EditorialTypographyControlBox: React.FC<
           </span>
         </span>
         <span className="px-1.5 py-0.5 rounded bg-[var(--studio-highlight-soft)] text-[var(--studio-focus)] text-[9px] font-extrabold">
-          *Italique* &amp; &#123;Souligné&#125;
+          *Italique Serif*
         </span>
       </div>
 
@@ -63,7 +63,7 @@ export const EditorialTypographyControlBox: React.FC<
       {/* Tracking / Letter Spacing (-0.04em to +0.25em) */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px] tabular-nums">
-          <span className="font-semibold text-[var(--studio-black)]">
+          <span className="font-semibold text-[var(--studio-text)]">
             {isAr ? "تباعد الحروف (Tracking)" : "Approche / Tracking"}
           </span>
           <span className="font-mono font-bold text-[var(--studio-primary)]">
@@ -72,6 +72,7 @@ export const EditorialTypographyControlBox: React.FC<
         </div>
         <input
           type="range"
+          aria-label={isAr ? "تباعد الحروف" : "Approche des lettres"}
           min={-0.04}
           max={0.25}
           step={0.01}
@@ -79,7 +80,7 @@ export const EditorialTypographyControlBox: React.FC<
           onChange={(e) => onChange({ letterSpacing: parseFloat(e.target.value) })}
           className="w-full accent-[var(--studio-primary)] cursor-pointer"
         />
-        <div className="flex justify-between text-[9px] text-[var(--studio-muted)] font-medium">
+        <div className="flex justify-between text-[9px] text-[var(--studio-text-muted)] font-medium">
           <span>{isAr ? "مضغوط (-0.04em)" : "Resserré (-0.04em)"}</span>
           <span>{isAr ? "متوازن (0em)" : "Standard (0em)"}</span>
           <span>{isAr ? "فاخر (+0.25em)" : "Spacieux (+0.25em)"}</span>
@@ -89,13 +90,14 @@ export const EditorialTypographyControlBox: React.FC<
       {/* Line Height (0.95 to 1.6) */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px] tabular-nums">
-          <span className="font-semibold text-[var(--studio-black)]">
+          <span className="font-semibold text-[var(--studio-text)]">
             {isAr ? "ارتفاع السطر (Line Height)" : "Interlignage"}
           </span>
           <span className="font-mono font-bold text-[var(--studio-primary)]">{lineHeight.toFixed(2)}</span>
         </div>
         <input
           type="range"
+          aria-label={isAr ? "ارتفاع السطر" : "Interlignage"}
           min={0.95}
           max={1.6}
           step={0.05}
@@ -103,14 +105,14 @@ export const EditorialTypographyControlBox: React.FC<
           onChange={(e) => onChange({ lineHeight: parseFloat(e.target.value) })}
           className="w-full accent-[var(--studio-primary)] cursor-pointer"
         />
-        <div className="flex justify-between text-[9px] text-[var(--studio-muted)] font-medium">
+        <div className="flex justify-between text-[9px] text-[var(--studio-text-muted)] font-medium">
           <span>{isAr ? "ملصق (0.95)" : "Affiche (0.95)"}</span>
           <span>{isAr ? "متوازن (1.20)" : "Éditorial (1.20)"}</span>
-          <span>{isAr ? "ايري (1.60)" : "Aéré (1.60)"}</span>
+          <span>{isAr ? "مريح (1.60)" : "Aéré (1.60)"}</span>
         </div>
       </div>
 
-      <p className="text-[10.5px] text-slate-500 leading-snug border-t border-slate-200 pt-2">
+      <p className="text-[10.5px] text-[var(--studio-text-muted)] leading-snug border-t border-[var(--studio-border)] pt-2">
         {isAr
           ? "الخطوط والألوان موحدة حسب السمة المختارة دون ألوان متفرقة."
           : "Direction monochrome : les mots entre *astérisques* héritent toujours de la couleur d'encre du thème actif (aucune coloration isolée)."}

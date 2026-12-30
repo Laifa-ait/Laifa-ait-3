@@ -32,8 +32,8 @@ const SHADOW_OPTIONS: ReadonlyArray<{ id: HeroBoxShadowPreset; label: string }> 
 export const frameSegBtnClass = (active: boolean): string =>
   `h-7 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
     active
-      ? "bg-slate-900 text-white border-slate-900"
-      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+      ? "bg-[var(--studio-primary)] text-[var(--studio-white)] border-[var(--studio-primary)]"
+      : "bg-[var(--studio-surface-elevated)] text-[var(--studio-muted)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
   }`;
 
 export const FrameRangeField: React.FC<{
@@ -47,14 +47,14 @@ export const FrameRangeField: React.FC<{
   onChange: (n: number) => void;
 }> = ({ label, valueLabel, testId, min, max, step = 1, value, onChange }) => (
   <label className="block space-y-1">
-    <div className="flex items-center justify-between text-[11px] text-slate-600">
+    <div className="flex items-center justify-between text-[11px] text-[var(--studio-muted)]">
       <span>{label}</span>
-      <span className="font-mono tabular-nums font-semibold text-slate-800">{valueLabel}</span>
+      <span className="font-mono tabular-nums font-semibold text-[var(--studio-black)]">{valueLabel}</span>
     </div>
     <input
       type="range" min={min} max={max} step={step} data-testid={testId} value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full accent-slate-900"
+      className="w-full accent-[var(--studio-primary)]"
     />
   </label>
 );
@@ -66,14 +66,14 @@ const FrameColorField: React.FC<{
   showHex?: boolean;
   onChange: (hex: string) => void;
 }> = ({ label, testId, value, showHex = true, onChange }) => (
-  <label className="flex items-center justify-between gap-2 h-8 px-2.5 rounded-md border border-slate-200 bg-white">
-    <span className="text-[11px] font-medium text-slate-600">{label}</span>
+  <label className="flex items-center justify-between gap-2 h-8 px-2.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)]">
+    <span className="text-[11px] font-medium text-[var(--studio-text)]">{label}</span>
     <span className="flex items-center gap-1.5">
-      {showHex && <span className="text-[10.5px] font-mono text-slate-500 uppercase">{value}</span>}
+      {showHex && <span className="text-[10.5px] font-mono text-[var(--studio-muted)] uppercase">{value}</span>}
       <input
         type="color" data-testid={testId} value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-5 h-5 rounded border border-slate-200 cursor-pointer bg-transparent p-0"
+        className="w-5 h-5 rounded border border-[var(--studio-border)] cursor-pointer bg-transparent p-0"
       />
     </span>
   </label>
@@ -135,11 +135,11 @@ export const HeroTextFrameFondBorderTabs: React.FC<HeroTextFrameFondBorderTabsPr
 
         <div className="grid grid-cols-2 gap-2 items-center">
           <label className="block space-y-1">
-            <span className="text-[11px] text-slate-600">Ombre du cadre</span>
+            <span className="text-[11px] text-[var(--studio-muted)]">Ombre du cadre</span>
             <select
               data-testid="hero-text-frame-shadow" value={v.shadow}
               onChange={(e) => onPatchFrame({ enabled: true, shadow: e.target.value as HeroBoxShadowPreset })}
-              className="w-full h-8 px-2 rounded-md border border-slate-200 bg-white text-[11.5px] text-slate-800 focus:border-slate-900 focus:outline-none"
+              className="w-full h-8 px-2 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)] text-[11.5px] text-[var(--studio-black)] focus:border-[var(--studio-primary)] focus:outline-none"
             >
               {SHADOW_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>{opt.label}</option>
@@ -148,19 +148,19 @@ export const HeroTextFrameFondBorderTabs: React.FC<HeroTextFrameFondBorderTabsPr
           </label>
 
           <div className="space-y-1">
-            <span className="text-[11px] text-slate-600 block">Couleur d'ombre</span>
-            <div className="flex items-center justify-between h-8 px-2 rounded-md border border-slate-200 bg-white">
-              <span className="text-[10.5px] font-mono text-slate-500">{v.shadowColor ? v.shadowColor.toUpperCase() : "Auto"}</span>
+            <span className="text-[11px] text-[var(--studio-muted)] block">Couleur d&apos;ombre</span>
+            <div className="flex items-center justify-between h-8 px-2 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-elevated)]">
+              <span className="text-[10.5px] font-mono text-[var(--studio-muted)]">{v.shadowColor ? v.shadowColor.toUpperCase() : "Auto"}</span>
               <div className="flex items-center gap-1">
                 {v.shadowColor && (
-                  <button type="button" title="Couleur d'ombre automatique" onClick={() => onPatchFrame({ shadowColor: "" })} className="p-0.5 text-slate-400 hover:text-slate-700 cursor-pointer">
+                  <button type="button" title="Couleur d'ombre automatique" aria-label="Réinitialiser la couleur d'ombre" onClick={() => onPatchFrame({ shadowColor: "" })} className="p-0.5 text-[var(--studio-muted)] hover:text-[var(--studio-black)] cursor-pointer">
                     <RotateCcw className="w-3 h-3" />
                   </button>
                 )}
                 <input
                   type="color" data-testid="hero-text-frame-shadow-color" value={v.shadowColor || "#0F172A"}
                   onChange={(e) => onPatchFrame({ enabled: true, shadowColor: e.target.value })}
-                  className="w-5 h-5 rounded border border-slate-200 cursor-pointer bg-transparent p-0"
+                  className="w-5 h-5 rounded border border-[var(--studio-border)] cursor-pointer bg-transparent p-0"
                 />
               </div>
             </div>
@@ -178,7 +178,7 @@ export const HeroTextFrameFondBorderTabs: React.FC<HeroTextFrameFondBorderTabsPr
       </div>
 
       <div className="space-y-1">
-        <span className="text-[11px] text-slate-600 block">Style de bordure</span>
+        <span className="text-[11px] text-[var(--studio-muted)] block">Style de bordure</span>
         <div className="grid grid-cols-4 gap-1">
           {BORDER_STYLES.map((st) => (
             <button key={st.id} type="button" data-testid={`hero-text-frame-border-style-${st.id}`} onClick={() => onPatchFrame({ enabled: true, borderStyle: st.id })} className={frameSegBtnClass(v.borderStyle === st.id)}>

@@ -84,8 +84,16 @@ export function handleSmartLinkClick(
     }
   }
 
-  if (clean.startsWith("#rayon:")) {
-    const slug = clean.replace("#rayon:", "").trim();
+  if (clean.startsWith("#rayon:") || clean.startsWith("#category=")) {
+    const rawSlug = clean.startsWith("#rayon:")
+      ? clean.replace("#rayon:", "")
+      : clean.replace("#category=", "");
+    let slug = rawSlug.trim();
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // ignore malformed URI component
+    }
     if (slug) {
       e.preventDefault();
       window.dispatchEvent(
@@ -112,14 +120,21 @@ export function handleSmartLinkClick(
 
   if (clean.startsWith("#")) {
     const rawAnchor = clean.slice(1);
+    const escapedAnchor =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(rawAnchor)
+        : rawAnchor.replace(/["\\]/g, "\\$&");
     const mappedType = BUILTIN_SECTION_ANCHORS[clean];
     const targetEl =
       document.getElementById(rawAnchor) ||
-      document.querySelector(`[data-anchor-id="${rawAnchor}"]`) ||
+      document.querySelector(`[data-anchor-id="${escapedAnchor}"]`) ||
       (mappedType ? document.querySelector(`[data-section-type="${mappedType}"]`) : null);
     if (targetEl) {
       e.preventDefault();
-      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      targetEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
       return true;
     }
   }

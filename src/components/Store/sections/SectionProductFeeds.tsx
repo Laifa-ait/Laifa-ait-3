@@ -43,7 +43,7 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
   const layoutMode = settings.layout || "grid";
   const isListLayout = layoutMode === "vertical" || layoutMode === "list";
   const cardStyle = settings.cardStyle || "modern";
-  const aspectRatio = settings.cardAspectRatio || "3/4";
+  const aspectRatio = settings.cardAspectRatio || "4/5";
   const imagePosition = settings.cardImagePosition || "center";
   const imageFit = settings.cardImageFit || "cover";
   const columnsDesktop = settings.columnsDesktop || 4;
@@ -78,8 +78,9 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
     const el = carouselRef.current;
     if (!el) return;
     const isRtl = typeof getComputedStyle === "function" && getComputedStyle(el).direction === "rtl";
+    const prefersReduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const step = dir === "left" ? -280 : 280;
-    el.scrollBy({ left: isRtl ? -step : step, behavior: "smooth" });
+    el.scrollBy({ left: isRtl ? -step : step, behavior: prefersReduced ? "auto" : "smooth" });
   };
 
   const gridColsClass = isListLayout
@@ -103,26 +104,29 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
     />
   );
 
+  const hasHeaderContent = Boolean(settings.title || section.title || settings.subtitle);
+  const showCarouselArrows = layoutMode === "carousel" && !hidePublicUnrankedBestSellers && displayProducts.length > 0;
+
   return (
     <div
       onClick={isEditable ? onSelect : undefined}
       style={buildSectionContainerStyle(styles, "transparent", "var(--store-secondary, #0F172A)", theme)}
-      className={`relative py-4 @3xl/store:py-6 transition-all select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)}`}
+      className={`relative py-4 @3xl/store:py-6 transition-shadow select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow)} ${resolveAnimationClass(styles.animation)}`}
     >
       {isEditable && isSelected && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 bg-[var(--studio-background,#F8FAFC)] text-[var(--studio-primary,#0F172A)] px-3 py-2 rounded-xl border border-slate-200/90 select-none" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--studio-primary,#0F172A)]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 bg-[var(--studio-surface-muted,#F8FAFC)] text-[var(--studio-text,#0F172A)] px-3 py-2 rounded-xl border border-[var(--studio-border,#E2E8F0)] select-none" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--studio-text,#0F172A)]">
             <Sparkles className="w-3.5 h-3.5 text-[var(--studio-focus,#2563EB)]" />
             <span>{isListLayout ? "Liste Bandeaux" : layoutMode === "carousel" ? "Carrousel Produits" : "Grille Produits"} ({displayProducts.length})</span>
-            <span className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--studio-surface,#FFFFFF)] border border-[var(--studio-border,#E2E8F0)] text-[10px] font-semibold text-[var(--studio-text-secondary,#475569)]">
               {feedResult.effectiveMode === "manual" ? "Manuel" : "Règle dynamique"}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={(e) => triggerDesignFocus(e, "selection")} className="h-7 px-2.5 rounded-lg bg-[var(--studio-primary,#0F172A)] hover:opacity-90 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-opacity">
+            <button type="button" onClick={(e) => triggerDesignFocus(e, "selection")} className="h-8 px-2.5 rounded-lg bg-[var(--studio-primary,#0F172A)] hover:opacity-90 text-[var(--studio-on-primary,#FFFFFF)] text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-opacity">
               <Grid className="w-3 h-3" /><span>Sélecteur Produits</span>
             </button>
-            <button type="button" onClick={(e) => triggerDesignFocus(e, "countdown")} className="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors">
+            <button type="button" onClick={(e) => triggerDesignFocus(e, "countdown")} className="h-8 px-2.5 rounded-lg bg-[var(--studio-surface,#FFFFFF)] border border-[var(--studio-border,#E2E8F0)] hover:bg-[var(--studio-hover,#F1F5F9)] text-[var(--studio-text,#334155)] text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors">
               <Sliders className="w-3 h-3 text-[var(--studio-focus,#2563EB)]" /><span>Chrono Offre</span>
             </button>
           </div>
@@ -131,44 +135,47 @@ export const SectionProductFeeds: React.FC<SectionProductFeedsProps> = ({
 
       <div className={resolveContainerWidthClass(styles.containerWidth)}>
         {settings.showCountdown && (
-          <div onClick={(e) => triggerDesignFocus(e, "countdown")}>
+          <div onClick={isEditable ? (e) => triggerDesignFocus(e, "countdown") : undefined}>
             <LiveCountdownBanner
               label={settings.countdownLabel} subtitle={settings.countdownSubtitle} endDate={settings.countdownEndDate}
               countdownStyle={settings.countdownStyle} bannerBgColor={settings.countdownBgColor || styles.badgeBgColor}
               bannerTextColor={settings.countdownTextColor || styles.badgeTextColor}
               accentColor={settings.countdownAccentColor || accentColor} themePrimaryColor={theme.primaryColor}
+              isEditable={Boolean(isEditable)}
             />
           </div>
         )}
 
-        {(settings.title || section.title || settings.subtitle) && (
-          <div className="mb-7 flex items-end justify-between gap-4 border-b border-black/[0.06] pb-4" style={{ borderColor: styles.sectionBorderColor || undefined }}>
-            <div onClick={(e) => isEditable && triggerDesignFocus(e, "title")} className={`min-w-0 flex-1 ${isEditable ? "cursor-pointer rounded px-1 hover:ring-1 hover:ring-[var(--studio-focus,#2563EB)]" : ""}`}>
-              <span data-testid="product-feed-kicker" className="block text-xs font-medium tracking-normal opacity-70 mb-1" style={{ color: kickerColor }}>
-                {overtitleLabel}
-              </span>
-              {(settings.title || section.title) && (
-                <EditorialHeading
-                  as="h3" text={String(settings.title || section.title)} theme={theme} sectionStyles={styles}
-                  accentColorOverride={kickerColor} isEditable={isEditable}
-                  editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
-                  className="text-xl @3xl/store:text-2xl @5xl/store:text-3xl font-extrabold tracking-tight leading-snug break-words"
-                  style={{ color: headingColor }}
-                />
-              )}
-              {settings.subtitle && (
-                <CanvasInlineText
-                  as="p" value={settings.subtitle} isEditable={isEditable}
-                  editConfig={{ sectionId: section.id, settingKey: "subtitle" }}
-                  style={{ color: subtitleColor }} className="text-xs @3xl/store:text-sm opacity-80 max-w-xl mt-1.5 leading-relaxed break-words"
-                />
-              )}
-            </div>
+        {(hasHeaderContent || showCarouselArrows) && (
+          <div className={`mb-7 flex items-end justify-between gap-4 ${hasHeaderContent ? "border-b border-[var(--store-border,rgba(0,0,0,0.06))] pb-4" : ""}`} style={{ borderColor: styles.sectionBorderColor || undefined }}>
+            {hasHeaderContent ? (
+              <div onClick={(e) => isEditable && triggerDesignFocus(e, "title")} className={`min-w-0 flex-1 ${isEditable ? "cursor-pointer rounded px-1 hover:ring-1 hover:ring-[var(--studio-focus,#2563EB)]" : ""}`}>
+                <span data-testid="product-feed-kicker" className="block text-xs font-medium tracking-normal opacity-70 mb-1" style={{ color: kickerColor }}>
+                  {overtitleLabel}
+                </span>
+                {(settings.title || section.title) && (
+                  <EditorialHeading
+                    as="h3" text={String(settings.title || section.title)} theme={theme} sectionStyles={styles}
+                    accentColorOverride={kickerColor} isEditable={isEditable}
+                    editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
+                    className="text-xl @3xl/store:text-2xl @5xl/store:text-3xl font-extrabold tracking-tight leading-snug break-words"
+                    style={{ color: headingColor }}
+                  />
+                )}
+                {settings.subtitle && (
+                  <CanvasInlineText
+                    as="p" value={settings.subtitle} isEditable={isEditable}
+                    editConfig={{ sectionId: section.id, settingKey: "subtitle" }}
+                    style={{ color: subtitleColor }} className="text-xs @3xl/store:text-sm opacity-80 max-w-xl mt-1.5 leading-relaxed break-words"
+                  />
+                )}
+              </div>
+            ) : <div className="flex-1" />}
 
-            {layoutMode === "carousel" && !hidePublicUnrankedBestSellers && (
+            {showCarouselArrows && (
               <div className="flex items-center gap-1.5 shrink-0 pb-1">
-                <button type="button" onClick={(e) => scrollCarousel("left", e)} className="w-8 h-8 rounded-full border border-black/10 bg-white/80 flex items-center justify-center text-zinc-700 shadow-2xs hover:bg-white cursor-pointer" title="Précédent"><ChevronLeft className="w-4 h-4 rtl:rotate-180" /></button>
-                <button type="button" onClick={(e) => scrollCarousel("right", e)} className="w-8 h-8 rounded-full border border-black/10 bg-white/80 flex items-center justify-center text-zinc-700 shadow-2xs hover:bg-white cursor-pointer" title="Suivant"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></button>
+                <button type="button" aria-label="Produits précédents" onClick={(e) => scrollCarousel("left", e)} className="w-9 h-9 rounded-full border border-[var(--store-border,rgba(0,0,0,0.1))] bg-[var(--store-surface,#FFFFFF)]/90 flex items-center justify-center text-[var(--store-text,#0F172A)] shadow-2xs hover:bg-[var(--store-surface,#FFFFFF)] cursor-pointer" title="Précédent"><ChevronLeft className="w-4 h-4 rtl:rotate-180" /></button>
+                <button type="button" aria-label="Produits suivants" onClick={(e) => scrollCarousel("right", e)} className="w-9 h-9 rounded-full border border-[var(--store-border,rgba(0,0,0,0.1))] bg-[var(--store-surface,#FFFFFF)]/90 flex items-center justify-center text-[var(--store-text,#0F172A)] shadow-2xs hover:bg-[var(--store-surface,#FFFFFF)] cursor-pointer" title="Suivant"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></button>
               </div>
             )}
           </div>

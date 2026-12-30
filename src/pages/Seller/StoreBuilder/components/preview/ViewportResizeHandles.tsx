@@ -72,6 +72,7 @@ export const ViewportResizeHandles: React.FC<ViewportResizeHandlesProps> = ({
   const beginDrag = (side: "left" | "right", e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     const measured = frameRef.current?.getBoundingClientRect().width ?? 1024;
     const startWidth = measured / Math.max(0.4, zoom || 1);
     dragOriginRef.current = { startX: e.clientX, startWidth, side };
@@ -108,7 +109,7 @@ export const ViewportResizeHandles: React.FC<ViewportResizeHandlesProps> = ({
         onPointerDown={(e) => beginDrag("left", e)}
         onDoubleClick={onResetWidth}
         onKeyDown={handleKeyDown}
-        className={`${handleBase} -start-5`}
+        className={`${handleBase} left-0 -translate-x-5`}
         title="Glisser pour redimensionner (double-clic pour réinitialiser)"
       >
         <span
@@ -127,7 +128,7 @@ export const ViewportResizeHandles: React.FC<ViewportResizeHandlesProps> = ({
         onPointerDown={(e) => beginDrag("right", e)}
         onDoubleClick={onResetWidth}
         onKeyDown={handleKeyDown}
-        className={`${handleBase} -end-5`}
+        className={`${handleBase} right-0 translate-x-5`}
         title="Glisser pour redimensionner (double-clic pour réinitialiser)"
       >
         <span
@@ -140,7 +141,7 @@ export const ViewportResizeHandles: React.FC<ViewportResizeHandlesProps> = ({
         <div
           role="status"
           data-testid="canvas-resize-tooltip"
-          className="fixed bottom-6 start-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full studio-glass-surface text-[var(--studio-black)] text-[11.5px] font-mono font-semibold tabular-nums pointer-events-none"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full studio-glass-surface text-[var(--studio-black)] text-[11.5px] font-mono font-semibold tabular-nums pointer-events-none"
         >
           {liveLabel}
         </div>

@@ -17,12 +17,21 @@ export function resolveEffectiveDir(explicitDir?: "ltr" | "rtl"): "ltr" | "rtl" 
   return "ltr";
 }
 
-export function resolveArabicFontFamily(theme?: CustomPageTheme | null): OfficialArabicFont {
+const EXTENDED_ARABIC_FONTS = [
+  ...OFFICIAL_ARABIC_FONTS,
+  "Amiri",
+  "Almarai",
+  "Reem Kufi",
+  "Aref Ruqaa",
+  "Noto Sans Arabic",
+] as const;
+
+export function resolveArabicFontFamily(theme?: CustomPageTheme | null): string {
   const candidates = [theme?.bodyFontFamily, theme?.headingFontFamily, theme?.fontFamily];
   for (const candidate of candidates) {
     const lower = (candidate || "").toLowerCase();
     if (!lower) continue;
-    for (const arFont of OFFICIAL_ARABIC_FONTS) {
+    for (const arFont of EXTENDED_ARABIC_FONTS) {
       if (lower.includes(arFont.toLowerCase())) return arFont;
     }
   }

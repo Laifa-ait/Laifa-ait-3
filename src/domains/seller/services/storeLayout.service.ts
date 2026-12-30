@@ -3,14 +3,14 @@ import type { StoreConfig, StoreLayoutDocument, StoreLayoutVersion, StoreHistory
 import { LegacyStoreAdapter, stripUndefinedDeep } from "./legacyStore.adapter";
 import { StorePublicService, invalidatePublicStorefrontCache } from "./storePublic.service";
 import { safeLogger } from "../../../utils/logger";
-import { sanitizeStudioPayloadDeep, sanitizePixelId } from "../../../security/studioCyberSecurity";
+import { sanitizeStudioPayloadDeep, sanitizePixelId, resolveMergedStoreStatus } from "../../../security/studioCyberSecurity";
 import { extractAllReferencedProductIds } from "../../../security/storeVipAccessGuard";
 import { validateAndSanitizePuckLayout, validateCustomPagesPuckLayouts } from "../../../security/puckLayoutValidator";
 import { withFirestoreDeadline } from "../../../utils/firestoreDeadline";
 import { deduplicateOversizedHeroMedia, OVERSIZED_INLINE_MEDIA_ERROR_MSG } from "../../../security/studioInlineMediaGuard";
 import { assertTotalLayoutDocSize, prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
 import { assertDraftRevisionMatches, evaluateDraftPreRead, isDraftContentUnchanged, measureLayoutDocMetrics } from "./storeLayout.diagnostics";
-import { buildLegacyDraftDeletePayload, buildPublicProfileSyncFields, getStoreDraftRef, getStoreLayoutRef, hasPublicProfileMirrorChanges, readActiveDraftForPreCheck, readActiveDraftInTx, resolveDraftState } from "./storeLayout.storage";
+import { buildLegacyDraftDeletePayload, buildPublicProfileSyncFields, getStoreDraftRef, getStoreLayoutRef, hasPublicProfileMirrorChanges, initLegacyLayoutAtomically, readActiveDraftForPreCheck, readActiveDraftInTx, resolveDraftState } from "./storeLayout.storage";
 
 const MAX_HISTORY_RETENTION = 10;
 
@@ -42,9 +42,7 @@ export class StoreLayoutService {
     if (!layoutDoc.exists) {
       safeLogger.info(`[StoreStudio] Initializing legacy draft layout for seller: ${sellerId}`);
       const initialDraft = stripUndefinedDeep({ ...LegacyStoreAdapter.buildInitialLayoutVersion(storeConfig, activeProductIds), draftRevision: 1 });
-      layoutDocData = { sellerId, draft: initialDraft, published: null, currentVersion: 1, updatedAt: new Date().toISOString() };
-      await getStoreDraftRef(sellerId).set({ sellerId, draft: initialDraft, currentVersion: 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-      await getStoreLayoutRef(sellerId).set({ sellerId, published: null, currentVersion: 1, updatedAt: new Date().toISOString() });
+      layoutDocData = await initLegacyLayoutAtomically(sellerId, initialDraft);
     } else {
       const legacyData = layoutDoc.data() as StoreLayoutDocument;
       const resolved = resolveDraftState(draftDoc, layoutDoc);
@@ -111,7 +109,7 @@ export class StoreLayoutService {
         ...(payload.announcementBar || baseConfig.announcementBar ? { announcementBar: { ...(baseConfig.announcementBar || { enabled: false, text: "" }), ...(payload.announcementBar || {}) } } : {}),
         ...(payload.headerConfig || baseConfig.headerConfig ? { headerConfig: { ...(baseConfig.headerConfig || { layout: "left", sticky: true, showSearch: true, showTrustBar: true, navLinks: [] }), ...(payload.headerConfig || {}) } } : {}),
         ...(payload.commerceConfig || baseConfig.commerceConfig ? { commerceConfig: { ...(baseConfig.commerceConfig || { codEnabled: true, whatsappOrderEnabled: false }), ...(payload.commerceConfig || {}) } } : {}),
-        ...(payload.storeStatus || baseConfig.storeStatus ? { storeStatus: { ...(baseConfig.storeStatus || { mode: "open" }), ...(payload.storeStatus || {}) } } : {}),
+        ...(payload.storeStatus || baseConfig.storeStatus ? { storeStatus: resolveMergedStoreStatus(baseConfig.storeStatus, payload.storeStatus) } : {}),
         ...(payload.pixelsConfig || baseConfig.pixelsConfig ? { pixelsConfig: sanitizedPixels } : {}),
         socialLinks: { ...(baseConfig.socialLinks || {}), ...(payload.socialLinks || {}) },
         contacts: { ...(baseConfig.contacts || {}), ...(payload.contacts || {}) },
@@ -199,6 +197,7 @@ export class StoreLayoutService {
       });
       assertTotalLayoutDocSize(nextPublished, null);
       t.update(layoutRef, { published: nextPublished, currentVersion: newVersionNumber, updatedAt: admin.firestore.FieldValue.serverTimestamp(), ...(state.hasLegacyDraftField ? buildLegacyDraftDeletePayload() : {}) });
+      if (draftDoc.exists) t.set(getStoreDraftRef(sellerId), { currentVersion: newVersionNumber }, { merge: true });
       t.set(layoutRef.collection("history").doc(String(newVersionNumber)), {
         versionNumber: newVersionNumber, sellerId, snapshot: nextPublished,
         publishedAt: nextPublished.publishedAt, changeSummary: nextPublished.changeSummary,
@@ -214,8 +213,13 @@ export class StoreLayoutService {
     const layoutRef = getStoreLayoutRef(sellerId);
     const draftRef = getStoreDraftRef(sellerId);
     const historyRef = layoutRef.collection("history").doc(String(versionNumber));
-    const historyPreSnap = await withFirestoreDeadline(historyRef.get(), 8_000, "studio.rollbackPreRead");
+    const [historyPreSnap, configSnap] = await withFirestoreDeadline(
+      Promise.all([historyRef.get(), db.collection("store_configs").doc(sellerId).get().catch(() => null)]),
+      8_000,
+      "studio.rollbackPreRead"
+    );
     if (!historyPreSnap.exists) throw new Error(`La version historique #${versionNumber} est introuvable.`);
+    const shopSlug = configSnap?.exists ? (configSnap.data() as StoreConfig | undefined)?.shopSlug : undefined;
     await withFirestoreDeadline(this.verifyProductOwnership(sellerId, (historyPreSnap.data()?.snapshot as StoreLayoutVersion)?.sections || []), 8_000, "studio.rollbackOwnership");
 
     const restoredDraft = await runStudioTransaction("studio.rollbackCommit", sellerId, async (t, tx) => {
@@ -237,7 +241,7 @@ export class StoreLayoutService {
       t.set(draftRef, { sellerId, draft: nextDraft, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { mergeFields: [...STUDIO_DRAFT_MERGE_FIELDS] });
       return nextDraft;
     });
-    invalidatePublicStorefrontCache(sellerId);
+    invalidatePublicStorefrontCache(sellerId, shopSlug);
     return restoredDraft;
   }
 }

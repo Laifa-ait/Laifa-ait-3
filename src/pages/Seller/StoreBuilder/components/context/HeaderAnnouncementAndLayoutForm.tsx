@@ -24,29 +24,30 @@ export const HeaderAnnouncementAndLayoutForm: React.FC<HeaderAnnouncementAndLayo
   headerCfg,
   setHeaderCfg,
 }) => (
-  <div className="divide-y divide-slate-200">
+  <div className="divide-y divide-[var(--studio-border)]">
     <section className="pb-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="font-semibold text-slate-900 flex items-center gap-1.5 text-[12px]">
-          <Megaphone className="w-3.5 h-3.5 text-slate-500" />
+      <label className="flex items-center justify-between cursor-pointer">
+        <span className="font-semibold text-[var(--studio-black)] flex items-center gap-1.5 text-[12px]">
+          <Megaphone className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
           <span>Barre d&apos;annonce</span>
         </span>
         <input
           type="checkbox"
           checked={announcement.enabled}
           onChange={(e) => setAnnouncement((p) => ({ ...p, enabled: e.target.checked }))}
-          className="w-4 h-4 accent-slate-900 cursor-pointer"
+          className="w-4 h-4 accent-[var(--studio-primary)] cursor-pointer"
         />
-      </div>
+      </label>
 
       {announcement.enabled && (
         <div className="space-y-2.5">
           <input
             type="text"
+            aria-label="Message de la barre d'annonce"
             value={announcement.text}
             onChange={(e) => setAnnouncement((p) => ({ ...p, text: e.target.value }))}
             placeholder="Message promotionnel..."
-            className="w-full h-8.5 px-2.5 bg-white border border-slate-200 rounded-lg text-[12px] text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="w-full h-8.5 px-2.5 bg-[var(--studio-white)] border border-[var(--studio-border)] rounded-lg text-[12px] text-[var(--studio-black)] focus:border-[var(--studio-focus)] focus:outline-none"
           />
           <div className="grid grid-cols-2 gap-1.5" data-testid="announcement-scheme-picker">
             {([
@@ -58,9 +59,10 @@ export const HeaderAnnouncementAndLayoutForm: React.FC<HeaderAnnouncementAndLayo
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setAnnouncement((p) => ({ ...p, bgColor: opt.bg, textColor: opt.text }))}
-                  className={`h-8 px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  className={`min-h-[34px] px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    active ? "border-[var(--studio-primary)] bg-[var(--studio-primary)] text-[var(--studio-on-primary)]" : "border-[var(--studio-border)] bg-[var(--studio-white)] text-[var(--studio-text)] hover:bg-[var(--studio-surface-hover)]"
                   }`}
                 >
                   <span className="w-3 h-3 rounded-full border border-black/15 shrink-0" style={{ backgroundColor: opt.bg }} />
@@ -74,8 +76,8 @@ export const HeaderAnnouncementAndLayoutForm: React.FC<HeaderAnnouncementAndLayo
     </section>
 
     <section className="py-4 space-y-3">
-      <span className="font-semibold text-slate-900 flex items-center gap-1.5 text-[12px]">
-        <Compass className="w-3.5 h-3.5 text-slate-500" />
+      <span className="font-semibold text-[var(--studio-black)] flex items-center gap-1.5 text-[12px]">
+        <Compass className="w-3.5 h-3.5 text-[var(--studio-muted)]" />
         <span>Disposition de l&apos;en-tête</span>
       </span>
 
@@ -84,11 +86,12 @@ export const HeaderAnnouncementAndLayoutForm: React.FC<HeaderAnnouncementAndLayo
           <button
             key={opt.id}
             type="button"
+            aria-pressed={headerCfg.layout === opt.id}
             onClick={() => setHeaderCfg((p) => ({ ...p, layout: opt.id }))}
-            className={`h-8 rounded-lg text-[11.5px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-h-[34px] rounded-lg text-[11.5px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
               headerCfg.layout === opt.id
-                ? "bg-slate-900 text-white border-slate-900 font-semibold"
-                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                ? "bg-[var(--studio-primary)] text-[var(--studio-on-primary)] border-[var(--studio-primary)] font-semibold"
+                : "bg-[var(--studio-white)] text-[var(--studio-text)] border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
             }`}
           >
             {opt.label}
@@ -98,30 +101,30 @@ export const HeaderAnnouncementAndLayoutForm: React.FC<HeaderAnnouncementAndLayo
 
       <div className="space-y-2 pt-1">
         <label className="flex items-center justify-between cursor-pointer">
-          <span className="text-[12px] text-slate-700">En-tête fixe au défilement</span>
+          <span className="text-[12px] text-[var(--studio-text)]">En-tête fixe au défilement</span>
           <input
             type="checkbox"
             checked={headerCfg.sticky}
             onChange={(e) => setHeaderCfg((p) => ({ ...p, sticky: e.target.checked }))}
-            className="w-4 h-4 accent-slate-900 cursor-pointer"
+            className="w-4 h-4 accent-[var(--studio-primary)] cursor-pointer"
           />
         </label>
         <label className="flex items-center justify-between cursor-pointer">
-          <span className="text-[12px] text-slate-700">Barre de recherche</span>
+          <span className="text-[12px] text-[var(--studio-text)]">Barre de recherche</span>
           <input
             type="checkbox"
             checked={headerCfg.showSearch}
             onChange={(e) => setHeaderCfg((p) => ({ ...p, showSearch: e.target.checked }))}
-            className="w-4 h-4 accent-slate-900 cursor-pointer"
+            className="w-4 h-4 accent-[var(--studio-primary)] cursor-pointer"
           />
         </label>
         <label className="flex items-center justify-between cursor-pointer">
-          <span className="text-[12px] text-slate-700">Bandeau confiance (COD & 69W)</span>
+          <span className="text-[12px] text-[var(--studio-text)]">Bandeau confiance (COD &amp; 69W)</span>
           <input
             type="checkbox"
             checked={headerCfg.showTrustBar}
             onChange={(e) => setHeaderCfg((p) => ({ ...p, showTrustBar: e.target.checked }))}
-            className="w-4 h-4 accent-slate-900 cursor-pointer"
+            className="w-4 h-4 accent-[var(--studio-primary)] cursor-pointer"
           />
         </label>
       </div>

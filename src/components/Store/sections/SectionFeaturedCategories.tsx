@@ -122,7 +122,15 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
     if (trimmedLink && !trimmedLink.startsWith("#rayon:")) {
       const safeHref = safeNavigationHref(trimmedLink);
       if (safeHref) {
-        if (e) handleSmartLinkClick(safeHref, e, cat.name);
+        if (e && handleSmartLinkClick(safeHref, e, cat.name)) return;
+        if (safeHref.startsWith("https://")) {
+          window.open(safeHref, "_blank", "noopener,noreferrer");
+          return;
+        }
+        if (safeHref.startsWith("/")) {
+          window.location.assign(safeHref);
+          return;
+        }
         return;
       }
     }
@@ -156,7 +164,7 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
         : hoverEffect === "glow"
         ? design.isDarkSurface
           ? "hover:border-white/75 hover:ring-1 hover:ring-white/30"
-          : "hover:border-slate-900 hover:ring-1 hover:ring-slate-900/15"
+          : "hover:border-[var(--store-text,#0F172A)] hover:ring-1 hover:ring-[var(--store-text,#0F172A)]/15"
         : "",
     textPosition, overlayOpacity, glassmorphism, showTitle, showBadge, showItemCount,
     gapClass, cardSize, cardSkin, columnsDesktop, columnsTablet, columnsMobile,
@@ -173,16 +181,18 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
     onOpenPage: openCategoryPage,
   };
 
-  const resolvedHeadingColor = styles.headingColor || (rawSettings.titleColor as string) || styles.textColor || theme.secondaryColor || "#111827";
+  const resolvedHeadingColor = styles.headingColor || (rawSettings.titleColor as string) || styles.textColor || theme.secondaryColor || "var(--store-text, #111827)";
   const resolvedSubtitleColor = styles.subtitleColor || (rawSettings.subtitleColor as string) || styles.textColor || theme.mutedTextColor;
   const shadowClass = styles.shadowEnabled === false ? "" : resolveShadowClass(styles.shadow);
+
+  if (!isEditable && visibleCategories.length === 0) return null;
 
   return (
     <div
       ref={containerRef}
       onClick={isEditable ? onSelect : undefined}
       style={buildSectionContainerStyle(styles, "transparent", "var(--store-secondary, #17191C)", theme)}
-      className={`@container transition-all relative select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${shadowClass} ${resolveAnimationClass(styles.animation)}${isEditable && !isSelected ? " cursor-pointer" : ""}`}
+      className={`@container transition-shadow relative select-none ${resolveBorderRadiusClass(styles.borderRadius)} ${shadowClass} ${resolveAnimationClass(styles.animation)}${isEditable && !isSelected ? " cursor-pointer" : ""}`}
     >
       <div className={resolveContainerWidthClass(styles.containerWidth)}>
         {(title || subtitle) && (
@@ -195,7 +205,7 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
                   isEditable={isEditable}
                   editConfig={{ sectionId: section.id, settingKey: "title", alsoUpdateSectionTitle: true }}
                   onClick={(e) => isEditable && triggerSubTab("style", e)}
-                  className={`font-extrabold tracking-tight rounded px-1 break-words ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-[#26658C]" : ""}`}
+                  className={`font-extrabold tracking-tight rounded px-1 break-words ${isEditable ? "cursor-pointer hover:ring-1 hover:ring-[var(--studio-focus,#26658C)]" : ""}`}
                   style={{ color: resolvedHeadingColor, fontSize: `${design.titlePx}px` }}
                 />
               )}
@@ -209,7 +219,7 @@ export const SectionFeaturedCategories: React.FC<SectionFeaturedCategoriesProps>
         )}
 
         {visibleCategories.length === 0 ? (
-          <div onClick={(e) => triggerSubTab("items", e)} className="p-6 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 text-slate-700 text-xs cursor-pointer hover:bg-slate-100/70 transition-colors">
+          <div onClick={(e) => triggerSubTab("items", e)} className="p-6 text-center bg-[var(--studio-surface-muted,#F8FAFC)] rounded-2xl border-2 border-dashed border-[var(--studio-border,#CBD5E1)] text-[var(--studio-text-secondary,#334155)] text-xs cursor-pointer hover:opacity-90 transition-opacity">
             Aucune carte affichée. Cliquez ici pour activer vos cartes de rayons.
           </div>
         ) : layout === "mesh-3d" ? (
