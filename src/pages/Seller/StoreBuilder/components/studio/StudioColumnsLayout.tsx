@@ -132,7 +132,7 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
       setShowRightSidebar(true);
       return;
     }
-    onSelectNavMode("media");
+    onSelectNavMode(navMode === "media" ? "catalog" : "media");
     setShowRightSidebar(true);
   };
 
