@@ -12,12 +12,14 @@ const shardsDir = path.resolve(process.cwd(), shardsDirArg ? shardsDirArg.slice(
 const expectedShards = expectedArg ? Number.parseInt(expectedArg.slice('--expected-shards='.length), 10) : 3;
 const outDir = path.resolve(process.cwd(), 'coverage');
 
-const GLOBAL_THRESHOLDS = {
-  lines: 20,
-  functions: 20,
-  branches: 15,
-  statements: 20,
-};
+const thresholdsPath = path.resolve(process.cwd(), 'config', 'coverage-thresholds.json');
+const GLOBAL_THRESHOLDS = JSON.parse(fs.readFileSync(thresholdsPath, 'utf8'));
+for (const metric of ['lines', 'functions', 'branches', 'statements']) {
+  if (typeof GLOBAL_THRESHOLDS[metric] !== 'number' || !Number.isFinite(GLOBAL_THRESHOLDS[metric])) {
+    console.error(`[Coverage Merge] ERROR: Invalid threshold "${metric}" in ${thresholdsPath}`);
+    process.exit(1);
+  }
+}
 
 function findFilesByName(dir, fileName, acc = []) {
   if (!fs.existsSync(dir)) return acc;
@@ -62,13 +64,46 @@ if (manifestPaths.length !== expectedShards) {
   process.exit(1);
 }
 
+const unitSuiteSet = new Set(unitSuites);
+const seenShardIndices = new Set();
+
 for (const manifestPath of manifestPaths.sort()) {
+  const baseName = path.basename(manifestPath);
+  const idxMatch = /^shard-executed-(\d+)\.json$/.exec(baseName);
+  const shardIdx = idxMatch ? Number.parseInt(idxMatch[1], 10) : NaN;
+  if (!Number.isInteger(shardIdx) || shardIdx < 1 || shardIdx > expectedShards) {
+    console.error(`[Coverage Merge] ERROR: Unexpected shard index in manifest: ${manifestPath}`);
+    process.exit(1);
+  }
+  if (seenShardIndices.has(shardIdx)) {
+    console.error(`[Coverage Merge] ERROR: Duplicate shard manifest for shard ${shardIdx}: ${manifestPath}`);
+    process.exit(1);
+  }
+  seenShardIndices.add(shardIdx);
+
   const list = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   if (!Array.isArray(list) || list.length === 0) {
     console.error(`[Coverage Merge] ERROR: Empty shard manifest: ${manifestPath}`);
     process.exit(1);
   }
-  for (const rel of list) executedFiles.add(rel);
+  for (const rel of list) {
+    if (typeof rel !== 'string' || !unitSuiteSet.has(rel)) {
+      console.error(`[Coverage Merge] ERROR: Manifest ${baseName} contains suite outside unitSuites: ${rel}`);
+      process.exit(1);
+    }
+    if (executedFiles.has(rel)) {
+      console.error(`[Coverage Merge] ERROR: Suite executed in multiple shards (non-disjoint partition): ${rel}`);
+      process.exit(1);
+    }
+    executedFiles.add(rel);
+  }
+}
+
+for (let i = 1; i <= expectedShards; i += 1) {
+  if (!seenShardIndices.has(i)) {
+    console.error(`[Coverage Merge] ERROR: Missing shard manifest for shard index ${i}/${expectedShards}.`);
+    process.exit(1);
+  }
 }
 
 const missingUnitSuites = unitSuites.filter((f) => !executedFiles.has(f));

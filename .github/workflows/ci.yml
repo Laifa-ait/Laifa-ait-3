@@ -51,16 +51,21 @@ jobs:
 
       - name: Validate Commit Messages against commitlint.config.js
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            npx --no-install commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            npx --no-install commitlint --from "${PR_BASE_SHA}" --to "${PR_HEAD_SHA}" --verbose
           else
-            before_sha="${{ github.event.before }}"
-            if [[ -z "${before_sha}" || "${before_sha}" == "0000000000000000000000000000000000000000" ]]; then
+            if [[ -z "${PUSH_BEFORE_SHA}" || "${PUSH_BEFORE_SHA}" == "0000000000000000000000000000000000000000" ]]; then
               npx --no-install commitlint --last --verbose
             else
-              npx --no-install commitlint --from "${before_sha}" --to "${{ github.sha }}" --verbose
+              npx --no-install commitlint --from "${PUSH_BEFORE_SHA}" --to "${COMMIT_SHA}" --verbose
             fi
           fi
 
@@ -86,6 +91,9 @@ jobs:
 
       - name: Security Audit (Production Dependencies - High+)
         run: npm run audit:ci
+
+      - name: Security Audit (Full Lockfile incl. Dev Dependencies - High+)
+        run: npm run audit:ci:all
 
       - name: ESLint Code Quality
         run: npm run lint
@@ -155,10 +163,11 @@ jobs:
           ALLOW_TESTS_WITHOUT_EMULATOR: 'true'
           FIREBASE_TEST_PROJECT_ID: demo-olmart-test
           NO_COLOR: '1'
-        run: node scripts/run-ci-unit-shards.mjs --shard=${{ matrix.shard }}/3
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: node scripts/run-ci-unit-shards.mjs --shard="${SHARD_INDEX}/3"
 
       - name: Upload Test Coverage Report
-        if: ${{ !cancelled() && steps.run-unit-shard.outcome != 'skipped' }}
+        if: ${{ success() && steps.run-unit-shard.outcome == 'success' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: coverage-report-shard-${{ matrix.shard }}
@@ -232,6 +241,9 @@ jobs:
 
       - name: Verify Production Client Bundle & Container ENV Match config/firestore-databases.json
         shell: bash
+        env:
+          EXPECTED_PROJECT_ID: ${{ steps.prod-args.outputs.project_id }}
+          EXPECTED_DATABASE_ID: ${{ steps.prod-args.outputs.database_id }}
         run: |
           set -euo pipefail
           tmp_dist="$(mktemp -d)"
@@ -240,9 +252,9 @@ jobs:
           docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
           node scripts/verify-client-bundle-config.mjs --env=production --dist-dir="${tmp_dist}/dist"
           img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' olmart-web:test-prod)"
-          grep -qxF "FIREBASE_PROJECT_ID=${{ steps.prod-args.outputs.project_id }}" <<< "${img_env}"
-          grep -qxF "FIREBASE_DATABASE_ID=${{ steps.prod-args.outputs.database_id }}" <<< "${img_env}"
-          echo "PASS: Production container ENV matches project=${{ steps.prod-args.outputs.project_id }}, database=${{ steps.prod-args.outputs.database_id }}."
+          grep -qxF "FIREBASE_PROJECT_ID=${EXPECTED_PROJECT_ID}" <<< "${img_env}"
+          grep -qxF "FIREBASE_DATABASE_ID=${EXPECTED_DATABASE_ID}" <<< "${img_env}"
+          echo "PASS: Production container ENV matches project=${EXPECTED_PROJECT_ID}, database=${EXPECTED_DATABASE_ID}."
 
       - name: Resolve Staging Docker Build-Args (Single Source of Truth)
         id: staging-args
@@ -259,6 +271,9 @@ jobs:
 
       - name: Verify Staging Client Bundle & Container ENV Match config/firestore-databases.json
         shell: bash
+        env:
+          EXPECTED_PROJECT_ID: ${{ steps.staging-args.outputs.project_id }}
+          EXPECTED_DATABASE_ID: ${{ steps.staging-args.outputs.database_id }}
         run: |
           set -euo pipefail
           tmp_dist="$(mktemp -d)"
@@ -267,9 +282,9 @@ jobs:
           docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
           node scripts/verify-client-bundle-config.mjs --env=staging --dist-dir="${tmp_dist}/dist"
           img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' olmart-web:test-staging)"
-          grep -qxF "FIREBASE_PROJECT_ID=${{ steps.staging-args.outputs.project_id }}" <<< "${img_env}"
-          grep -qxF "FIREBASE_DATABASE_ID=${{ steps.staging-args.outputs.database_id }}" <<< "${img_env}"
-          echo "PASS: Staging container ENV matches project=${{ steps.staging-args.outputs.project_id }}, database=${{ steps.staging-args.outputs.database_id }}."
+          grep -qxF "FIREBASE_PROJECT_ID=${EXPECTED_PROJECT_ID}" <<< "${img_env}"
+          grep -qxF "FIREBASE_DATABASE_ID=${EXPECTED_DATABASE_ID}" <<< "${img_env}"
+          echo "PASS: Staging container ENV matches project=${EXPECTED_PROJECT_ID}, database=${EXPECTED_DATABASE_ID}."
 
       - name: Verify npm Toolchain Stripped from Production Runtime Image
         shell: bash
@@ -376,9 +391,24 @@ jobs:
           docker logs "${CONTAINER_NAME}" >&2 || true
           exit 1
 
+      - name: Save Verified Production Image Tarball for Security Scan & SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker save olmart-web:test-prod | gzip -1 > olmart-web-prod.tar.gz
+          ls -lh olmart-web-prod.tar.gz
+
+      - name: Upload Verified Production Image Artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-prod-docker-image
+          path: olmart-web-prod.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
   docker-trivy-sbom:
     name: "Security Scan (Trivy FS/Image & SBOM)"
-    needs: [lint-typecheck-build, unit-test-shards]
+    needs: [lint-typecheck-build, unit-test-shards, docker-runtime-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -400,16 +430,19 @@ jobs:
       - name: Check .trivyignore.yaml Exception Expirations (Warn at 7d, Fail if Expired)
         run: node scripts/check-trivyignore-expiry.mjs --warn-days=7
 
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Build Docker Image for Security Scanning
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      - name: Download Verified Production Image from docker-runtime-smoke
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          context: .
-          push: false
-          load: true
-          tags: olmart-web:security-scan
+          name: verified-prod-docker-image
+          path: .
+
+      - name: Load Verified Production Docker Image (Exact Runtime-Tested Artifact)
+        shell: bash
+        run: |
+          set -euo pipefail
+          gunzip -c olmart-web-prod.tar.gz | docker load
+          rm -f olmart-web-prod.tar.gz
+          docker image inspect --format='Loaded image ID: {{.Id}}' olmart-web:test-prod
 
       - name: Trivy Filesystem Security Scan (HIGH/CRITICAL Blocking)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -426,7 +459,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'image'
-          image-ref: 'olmart-web:security-scan'
+          image-ref: 'olmart-web:test-prod'
           format: 'table'
           exit-code: '1'
           severity: 'HIGH,CRITICAL'
@@ -435,7 +468,7 @@ jobs:
       - name: Generate CycloneDX SBOM for Built Container Image
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          image: 'olmart-web:security-scan'
+          image: 'olmart-web:test-prod'
           format: 'cyclonedx-json'
           output-file: 'sbom-container.cdx.json'
           upload-artifact: false
@@ -531,8 +564,8 @@ jobs:
       - name: Build Application (SPA + Server) for E2E
         run: npm run build
 
-      - name: Execute Playwright E2E Test Suite
-        run: npm run test:e2e
+      - name: Execute Mocked UI Playwright E2E Test Suite
+        run: npm run test:e2e:mocked
 
       - name: Upload Playwright Test Report Artifacts
         if: ${{ always() }}
@@ -583,97 +616,35 @@ jobs:
           ready_body="$(mktemp)"
           trap 'rm -f "$live_body" "$ready_body"' EXIT
 
-          for attempt in $(seq 1 6); do
+          for attempt in $(seq 1 30); do
             live_code="$(curl -sS -o "$live_body" -w '%{http_code}' --max-time 10 "${target_url}/api/v1/health/live" || true)"
             ready_code="$(curl -sS -o "$ready_body" -w '%{http_code}' --max-time 15 "${target_url}/api/v1/health/ready" || true)"
 
-            echo "Attempt ${attempt}/6 — live: ${live_code:-000}, ready: ${ready_code:-000}"
+            echo "Attempt ${attempt}/30 — live: ${live_code:-000}, ready: ${ready_code:-000}"
             if [[ "${live_code}" == "200" && "${ready_code}" == "200" ]] &&
               jq -e '.status == "alive"' "$live_body" >/dev/null &&
-              jq -e --arg commit "$EXPECTED_COMMIT_SHA" '.status == "ready" and .firebase == "ok" and .frontend == "ok" and .commit == $commit' "$ready_body" >/dev/null; then
+              jq -e --arg commit "$EXPECTED_COMMIT_SHA" '.status == "ready" and .firebase == "ok" and .firestoreCheck == "live" and .frontend == "ok" and .commit == $commit' "$ready_body" >/dev/null; then
               cat "$live_body"
               cat "$ready_body"
               echo "Cloud Run staging commit ${EXPECTED_COMMIT_SHA} is ready at ${target_url}"
               exit 0
             fi
 
-            if [[ "${attempt}" -lt 6 ]]; then
+            if [[ "${attempt}" -lt 30 ]]; then
               sleep 10
             fi
           done
 
-          echo "::error title=Staging Cloud Run Drift or Outage::Staging at ${target_url} did not serve expected commit ${EXPECTED_COMMIT_SHA} (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Failing without local fallback."
+          echo "::error title=Staging Cloud Run Drift or Outage::Staging at ${target_url} did not serve expected commit ${EXPECTED_COMMIT_SHA} with firestoreCheck=live (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Failing without local fallback."
           cat "$ready_body" || true
           exit 1
 
-      - name: Run live Playwright tests against staging Cloud Run
-        run: npm run test:e2e
+      - name: Run Live Playwright Tests Against Staging Cloud Run (Zero Mocks)
+        run: npm run test:e2e:live
 
-  primary-cloud-run-health-check:
-    name: "Production Cloud Run Health & Homepage Smoke Test"
-    needs: [cloud-run-health-check]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.cloud-run-health-check.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    env:
-      CLOUD_RUN_URL: https://laifa-ait-git-76420360525.europe-west1.run.app
-      EXPECTED_COMMIT_SHA: ${{ github.sha }}
-      PLAYWRIGHT_BASE_URL: https://laifa-ait-git-76420360525.europe-west1.run.app
-      USE_REAL_FIREBASE: 'true'
-
-    steps:
-      - name: Checkout Source Code
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      - name: Setup Node.js (from .nvmrc)
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Setup Playwright Chromium
-        uses: ./.github/actions/setup-playwright
-
-      - name: Wait for primary Cloud Run deployment and verify readiness (Fail-Closed)
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          target_url="${CLOUD_RUN_URL%/}"
-          live_body="$(mktemp)"
-          ready_body="$(mktemp)"
-          trap 'rm -f "$live_body" "$ready_body"' EXIT
-
-          for attempt in $(seq 1 6); do
-            live_code="$(curl -sS -o "$live_body" -w '%{http_code}' --max-time 10 "${target_url}/api/v1/health/live" || true)"
-            ready_code="$(curl -sS -o "$ready_body" -w '%{http_code}' --max-time 15 "${target_url}/api/v1/health/ready" || true)"
-
-            echo "Attempt ${attempt}/6 — live: ${live_code:-000}, ready: ${ready_code:-000}"
-            if [[ "${live_code}" == "200" && "${ready_code}" == "200" ]] &&
-              jq -e '.status == "alive"' "$live_body" >/dev/null &&
-              jq -e --arg commit "$EXPECTED_COMMIT_SHA" '.status == "ready" and .firebase == "ok" and .frontend == "ok" and .commit == $commit' "$ready_body" >/dev/null; then
-              cat "$live_body"
-              cat "$ready_body"
-              echo "Primary Cloud Run production commit ${EXPECTED_COMMIT_SHA} is ready at ${target_url}"
-              exit 0
-            fi
-
-            if [[ "${attempt}" -lt 6 ]]; then
-              sleep 10
-            fi
-          done
-
-          echo "::error title=Production Cloud Run Drift or Outage::Production at ${target_url} did not serve expected commit ${EXPECTED_COMMIT_SHA} (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Failing without local fallback."
-          cat "$ready_body" || true
-          exit 1
-
-      - name: Verify the live production homepage renders
-        run: npx --no-install playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
+  # Production verification moved into deploy-production.yml (after WIF deployment)
+  # to eliminate the deadlock where Olmart CI waited for a production SHA before
+  # Olmart Production Deploy (triggered by workflow_run: completed) could run.
 
   k6-staging-load-test:
     name: "k6 Load Test 1000 VUs (Staging)"
@@ -693,11 +664,15 @@ jobs:
       - name: Setup Grafana k6
         uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
 
-      - name: Verify Staging Target Liveness & Readiness (Fail-Closed, No Local Fallback)
+      - name: Verify Staging Target URL Allowlist, Liveness & Readiness (Fail-Closed, No Local Fallback)
         shell: bash
         run: |
           set -euo pipefail
           target_url="${BASE_URL%/}"
+          if [[ "${target_url}" != "https://olmart-staging-207154734313.europe-west2.run.app" ]]; then
+            echo "ERROR: Refusing k6 load-1000vu against unauthorized host '${target_url}'. Only HTTPS Olmart staging Cloud Run is allowlisted." >&2
+            exit 1
+          fi
           live_body="$(mktemp)"
           ready_body="$(mktemp)"
           trap 'rm -f "$live_body" "$ready_body"' EXIT
@@ -708,8 +683,8 @@ jobs:
             echo "ERROR: Staging target (${target_url}) liveness check failed (HTTP ${live_code:-000})."
             exit 1
           fi
-          if [[ "${ready_code}" != "200" ]] || ! jq -e '.status == "ready" and .firebase == "ok" and .frontend == "ok"' "$ready_body" >/dev/null; then
-            echo "ERROR: Staging target (${target_url}) readiness check failed (HTTP ${ready_code:-000})."
+          if [[ "${ready_code}" != "200" ]] || ! jq -e '.status == "ready" and .firebase == "ok" and .firestoreCheck == "live" and .frontend == "ok"' "$ready_body" >/dev/null; then
+            echo "ERROR: Staging target (${target_url}) readiness check failed or skipped Firestore ping (HTTP ${ready_code:-000})."
             cat "$ready_body" || true
             exit 1
           fi

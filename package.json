@@ -22,7 +22,9 @@
     "test:emulator": "firebase emulators:exec --only auth,firestore,storage \"vitest run\"",
     "test:coverage:emulator": "firebase emulators:exec --only auth,firestore,storage \"NODE_OPTIONS=\\\"--max-old-space-size=1536\\\" vitest run --coverage\"",
     "test:e2e": "playwright test",
-    "lint": "NODE_OPTIONS=\"--max-old-space-size=1024\" eslint --max-warnings=0 \"{src,scripts}/**/*.{ts,tsx}\" server.ts server.core.ts app.ts",
+    "test:e2e:mocked": "playwright test e2e/critical.spec.ts e2e/platform-journeys.spec.ts",
+    "test:e2e:live": "USE_REAL_FIREBASE=true playwright test e2e/critical.spec.ts e2e/live-staging.spec.ts",
+    "lint": "NODE_OPTIONS=\"--max-old-space-size=1024\" eslint --max-warnings=0 \"{src,scripts}/**/*.{ts,tsx}\" \"e2e/**/*.ts\" server.ts server.core.ts app.ts playwright.config.ts vitest.config.ts vite.config.ts",
     "typecheck": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc --noEmit",
     "typecheck:client": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc -p tsconfig.client.json --noEmit",
     "typecheck:node": "NODE_OPTIONS=\"--max-old-space-size=2048\" node ./node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit",
@@ -37,7 +39,8 @@
     "design:export": "node scripts/design-system.mjs export",
     "lint:firestore-rules": "tsx scripts/lint-firestore-rules-coherence.ts",
     "render:storage-rules": "node scripts/render-storage-rules.mjs",
-    "audit:ci": "npm audit --omit=dev --audit-level=high"
+    "audit:ci": "npm audit --omit=dev --audit-level=high",
+    "audit:ci:all": "npm audit --audit-level=high"
   },
   "scarfSettings": {
     "enabled": false
@@ -152,7 +155,7 @@
     "firebase-tools": "^15.38.1",
     "husky": "^9.1.7",
     "jpeg-js": "^0.4.4",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "jsdom": "^30.1.2",
     "lint-staged": "^17.0.8",
     "p-limit": "^7.3.1",
@@ -168,11 +171,11 @@
   "overrides": {
     "@grpc/grpc-js": "^1.14.7",
     "@opentelemetry/core": "^2.12.2",
-    "glob": "^14.0.9",
+    "glob": "^15.0.20",
     "protobufjs": "^7.6.6",
     "qs": "^6.16.1",
     "semver": "^7.8.6",
-    "tar": "^8.1.2",
+    "tar": "^8.2.3",
     "uuid": "^11.1.1",
     "ws": "^8.23.4",
     "zod": "^4.6.7"

@@ -102,6 +102,7 @@ export default function () {
   // 3. Search Products via API v1 (429 counted separately and excluded from ok latency)
   const resSearch = http.get(`${BASE_URL}/api/v1/products?limit=20`, {
     tags: { endpoint: 'products', profile: K6_PROFILE },
+    responseCallback: http.expectedStatuses(200, 429),
   });
   const isRateLimited = resSearch.status === 429;
   const isOk = resSearch.status === 200;

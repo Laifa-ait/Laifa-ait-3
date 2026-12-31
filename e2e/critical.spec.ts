@@ -18,8 +18,12 @@ test.describe('Parcours E2E Critiques OLMART', () => {
 
 
   test('1. Visiteur — Homepage, Header & Navigation', async ({ page }) => {
+    const pageErrors: string[] = [];
     page.on('console', msg => console.log('BROWSER LOG:', msg.text()));
-    page.on('pageerror', err => console.log('BROWSER EXCEPTION:', err.message, err.stack));
+    page.on('pageerror', err => {
+      console.log('BROWSER EXCEPTION:', err.message, err.stack);
+      pageErrors.push(err.message);
+    });
 
     // 1. Accès page d'accueil
     await page.goto('/');
@@ -27,6 +31,7 @@ test.describe('Parcours E2E Critiques OLMART', () => {
 
     // Confirm that the client rendered the actual homepage, not just the server shell.
     await expect(page.getByRole('heading', { name: /Olma Marketplace/i }).first()).toBeVisible({ timeout: 15000 });
+    expect(pageErrors, `Uncaught page errors: ${pageErrors.join(' | ')}`).toHaveLength(0);
 
     // 2. Vérifier que la navbar principale et les éléments d'accueil sont chargés
     await expect(page.locator('body')).toBeVisible();
@@ -100,13 +105,27 @@ test.describe('Parcours E2E Critiques OLMART', () => {
     const liveData = await liveRes.json();
     expect(liveData.status).toBe('alive');
 
-    // 2. Probe Health / Status global (hardened in production: omits internal pid/memory/uptime telemetry)
+    // 2. Probe Health / Status global (strictly require healthy + live Firestore in real mode)
     const healthRes = await request.get('/api/v1/health');
     expect(healthRes.status()).toBe(200);
     const healthData = await healthRes.json();
-    expect(['healthy', 'degraded']).toContain(healthData.status);
     expect(healthData).toHaveProperty('timestamp');
     expect(healthData).toHaveProperty('firebase');
+    if (process.env.USE_REAL_FIREBASE === 'true') {
+      expect(healthData.status).toBe('healthy');
+      expect(healthData.firebase).toBe('ok');
+      expect(healthData.firestoreCheck).toBe('live');
+
+      const readyRes = await request.get('/api/v1/health/ready');
+      expect(readyRes.status()).toBe(200);
+      const readyData = await readyRes.json();
+      expect(readyData.status).toBe('ready');
+      expect(readyData.firebase).toBe('ok');
+      expect(readyData.firestoreCheck).toBe('live');
+      expect(readyData.frontend).toBe('ok');
+    } else {
+      expect(['healthy', 'degraded']).toContain(healthData.status);
+    }
     if ('uptime' in healthData) {
       expect(typeof healthData.uptime).toBe('number');
     }

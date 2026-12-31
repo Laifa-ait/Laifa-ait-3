@@ -64,4 +64,5 @@ images:
   - europe-west2-docker.pkg.dev/olmart-staging-e2e/cloud-run-source-deploy/olmart-staging:$COMMIT_SHA
   - europe-west2-docker.pkg.dev/olmart-staging-e2e/cloud-run-source-deploy/olmart-staging:latest
 options:
+  substitutionOption: MUST_MATCH
   logging: CLOUD_LOGGING_ONLY

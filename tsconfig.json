@@ -49,9 +49,11 @@
     "src/**/*",
     "app.ts",
     "server.ts",
+    "server.core.ts",
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
+    "e2e/**/*",
     "scripts/**/*"
   ],
   "exclude": [

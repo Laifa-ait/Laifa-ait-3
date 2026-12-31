@@ -8,6 +8,11 @@ updates:
       time: "04:00"
     open-pull-requests-limit: 10
     target-branch: "main"
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "security"
@@ -24,6 +29,10 @@ updates:
       day: "monday"
       time: "04:00"
     target-branch: "main"
+    groups:
+      actions-updates:
+        patterns:
+          - "*"
     labels:
       - "ci"
       - "dependencies"
@@ -31,6 +40,8 @@ updates:
       prefix: "ci"
       include: "scope"
 
+  # Note: any Node digest bump in Dockerfile MUST be mirrored in cloudbuild.yaml
+  # and .cloudbuild/staging.yaml (enforced by src/tests/unit/ciWorkflowHardening.test.ts).
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -38,6 +49,10 @@ updates:
       day: "monday"
       time: "04:00"
     target-branch: "main"
+    groups:
+      docker-base-images:
+        patterns:
+          - "*"
     labels:
       - "docker"
       - "dependencies"

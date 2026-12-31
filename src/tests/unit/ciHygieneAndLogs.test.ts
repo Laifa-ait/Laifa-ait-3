@@ -128,8 +128,8 @@ describe("CI & Log Hygiene Regressions", () => {
     expect(unitJob).toContain("shard: [1, 2, 3]");
     expect(unitJob).toContain("ALLOW_TESTS_WITHOUT_EMULATOR: 'true'");
     expect(unitJob).toContain("id: run-unit-shard");
-    expect(unitJob).toContain("steps.run-unit-shard.outcome != 'skipped'");
-    expect(unitJob).toContain("node scripts/run-ci-unit-shards.mjs --shard=${{ matrix.shard }}/3");
+    expect(unitJob).toContain("steps.run-unit-shard.outcome == 'success'");
+    expect(unitJob).toContain("SHARD_INDEX: ${{ matrix.shard }}");
     expect(unitJob).not.toContain("emulators:exec");
     expect(unitJob).not.toContain("setup-java");
 
@@ -172,11 +172,73 @@ describe("CI & Log Hygiene Regressions", () => {
     expect(deployCheckJob).toMatch(/needs:\s*\[[^\]]*\bunit-test-coverage-merge\b[^\]]*\]/);
     expect(deployCheckJob).not.toContain("remote_ready=false");
 
-    const prodCheckJob = extractWorkflowJobBlock(ci, "primary-cloud-run-health-check");
-    expect(prodCheckJob.length).toBeGreaterThan(0);
-    expect(prodCheckJob).not.toContain("remote_ready=false");
+    const prodDeploy = fs.readFileSync(
+      path.resolve(process.cwd(), ".github/workflows/deploy-production.yml"),
+      "utf8"
+    );
+    assertAllUsesPinned(prodDeploy);
+    expect(buildJob).toContain("npm run audit:ci");
+    expect(buildJob).toContain("npm run audit:ci:all");
+
+    const e2eJob = extractWorkflowJobBlock(ci, "e2e-tests");
+    expect(e2eJob).toContain("npm run test:e2e:mocked");
+    expect(deployCheckJob).toContain("npm run test:e2e:live");
+    expect(deployCheckJob).toContain('.firestoreCheck == "live"');
+    expect(deployCheckJob).toContain("seq 1 30");
+
+    // Deadlocked pre-deploy prod health check MUST NOT live inside Olmart CI
+    expect(extractWorkflowJobBlock(ci, "primary-cloud-run-health-check")).toBe("");
+
+    // deploy-production.yml must strictly reject workflow_dispatch CI runs and verify all required gate jobs
+    expect(prodDeploy).not.toContain('.event == "workflow_dispatch"');
+    expect(prodDeploy).toContain('select(.conclusion == "success" and .event == "push")');
+    expect(prodDeploy).toContain("/actions/runs/${ci_run_id}/jobs");
+    expect(prodDeploy).toContain("/compare/${target_sha}...main");
+    expect(prodDeploy).toContain('.firestoreCheck == "live"');
+    expect(prodDeploy).toContain('unauth_code');
+    expect(prodDeploy).toContain("e2e/live-staging.spec.ts");
+    expect(prodDeploy).not.toContain("does NOT ping Firestore");
 
     const k6Job = extractWorkflowJobBlock(ci, "k6-staging-load-test");
     expect(k6Job).toContain("/api/v1/health/ready");
+    expect(k6Job).toContain('.firestoreCheck == "live"');
+
+    const healthSrc = fs.readFileSync(
+      path.resolve(process.cwd(), "src/domains/health/health.routes.ts"),
+      "utf8"
+    );
+    expect(healthSrc).toContain("firestoreCheck");
+    expect(healthSrc).toContain("(!isTestRuntime && (isProd || hasExplicitAdminCreds))");
+
+    const mockedJourneysSrc = fs.readFileSync(
+      path.resolve(process.cwd(), "e2e/platform-journeys.spec.ts"),
+      "utf8"
+    );
+    expect(mockedJourneysSrc).toContain("if (process.env.USE_REAL_FIREBASE === 'true')");
+    expect(mockedJourneysSrc).not.toContain("if (await visitBtn.isVisible())");
+
+    const liveSpecSrc = fs.readFileSync(
+      path.resolve(process.cwd(), "e2e/live-staging.spec.ts"),
+      "utf8"
+    );
+    expect(liveSpecSrc).not.toMatch(/\.\s*route\s*\(/);
+    expect(liveSpecSrc).toContain("firestoreCheck");
+
+    // Items 6-9: single Docker image scanned, pinned secrets/digest + rollback, shared thresholds, MUST_MATCH
+    const trivySched = fs.readFileSync(path.resolve(process.cwd(), ".github/workflows/trivy-scheduled-scan.yml"), "utf8");
+    assertAllUsesPinned(trivySched);
+    expect(trivyJob).toContain("docker-runtime-smoke");
+    expect(trivyJob).not.toContain("docker/build-push-action");
+    expect(trivyJob).toContain("olmart-web:test-prod");
+    expect(trivySched).toContain("resolve-docker-build-args.mjs");
+    expect(prodDeploy).toContain("csrf_secret_version");
+    expect(prodDeploy).toContain("IMAGE_DIGEST");
+    expect(prodDeploy).toContain("Automatic Rollback to Previous Cloud Run Revision");
+    expect(prodDeploy).toContain("Promote Verified Production Image to :latest");
+    expect(prodDeploy).not.toContain("CSRF_SECRET:latest");
+    expect(fs.readFileSync(path.resolve(process.cwd(), "vitest.config.ts"), "utf8")).toContain("coverage-thresholds.json");
+    expect(fs.readFileSync(path.resolve(process.cwd(), "scripts/merge-coverage-reports.mjs"), "utf8")).toContain("coverage-thresholds.json");
+    expect(fs.readFileSync(path.resolve(process.cwd(), "cloudbuild.yaml"), "utf8")).toContain("substitutionOption: MUST_MATCH");
+    expect(fs.readFileSync(path.resolve(process.cwd(), ".cloudbuild/staging.yaml"), "utf8")).toContain("substitutionOption: MUST_MATCH");
   });
 });

@@ -30,30 +30,38 @@ router.get(
 let lastReadinessPing: { status: string; checkedAt: number } | null = null;
 const READINESS_PING_CACHE_TTL_MS = 60 * 1000;
 
-async function checkReadiness(): Promise<{ ready: boolean; firebase: string; frontend?: string }> {
+async function checkReadiness(): Promise<{
+  ready: boolean;
+  firebase: string;
+  firestoreCheck: "live" | "skipped";
+  frontend?: string;
+}> {
   const firebaseState = getFirebaseInitState();
   if (firebaseState === FirebaseInitState.FAILED || !isFirebaseReady()) {
     safeLogger.warn("[Readiness Probe] ⚠️ Firebase Admin SDK is not ready or failed to initialize", {
       state: firebaseState,
       error: getFirebaseInitError(),
     });
-    return { ready: false, firebase: "unavailable" };
+    return { ready: false, firebase: "unavailable", firestoreCheck: "skipped" };
   }
 
   const isFirebaseInit = !!(admin && admin.apps && admin.apps.length > 0 && db);
   if (!isFirebaseInit) {
-    return { ready: false, firebase: "unavailable" };
+    return { ready: false, firebase: "unavailable", firestoreCheck: "skipped" };
   }
 
-  // Lightweight Firestore ping with 3-second cold-start resilient timeout & 60s TTL cache
+  // Lightweight Firestore ping with 3-second cold-start resilient timeout & 60s TTL cache.
+  // Always runs in production (ADC, explicit service account key, or emulator) so /health/ready never reports a false "ok".
   let firebaseStatus = "ok";
+  const isProd = process.env.NODE_ENV === "production";
+  const isTestRuntime = Boolean(process.env.VITEST) || process.env.NODE_ENV === "test";
   const isMockedCollection = typeof (db?.collection as { mock?: unknown })?.mock !== "undefined";
   const hasExplicitAdminCreds = Boolean(
     process.env.FIREBASE_SERVICE_ACCOUNT_KEY || process.env.FIRESTORE_EMULATOR_HOST
   );
   const shouldPingFirestore =
     isMockedCollection ||
-    (process.env.NODE_ENV !== "test" && !process.env.VITEST && hasExplicitAdminCreds);
+    (!isTestRuntime && (isProd || hasExplicitAdminCreds));
 
   if (shouldPingFirestore) {
     if (
@@ -87,11 +95,15 @@ async function checkReadiness(): Promise<{ ready: boolean; firebase: string; fro
     }
   }
 
-  const isProd = process.env.NODE_ENV === "production";
   const frontendStatus = isProd ? (isFrontendReady() ? "ok" : "unavailable") : "ok";
 
   const ready = firebaseStatus === "ok" && frontendStatus === "ok";
-  return { ready, firebase: firebaseStatus, frontend: isProd ? frontendStatus : undefined };
+  return {
+    ready,
+    firebase: firebaseStatus,
+    firestoreCheck: shouldPingFirestore ? "live" : "skipped",
+    frontend: isProd ? frontendStatus : undefined,
+  };
 }
 
 /**
@@ -100,11 +112,12 @@ async function checkReadiness(): Promise<{ ready: boolean; firebase: string; fro
  * Returns HTTP 503 if dependencies or static assets are unavailable.
  */
 router.get(["/api/health/ready", "/api/v1/health/ready", "/health/ready", "/readyz"], async (_req: Request, res: Response) => {
-  const { ready, firebase, frontend } = await checkReadiness();
+  const { ready, firebase, firestoreCheck, frontend } = await checkReadiness();
   const statusCode = ready ? 200 : 503;
   const body: Record<string, unknown> = {
     status: ready ? "ready" : "degraded",
     firebase,
+    firestoreCheck,
     commit: process.env.DEPLOYED_COMMIT_SHA || "unknown",
     timestamp: new Date().toISOString(),
   };
@@ -149,12 +162,13 @@ router.post(
  * Always returns HTTP 200 for Cloud Run container ingress probes.
  */
 router.get(["/api/health", "/api/v1/health", "/health", "/healthz"], async (_req: Request, res: Response) => {
-  const { ready, firebase, frontend } = await checkReadiness();
+  const { ready, firebase, firestoreCheck, frontend } = await checkReadiness();
   const isProd = process.env.NODE_ENV === "production";
   const body: Record<string, unknown> = {
     status: ready ? "healthy" : "degraded",
     timestamp: new Date().toISOString(),
     firebase,
+    firestoreCheck,
   };
   if (!isProd) {
     const mem = process.memoryUsage();

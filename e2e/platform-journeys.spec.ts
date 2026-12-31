@@ -53,15 +53,18 @@ const E2E_PROPERTY = {
 
 test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio, Immo, Auto & Artisans)', () => {
   test.beforeEach(async ({ page }) => {
-    if (process.env.USE_REAL_FIREBASE !== 'true') {
-      await page.route(/.*(googleapis\.com|firebaseio\.com|google-analytics\.com|googletagmanager\.com).*/, (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ ok: true, documents: [], users: [] }),
-        })
+    if (process.env.USE_REAL_FIREBASE === 'true') {
+      throw new Error(
+        'e2e/platform-journeys.spec.ts uses page.route() API mocks and must NOT run with USE_REAL_FIREBASE=true. Use e2e/live-staging.spec.ts instead.'
       );
     }
+    await page.route(/.*(googleapis\.com|firebaseio\.com|google-analytics\.com|googletagmanager\.com).*/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, documents: [], users: [] }),
+      })
+    );
   });
 
   test('1. Parcours E2E Achat Complet — Sélection Variante, Panier, Wilaya, Coupon & Validation COD', async ({ page }) => {
@@ -630,9 +633,8 @@ test.describe('Parcours E2E Complets Plateforme OLMART (Checkout, Seller Studio,
     await expect(page.locator('body')).toContainText(/Villa Contemporaine Hydra/i, { timeout: 15000 });
 
     const visitBtn = page.getByRole('button', { name: /visite|Planifier|Demander|Visit/i }).first();
-    if (await visitBtn.isVisible()) {
-      await visitBtn.click();
-    }
+    await expect(visitBtn).toBeVisible({ timeout: 10000 });
+    await visitBtn.click();
 
     // B. Olma Auto: Native App UI, Brand Picker Modal & Catalog Filtering
     await page.goto('/auto');

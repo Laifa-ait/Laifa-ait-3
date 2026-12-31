@@ -105,7 +105,7 @@ process.env.FIREBASE_EMULATOR_ACTIVE = firestorePortActive ? "true" : "false";
 const emuProject = process.env.FIREBASE_TEST_PROJECT_ID || process.env.GCLOUD_PROJECT || "demo-olmart-test";
 const targetTestProject = firestorePortActive
   ? emuProject
-  : (process.env.FIREBASE_TEST_PROJECT_ID || "olmart-test-harness");
+  : (process.env.FIREBASE_TEST_PROJECT_ID || "demo-olmart-test");
 process.env.FIREBASE_PROJECT_ID = targetTestProject;
 process.env.GCLOUD_PROJECT = targetTestProject;
 process.env.GOOGLE_CLOUD_PROJECT = targetTestProject;

@@ -61,9 +61,11 @@ ENV VITE_FIREBASE_APP_ID=$VITE_FIREBASE_APP_ID
 ENV VITE_FIREBASE_STORAGE_BUCKET=$VITE_FIREBASE_STORAGE_BUCKET
 ENV VITE_FIREBASE_MESSAGING_SENDER_ID=$VITE_FIREBASE_MESSAGING_SENDER_ID
 
-# Copy package files and install only production dependencies deterministically
+# VITE_FIREBASE_* ENV vars remain intentionally present at runtime because ViteStaticService,
+# firebase-admin.ts, and Storage bucket helpers read them via process.env in production.
+# Copy package files and install only production dependencies deterministically (no lifecycle scripts)
 COPY package*.json ./
-RUN npm ci --omit=dev --no-audit --no-fund && \
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 
 # Copy built assets and assets required at runtime from builder with node ownership
@@ -71,7 +73,6 @@ COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/dist-server ./dist-server
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/config ./config
-COPY --from=builder --chown=node:node /app/server.ts ./server.ts
 
 # Security Hardening: Revoke write permissions on static assets and config to prevent tampering
 RUN chmod -R a-w dist dist-server public config

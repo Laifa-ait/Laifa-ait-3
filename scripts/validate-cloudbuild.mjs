@@ -197,6 +197,15 @@ function main() {
       }
     }
 
+    if (parsed.options?.substitutionOption !== 'MUST_MATCH') {
+      findings.push({
+        yamlPath: 'options.substitutionOption',
+        token: String(parsed.options?.substitutionOption ?? '<missing>'),
+        name: 'substitutionOption',
+        reason: 'Must be explicitly set to `MUST_MATCH` (ALLOW_LOOSE silently blanks undefined substitutions)',
+      });
+    }
+
     if (findings.length > 0) {
       console.error(`[Cloud Build Validator] FAIL ${relPath} (${findings.length} violation(s)):`);
       for (const f of findings) {

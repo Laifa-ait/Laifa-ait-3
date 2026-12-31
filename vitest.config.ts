@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import coverageThresholds from './config/coverage-thresholds.json' with { type: 'json' };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,12 +26,7 @@ export default defineConfig({
       reporter: ['text', 'json', 'html', 'lcov'],
       reportsDirectory: './coverage',
       include: ['src/**'],
-      thresholds: {
-        lines: 20,
-        functions: 20,
-        branches: 15,
-        statements: 20,
-      },
+      thresholds: coverageThresholds,
       exclude: [
         'coverage/**',
         'dist/**',
