@@ -1,17 +1,27 @@
 name: Setup Playwright Chromium
-description: Cache Playwright Chromium binaries and install browser/OS dependencies using the pinned local Playwright CLI.
+description: Cache Playwright Chromium binaries keyed by the exact local Playwright version and install browser/OS dependencies using npx --no-install.
 
 runs:
   using: 'composite'
   steps:
+    - name: Resolve Pinned Playwright Version
+      id: pw-version
+      shell: bash
+      run: |
+        set -euo pipefail
+        pw_ver="$(npx --no-install playwright --version | awk '{print $NF}')"
+        if [[ -z "${pw_ver}" ]]; then
+          echo "ERROR: Failed to resolve local Playwright version." >&2
+          exit 1
+        fi
+        printf 'version=%s\n' "${pw_ver}" >> "${GITHUB_OUTPUT}"
+
     - name: Cache Playwright Chromium Binaries
       id: playwright-cache
       uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-playwright-
+        key: ${{ runner.os }}-playwright-${{ steps.pw-version.outputs.version }}
 
     - name: Install Playwright Chromium Browser
       if: steps.playwright-cache.outputs.cache-hit != 'true'

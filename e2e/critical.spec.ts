@@ -19,9 +19,7 @@ test.describe('Parcours E2E Critiques OLMART', () => {
 
   test('1. Visiteur — Homepage, Header & Navigation', async ({ page }) => {
     const pageErrors: string[] = [];
-    page.on('console', msg => console.log('BROWSER LOG:', msg.text()));
-    page.on('pageerror', err => {
-      console.log('BROWSER EXCEPTION:', err.message, err.stack);
+    page.on('pageerror', (err) => {
       pageErrors.push(err.message);
     });
 
@@ -44,13 +42,16 @@ test.describe('Parcours E2E Critiques OLMART', () => {
   });
 
   test('2. Panier — Consultation et État', async ({ page }) => {
-    // 1. Accès direct au panier
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
     await page.goto('/cart');
     await expect(page).toHaveURL(/\/cart/);
-    
-    // 2. Vérifier que la vue panier se monte proprement
-    await expect(page.locator('body')).toBeVisible();
     await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('main, header, nav, h1, h2, [role="main"]').first()).toBeVisible({
+      timeout: 15000,
+    });
+    expect(pageErrors, `Uncaught page errors on /cart: ${pageErrors.join(' | ')}`).toHaveLength(0);
   });
 
   test('3. Authentification & Sécurité — Protection des Routes Privées', async ({ page }) => {
@@ -78,24 +79,36 @@ test.describe('Parcours E2E Critiques OLMART', () => {
   });
 
   test('5. Mobile Viewport — Responsive Layout', async ({ page }) => {
-    // Emulation d'un écran mobile (375x667)
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
-    
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('body')).toBeVisible();
+    await expect(page.locator('main, header, nav, h1, h2, [role="main"]').first()).toBeVisible({
+      timeout: 15000,
+    });
+    expect(pageErrors, `Uncaught page errors on mobile /: ${pageErrors.join(' | ')}`).toHaveLength(0);
   });
 
   test('6. Services & Pages Publiques — Bricolage & Calculateur Wilayas', async ({ page }) => {
-    // Page Univers Bricolage
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
     await page.goto('/bricolage');
     await expect(page).toHaveURL(/\/bricolage/);
     await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('main, header, nav, h1, h2, [role="main"]').first()).toBeVisible({
+      timeout: 15000,
+    });
 
-    // Page Calculateur de frais de livraison
     await page.goto('/shipping-calculator');
     await expect(page).toHaveURL(/\/shipping-calculator/);
     await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('main, header, nav, h1, h2, [role="main"]').first()).toBeVisible({
+      timeout: 15000,
+    });
+    expect(pageErrors, `Uncaught page errors on public pages: ${pageErrors.join(' | ')}`).toHaveLength(0);
   });
 
   test('7. Probes Santé API & Sécurité — Health Checks & CSRF Endpoint', async ({ request }) => {

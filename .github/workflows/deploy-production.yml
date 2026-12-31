@@ -50,6 +50,13 @@ jobs:
       contents: read
       id-token: write
       actions: read
+    outputs:
+      target_sha: ${{ steps.resolve-sha.outputs.target_sha }}
+      image_digest: ${{ steps.push-image.outputs.image_digest }}
+      prod_url: ${{ steps.post-deploy.outputs.prod_url }}
+      app_check_enforce: ${{ steps.post-deploy.outputs.app_check_enforce }}
+      previous_revision: ${{ steps.preflight.outputs.previous_revision }}
+      deploy_started: ${{ steps.deploy-run.outputs.deploy_started }}
 
     steps:
       - name: Resolve & Verify Target Commit SHA (Strict CI Gate)
@@ -77,7 +84,6 @@ jobs:
               exit 1
             fi
 
-            # Verify target_sha is actually on main history (never an orphaned branch commit)
             compare_status="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${target_sha}...main" --jq '.status')"
             if [[ "${compare_status}" != "identical" && "${compare_status}" != "ahead" ]]; then
               echo "ERROR: Refusing to deploy ${target_sha} — commit is not an ancestor of main (compare status='${compare_status}')." >&2
@@ -85,9 +91,9 @@ jobs:
             fi
 
             echo "Manual workflow_dispatch requested for main commit ${target_sha}; verifying green push Olmart CI run..."
-            ci_run_id="$(gh api \
-              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&head_sha=${target_sha}&status=completed&per_page=20" \
-              --jq '[.workflow_runs[] | select(.conclusion == "success" and .event == "push")] | .[0].id // empty')"
+            ci_run_id="$(gh api --paginate \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&head_sha=${target_sha}&status=completed&per_page=100" \
+              --jq '.workflow_runs[] | select(.conclusion == "success" and .event == "push") | .id' | head -n 1)"
 
             if [[ -z "${ci_run_id}" ]]; then
               echo "ERROR: Refusing to deploy ${target_sha} — no completed green PUSH Olmart CI run found on main (workflow_dispatch/k6-only runs are strictly rejected)." >&2
@@ -101,7 +107,14 @@ jobs:
             exit 1
           fi
 
-          # Strictly verify EVERY required gate job in that Olmart CI run concluded with "success" (never skipped/missing)
+          run_head_sha="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id}" --jq '.head_sha')"
+          if [[ "${run_head_sha}" != "${target_sha}" ]]; then
+            echo "ERROR: CI run #${ci_run_id} head_sha '${run_head_sha}' != target_sha '${target_sha}'." >&2
+            exit 1
+          fi
+
+          # Strictly verify EVERY required gate job in that Olmart CI run concluded with "success"
+          # and NO duplicate job with the same name failed/skipped.
           jobs_json="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id}/jobs?per_page=100" \
             --jq '.jobs[] | {name, conclusion}')"
           required_jobs=(
@@ -118,12 +131,13 @@ jobs:
           )
           missing_or_failed=0
           for req_job in "${required_jobs[@]}"; do
-            job_ok="$(printf '%s\n' "${jobs_json}" | jq -s --arg name "${req_job}" '[.[] | select(.name == $name and .conclusion == "success")] | length')"
-            if [[ "${job_ok}" -lt 1 ]]; then
-              echo "ERROR: Required Olmart CI gate job did not succeed: '${req_job}' (run #${ci_run_id})." >&2
+            job_total="$(printf '%s\n' "${jobs_json}" | jq -s --arg name "${req_job}" '[.[] | select(.name == $name)] | length')"
+            job_non_success="$(printf '%s\n' "${jobs_json}" | jq -s --arg name "${req_job}" '[.[] | select(.name == $name and .conclusion != "success")] | length')"
+            if [[ "${job_total}" -lt 1 || "${job_non_success}" -gt 0 ]]; then
+              echo "ERROR: Required Olmart CI gate job did not succeed cleanly: '${req_job}' (total=${job_total}, non_success=${job_non_success}, run #${ci_run_id})." >&2
               missing_or_failed=1
             else
-              echo "  PASS gate job: ${req_job}"
+              echo "  PASS gate job: ${req_job} (${job_total}/${job_total} success)"
             fi
           done
           if [[ "${missing_or_failed}" -ne 0 ]]; then
@@ -164,6 +178,67 @@ jobs:
         id: prod-args
         run: node scripts/resolve-docker-build-args.mjs --env=production --format=github-output
 
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      # Build, verify, Trivy-scan, and generate SBOM BEFORE authenticating to GCP via WIF.
+      # Only tag with commit SHA; :latest is promoted atomically after E2E verification succeeds.
+      - name: Build Production Docker Image (Local Load for Pre-Push Verification)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:${{ steps.resolve-sha.outputs.target_sha }}
+          build-args: ${{ steps.prod-args.outputs.build_args }}
+
+      - name: Verify Production Client Bundle & Container ENV Before Push
+        shell: bash
+        env:
+          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
+          EXPECTED_PROJECT_ID: ${{ steps.prod-args.outputs.project_id }}
+          EXPECTED_DATABASE_ID: ${{ steps.prod-args.outputs.database_id }}
+        run: |
+          set -euo pipefail
+          image_ref="${AR_HOSTNAME}/${PROD_PROJECT}/${AR_REPOSITORY}/${AR_REPO_NAME}/${PROD_SERVICE}:${TARGET_SHA}"
+          tmp_dist="$(mktemp -d)"
+          cid="$(docker create "${image_ref}")"
+          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; chmod -R u+w "${tmp_dist}" 2>/dev/null || true; rm -rf "${tmp_dist}"' EXIT
+
+          docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
+          node scripts/verify-client-bundle-config.mjs --env=production --dist-dir="${tmp_dist}/dist"
+
+          img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "${image_ref}")"
+          grep -qxF "FIREBASE_PROJECT_ID=${EXPECTED_PROJECT_ID}" <<< "${img_env}"
+          grep -qxF "FIREBASE_DATABASE_ID=${EXPECTED_DATABASE_ID}" <<< "${img_env}"
+          echo "PASS: Pre-push verification succeeded (project=${EXPECTED_PROJECT_ID}, database=${EXPECTED_DATABASE_ID})."
+
+      - name: Trivy Scan of Exact Deploy Image (HIGH/CRITICAL Blocking Before Push)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: 'image'
+          image-ref: '${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:${{ steps.resolve-sha.outputs.target_sha }}'
+          format: 'table'
+          exit-code: '1'
+          severity: 'HIGH,CRITICAL'
+          trivyignores: '.trivyignore.yaml'
+
+      - name: Generate CycloneDX SBOM for Exact Deploy Image
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: '${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:${{ steps.resolve-sha.outputs.target_sha }}'
+          format: 'cyclonedx-json'
+          output-file: 'sbom-prod-deploy.cdx.json'
+          upload-artifact: false
+
+      - name: Upload Production Deploy SBOM Artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sbom-prod-deploy-cyclonedx
+          path: sbom-prod-deploy.cdx.json
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Authenticate to Google Cloud via Workload Identity Federation (OIDC)
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         with:
@@ -173,24 +248,28 @@ jobs:
       - name: Setup Google Cloud SDK
         uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
         with:
-          project_id: original-micron-7sjh2
+          project_id: ${{ env.PROD_PROJECT }}
 
       - name: Pre-Deploy Guard — Cloud Run Traffic Must Route 100% to Latest Revision
         id: preflight
         shell: bash
         run: |
           set -euo pipefail
-          prev_rev="$(gcloud run services describe "${PROD_SERVICE}" \
-            --project="${PROD_PROJECT}" \
-            --region="${PROD_REGION}" \
-            --format='value(status.traffic[0].revisionName)')"
-          echo "Current served revision before deploy: ${prev_rev:-<none>}"
-          printf 'previous_revision=%s\n' "${prev_rev}" >> "${GITHUB_OUTPUT}"
-
           ./scripts/preflight-prod-traffic.sh \
             --project="${PROD_PROJECT}" \
             --region="${PROD_REGION}" \
             --service="${PROD_SERVICE}"
+
+          prev_rev="$(gcloud run services describe "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --format='value(status.traffic[0].revisionName)' | tr -d '[:space:]')"
+          if [[ -z "${prev_rev}" ]]; then
+            echo "ERROR: Could not resolve current served revision after preflight traffic guard." >&2
+            exit 1
+          fi
+          echo "Current served revision before deploy: ${prev_rev}"
+          printf 'previous_revision=%s\n' "${prev_rev}" >> "${GITHUB_OUTPUT}"
 
           for secret_name in CSRF_SECRET OTP_SECRET; do
             if ! gcloud secrets describe "${secret_name}" \
@@ -217,41 +296,6 @@ jobs:
 
       - name: Configure Docker Authentication for Artifact Registry
         run: gcloud auth configure-docker "${AR_HOSTNAME}" --quiet
-
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Build Production Docker Image (Local Load for Pre-Push Verification)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          context: .
-          push: false
-          load: true
-          tags: |
-            ${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:${{ steps.resolve-sha.outputs.target_sha }}
-            ${{ env.AR_HOSTNAME }}/${{ env.PROD_PROJECT }}/${{ env.AR_REPOSITORY }}/${{ env.AR_REPO_NAME }}/${{ env.PROD_SERVICE }}:latest
-          build-args: ${{ steps.prod-args.outputs.build_args }}
-
-      - name: Verify Production Client Bundle & Container ENV Before Push
-        shell: bash
-        env:
-          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
-          EXPECTED_PROJECT_ID: ${{ steps.prod-args.outputs.project_id }}
-          EXPECTED_DATABASE_ID: ${{ steps.prod-args.outputs.database_id }}
-        run: |
-          set -euo pipefail
-          image_ref="${AR_HOSTNAME}/${PROD_PROJECT}/${AR_REPOSITORY}/${AR_REPO_NAME}/${PROD_SERVICE}:${TARGET_SHA}"
-          tmp_dist="$(mktemp -d)"
-          cid="$(docker create "${image_ref}")"
-          trap 'docker rm -f "${cid}" >/dev/null 2>&1 || true; chmod -R u+w "${tmp_dist}" 2>/dev/null || true; rm -rf "${tmp_dist}"' EXIT
-
-          docker cp "${cid}:/app/dist" - | tar --delay-directory-restore -xf - -C "${tmp_dist}"
-          node scripts/verify-client-bundle-config.mjs --env=production --dist-dir="${tmp_dist}/dist"
-
-          img_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "${image_ref}")"
-          grep -qxF "FIREBASE_PROJECT_ID=${EXPECTED_PROJECT_ID}" <<< "${img_env}"
-          grep -qxF "FIREBASE_DATABASE_ID=${EXPECTED_DATABASE_ID}" <<< "${img_env}"
-          echo "PASS: Pre-push verification succeeded (project=${EXPECTED_PROJECT_ID}, database=${EXPECTED_DATABASE_ID})."
 
       - name: Push Verified Production Image by Commit SHA (Never Overwrite :latest Before Verification)
         id: push-image
@@ -302,7 +346,7 @@ jobs:
             --update-labels="managed-by=github-actions-wif-deploy,commit-sha=${TARGET_SHA},gh-run-id=${GH_RUN_ID}" \
             --quiet
 
-      - name: Post-Deploy Verification (Whitelist Env Inspection, Health & Firestore Data-Path Guard)
+      - name: Post-Deploy Verification (Atomic Snapshot, Health & Firestore Data-Path Guard)
         id: post-deploy
         shell: bash
         env:
@@ -312,18 +356,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "=== 1. Revision & Traffic Summary (No Raw Env Dump) ==="
-          gcloud run services describe "${PROD_SERVICE}" \
+          # Single atomic describe snapshot instead of 9 sequential API calls
+          svc_json="$(gcloud run services describe "${PROD_SERVICE}" \
             --project="${PROD_PROJECT}" \
             --region="${PROD_REGION}" \
-            --format="yaml(status.latestReadyRevisionName,status.traffic,spec.template.spec.containers[0].image)"
+            --format=json)"
+
+          echo "=== 1. Revision & Traffic Summary (No Raw Env Dump) ==="
+          jq '{latestReadyRevisionName: .status.latestReadyRevisionName, traffic: .status.traffic, image: .spec.template.spec.containers[0].image}' <<< "${svc_json}"
 
           echo "=== 2. Declared Environment Variable NAMES Only (Never Secret Values) ==="
-          env_names="$(gcloud run services describe "${PROD_SERVICE}" \
-            --project="${PROD_PROJECT}" \
-            --region="${PROD_REGION}" \
-            --flatten="spec.template.spec.containers[0].env" \
-            --format='value(spec.template.spec.containers[0].env.name)')"
+          env_names="$(jq -r '.spec.template.spec.containers[0].env // [] | .[].name' <<< "${svc_json}")"
           printf '%s\n' "${env_names}"
 
           for required_secret in CSRF_SECRET OTP_SECRET; do
@@ -340,21 +383,13 @@ jobs:
           fi
 
           echo "=== 3. Non-Secret Whitelist Environment Values ==="
-          gcloud run services describe "${PROD_SERVICE}" \
-            --project="${PROD_PROJECT}" \
-            --region="${PROD_REGION}" \
-            --flatten="spec.template.spec.containers[0].env" \
-            --filter="spec.template.spec.containers[0].env.name:(FIREBASE_DATABASE_ID OR DEPLOYED_COMMIT_SHA OR NODE_ENV OR APP_CHECK_ENFORCE OR APP_CHECK_MONITOR OR ENFORCE_CANONICAL_DOMAIN OR CANONICAL_DOMAIN)" \
-            --format='table(spec.template.spec.containers[0].env.name,spec.template.spec.containers[0].env.value)'
+          jq -r '.spec.template.spec.containers[0].env // []
+            | map(select(.name | IN("FIREBASE_DATABASE_ID","DEPLOYED_COMMIT_SHA","NODE_ENV","APP_CHECK_ENFORCE","APP_CHECK_MONITOR","ENFORCE_CANONICAL_DOMAIN","CANONICAL_DOMAIN")))
+            | .[] | "\(.name)=\(.value // "")"' <<< "${svc_json}"
 
           get_whitelisted_env() {
             local key="$1"
-            gcloud run services describe "${PROD_SERVICE}" \
-              --project="${PROD_PROJECT}" \
-              --region="${PROD_REGION}" \
-              --flatten="spec.template.spec.containers[0].env" \
-              --filter="spec.template.spec.containers[0].env.name=${key}" \
-              --format='value(spec.template.spec.containers[0].env.value)' | head -n 1 | tr -d '\r'
+            jq -r --arg key "${key}" '(.spec.template.spec.containers[0].env // [] | map(select(.name == $key)) | .[0].value) // ""' <<< "${svc_json}" | tr -d '\r'
           }
 
           deployed_db_id="$(get_whitelisted_env FIREBASE_DATABASE_ID)"
@@ -374,10 +409,11 @@ jobs:
             exit 1
           fi
 
-          prod_url="$(gcloud run services describe "${PROD_SERVICE}" \
-            --project="${PROD_PROJECT}" \
-            --region="${PROD_REGION}" \
-            --format='value(status.url)' | tr -d '\r')"
+          prod_url="$(jq -r '.status.url // ""' <<< "${svc_json}" | tr -d '\r')"
+          if [[ -z "${prod_url}" ]]; then
+            echo "ERROR: Could not resolve Cloud Run service URL from snapshot. Rollback candidate: ${PREVIOUS_REVISION}" >&2
+            exit 1
+          fi
 
           echo "=== 4. /api/v1/health/live & /api/v1/health/ready Probes ==="
           live_ok=false
@@ -433,42 +469,137 @@ jobs:
 
           echo "prod_url=${data_base_url}" >> "${GITHUB_OUTPUT}"
           echo "app_check_enforce=${app_check_enforce}" >> "${GITHUB_OUTPUT}"
-          echo "SUCCESS: Production deployment of ${TARGET_SHA} verified (previous revision: ${PREVIOUS_REVISION:-<none>})."
+          echo "SUCCESS: Production deployment of ${TARGET_SHA} verified (previous revision: ${PREVIOUS_REVISION})."
 
-      - name: Install Playwright Dependencies for Post-Deploy Production Smoke
+      - name: Automatic Rollback to Previous Cloud Run Revision on Verification Failure
+        if: ${{ (failure() || cancelled()) && steps.deploy-run.outputs.deploy_started == 'true' && steps.preflight.outputs.previous_revision != '' }}
+        shell: bash
+        env:
+          PREVIOUS_REVISION: ${{ steps.preflight.outputs.previous_revision }}
+        run: |
+          set -euo pipefail
+          echo "::error title=Production Deploy Failed — Rolling Back::Pre-E2E deploy verification failed or timed out; routing 100% traffic back to previous healthy revision ${PREVIOUS_REVISION}."
+          gcloud run services update-traffic "${PROD_SERVICE}" \
+            --project="${PROD_PROJECT}" \
+            --region="${PROD_REGION}" \
+            --to-revisions="${PREVIOUS_REVISION}=100" \
+            --quiet
+          echo "::warning title=Traffic Pinned After Rollback::Traffic is pinned to ${PREVIOUS_REVISION}=100. After fixing root cause, restore --to-latest per docs/PROD_FIRST_DEPLOY_RUNBOOK.md."
+
+  # Strictly isolated unprivileged job: zero WIF tokens, zero GCP credentials, zero production secrets.
+  post-deploy-e2e:
+    name: "Post-Deploy Production E2E Smoke (Unprivileged)"
+    needs: [deploy-production]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Verified Production Commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.deploy-production.outputs.target_sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install Playwright Dependencies (Unprivileged Runner)
         run: npm ci
 
       - name: Setup Playwright Chromium
         uses: ./.github/actions/setup-playwright
 
       - name: Verify Live Production Homepage & Probes (Zero Mocks)
+        id: prod-e2e
         env:
-          PLAYWRIGHT_BASE_URL: ${{ steps.post-deploy.outputs.prod_url }}
-          EXPECTED_COMMIT_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
-          EXPECT_APP_CHECK_ENFORCE: ${{ steps.post-deploy.outputs.app_check_enforce }}
+          PLAYWRIGHT_BASE_URL: ${{ needs.deploy-production.outputs.prod_url }}
+          EXPECTED_COMMIT_SHA: ${{ needs.deploy-production.outputs.target_sha }}
+          EXPECT_APP_CHECK_ENFORCE: ${{ needs.deploy-production.outputs.app_check_enforce }}
           USE_REAL_FIREBASE: 'true'
+          NO_COLOR: '1'
         run: npx --no-install playwright test e2e/critical.spec.ts e2e/live-staging.spec.ts
 
-      - name: Promote Verified Production Image to :latest
-        if: ${{ success() }}
+      - name: Upload Production Playwright Report Artifacts
+        if: ${{ !cancelled() && steps.prod-e2e.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: playwright-report-production
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
+
+  promote-latest:
+    name: "Promote Verified Production Image to :latest"
+    needs: [deploy-production, post-deploy-e2e]
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Authenticate to Google Cloud via Workload Identity Federation (OIDC)
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Setup Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+        with:
+          project_id: ${{ env.PROD_PROJECT }}
+
+      - name: Promote Immutable Verified Digest to :latest
         shell: bash
         env:
-          TARGET_SHA: ${{ steps.resolve-sha.outputs.target_sha }}
+          IMAGE_DIGEST: ${{ needs.deploy-production.outputs.image_digest }}
         run: |
           set -euo pipefail
           image_base="${AR_HOSTNAME}/${PROD_PROJECT}/${AR_REPOSITORY}/${AR_REPO_NAME}/${PROD_SERVICE}"
-          docker tag "${image_base}:${TARGET_SHA}" "${image_base}:latest"
-          docker push "${image_base}:latest"
-          echo "Promoted verified production image ${image_base}:${TARGET_SHA} to :latest."
+          if [[ ! "${IMAGE_DIGEST}" =~ ^${image_base}@sha256:[0-9a-f]{64}$ ]]; then
+            echo "ERROR: Refusing to promote invalid digest '${IMAGE_DIGEST}'." >&2
+            exit 1
+          fi
+          gcloud artifacts docker tags add "${IMAGE_DIGEST}" "${image_base}:latest" --quiet
+          echo "Promoted verified immutable digest ${IMAGE_DIGEST} to ${image_base}:latest."
 
-      - name: Automatic Rollback to Previous Cloud Run Revision on Verification Failure
-        if: ${{ failure() && steps.deploy-run.outputs.deploy_started == 'true' && steps.preflight.outputs.previous_revision != '' }}
+  rollback-on-e2e-failure:
+    name: "Automatic Rollback to Previous Cloud Run Revision (E2E Failed)"
+    needs: [deploy-production, post-deploy-e2e]
+    if: ${{ always() && needs.deploy-production.result == 'success' && needs.post-deploy-e2e.result != 'success' && needs.deploy-production.outputs.deploy_started == 'true' && needs.deploy-production.outputs.previous_revision != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Authenticate to Google Cloud via Workload Identity Federation (OIDC)
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Setup Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+        with:
+          project_id: ${{ env.PROD_PROJECT }}
+
+      - name: Automatic Rollback to Previous Cloud Run Revision
         shell: bash
         env:
-          PREVIOUS_REVISION: ${{ steps.preflight.outputs.previous_revision }}
+          PREVIOUS_REVISION: ${{ needs.deploy-production.outputs.previous_revision }}
         run: |
           set -euo pipefail
-          echo "::error title=Production Deploy Failed — Rolling Back::Post-deploy verification failed; routing 100% traffic back to previous healthy revision ${PREVIOUS_REVISION}."
+          echo "::error title=Production E2E Failed — Rolling Back::Post-deploy E2E smoke failed or timed out; routing 100% traffic back to previous healthy revision ${PREVIOUS_REVISION}."
           gcloud run services update-traffic "${PROD_SERVICE}" \
             --project="${PROD_PROJECT}" \
             --region="${PROD_REGION}" \

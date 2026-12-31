@@ -134,7 +134,7 @@ describe("CI & Log Hygiene Regressions", () => {
     expect(unitJob).not.toContain("setup-java");
 
     const trivyJob = extractWorkflowJobBlock(ci, "docker-trivy-sbom");
-    expect(trivyJob).toContain("unit-test-shards");
+    expect(trivyJob).toContain("needs: [docker-runtime-smoke]");
 
     const deployCheckJob = extractWorkflowJobBlock(ci, "cloud-run-health-check");
     expect(deployCheckJob).toMatch(/needs:\s*\[[^\]]*\bdocker-trivy-sbom\b[^\]]*\]/);

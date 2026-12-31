@@ -11,6 +11,8 @@ interface WorkflowStep {
 
 interface WorkflowJob {
   steps?: WorkflowStep[];
+  permissions?: Record<string, string>;
+  needs?: string | string[];
 }
 
 interface WorkflowDoc {
@@ -50,7 +52,7 @@ const collectRunBlocks = (workflowPath: string): Array<{ jobId: string; stepName
   return blocks;
 };
 
-describe("CI Workflow Hardening (Items 10-15)", () => {
+describe("CI Workflow Hardening (Items 10-15 + Audit Lot A-C)", () => {
   it("forbids direct GitHub Actions expression interpolation inside shell run blocks", () => {
     for (const workflowPath of [
       ".github/workflows/ci.yml",
@@ -75,15 +77,75 @@ describe("CI Workflow Hardening (Items 10-15)", () => {
     );
     expect(ci).toContain("if: ${{ success() && steps.run-unit-shard.outcome == 'success' }}");
     expect(ci).toContain('run: node scripts/run-ci-unit-shards.mjs --shard="${SHARD_INDEX}/3"');
+    expect(ci).toContain("EXPECT_APP_CHECK_ENFORCE: ${{ vars.STAGING_APP_CHECK_ENFORCE || 'false' }}");
+    expect(ci).toContain("playwright-report-staging-live");
+    expect(ci).not.toContain("name: build-artifacts");
+    expect(ci).not.toContain("java-version: '25'");
   });
 
-  it("disables lifecycle scripts in scheduled Trivy helper install and Dockerfile Stage 2", () => {
+  it("disables lifecycle scripts in helper CI jobs, scheduled Trivy scan, and Dockerfile Stage 2", () => {
     const trivyScheduled = readFile(".github/workflows/trivy-scheduled-scan.yml");
     expect(trivyScheduled).toContain("npm ci --ignore-scripts");
+
+    const ciDoc = yaml.load(readFile(".github/workflows/ci.yml")) as WorkflowDoc;
+    for (const jobId of ["commitlint", "unit-test-coverage-merge", "docker-trivy-sbom"]) {
+      const runCmds = (ciDoc.jobs?.[jobId]?.steps ?? []).map((s) => s.run ?? "").join("\n");
+      expect(runCmds, `${jobId} must use npm ci --ignore-scripts`).toContain("npm ci --ignore-scripts");
+    }
 
     const dockerfile = readFile("Dockerfile");
     expect(dockerfile).toContain("RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund");
     expect(dockerfile).not.toMatch(/^COPY\b.*\bserver\.ts\b/m);
+  });
+
+  it("isolates prod E2E without WIF creds, scans before push, and rolls back on failure or cancel", () => {
+    const prodRaw = readFile(".github/workflows/deploy-production.yml");
+    const prodDoc = yaml.load(prodRaw) as WorkflowDoc;
+    const deployJob = prodDoc.jobs?.["deploy-production"];
+    const e2eJob = prodDoc.jobs?.["post-deploy-e2e"];
+    const rollbackJob = prodDoc.jobs?.["rollback-on-e2e-failure"];
+
+    expect(deployJob).toBeDefined();
+    expect(e2eJob).toBeDefined();
+    expect(rollbackJob).toBeDefined();
+    expect(e2eJob?.permissions?.["id-token"]).toBeUndefined();
+    expect(prodRaw).not.toContain("project_id: original-micron-7sjh2");
+    expect(prodRaw).toContain("project_id: ${{ env.PROD_PROJECT }}");
+    expect(prodRaw).toContain("gh api --paginate");
+    expect(prodRaw).toContain("job_non_success");
+    expect(prodRaw).toContain("Trivy Scan of Exact Deploy Image");
+    expect(prodRaw).toContain("playwright-report-production");
+    expect(prodRaw).toContain("gcloud artifacts docker tags add");
+    expect(prodRaw).toContain("if: ${{ (failure() || cancelled()) && steps.deploy-run.outputs.deploy_started == 'true'");
+    expect(prodRaw).toContain("if: ${{ always() && needs.deploy-production.result == 'success' && needs.post-deploy-e2e.result != 'success'");
+    expect(prodRaw).toContain("--format=json");
+
+    // Ensure deploy-production never runs npm ci under WIF credentials
+    const deployRuns = (deployJob?.steps ?? []).map((s) => s.run ?? "").join("\n");
+    expect(deployRuns).not.toContain("npm ci");
+
+    // Ensure Trivy scan executes before GCP WIF authentication
+    const trivyIdx = prodRaw.indexOf("Trivy Scan of Exact Deploy Image");
+    const authIdx = prodRaw.indexOf("Authenticate to Google Cloud via Workload Identity Federation");
+    expect(trivyIdx).toBeGreaterThan(-1);
+    expect(authIdx).toBeGreaterThan(trivyIdx);
+
+    // Ensure docker-build step only tags commit SHA (never premature :latest)
+    expect(prodRaw).not.toMatch(/tags:\s*\|\s*\n[^\n]*\n[^\n]*:latest/);
+  });
+
+  it("keys Playwright cache on exact Playwright version without cross-version restore-keys", () => {
+    const pwAction = readFile(".github/actions/setup-playwright/action.yml");
+    expect(pwAction).toContain("steps.pw-version.outputs.version");
+    expect(pwAction).not.toContain("restore-keys:");
+  });
+
+  it("keeps e2e/critical.spec.ts free of console.log and checks real content on core routes", () => {
+    const critical = readFile("e2e/critical.spec.ts");
+    expect(critical).not.toContain("console.log");
+    expect(critical).toContain("Uncaught page errors on /cart");
+    expect(critical).toContain("Uncaught page errors on mobile /");
+    expect(critical).toContain("Uncaught page errors on public pages");
   });
 
   it("groups Dependabot updates for npm, github-actions, and docker", () => {
