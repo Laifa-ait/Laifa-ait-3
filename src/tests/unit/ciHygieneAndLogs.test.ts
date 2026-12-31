@@ -108,7 +108,6 @@ describe("CI & Log Hygiene Regressions", () => {
       path.resolve(process.cwd(), ".github/actions/setup-playwright/action.yml"),
       "utf8"
     );
-    const shardScript = fs.readFileSync(path.resolve(process.cwd(), "scripts/run-ci-unit-shards.mjs"), "utf8");
 
     expect(ci).toContain("npx --no-install firebase emulators:exec");
     expect(ci).toContain("path: ~/.cache/firebase/emulators");
@@ -143,8 +142,41 @@ describe("CI & Log Hygiene Regressions", () => {
     const bareNpxInYaml = [...`${ci}\n${pwAction}`.matchAll(/(?<!command -v )\bnpx\s+(?!--no-install\b)\S+/g)];
     expect(bareNpxInYaml).toHaveLength(0);
 
-    expect(shardScript).toContain("'--no-install'");
-    expect(shardScript).not.toMatch(/spawnSync\(\s*['"]npx['"]\s*,\s*(?!vitestArgs\b)\S/);
-    expect(shardScript).toMatch(/const vitestArgs = \[\s*'--no-install'/);
+    for (const relScript of [
+      "scripts/run-ci-unit-shards.mjs",
+      "scripts/run-emulator-suites.mjs",
+      "scripts/run-build-suites.mjs",
+    ]) {
+      const scriptSrc = fs.readFileSync(path.resolve(process.cwd(), relScript), "utf8");
+      expect(scriptSrc, `${relScript} must pass --no-install`).toContain("'--no-install'");
+      expect(scriptSrc, `${relScript} must pass vitestArgs to spawnSync`).not.toMatch(
+        /spawnSync\(\s*['"]npx['"]\s*,\s*(?!vitestArgs\b)\S/
+      );
+      expect(scriptSrc, `${relScript} must begin vitestArgs with --no-install`).toMatch(
+        /const vitestArgs = \[\s*'--no-install'/
+      );
+    }
+
+    const discoverSrc = fs.readFileSync(path.resolve(process.cwd(), "scripts/discover-test-suites.mjs"), "utf8");
+    expect(discoverSrc).toContain("src/tests/cloudRunDeploymentResilience.test.ts");
+    expect(buildJob).toContain("node scripts/run-build-suites.mjs");
+    expect(buildJob).toContain("dist/");
+    expect(buildJob).toContain("dist-server/");
+
+    const commitlintJob = extractWorkflowJobBlock(ci, "commitlint");
+    expect(commitlintJob).toContain("github.event_name == 'push'");
+
+    const mergeJob = extractWorkflowJobBlock(ci, "unit-test-coverage-merge");
+    expect(mergeJob.length).toBeGreaterThan(0);
+    expect(mergeJob).toContain("node scripts/merge-coverage-reports.mjs");
+    expect(deployCheckJob).toMatch(/needs:\s*\[[^\]]*\bunit-test-coverage-merge\b[^\]]*\]/);
+    expect(deployCheckJob).not.toContain("remote_ready=false");
+
+    const prodCheckJob = extractWorkflowJobBlock(ci, "primary-cloud-run-health-check");
+    expect(prodCheckJob.length).toBeGreaterThan(0);
+    expect(prodCheckJob).not.toContain("remote_ready=false");
+
+    const k6Job = extractWorkflowJobBlock(ci, "k6-staging-load-test");
+    expect(k6Job).toContain("/api/v1/health/ready");
   });
 });

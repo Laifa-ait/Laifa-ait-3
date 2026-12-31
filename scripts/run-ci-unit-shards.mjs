@@ -66,7 +66,7 @@ if (singleShardArg) {
   selectedShards = Array.from({ length: totalShards }, (_, i) => i + 1);
 }
 
-const { allSuites, unitSuites, emulatorSuites } = discoverTestSuites();
+const { allSuites, unitSuites, buildSuites, emulatorSuites } = discoverTestSuites();
 
 if (allSuites.length === 0) {
   console.error('ERROR: No test files discovered under src/tests/.');
@@ -78,7 +78,7 @@ if (unitSuites.length === 0) {
   process.exit(1);
 }
 
-if (unitSuites.length + emulatorSuites.length !== allSuites.length) {
+if (unitSuites.length + buildSuites.length + emulatorSuites.length !== allSuites.length) {
   console.error('ERROR: Test suite partition mismatch.');
   process.exit(1);
 }
@@ -87,7 +87,7 @@ const modeLabel = isSingleShardMode
   ? `single CI matrix shard ${selectedShards[0]}/${totalShards}`
   : `${totalShards} native Vitest shards`;
 console.log(
-  `[Test Shards] Discovered ${allSuites.length} total test files (${unitSuites.length} unit/domain via ${modeLabel}, ${emulatorSuites.length} auto-discovered emulator suites delegated to emulator job).`
+  `[Test Shards] Discovered ${allSuites.length} total test files (${unitSuites.length} unit/domain via ${modeLabel}, ${buildSuites.length} build-dependent suites in build job, ${emulatorSuites.length} auto-discovered emulator suites delegated to emulator job).`
 );
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'olmart-vitest-shards-'));
@@ -197,6 +197,15 @@ try {
     }
 
     if (isSingleShardMode) {
+      if (shouldEnableCoverage) {
+        const covDir = path.resolve(cwd, 'coverage');
+        fs.mkdirSync(covDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(covDir, `shard-executed-${shard}.json`),
+          JSON.stringify([...shardCollected].sort(), null, 2),
+          'utf8'
+        );
+      }
       console.log(
         `\n[Test Shards] VERIFIED shard ${shard}/${totalShards}: ${shardCollected.size}/${expectedShardFiles.length} deterministic unit/domain suites executed.`
       );
@@ -204,8 +213,8 @@ try {
   }
 
   if (!isSingleShardMode) {
-    // Enforce 100% file collection across allSuites = collectedUnitFiles U emulatorSuites
-    const coveredFiles = new Set([...collectedUnitFiles, ...emulatorSuites]);
+    // Enforce 100% file collection across allSuites = collectedUnitFiles U buildSuites U emulatorSuites
+    const coveredFiles = new Set([...collectedUnitFiles, ...buildSuites, ...emulatorSuites]);
     const missingFiles = allSuites.filter((f) => !coveredFiles.has(f));
     const missingUnitFiles = unitSuites.filter((f) => !collectedUnitFiles.has(f));
 
@@ -218,7 +227,7 @@ try {
     }
 
     console.log(
-      `\n[Test Shards] VERIFIED 100% collection: ${collectedUnitFiles.size}/${unitSuites.length} unit/domain suites executed + ${emulatorSuites.length} emulator suites = ${coveredFiles.size}/${allSuites.length} total files.`
+      `\n[Test Shards] VERIFIED 100% collection: ${collectedUnitFiles.size}/${unitSuites.length} unit/domain suites executed + ${buildSuites.length} build suites + ${emulatorSuites.length} emulator suites = ${coveredFiles.size}/${allSuites.length} total files.`
     );
   }
 } finally {

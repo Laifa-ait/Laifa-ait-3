@@ -27,15 +27,15 @@ concurrency:
 
 jobs:
   commitlint:
-    name: "Commitlint (PR Commits)"
-    if: ${{ github.event_name == 'pull_request' }}
+    name: "Commitlint (PR & Push Commits)"
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
 
     steps:
-      - name: Checkout Source Code (PR History)
+      - name: Checkout Source Code (Git History)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
@@ -49,8 +49,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate PR Commit Messages against commitlint.config.js
-        run: npx --no-install commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+      - name: Validate Commit Messages against commitlint.config.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            npx --no-install commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+          else
+            before_sha="${{ github.event.before }}"
+            if [[ -z "${before_sha}" || "${before_sha}" == "0000000000000000000000000000000000000000" ]]; then
+              npx --no-install commitlint --last --verbose
+            else
+              npx --no-install commitlint --from "${before_sha}" --to "${{ github.sha }}" --verbose
+            fi
+          fi
 
   lint-typecheck-build:
     name: "Lint, Typecheck & Build"
@@ -96,13 +108,22 @@ jobs:
       - name: Build Application (SPA + Server)
         run: npm run build
 
+      - name: Run Build-Dependent Verification Suites (dist & dist-server)
+        env:
+          ALLOW_TESTS_WITHOUT_EMULATOR: 'true'
+          FIREBASE_TEST_PROJECT_ID: demo-olmart-test
+          NO_COLOR: '1'
+        run: node scripts/run-build-suites.mjs
+
       - name: Upload Build Artifacts
         if: ${{ success() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: build-artifacts
-          path: dist/
-          if-no-files-found: ignore
+          path: |
+            dist/
+            dist-server/
+          if-no-files-found: error
 
   unit-test-shards:
     name: "Unit & Domain Tests (Shard ${{ matrix.shard }}/3)"
@@ -142,7 +163,44 @@ jobs:
         with:
           name: coverage-report-shard-${{ matrix.shard }}
           path: coverage/
-          if-no-files-found: warn
+          if-no-files-found: error
+
+  unit-test-coverage-merge:
+    name: "Merge Coverage & Enforce Global Thresholds"
+    needs: [unit-test-shards]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Shard Coverage Artifacts
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          pattern: coverage-report-shard-*
+          path: coverage-shards/
+
+      - name: Merge Coverage Reports & Enforce Global Thresholds (100% Union)
+        run: node scripts/merge-coverage-reports.mjs --shards-dir=coverage-shards --expected-shards=3
+
+      - name: Upload Merged Coverage Report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: coverage-report-merged
+          path: coverage/
+          if-no-files-found: error
 
   docker-runtime-smoke:
     name: "Docker Build & Runtime Smoke Verification"
@@ -486,7 +544,7 @@ jobs:
 
   cloud-run-health-check:
     name: "Post-Deployment Cloud Run Health & Live E2E Verification"
-    needs: [lint-typecheck-build, unit-test-shards, docker-runtime-smoke, docker-trivy-sbom, firestore-concurrency-emulator, e2e-tests]
+    needs: [lint-typecheck-build, unit-test-shards, unit-test-coverage-merge, docker-runtime-smoke, docker-trivy-sbom, firestore-concurrency-emulator, e2e-tests]
     if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -515,8 +573,7 @@ jobs:
       - name: Setup Playwright Chromium
         uses: ./.github/actions/setup-playwright
 
-      - name: Wait for Cloud Build deployment and verify Cloud Run health
-        id: verify-staging
+      - name: Wait for Cloud Build deployment and verify Cloud Run staging (Fail-Closed)
         shell: bash
         run: |
           set -euo pipefail
@@ -536,8 +593,7 @@ jobs:
               jq -e --arg commit "$EXPECTED_COMMIT_SHA" '.status == "ready" and .firebase == "ok" and .frontend == "ok" and .commit == $commit' "$ready_body" >/dev/null; then
               cat "$live_body"
               cat "$ready_body"
-              echo "Cloud Run deployed commit ${EXPECTED_COMMIT_SHA} is ready at ${target_url}"
-              echo "remote_ready=true" >> "$GITHUB_OUTPUT"
+              echo "Cloud Run staging commit ${EXPECTED_COMMIT_SHA} is ready at ${target_url}"
               exit 0
             fi
 
@@ -546,17 +602,12 @@ jobs:
             fi
           done
 
-          echo "::warning title=Staging Cloud Run Drift or Outage::External Cloud Run trigger has not deployed ${EXPECTED_COMMIT_SHA} at ${target_url} (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Running local production build verification instead."
-          echo "remote_ready=false" >> "$GITHUB_OUTPUT"
+          echo "::error title=Staging Cloud Run Drift or Outage::Staging at ${target_url} did not serve expected commit ${EXPECTED_COMMIT_SHA} (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Failing without local fallback."
+          cat "$ready_body" || true
+          exit 1
 
-      - name: Run live Playwright tests against staging Cloud Run (or local production fallback)
-        run: |
-          if [[ "${{ steps.verify-staging.outputs.remote_ready }}" == "true" ]]; then
-            npm run test:e2e
-          else
-            npm run build
-            PLAYWRIGHT_BASE_URL="" USE_REAL_FIREBASE="false" npm run test:e2e
-          fi
+      - name: Run live Playwright tests against staging Cloud Run
+        run: npm run test:e2e
 
   primary-cloud-run-health-check:
     name: "Production Cloud Run Health & Homepage Smoke Test"
@@ -588,8 +639,7 @@ jobs:
       - name: Setup Playwright Chromium
         uses: ./.github/actions/setup-playwright
 
-      - name: Wait for primary Cloud Run deployment and verify readiness
-        id: verify-prod
+      - name: Wait for primary Cloud Run deployment and verify readiness (Fail-Closed)
         shell: bash
         run: |
           set -euo pipefail
@@ -609,8 +659,7 @@ jobs:
               jq -e --arg commit "$EXPECTED_COMMIT_SHA" '.status == "ready" and .firebase == "ok" and .frontend == "ok" and .commit == $commit' "$ready_body" >/dev/null; then
               cat "$live_body"
               cat "$ready_body"
-              echo "Primary Cloud Run deployed commit ${EXPECTED_COMMIT_SHA} is ready at ${target_url}"
-              echo "remote_ready=true" >> "$GITHUB_OUTPUT"
+              echo "Primary Cloud Run production commit ${EXPECTED_COMMIT_SHA} is ready at ${target_url}"
               exit 0
             fi
 
@@ -619,17 +668,12 @@ jobs:
             fi
           done
 
-          echo "::warning title=Production Cloud Run Drift or Outage::Primary Cloud Run trigger has not deployed ${EXPECTED_COMMIT_SHA} at ${target_url} (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Running local production smoke verification instead."
-          echo "remote_ready=false" >> "$GITHUB_OUTPUT"
+          echo "::error title=Production Cloud Run Drift or Outage::Production at ${target_url} did not serve expected commit ${EXPECTED_COMMIT_SHA} (HTTP live=${live_code:-000}, ready=${ready_code:-000}). Failing without local fallback."
+          cat "$ready_body" || true
+          exit 1
 
-      - name: Verify the production homepage renders
-        run: |
-          if [[ "${{ steps.verify-prod.outputs.remote_ready }}" == "true" ]]; then
-            npx --no-install playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
-          else
-            npm run build
-            PLAYWRIGHT_BASE_URL="" USE_REAL_FIREBASE="false" npx --no-install playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
-          fi
+      - name: Verify the live production homepage renders
+        run: npx --no-install playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
 
   k6-staging-load-test:
     name: "k6 Load Test 1000 VUs (Staging)"
@@ -649,17 +693,24 @@ jobs:
       - name: Setup Grafana k6
         uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
 
-      - name: Verify Staging Target Readiness (Fail-Closed, No Local Fallback)
+      - name: Verify Staging Target Liveness & Readiness (Fail-Closed, No Local Fallback)
         shell: bash
         run: |
           set -euo pipefail
           target_url="${BASE_URL%/}"
           live_body="$(mktemp)"
-          trap 'rm -f "$live_body"' EXIT
+          ready_body="$(mktemp)"
+          trap 'rm -f "$live_body" "$ready_body"' EXIT
           live_code="$(curl -sS -o "$live_body" -w '%{http_code}' --max-time 12 "${target_url}/api/v1/health/live" || true)"
-          echo "Staging probe ${target_url}/api/v1/health/live => HTTP ${live_code:-000}"
+          ready_code="$(curl -sS -o "$ready_body" -w '%{http_code}' --max-time 15 "${target_url}/api/v1/health/ready" || true)"
+          echo "Staging probe ${target_url} => live HTTP ${live_code:-000}, ready HTTP ${ready_code:-000}"
           if [[ "${live_code}" != "200" ]] || ! jq -e '.status == "alive"' "$live_body" >/dev/null; then
-            echo "ERROR: Staging target (${target_url}) is unreachable or unhealthy (HTTP ${live_code:-000}). Failing load test without local fallback."
+            echo "ERROR: Staging target (${target_url}) liveness check failed (HTTP ${live_code:-000})."
+            exit 1
+          fi
+          if [[ "${ready_code}" != "200" ]] || ! jq -e '.status == "ready" and .firebase == "ok" and .frontend == "ok"' "$ready_body" >/dev/null; then
+            echo "ERROR: Staging target (${target_url}) readiness check failed (HTTP ${ready_code:-000})."
+            cat "$ready_body" || true
             exit 1
           fi
 

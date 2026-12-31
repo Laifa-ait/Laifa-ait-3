@@ -30,6 +30,7 @@ try {
   );
 
   const vitestArgs = [
+    '--no-install',
     'vitest',
     'run',
     '--reporter=default',

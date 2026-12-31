@@ -10,6 +10,14 @@ const EMULATOR_MARKERS = [
 ];
 
 /**
+ * Suites explicitly requiring compiled build artifacts (dist/ and/or dist-server/server.cjs).
+ * Executed inside the build job right after `npm run build` rather than in buildless unit shards.
+ */
+export const BUILD_REQUIRED_SUITES = [
+  'src/tests/cloudRunDeploymentResilience.test.ts',
+];
+
+/**
  * Recursively collects all test files under src/tests matching vitest.config.ts include globs:
  * src/tests/**\/*.test.ts, src/tests/**\/*.test.tsx, src/tests/**\/*.spec.ts
  */
@@ -27,10 +35,24 @@ function walkTestFiles(dir, acc = []) {
 
 export function discoverTestSuites() {
   const allSuites = walkTestFiles(TEST_ROOT).sort();
+  const allSuiteSet = new Set(allSuites);
+  const buildSuiteSet = new Set(BUILD_REQUIRED_SUITES);
+
+  for (const suite of BUILD_REQUIRED_SUITES) {
+    if (!allSuiteSet.has(suite)) {
+      throw new Error(`BUILD_REQUIRED_SUITES references missing test file: ${suite}`);
+    }
+  }
+
   const emulatorSuites = [];
+  const buildSuites = [];
   const unitSuites = [];
 
   for (const relPath of allSuites) {
+    if (buildSuiteSet.has(relPath)) {
+      buildSuites.push(relPath);
+      continue;
+    }
     const source = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
     const requiresEmulator = EMULATOR_MARKERS.some((marker) => source.includes(marker));
     if (requiresEmulator) {
@@ -43,6 +65,7 @@ export function discoverTestSuites() {
   return {
     allSuites,
     unitSuites,
+    buildSuites,
     emulatorSuites,
   };
 }
