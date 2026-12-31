@@ -50,9 +50,9 @@ jobs:
         run: npm ci
 
       - name: Validate PR Commit Messages against commitlint.config.js
-        run: npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+        run: npx --no-install commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
 
-  lint-typecheck-test-build:
+  lint-typecheck-build:
     name: "Lint, Typecheck & Build"
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -129,6 +129,7 @@ jobs:
         run: npm ci
 
       - name: Run Unit & Domain Test Shard ${{ matrix.shard }}/3 (No Emulator)
+        id: run-unit-shard
         env:
           ALLOW_TESTS_WITHOUT_EMULATOR: 'true'
           FIREBASE_TEST_PROJECT_ID: demo-olmart-test
@@ -136,16 +137,16 @@ jobs:
         run: node scripts/run-ci-unit-shards.mjs --shard=${{ matrix.shard }}/3
 
       - name: Upload Test Coverage Report
-        if: ${{ always() }}
+        if: ${{ !cancelled() && steps.run-unit-shard.outcome != 'skipped' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: coverage-report-shard-${{ matrix.shard }}
           path: coverage/
-          if-no-files-found: ignore
+          if-no-files-found: warn
 
   docker-runtime-smoke:
     name: "Docker Build & Runtime Smoke Verification"
-    needs: [lint-typecheck-test-build, unit-test-shards]
+    needs: [lint-typecheck-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -319,7 +320,7 @@ jobs:
 
   docker-trivy-sbom:
     name: "Security Scan (Trivy FS/Image & SBOM)"
-    needs: [lint-typecheck-test-build]
+    needs: [lint-typecheck-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -391,7 +392,7 @@ jobs:
 
   firestore-concurrency-emulator:
     name: "Firebase Emulators (Auth, Firestore ACID & Storage Rules)"
-    needs: [lint-typecheck-test-build, unit-test-shards]
+    needs: [lint-typecheck-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -405,7 +406,7 @@ jobs:
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '25'
 
       - name: Setup Node.js (from .nvmrc)
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -414,7 +415,7 @@ jobs:
           cache: 'npm'
 
       - name: Cache Firebase Emulators
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -434,13 +435,14 @@ jobs:
 
   e2e-tests:
     name: "Playwright E2E & Critical Journey Verification"
-    needs: [lint-typecheck-test-build, unit-test-shards]
+    needs: [lint-typecheck-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
     environment: staging-e2e
     env:
+      NO_COLOR: '1'
       VITE_FIREBASE_API_KEY: E2E_NO_REAL_API_KEY
       VITE_FIREBASE_APP_ID: E2E_NO_REAL_APP_ID
       VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || 'olmart-staging-e2e.firebaseapp.com' }}
@@ -463,23 +465,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Playwright Chromium Binaries
-        id: playwright-cache
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-
+      - name: Setup Playwright Chromium
+        uses: ./.github/actions/setup-playwright
 
-      - name: Install Playwright Chromium Browser
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-
-      - name: Install Playwright OS Dependencies (Cache Hit)
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
+      # Build is kept here because Vite bakes staging-e2e VITE_* env vars into dist/
+      # and playwright.config.ts launches server.ts requiring dist-server/server.cjs.
       - name: Build Application (SPA + Server) for E2E
         run: npm run build
 
@@ -496,7 +486,7 @@ jobs:
 
   cloud-run-health-check:
     name: "Post-Deployment Cloud Run Health & Live E2E Verification"
-    needs: [lint-typecheck-test-build, unit-test-shards, docker-runtime-smoke, firestore-concurrency-emulator, e2e-tests]
+    needs: [lint-typecheck-build, unit-test-shards, docker-runtime-smoke, docker-trivy-sbom, firestore-concurrency-emulator, e2e-tests]
     if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -522,22 +512,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Playwright Chromium Binaries
-        id: playwright-cache
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-
-
-      - name: Install Playwright Chromium Browser
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-
-      - name: Install Playwright OS Dependencies (Cache Hit)
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+      - name: Setup Playwright Chromium
+        uses: ./.github/actions/setup-playwright
 
       - name: Wait for Cloud Build deployment and verify Cloud Run health
         id: verify-staging
@@ -609,22 +585,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Playwright Chromium Binaries
-        id: playwright-cache
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-
-
-      - name: Install Playwright Chromium Browser
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-
-      - name: Install Playwright OS Dependencies (Cache Hit)
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+      - name: Setup Playwright Chromium
+        uses: ./.github/actions/setup-playwright
 
       - name: Wait for primary Cloud Run deployment and verify readiness
         id: verify-prod
@@ -663,10 +625,10 @@ jobs:
       - name: Verify the production homepage renders
         run: |
           if [[ "${{ steps.verify-prod.outputs.remote_ready }}" == "true" ]]; then
-            npx playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
+            npx --no-install playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
           else
             npm run build
-            PLAYWRIGHT_BASE_URL="" USE_REAL_FIREBASE="false" npx playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
+            PLAYWRIGHT_BASE_URL="" USE_REAL_FIREBASE="false" npx --no-install playwright test e2e/critical.spec.ts -g 'Homepage, Header & Navigation'
           fi
 
   k6-staging-load-test:
@@ -713,6 +675,7 @@ jobs:
       contents: read
     env:
       K6_PROFILE: 'smoke-local'
+      NO_COLOR: '1'
 
     steps:
       - name: Checkout Source Code
@@ -722,7 +685,7 @@ jobs:
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '25'
 
       - name: Setup Node.js (from .nvmrc)
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -731,7 +694,7 @@ jobs:
           cache: 'npm'
 
       - name: Cache Firebase Emulators
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -741,13 +704,17 @@ jobs:
       - name: Setup Grafana k6
         uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Application (SPA + Server)
+        run: npm run build
+
       - name: Run Explicit Local k6 Smoke Profile (100 VUs + Firestore Emulator)
         env:
           FIREBASE_PROJECT_ID: demo-olmart-test
         run: |
           set -euo pipefail
           export FIREBASE_DATABASE_ID="$(node -p "require('./config/firestore-databases.json').test.databaseId")"
-          npm ci
-          npm run build
           npx --no-install firebase emulators:exec --project demo-olmart-test --only auth,firestore \
             "bash scripts/run-k6-smoke.sh"

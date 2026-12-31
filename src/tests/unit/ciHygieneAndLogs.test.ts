@@ -78,22 +78,73 @@ describe("CI & Log Hygiene Regressions", () => {
     expect(ctx.to).toBe("buyer@olmart.dz");
   });
 
-  it("pins firebase-tools, caches emulators, aligns test projectId, and shards unit tests without emulator in ci.yml", () => {
+  const extractWorkflowJobBlock = (yamlContent: string, jobId: string): string => {
+    const lines = yamlContent.split(/\r?\n/);
+    const header = `  ${jobId}:`;
+    const startIdx = lines.findIndex((line) => line === header);
+    if (startIdx === -1) return "";
+    let endIdx = lines.length;
+    for (let i = startIdx + 1; i < lines.length; i += 1) {
+      if (/^ {2}[a-zA-Z0-9_-]+:$/.test(lines[i])) {
+        endIdx = i;
+        break;
+      }
+    }
+    return lines.slice(startIdx, endIdx).join("\n");
+  };
+
+  const assertAllUsesPinned = (yamlContent: string): void => {
+    const usesMatches = [...yamlContent.matchAll(/^\s*-?\s*uses:\s*([^\s#]+)/gm)].map((m) => m[1]);
+    expect(usesMatches.length).toBeGreaterThan(0);
+    for (const ref of usesMatches) {
+      if (ref.startsWith("./.github/actions/")) continue;
+      expect(ref, `Action must be pinned to a 40-char commit SHA: ${ref}`).toMatch(/@[0-9a-f]{40}$/);
+    }
+  };
+
+  it("enforces pinned actions, emulator-free shards, Trivy gate, and npx --no-install across CI", () => {
     const ci = fs.readFileSync(path.resolve(process.cwd(), ".github/workflows/ci.yml"), "utf8");
-    expect(ci).not.toMatch(/npx firebase emulators:exec/);
+    const pwAction = fs.readFileSync(
+      path.resolve(process.cwd(), ".github/actions/setup-playwright/action.yml"),
+      "utf8"
+    );
+    const shardScript = fs.readFileSync(path.resolve(process.cwd(), "scripts/run-ci-unit-shards.mjs"), "utf8");
+
     expect(ci).toContain("npx --no-install firebase emulators:exec");
     expect(ci).toContain("path: ~/.cache/firebase/emulators");
     expect(ci).not.toContain("FIREBASE_TEST_PROJECT_ID: olmart-test-harness");
     expect(ci).toContain("FIREBASE_TEST_PROJECT_ID: demo-olmart-test");
-    expect(ci).toContain("unit-test-shards:");
-    expect(ci).toContain("shard: [1, 2, 3]");
-    expect(ci).toContain("ALLOW_TESTS_WITHOUT_EMULATOR: 'true'");
-    expect(ci).toContain("node scripts/run-ci-unit-shards.mjs --shard=${{ matrix.shard }}/3");
-    const unitJobSection = ci.slice(ci.indexOf("unit-test-shards:"), ci.indexOf("docker-runtime-smoke:"));
-    expect(unitJobSection).not.toContain("emulators:exec");
-    expect(unitJobSection).not.toContain("setup-java");
-    const buildJobSection = ci.slice(ci.indexOf("lint-typecheck-test-build:"), ci.indexOf("unit-test-shards:"));
-    expect(buildJobSection).not.toContain("emulators:exec");
-    expect(buildJobSection).not.toContain("setup-java");
+    expect(ci).toContain("uses: ./.github/actions/setup-playwright");
+
+    assertAllUsesPinned(ci);
+    assertAllUsesPinned(pwAction);
+
+    const buildJob = extractWorkflowJobBlock(ci, "lint-typecheck-build");
+    expect(buildJob.length).toBeGreaterThan(0);
+    expect(buildJob).not.toContain("emulators:exec");
+    expect(buildJob).not.toContain("setup-java");
+
+    const unitJob = extractWorkflowJobBlock(ci, "unit-test-shards");
+    expect(unitJob.length).toBeGreaterThan(0);
+    expect(unitJob).toContain("shard: [1, 2, 3]");
+    expect(unitJob).toContain("ALLOW_TESTS_WITHOUT_EMULATOR: 'true'");
+    expect(unitJob).toContain("id: run-unit-shard");
+    expect(unitJob).toContain("steps.run-unit-shard.outcome != 'skipped'");
+    expect(unitJob).toContain("node scripts/run-ci-unit-shards.mjs --shard=${{ matrix.shard }}/3");
+    expect(unitJob).not.toContain("emulators:exec");
+    expect(unitJob).not.toContain("setup-java");
+
+    const trivyJob = extractWorkflowJobBlock(ci, "docker-trivy-sbom");
+    expect(trivyJob).toContain("unit-test-shards");
+
+    const deployCheckJob = extractWorkflowJobBlock(ci, "cloud-run-health-check");
+    expect(deployCheckJob).toMatch(/needs:\s*\[[^\]]*\bdocker-trivy-sbom\b[^\]]*\]/);
+
+    const bareNpxInYaml = [...`${ci}\n${pwAction}`.matchAll(/(?<!command -v )\bnpx\s+(?!--no-install\b)\S+/g)];
+    expect(bareNpxInYaml).toHaveLength(0);
+
+    expect(shardScript).toContain("'--no-install'");
+    expect(shardScript).not.toMatch(/spawnSync\(\s*['"]npx['"]\s*,\s*(?!vitestArgs\b)\S/);
+    expect(shardScript).toMatch(/const vitestArgs = \[\s*'--no-install'/);
   });
 });
