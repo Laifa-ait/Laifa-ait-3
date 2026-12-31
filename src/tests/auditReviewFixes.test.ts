@@ -213,7 +213,7 @@ describe("Audit Review Remediations (C-3, H-7, C-1/H-2, H-11/M-3, M-9, M-12, M-1
       expect(dockerfile).not.toContain("apk upgrade");
       expect(dockerfile).not.toContain("|| npm install");
       expect(dockerfile).toContain("RUN npm ci --no-audit --no-fund");
-      expect(dockerfile).toContain("RUN npm ci --omit=dev --no-audit --no-fund");
+      expect(dockerfile).toContain("RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund");
       const escapedVer = nvmrc.replace(/\./g, "\\.");
       const shaMatches = dockerfile.match(new RegExp(`FROM node:${escapedVer}-alpine@sha256:[a-f0-9]{64}`, "g")) || [];
       expect(shaMatches.length).toBeGreaterThanOrEqual(2);
