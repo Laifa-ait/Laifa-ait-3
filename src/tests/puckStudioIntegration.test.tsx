@@ -198,8 +198,9 @@ describe("Olmart Studio 3.0 — Puck Visual Editor & Public Renderer Integration
     ) as HTMLButtonElement | null;
     expect(puckBlocksTabBtn).toBeTruthy();
 
-    act(() => {
+    await act(async () => {
       puckBlocksTabBtn?.click();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     let drawerEl: Element | null = null;
@@ -214,8 +215,9 @@ describe("Olmart Studio 3.0 — Puck Visual Editor & Public Renderer Integration
     ) as HTMLButtonElement | null;
     expect(insertContainerBtn).toBeTruthy();
 
-    act(() => {
+    await act(async () => {
       insertContainerBtn?.click();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     expect(onPuckDataChange).toHaveBeenCalled();

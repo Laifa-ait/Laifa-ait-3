@@ -48,6 +48,7 @@ function makeQuery(name: string, filters: Array<{ field: string; op: string; val
         docs: docs.map((d) => ({ id: d.id, data: () => d.data })),
       };
     },
+    count: () => ({ get: async () => ({ data: () => ({ count: exec().length }) }) }),
     doc: (id: string) => ({ collection: name, id }),
     add: async (payload: Record<string, unknown>) => {
       const id = `auto_${Math.random().toString(36).slice(2, 8)}`;
@@ -150,6 +151,7 @@ describe("Firebase Cleanup Audit & Purge Engine", () => {
     getCollectionMap("_health").set("probe_1", { status: "ok" });
     getCollectionMap("internal_notifications").set("notif_read", { title: "Old", read: true });
     getCollectionMap("internal_notifications").set("notif_unread", { title: "New", read: false });
+    getCollectionMap("analytics_events").set("evt_1", { event: "page_view" });
 
     app = express();
     app.use(express.json());
@@ -171,8 +173,7 @@ describe("Firebase Cleanup Audit & Purge Engine", () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.totalJunkCount).toBe(8);
-
+      expect(res.body.data.totalJunkCount).toBe(9);
       const byId = new Map<string, number>(
         res.body.data.categories.map((c: { id: string; count: number }) => [c.id, c.count])
       );
@@ -184,6 +185,7 @@ describe("Firebase Cleanup Audit & Purge Engine", () => {
       expect(byId.get("site_errors")).toBe(1);
       expect(byId.get("system_noise")).toBe(1);
       expect(byId.get("read_notifications")).toBe(1);
+      expect(byId.get("analytics_and_expired_keys")).toBe(1);
     } finally {
       process.env.NODE_ENV = prevEnv;
     }

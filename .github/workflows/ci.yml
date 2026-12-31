@@ -53,21 +53,15 @@ jobs:
         run: npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
 
   lint-typecheck-test-build:
-    name: "Lint, Typecheck, Test & Build"
+    name: "Lint, Typecheck & Build"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: read
 
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      - name: Setup Java (required for Firebase Emulators)
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
 
       - name: Setup Node.js (from .nvmrc)
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -110,24 +104,48 @@ jobs:
           path: dist/
           if-no-files-found: ignore
 
-      - name: Run Sharded Unit & Domain Test Suite (100% File Collection Enforced)
+  unit-test-shards:
+    name: "Unit & Domain Tests (Shard ${{ matrix.shard }}/3)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Unit & Domain Test Shard ${{ matrix.shard }}/3 (No Emulator)
         env:
-          FIREBASE_TEST_PROJECT_ID: olmart-test-harness
-        run: |
-          npx firebase emulators:exec --project demo-olmart-test --only firestore \
-            "node scripts/run-ci-unit-shards.mjs --shards=3"
+          ALLOW_TESTS_WITHOUT_EMULATOR: 'true'
+          FIREBASE_TEST_PROJECT_ID: demo-olmart-test
+          NO_COLOR: '1'
+        run: node scripts/run-ci-unit-shards.mjs --shard=${{ matrix.shard }}/3
 
       - name: Upload Test Coverage Report
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: coverage-report
+          name: coverage-report-shard-${{ matrix.shard }}
           path: coverage/
           if-no-files-found: ignore
 
   docker-runtime-smoke:
     name: "Docker Build & Runtime Smoke Verification"
-    needs: [lint-typecheck-test-build]
+    needs: [lint-typecheck-test-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -373,7 +391,7 @@ jobs:
 
   firestore-concurrency-emulator:
     name: "Firebase Emulators (Auth, Firestore ACID & Storage Rules)"
-    needs: [lint-typecheck-test-build]
+    needs: [lint-typecheck-test-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -395,19 +413,28 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      - name: Cache Firebase Emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            firebase-emulators-${{ runner.os }}-
+
       - name: Install dependencies
         run: npm ci
 
       - name: Run Auto-Discovered Firebase Emulator Suites (Fail on Skip or 0 Executed)
         env:
           FIREBASE_TEST_PROJECT_ID: demo-olmart-test
+          NO_COLOR: '1'
         run: |
-          npx firebase emulators:exec --project demo-olmart-test --only auth,firestore,storage \
+          npx --no-install firebase emulators:exec --project demo-olmart-test --only auth,firestore,storage \
             "FIREBASE_EMULATOR_ACTIVE=true node scripts/run-emulator-suites.mjs"
 
   e2e-tests:
     name: "Playwright E2E & Critical Journey Verification"
-    needs: [lint-typecheck-test-build]
+    needs: [lint-typecheck-test-build, unit-test-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -469,7 +496,7 @@ jobs:
 
   cloud-run-health-check:
     name: "Post-Deployment Cloud Run Health & Live E2E Verification"
-    needs: [lint-typecheck-test-build, docker-runtime-smoke, firestore-concurrency-emulator, e2e-tests]
+    needs: [lint-typecheck-test-build, unit-test-shards, docker-runtime-smoke, firestore-concurrency-emulator, e2e-tests]
     if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -703,6 +730,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      - name: Cache Firebase Emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            firebase-emulators-${{ runner.os }}-
+
       - name: Setup Grafana k6
         uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
 
@@ -714,5 +749,5 @@ jobs:
           export FIREBASE_DATABASE_ID="$(node -p "require('./config/firestore-databases.json').test.databaseId")"
           npm ci
           npm run build
-          npx firebase emulators:exec --project demo-olmart-test --only auth,firestore \
+          npx --no-install firebase emulators:exec --project demo-olmart-test --only auth,firestore \
             "bash scripts/run-k6-smoke.sh"

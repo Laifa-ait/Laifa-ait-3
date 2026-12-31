@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const runTransactionMock = vi.fn();
 const warnMock = vi.fn();
@@ -22,7 +22,12 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("extends timer during commit phase instead of launching a competing second transaction", async () => {
+    vi.useFakeTimers();
     let callCount = 0;
     runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
       callCount += 1;
@@ -32,7 +37,7 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
       return value;
     });
 
-    const result = await runStudioTransaction(
+    const promise = runStudioTransaction(
       "studio.saveDraft",
       "seller_1",
       async (_t, tx) => {
@@ -42,6 +47,8 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
       },
       { retryOnTimeout: true, attemptTimeoutMs: 50, timeoutMs: 1_500 }
     );
+    await vi.advanceTimersByTimeAsync(120);
+    const result = await promise;
 
     expect(result).toBe("committed-once");
     expect(callCount).toBe(1);
@@ -51,6 +58,7 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
   });
 
   it("times out cleanly without spawning a second transaction when commit hangs past total deadline", async () => {
+    vi.useFakeTimers();
     let callCount = 0;
     runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
       callCount += 1;
@@ -58,20 +66,23 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
       return new Promise(() => undefined);
     });
 
-    await expect(
-      runStudioTransaction(
-        "studio.saveDraft",
-        "seller_1",
-        async (_t, tx) => {
-          tx.setPhase("write");
-          return "never";
-        },
-        { retryOnTimeout: true, attemptTimeoutMs: 40, timeoutMs: 700 }
-      )
-    ).rejects.toBeInstanceOf(FirestoreTimeoutError);
+    const promise = runStudioTransaction(
+      "studio.saveDraft",
+      "seller_1",
+      async (_t, tx) => {
+        tx.setPhase("write");
+        return "never";
+      },
+      { retryOnTimeout: true, attemptTimeoutMs: 40, timeoutMs: 700 }
+    ).then(
+      () => null,
+      (err: unknown) => err
+    );
+    await vi.advanceTimersByTimeAsync(750);
+    expect(await promise).toBeInstanceOf(FirestoreTimeoutError);
 
     expect(callCount).toBe(1);
-  }, 4_000);
+  });
 
   it("reports non-sensitive diagnostics when sections diverge sharply from puckBytes", () => {
     const fakeDataUri = `data:image/jpeg;base64,${"A".repeat(60_000)}`;
@@ -96,6 +107,7 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
   });
 
   it("logs late Firestore rejections with error code after timeout instead of swallowing them", async () => {
+    vi.useFakeTimers();
     runTransactionMock.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
       await cb({ get: async () => ({ exists: true, data: () => ({}) }), set: vi.fn() });
       await new Promise((resolve) => setTimeout(resolve, 140));
@@ -103,20 +115,22 @@ describe("StoreLayout commit contention guard & payload diagnostics", () => {
       throw err;
     });
 
-    await expect(
-      runStudioTransaction(
-        "studio.saveDraft",
-        "seller_1",
-        async (_t, tx) => {
-          tx.setPhase("write");
-          tx.setMeta?.({ docExists: true, readMs: 12, currentDraftBytes: 12000, publishedBytes: 0, changed: true });
-          return "late-fail";
-        },
-        { retryOnTimeout: true, attemptTimeoutMs: 25, timeoutMs: 80 }
-      )
-    ).rejects.toBeInstanceOf(FirestoreTimeoutError);
+    const promise = runStudioTransaction(
+      "studio.saveDraft",
+      "seller_1",
+      async (_t, tx) => {
+        tx.setPhase("write");
+        tx.setMeta?.({ docExists: true, readMs: 12, currentDraftBytes: 12000, publishedBytes: 0, changed: true });
+        return "late-fail";
+      },
+      { retryOnTimeout: true, attemptTimeoutMs: 25, timeoutMs: 80 }
+    ).then(
+      () => null,
+      (err: unknown) => err
+    );
 
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    await vi.advanceTimersByTimeAsync(160);
+    expect(await promise).toBeInstanceOf(FirestoreTimeoutError);
     const lateCall = warnMock.mock.calls.find(([msg]) =>
       String(msg).includes("Late transaction rejected after timeout")
     );

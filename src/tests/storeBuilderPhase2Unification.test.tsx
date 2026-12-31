@@ -107,7 +107,7 @@ describe("Studio Vendeur Olmart — Phase 2 Unification", () => {
     expect(dom.querySelector('[data-testid="tree-flat-sections-list"]')).not.toBeNull();
 
     // Switch to Ajouter tab -> no duplicate Puck.Outline in the insert drawer
-    act(() => { ajouterTab?.click(); });
+    await act(async () => { ajouterTab?.click(); await new Promise((r) => setTimeout(r, 0)); });
     expect(dom.querySelector('[data-testid="olmart-puck-outline"]')).toBeNull();
 
     // Insert a structural SpacerBlock, then return to Calques -> unified Puck outline replaces flat list
@@ -117,8 +117,8 @@ describe("Studio Vendeur Olmart — Phase 2 Unification", () => {
       insertSpacer = dom.querySelector('[data-testid="puck-quick-insert-SpacerBlock"]') as HTMLButtonElement | null;
     }
     expect(insertSpacer).not.toBeNull();
-    act(() => { insertSpacer?.click(); });
-    act(() => { calquesTab?.click(); });
+    await act(async () => { insertSpacer?.click(); await new Promise((r) => setTimeout(r, 0)); });
+    await act(async () => { calquesTab?.click(); await new Promise((r) => setTimeout(r, 0)); });
     expect(dom.querySelector('[data-testid="unified-puck-layers-section"]')).not.toBeNull();
     expect(dom.querySelector('[data-testid="olmart-puck-outline"]')).not.toBeNull();
     expect(dom.querySelector('[data-testid="tree-flat-sections-list"]')).toBeNull();

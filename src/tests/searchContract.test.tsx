@@ -93,6 +93,7 @@ describe("Search API Contract & GlobalSearchModal Integration Suite", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     if (root && container) {
       act(() => {
         root?.unmount();
@@ -162,137 +163,62 @@ describe("Search API Contract & GlobalSearchModal Integration Suite", () => {
   });
 
   describe("End-to-End Component Contract Integration (GlobalSearchModal <-> /api/v1/search)", () => {
-    it("fetches directly from real Express endpoint via apiGet and renders products and stores in UI", async () => {
-      const mockResultData: SearchApiResponse = {
-        products: [
-          {
-            id: "contract_p1",
-            title: "Perceuse Bosch Pro 18V",
-            name: "Perceuse Bosch Pro 18V",
-            price: 28000,
-            category: "Bricolage",
-            wilaya: "Oran",
-            stock: 12,
-            sellerId: "seller_brico_oran",
-            status: "active",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          } as unknown as SearchApiResponse["products"][0],
-        ],
-        stores: [
-          {
-            id: "seller_brico_oran",
-            shopName: "Quincaillerie Moderne Oran",
-            displayName: "Quincaillerie Moderne Oran",
-            wilaya: 31,
-          },
-        ],
-        total: 1,
-        page: 1,
-        limit: 5,
-        hasMore: false,
-      };
-
-      const performSearchSpy = vi.spyOn(ProductSearchService, "performSearch").mockResolvedValue(mockResultData as Awaited<ReturnType<typeof ProductSearchService.performSearch>>);
-
-      // Render Modal
-      act(() => {
-        root?.render(<GlobalSearchModal />);
-      });
-
-      // Open Modal
-      act(() => {
-        window.dispatchEvent(new CustomEvent("open-global-search"));
-      });
-
+    const triggerSearch = async (query: string, expectedText: string, advanceRetries = false): Promise<void> => {
+      act(() => { root?.render(<GlobalSearchModal />); });
+      act(() => { window.dispatchEvent(new CustomEvent("open-global-search")); });
       const input = document.querySelector("input") as HTMLInputElement;
       expect(input).not.toBeNull();
-
-      // Trigger search debounce and real fetch through the live Express server
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       await act(async () => {
-        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-          window.HTMLInputElement.prototype,
-          "value"
-        )?.set;
-        nativeInputValueSetter?.call(input, "Bosch");
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+        setter?.call(input, query);
         input.dispatchEvent(new Event("input", { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 450));
+        const maxTicks = advanceRetries ? 12 : 1;
+        for (let i = 0; i < maxTicks && !document.body.textContent?.includes(expectedText); i += 1) {
+          await vi.advanceTimersByTimeAsync(500);
+          await new Promise((r) => setImmediate(r));
+        }
+        vi.useRealTimers();
+        for (let i = 0; i < 100 && !document.body.textContent?.includes(expectedText); i += 1) {
+          await new Promise((r) => setTimeout(r, 10));
+        }
       });
+    };
 
-      // Verify DOM reflects live payload from Express server
+    it("fetches directly from real Express endpoint via apiGet and renders products and stores in UI", async () => {
+      const mockResultData: SearchApiResponse = {
+        products: [{
+          id: "contract_p1", title: "Perceuse Bosch Pro 18V", name: "Perceuse Bosch Pro 18V",
+          price: 28000, category: "Bricolage", wilaya: "Oran", stock: 12,
+          sellerId: "seller_brico_oran", status: "active",
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        } as unknown as SearchApiResponse["products"][0]],
+        stores: [{
+          id: "seller_brico_oran", shopName: "Quincaillerie Moderne Oran",
+          displayName: "Quincaillerie Moderne Oran", wilaya: 31,
+        }],
+        total: 1, page: 1, limit: 5, hasMore: false,
+      };
+      const performSearchSpy = vi.spyOn(ProductSearchService, "performSearch").mockResolvedValue(mockResultData as Awaited<ReturnType<typeof ProductSearchService.performSearch>>);
+      await triggerSearch("Bosch", "Perceuse Bosch Pro 18V");
       expect(document.body.textContent).toContain("Perceuse Bosch Pro 18V");
       expect(document.body.textContent).toContain("Quincaillerie Moderne Oran");
       expect(document.body.textContent).toMatch(/28[\s\u00a0\u202f,]000/);
-
       performSearchSpy.mockRestore();
     });
 
     it("renders empty state correctly when real endpoint returns 0 matches", async () => {
-      const emptyResultData: SearchApiResponse = {
-        products: [],
-        stores: [],
-        total: 0,
-        page: 1,
-        limit: 5,
-        hasMore: false,
-      };
-
+      const emptyResultData: SearchApiResponse = { products: [], stores: [], total: 0, page: 1, limit: 5, hasMore: false };
       const performSearchSpy = vi.spyOn(ProductSearchService, "performSearch").mockResolvedValue(emptyResultData as Awaited<ReturnType<typeof ProductSearchService.performSearch>>);
-
-      act(() => {
-        root?.render(<GlobalSearchModal />);
-      });
-
-      act(() => {
-        window.dispatchEvent(new CustomEvent("open-global-search"));
-      });
-
-      const input = document.querySelector("input") as HTMLInputElement;
-      expect(input).not.toBeNull();
-
-      await act(async () => {
-        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-          window.HTMLInputElement.prototype,
-          "value"
-        )?.set;
-        nativeInputValueSetter?.call(input, "Introuvable999");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 450));
-      });
-
+      await triggerSearch("Introuvable999", 'Aucun résultat pour "Introuvable999"');
       expect(document.body.textContent).toContain('Aucun résultat pour "Introuvable999"');
-
       performSearchSpy.mockRestore();
     });
 
     it("handles 500 error from /api/v1/search endpoint gracefully in UI without crashing", async () => {
       const performSearchSpy = vi.spyOn(ProductSearchService, "performSearch").mockRejectedValue(new Error("Database offline"));
-
-      act(() => {
-        root?.render(<GlobalSearchModal />);
-      });
-
-      act(() => {
-        window.dispatchEvent(new CustomEvent("open-global-search"));
-      });
-
-      const input = document.querySelector("input") as HTMLInputElement;
-      expect(input).not.toBeNull();
-
-      await act(async () => {
-        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-          window.HTMLInputElement.prototype,
-          "value"
-        )?.set;
-        nativeInputValueSetter?.call(input, "CrashTrigger");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        // Wait long enough for apiGet retry loop (1s + 2s + timeout)
-        await new Promise((r) => setTimeout(r, 3500));
-      });
-
-      // Handled cleanly, display fallback no results without throwing unhandled exception
+      await triggerSearch("CrashTrigger", 'Aucun résultat pour "CrashTrigger"', true);
       expect(document.body.textContent).toContain('Aucun résultat pour "CrashTrigger"');
-
       performSearchSpy.mockRestore();
     });
   });

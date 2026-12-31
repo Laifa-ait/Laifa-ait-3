@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { CustomPageSection } from "../../domains/seller/customPage.types";
 
 const runTransactionMock = vi.fn();
@@ -57,6 +57,10 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
     whereMock.mockReturnValue({ get: async () => ({ docs: [] }) });
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("caps runTransaction maxAttempts, uses mergeFields, and invalidates cache only after commit", async () => {
     const events: string[] = [];
     const setMock = vi.fn(() => { events.push("tx.set"); });
@@ -109,6 +113,7 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
   });
 
   it("bounds product ownership check with a deadline", async () => {
+    vi.useFakeTimers();
     whereMock.mockReturnValue({ get: () => new Promise(() => undefined) });
     const sectionWithProduct: CustomPageSection = {
       ...SAMPLE_SECTION,
@@ -116,13 +121,18 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
       settings: { title: "Sélection", productIds: ["prod_hung"] },
     };
 
-    await expect(StoreLayoutService.saveDraftLayout("seller_1", [sectionWithProduct])).rejects.toMatchObject({
+    const promise = StoreLayoutService.saveDraftLayout("seller_1", [sectionWithProduct]).then(
+      () => null,
+      (err: unknown) => err
+    );
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await promise).toMatchObject({
       name: "FirestoreTimeoutError",
       code: "FIRESTORE_TIMEOUT",
       statusCode: 504,
     });
     expect(runTransactionMock).not.toHaveBeenCalled();
-  }, 8_000);
+  });
 
   it("skips write when Firestore returns identical draft objects with different key order", async () => {
     const setMock = vi.fn();
@@ -152,6 +162,7 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
   });
 
   it("aborts timed-out first transaction callback to prevent zombie writes and retries once cleanly", async () => {
+    vi.useFakeTimers();
     const { runStudioTransaction } = await import("../../domains/seller/services/storeLayout.tx");
     let firstAbortedAfterResume = false;
     let firstThrewTimeout = false;
@@ -180,7 +191,7 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
       }
     });
 
-    const result = await runStudioTransaction(
+    const promise = runStudioTransaction(
       "studio.saveDraft",
       "seller_1",
       async (t, tx) => {
@@ -193,6 +204,8 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
       { retryOnTimeout: true, attemptTimeoutMs: 40, timeoutMs: 2_500 }
     );
 
+    await vi.advanceTimersByTimeAsync(200);
+    const result = await promise;
     await firstCallbackSettled;
     expect(result).toBe("saved-on-retry");
     expect(callCount).toBe(2);
@@ -241,6 +254,7 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
   });
 
   it("never launches an overlapping retry when timeout occurs during phase=commit", async () => {
+    vi.useFakeTimers();
     const { runStudioTransaction, prepareDraftPayload } = await import("../../domains/seller/services/storeLayout.tx");
     let callCount = 0;
 
@@ -250,17 +264,20 @@ describe("StoreLayoutService saveDraftLayout resilience", () => {
       return await new Promise(() => undefined); // simulate stalled commit RPC
     });
 
-    await expect(
-      runStudioTransaction(
-        "studio.saveDraft",
-        "seller_1",
-        async (_t, tx) => {
-          tx.setPhase("write");
-          return "queued";
-        },
-        { retryOnTimeout: true, attemptTimeoutMs: 30, timeoutMs: 2_500 }
-      )
-    ).rejects.toBeInstanceOf(FirestoreTimeoutError);
+    const promise = runStudioTransaction(
+      "studio.saveDraft",
+      "seller_1",
+      async (_t, tx) => {
+        tx.setPhase("write");
+        return "queued";
+      },
+      { retryOnTimeout: true, attemptTimeoutMs: 30, timeoutMs: 2_500 }
+    ).then(
+      () => null,
+      (err: unknown) => err
+    );
+    await vi.advanceTimersByTimeAsync(2_600);
+    expect(await promise).toBeInstanceOf(FirestoreTimeoutError);
 
     expect(callCount).toBe(1);
 

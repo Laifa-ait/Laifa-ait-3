@@ -92,9 +92,10 @@ function isPortListening(port: number): boolean {
 // Ensure tests run in isolated test environment and never target production
 process.env.NODE_ENV = "test";
 
-// Strip any real Google credentials from test environment to guarantee no accidental production calls can succeed
+// Strip any real Google credentials and disable GCE metadata probes during tests
 delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
 delete process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+process.env.METADATA_SERVER_DETECTION = process.env.METADATA_SERVER_DETECTION || "none";
 
 // Check for active emulator ports BEFORE determining project ID
 const firestorePortActive = isPortListening(8085);

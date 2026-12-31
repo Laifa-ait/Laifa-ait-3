@@ -12,6 +12,7 @@ const transporter = nodemailer.createTransport({
 });
 
 export const sendLowStockEmail = async (sellerEmail: string, message: string) => {
+  if (!sellerEmail || !sellerEmail.trim()) return;
   try {
     if (!process.env.SMTP_USER) {
       safeLogger.info("Mock Email Sent (SMTP not configured)", { to: sellerEmail, message });
@@ -80,7 +81,9 @@ export const sendOrderConfirmationEmails = async (
 ) => {
   try {
     if (!process.env.SMTP_USER) {
-      safeLogger.info("Mock Email Sent (SMTP not configured)", { to: buyerEmail, orderId, parcels: subOrders.length });
+      if (buyerEmail && buyerEmail.trim()) {
+        safeLogger.info("Mock Email Sent (SMTP not configured)", { to: buyerEmail, orderId, parcels: subOrders.length });
+      }
       return;
     }
 

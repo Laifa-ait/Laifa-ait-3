@@ -86,19 +86,21 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
       ip: traceContext.ip,
     };
 
+    const displayPath = rawPath.split("?")[0] || req.path;
+
     if (statusCode >= 500) {
       safeLogger.error(
-        `❌ [Olmart Gateway] HTTP ${req.method} ${req.path} -> ${statusCode} (${durationMs.toFixed(2)}ms)`,
+        `❌ [Olmart Gateway] HTTP ${req.method} ${displayPath} -> ${statusCode} (${durationMs.toFixed(2)}ms)`,
         logData
       );
     } else if (statusCode >= 400) {
       safeLogger.warn(
-        `⚠️ [Olmart Gateway] HTTP ${req.method} ${req.path} -> ${statusCode} (${durationMs.toFixed(2)}ms)`,
+        `⚠️ [Olmart Gateway] HTTP ${req.method} ${displayPath} -> ${statusCode} (${durationMs.toFixed(2)}ms)`,
         logData
       );
     } else {
       safeLogger.info(
-        `🟢 [Olmart Gateway] HTTP ${req.method} ${req.path} -> ${statusCode} (${durationMs.toFixed(2)}ms)`,
+        `🟢 [Olmart Gateway] HTTP ${req.method} ${displayPath} -> ${statusCode} (${durationMs.toFixed(2)}ms)`,
         logData
       );
     }

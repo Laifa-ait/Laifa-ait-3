@@ -42,6 +42,7 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -63,6 +64,7 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
   });
 
   it("never returns { default: undefined } when dynamic import resolves to undefined", async () => {
+    vi.useFakeTimers();
     const { lazyWithRetry, isDynamicChunkLoadError } = await import("../../utils/lazyWithRetry");
     // Cooldown active so reload returns false and error propagates instead of hanging forever
     storageMap.set("page_reloaded_timestamp", String(Date.now()));
@@ -73,12 +75,12 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
       return undefined as unknown as Record<string, unknown>;
     }, "StoreBuilderGate");
 
-    let caughtError: unknown = null;
-    try {
-      await resolveLazyComponent(brokenLazy);
-    } catch (err) {
-      caughtError = err;
-    }
+    const promise = resolveLazyComponent(brokenLazy).then(
+      () => null,
+      (err: unknown) => err
+    );
+    await vi.advanceTimersByTimeAsync(350);
+    const caughtError = await promise;
 
     expect(calls).toBe(2);
     expect(caughtError).toBeInstanceOf(Error);
@@ -87,6 +89,7 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
   });
 
   it("retries once and succeeds when first attempt resolves to undefined and second succeeds", async () => {
+    vi.useFakeTimers();
     const { lazyWithRetry } = await import("../../utils/lazyWithRetry");
     const RecoveredComp: React.FC = () => null;
     let calls = 0;
@@ -99,12 +102,15 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
       return { StoreBuilderGate: RecoveredComp };
     }, "StoreBuilderGate");
 
-    const resolved = await resolveLazyComponent(flakyLazy);
+    const promise = resolveLazyComponent(flakyLazy);
+    await vi.advanceTimersByTimeAsync(350);
+    const resolved = await promise;
     expect(calls).toBe(2);
     expect(resolved).toBe(RecoveredComp);
   });
 
   it("returns NullFallback when fallbackToNull is enabled and export is invalid", async () => {
+    vi.useFakeTimers();
     const { lazyWithRetry } = await import("../../utils/lazyWithRetry");
     storageMap.set("page_reloaded_timestamp", String(Date.now()));
 
@@ -114,12 +120,15 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
       { fallbackToNull: true }
     );
 
-    const resolved = await resolveLazyComponent(optionalLazy);
+    const promise = resolveLazyComponent(optionalLazy);
+    await vi.advanceTimersByTimeAsync(350);
+    const resolved = await promise;
     expect(typeof resolved).toBe("function");
     expect((resolved as React.FC)({})).toBeNull();
   });
 
   it("keeps Suspense pending if stale-chunk reload is triggered while import is in flight", async () => {
+    vi.useFakeTimers();
     const { lazyWithRetry, triggerStaleChunkReload } = await import("../../utils/lazyWithRetry");
 
     const inflightLazy = lazyWithRetry(async () => {
@@ -127,10 +136,12 @@ describe("lazyWithRetry — anti React Error #306 hardening", () => {
       return undefined as unknown as Record<string, unknown>;
     }, "StoreBuilderGate");
 
-    const raceResult = await Promise.race([
+    const racePromise = Promise.race([
       resolveLazyComponent(inflightLazy).then(() => "resolved"),
       new Promise<string>((resolve) => setTimeout(() => resolve("pending"), 60)),
     ]);
+    await vi.advanceTimersByTimeAsync(60);
+    const raceResult = await racePromise;
 
     expect(reloadMock).toHaveBeenCalledTimes(1);
     expect(raceResult).toBe("pending");

@@ -74,6 +74,7 @@ describe('GlobalSearchModal Component Suite', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     if (root && container) {
       act(() => {
         root?.unmount();
@@ -139,6 +140,7 @@ describe('GlobalSearchModal Component Suite', () => {
   });
 
   it('fetches search results from /api/v1/search and displays products and stores', async () => {
+    vi.useFakeTimers();
     const mockSearchResponse = {
       products: [
         { id: 'p1', name: 'PC Portable Gamer', price: 150000, category: 'Tech' },
@@ -169,7 +171,7 @@ describe('GlobalSearchModal Component Suite', () => {
       )?.set;
       nativeInputValueSetter?.call(input, 'Tech');
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 400));
+      await vi.advanceTimersByTimeAsync(400);
     });
 
     expect(apiGetSpy).toHaveBeenCalledWith('/api/v1/search?q=Tech&limit=5');
@@ -178,6 +180,7 @@ describe('GlobalSearchModal Component Suite', () => {
   });
 
   it('handles empty results properly', async () => {
+    vi.useFakeTimers();
     vi.spyOn(apiModule, 'apiGet').mockResolvedValue({ products: [], stores: [] });
 
     act(() => {
@@ -197,13 +200,14 @@ describe('GlobalSearchModal Component Suite', () => {
       )?.set;
       nativeInputValueSetter?.call(input, 'Inexistant');
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 400));
+      await vi.advanceTimersByTimeAsync(400);
     });
 
     expect(document.body.textContent).toContain('Aucun résultat pour "Inexistant"');
   });
 
   it('handles backend API error gracefully without crashing', async () => {
+    vi.useFakeTimers();
     vi.spyOn(apiModule, 'apiGet').mockRejectedValue(new Error('Network error'));
 
     act(() => {
@@ -223,7 +227,7 @@ describe('GlobalSearchModal Component Suite', () => {
       )?.set;
       nativeInputValueSetter?.call(input, 'ErrorTest');
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 400));
+      await vi.advanceTimersByTimeAsync(400);
     });
 
     expect(document.body.textContent).toContain('Aucun résultat pour "ErrorTest"');

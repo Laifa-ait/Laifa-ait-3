@@ -12,6 +12,8 @@ export function sanitizeString(val: string): string {
     .trim();
 }
 
+const NON_SECRET_TOKEN_KEYS = new Set(["tokenrole"]);
+
 /**
  * Recursively sanitizes data objects before logging, preventing log injection and redacting personal data (PII).
  */
@@ -36,13 +38,14 @@ export function sanitizeVal<T>(val: T): T {
     const sanitizedObj: Record<string, unknown> = {};
     for (const [key, kVal] of Object.entries(val)) {
       const lowerKey = key.toLowerCase();
+      const isTokenKey = lowerKey.includes("token") && !NON_SECRET_TOKEN_KEYS.has(lowerKey);
       // Redact sensitive data and PII
       if (
         lowerKey.includes("fullname") ||
         lowerKey.includes("password") ||
         lowerKey.includes("email") ||
         lowerKey.includes("phone") ||
-        lowerKey.includes("token") ||
+        isTokenKey ||
         lowerKey.includes("secret") ||
         lowerKey.includes("card") ||
         lowerKey.includes("cvv")

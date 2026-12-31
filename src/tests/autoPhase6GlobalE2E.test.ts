@@ -1,5 +1,46 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
+
+vi.mock("../config/firebase-admin", () => {
+  const emptySnap = { docs: [], empty: true, size: 0 };
+  const makeQuery = (): Record<string, unknown> => {
+    const query: Record<string, unknown> = {
+      where: () => query,
+      orderBy: () => query,
+      limit: () => query,
+      offset: () => query,
+      get: async () => emptySnap,
+    };
+    return query;
+  };
+  return {
+    admin: {
+      apps: [{ name: "[DEFAULT]" }],
+      auth: () => ({ verifyIdToken: vi.fn() }),
+      firestore: {
+        FieldValue: {
+          serverTimestamp: () => new Date().toISOString(),
+          increment: (n: number) => n,
+        },
+      },
+    },
+    db: {
+      collection: () => ({
+        ...makeQuery(),
+        doc: (id = "mock_id") => ({
+          id,
+          get: async () => ({ exists: false, id, data: () => undefined }),
+          set: async () => undefined,
+          update: async () => undefined,
+        }),
+      }),
+      batch: () => ({ set: vi.fn(), commit: async () => undefined }),
+    },
+    isFirebaseReady: () => true,
+    getFirebaseInitState: () => "READY",
+  };
+});
+
 import app from "../../app";
 import {
   canTransitionStatus,

@@ -66,7 +66,7 @@ describe("Remediation C-10: Idempotence des commandes invités et contraintes de
 
   it("garantit l'isolation du harnais de test (Remédiation C-02)", () => {
     expect(process.env.NODE_ENV).toBe("test");
-    expect(process.env.FIREBASE_PROJECT_ID).toBe("olmart-test-harness");
+    expect(["demo-olmart-test", "olmart-test-harness"]).toContain(process.env.FIREBASE_PROJECT_ID);
     expect(process.env.FIREBASE_PROJECT_ID).not.toContain("ai-studio-");
   });
 });

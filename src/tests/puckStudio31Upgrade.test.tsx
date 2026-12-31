@@ -213,14 +213,14 @@ describe("Olmart Studio 3.1.0.0 — Full Puck Capabilities & Security Suite", ()
     );
 
     const blocksTab = dom.querySelector('[data-testid="tree-tab-puck-blocks-btn"]') as HTMLButtonElement | null;
-    act(() => { blocksTab?.click(); });
+    await act(async () => { blocksTab?.click(); await new Promise((r) => setTimeout(r, 0)); });
     let presetBtn: HTMLButtonElement | null = null;
     for (let i = 0; i < 40 && !presetBtn; i += 1) {
       await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
       presetBtn = dom.querySelector('[data-testid="puck-preset-insert-parapharmacie-soins"]') as HTMLButtonElement | null;
     }
     expect(presetBtn).toBeTruthy();
-    act(() => { presetBtn?.click(); });
+    await act(async () => { presetBtn?.click(); await new Promise((r) => setTimeout(r, 0)); });
 
     const emitted = onPuckDataChange.mock.calls.at(-1)?.[0] as { content: Array<{ type: string }> };
     expect(emitted.content.some((b) => b.type === "SectionContainer")).toBe(true);

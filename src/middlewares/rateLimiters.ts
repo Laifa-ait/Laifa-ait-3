@@ -4,6 +4,7 @@ import Redis from "ioredis";
 import { safeLogger } from "../utils/logger";
 
 let redisClient: Redis | null = null;
+let hasLoggedMemoryFallback = false;
 
 /**
  * Creates a distributed RedisStore if REDIS_URL is configured in environment.
@@ -13,7 +14,8 @@ let redisClient: Redis | null = null;
 function createStore(prefix: string) {
   const redisUrl = process.env.REDIS_URL;
   if (!redisUrl) {
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" && !hasLoggedMemoryFallback) {
+      hasLoggedMemoryFallback = true;
       safeLogger.info("[Olmart RateLimiter] REDIS_URL not configured. Running with robust per-instance memory store fallback.");
     }
     return undefined; // Default memory store

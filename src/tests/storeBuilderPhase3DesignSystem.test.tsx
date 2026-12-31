@@ -78,15 +78,15 @@ describe("Studio Vendeur Olmart — Phase 3 : Design System Unifié, RTL Arabe &
     const calquesBtn = dom.querySelector('[data-testid="tree-tab-sections-btn"]') as HTMLButtonElement;
     const ajouterBtn = dom.querySelector('[data-testid="tree-tab-puck-blocks-btn"]') as HTMLButtonElement;
     expect(dom.querySelector('[data-testid="tree-flat-sections-list"]')).not.toBeNull();
-    act(() => { ajouterBtn.click(); });
+    await act(async () => { ajouterBtn.click(); await new Promise((r) => setTimeout(r, 0)); });
     let spacerBtn: HTMLButtonElement | null = null;
     for (let i = 0; i < 40 && !spacerBtn; i += 1) {
       await act(async () => { await new Promise((r) => setTimeout(r, 15)); });
       spacerBtn = dom.querySelector('[data-testid="puck-quick-insert-SpacerBlock"]') as HTMLButtonElement | null;
     }
     expect(spacerBtn).not.toBeNull();
-    act(() => { spacerBtn!.click(); });
-    act(() => { calquesBtn.click(); });
+    await act(async () => { spacerBtn!.click(); await new Promise((r) => setTimeout(r, 0)); });
+    await act(async () => { calquesBtn.click(); await new Promise((r) => setTimeout(r, 0)); });
     expect(dom.querySelector('[data-testid="unified-puck-layers-section"]')).not.toBeNull();
     expect(dom.querySelector('[data-testid="tree-flat-sections-list"]')).toBeNull();
   });

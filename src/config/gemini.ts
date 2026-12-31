@@ -132,7 +132,7 @@ ai.models.generateContent = async function (params: Parameters<typeof originalGe
             safeLogger.warn("[Gemini Resiliency] Model experienced transient error, falling back", {
               currentModel: localParams.model,
               fallbackModel,
-              status: String(status),
+              ...(status !== undefined ? { status: String(status) } : {}),
             });
             localParams.model = fallbackModel;
           }
@@ -151,7 +151,7 @@ ai.models.generateContent = async function (params: Parameters<typeof originalGe
 
         safeLogger.warn("[Gemini Resiliency] Attempt failed, retrying with backoff", {
           attempt,
-          status: String(status),
+          ...(status !== undefined ? { status: String(status) } : {}),
           delayMs: delay,
         });
         await new Promise((resolve) => setTimeout(resolve, delay));
