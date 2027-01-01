@@ -112,28 +112,18 @@ export const StudioColumnsLayout: React.FC<StudioColumnsLayoutProps> = ({
   const shouldRenderRight = showRightSidebar || mobileColumn === "inspector";
 
   const activeRailPanel: StudioRailPanel =
-    navMode === "theme" || navMode === "atelier"
-      ? "theme"
-      : navMode === "media" || navMode === "catalog"
-      ? "media"
-      : leftTab;
+    navMode === "pages" ? "pages" : navMode === "theme" || navMode === "atelier" ? "theme" : navMode === "media" || navMode === "catalog" ? "media" : leftTab;
 
   const handleSelectRailPanel = (panel: StudioRailPanel) => {
     if (panel === "structure" || panel === "blocks") {
-      setLeftTab(panel);
-      setNavMode("sections");
-      setShowLeftSidebar(true);
-      setShowRightSidebar(true);
-      setMobileColumn("tree");
+      setLeftTab(panel); setNavMode("sections"); setShowLeftSidebar(true); setShowRightSidebar(true); setMobileColumn("tree");
       return;
     }
-    if (panel === "theme") {
-      onSelectNavMode("theme");
-      setShowRightSidebar(true);
+    if (panel === "pages" || panel === "theme") {
+      onSelectNavMode(panel); setShowRightSidebar(true);
       return;
     }
-    onSelectNavMode(navMode === "media" ? "catalog" : "media");
-    setShowRightSidebar(true);
+    onSelectNavMode(navMode === "media" ? "catalog" : "media"); setShowRightSidebar(true);
   };
 
   return (

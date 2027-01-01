@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { Puck } from "@puckeditor/core";
+import { useTranslation } from "react-i18next";
+import { Puck, registerOverlayPortal } from "@puckeditor/core";
+import { PuckOverlayPortalProvider } from "../../../../components/Store/sections/usePuckOverlayPortal";
 import "@puckeditor/core/no-external.css";
 import "./puck-olmart-theme.css";
 import "./puck-drawer.css";
@@ -190,12 +192,11 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
   const effectiveViewport =
     canvasWidthPx !== null ? (canvasWidthPx < 768 ? "mobile" : canvasWidthPx < 1024 ? "tablet" : "desktop") : viewport;
   usePuckOverlayScaleFix(canvasZoom, isInteractiveMode);
+  const { i18n } = useTranslation();
   const editorLang =
     previewDir === "rtl"
       ? "ar"
-      : typeof document !== "undefined"
-        ? document.documentElement.lang
-        : "fr";
+      : i18n?.language || (typeof document !== "undefined" ? document.documentElement.lang : "fr") || "fr";
   const resolvedDictionary = useMemo(
     () => resolveOlmartPuckDictionary(editorLang),
     [editorLang]
@@ -203,6 +204,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
 
   return (
     <PuckEditorPresenceContext.Provider value={presenceValue}>
+      <PuckOverlayPortalProvider registrar={registerOverlayPortal}>
       <PuckStoreRuntimeProvider
         theme={theme}
         products={products}
@@ -239,6 +241,7 @@ export const PuckEditorAdapter: React.FC<PuckEditorAdapterProps> = ({
           </Puck>
         </div>
       </PuckStoreRuntimeProvider>
+      </PuckOverlayPortalProvider>
     </PuckEditorPresenceContext.Provider>
   );
 };

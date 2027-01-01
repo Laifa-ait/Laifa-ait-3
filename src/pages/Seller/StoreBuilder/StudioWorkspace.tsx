@@ -5,13 +5,13 @@ import { StudioColumnsLayout } from "./components/studio/StudioColumnsLayout";
 import { MobileStudioColumn } from "./components/studio/MobileStudioNavigation";
 import { MobileStudioBar } from "./components/studio/MobileStudioBar";
 import { StudioRecoveryAndConflictBar } from "./components/studio/StudioRecoveryAndConflictBar";
+import { StudioV4PageSwitcher } from "./components/studio/StudioV4PageSwitcher";
 import { lazyWithRetry } from "../../../utils/lazyWithRetry";
 import { StudioNavMode } from "./components/studio/studio.types";
-const StudioCommandPalette = lazyWithRetry(() => import("./components/studio/StudioCommandPalette"), "StudioCommandPalette");
-import { SaveStatus, CatalogLoadStatus } from "./hooks/useSellerStudio";
-import { StudioLocalBackupData } from "./hooks/studioBackupStorage";
+import type { StudioWorkspaceProps } from "./components/studio/studioWorkspace.types";
 import { useStudioWorkspaceEvents } from "./hooks/useStudioWorkspaceEvents";
 import { useStudioLiveConfigSync } from "./hooks/useStudioCustomPageAutoSave";
+import { useStudioV4WorkspaceController } from "./hooks/useStudioV4WorkspaceController";
 import { applyMediaToSection } from "./utils/studioMediaHandler";
 import { replaceMediaUrlInSections } from "./utils/studioMediaValidation";
 import { StudioMediaProvider } from "./context/StudioMediaContext";
@@ -19,46 +19,12 @@ import { useStudioStore } from "./store/useStudioStore";
 import { CanvasContextMenu } from "./components/studio/CanvasContextMenu";
 import { useCanvasContextMenu } from "./hooks/useCanvasContextMenu";
 import { copySectionStyleToClipboard, pasteStyleOntoSection } from "./hooks/studioKeyboardShortcuts";
-import {
-  CustomPageSection, CustomPageSectionType, CustomPageTheme,
-  SellerStoreConfig, StoreLayoutVersion, StoreHistoryEntry, MediaFolderCategory, MediaGalleryItem,
-} from "../../../domains/seller/customPage.types";
-import { Product } from "../../../domains/product/product.types";
+import type { CustomPageSection, CustomPageTheme } from "../../../domains/seller/customPage.types";
 import { PuckEditorAdapter } from "./engine/PuckEditorAdapter";
 import { resolveCustomPagePuckData } from "./engine/puckCustomPageHelper";
-import type { OlmartPuckData } from "./engine/puck.types";
 
-interface StudioWorkspaceProps {
-  saveStatus: SaveStatus; lastSaveError?: string | null; isPublishing?: boolean; conflictServerRev?: number;
-  hasActiveSubscription?: boolean; onOpenSubscriptionModal?: () => void;
-  storeConfig?: SellerStoreConfig | null; draftLayout?: StoreLayoutVersion | null; publishedLayout?: StoreLayoutVersion | null;
-  sections: CustomPageSection[]; puckData?: OlmartPuckData | Record<string, unknown> | null;
-  onPuckDataChange?: (nextData: OlmartPuckData, derivedSections: CustomPageSection[]) => void; products?: Product[];
-  catalogStatus?: CatalogLoadStatus; catalogError?: string | null; catalogTruncated?: boolean;
-  onReloadCatalog?: () => void | Promise<void>;
-  historyList?: StoreHistoryEntry[]; mediaGallery?: MediaGalleryItem[];
-  onUploadMedia?: (file: File, options?: { folder?: MediaFolderCategory; allowVideo?: boolean }) => Promise<MediaGalleryItem>;
-  onDeleteMedia?: (id: string) => Promise<void>;
-  isMediaUploading?: boolean; mediaUploadProgress?: number; mediaUploadError?: string | null;
-  selectedSectionId: string | null; setSelectedSectionId: (id: string | null) => void;
-  recoverableBackup?: StudioLocalBackupData | null;
-  onRestoreBackup?: () => void; onDismissBackup?: () => void;
-  onReloadServerVersion?: () => void | Promise<void>;
-  onForceOverwriteDraft?: () => unknown | Promise<unknown>;
-  addSection: (type: CustomPageSectionType, settings: Record<string, unknown>, title?: string) => void;
-  addSectionsBatch?: (items: Array<{ type: CustomPageSectionType; defaultSettings: Record<string, unknown>; defaultTitle?: string }>, insertAtIndex?: number) => void;
-  updateSection: (id: string, updatedData: Partial<CustomPageSection>) => void;
-  reorderSections: (fromIndex: number, toIndex: number) => void;
-  deleteSection: (id: string) => void; duplicateSection?: (id: string) => void;
-  toggleVisibility: (id: string) => void;
-  saveStoreConfig: (updatedConfig: Partial<SellerStoreConfig>, options?: { skipUndoPush?: boolean; silent?: boolean }) => Promise<void>;
-  onSaveDraft?: () => unknown | Promise<unknown>;
-  publishStudio: (changeSummary?: string) => boolean | void | Promise<boolean | void>;
-  onRollback?: (versionNumber: number) => boolean | void | Promise<boolean | void>;
-  onReplaceSections?: (sections: CustomPageSection[], newTheme?: CustomPageTheme) => void;
-  onExitStudio?: () => void; onOpenSponsorships?: () => void;
-  undo?: () => void; redo?: () => void; canUndo?: boolean; canRedo?: boolean;
-}
+const StudioCommandPalette = lazyWithRetry(() => import("./components/studio/StudioCommandPalette"), "StudioCommandPalette");
+export type { StudioWorkspaceProps };
 
 export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const {
@@ -83,6 +49,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
   const storeSelectedSectionId = useStudioStore((s) => s.selectedSectionId);
   const selectSectionInStore = useStudioStore((s) => s.selectSection);
   const activeCustomPageId = useStudioStore((s) => s.activeCustomPageId);
+  const setActiveCustomPageId = useStudioStore((s) => s.setActiveCustomPageId);
 
   const [navMode, setNavMode] = useState<StudioNavMode>("sections");
   const [mobileColumn, setMobileColumn] = useState<MobileStudioColumn>("canvas");
@@ -102,14 +69,25 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
     flushPendingStoreConfig, applyThemePatch,
   } = useStudioLiveConfigSync({ saveStatus, lastSaveError, storeConfig, activeCustomPageId, saveStoreConfig });
 
+  const v4 = useStudioV4WorkspaceController({
+    sellerId: effectiveStoreConfig?.sellerId,
+    onSubscriptionRequired: onOpenSubscriptionModal,
+  });
+
   const activeCustomPage = useMemo(() => {
-    if (!activeCustomPageId || !effectiveStoreConfig?.customPages) return null;
+    if (v4.canonicalEnabled || !activeCustomPageId || !effectiveStoreConfig?.customPages) return null;
     return effectiveStoreConfig.customPages.find((cp) => cp.id === activeCustomPageId) || null;
-  }, [activeCustomPageId, effectiveStoreConfig?.customPages]);
+  }, [activeCustomPageId, effectiveStoreConfig?.customPages, v4.canonicalEnabled]);
 
   const activeAdapterPuckData = useMemo(
-    () => (activeCustomPage ? resolveCustomPagePuckData(activeCustomPage, effectiveStoreConfig?.shopName) : puckData ?? draftLayout?.puckData),
-    [activeCustomPage, draftLayout?.puckData, effectiveStoreConfig?.shopName, puckData]
+    () => (
+      v4.canonicalEnabled
+        ? v4.activePuckDoc ?? { root: { props: { title: effectiveStoreConfig?.shopName || "Ma Boutique", schemaVersion: 4 } }, content: [] }
+        : activeCustomPage
+        ? resolveCustomPagePuckData(activeCustomPage, effectiveStoreConfig?.shopName)
+        : puckData ?? draftLayout?.puckData
+    ),
+    [activeCustomPage, draftLayout?.puckData, effectiveStoreConfig?.shopName, puckData, v4.activePuckDoc, v4.canonicalEnabled]
   );
 
   useStudioWorkspaceEvents({
@@ -119,18 +97,29 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
 
   const homePuckObj = (puckData ?? draftLayout?.puckData) as Record<string, unknown> | null | undefined;
   const pubPuckContent = (publishedLayout?.puckData as { content?: unknown[] } | undefined)?.content;
-  const isPublished = Boolean(publishedLayout && ((publishedLayout.sections?.length ?? 0) > 0 || (Array.isArray(pubPuckContent) && pubPuckContent.length > 0)));
-  const effectiveHomeBlockCount = Math.max(sections.length, Array.isArray(homePuckObj?.content) ? homePuckObj.content.length : 0);
-  const handleUndo = React.useCallback(() => { if (!canUndo) return; resetTransientPatch(); undo?.(); }, [canUndo, resetTransientPatch, undo]);
-  const handleRedo = React.useCallback(() => { if (!canRedo) return; resetTransientPatch(); redo?.(); }, [canRedo, resetTransientPatch, redo]);
-  const handleUnifiedSaveDraft = React.useCallback(async () => ((await flushPendingStoreConfig()) ? (onSaveDraft ? await onSaveDraft() : true) : false), [flushPendingStoreConfig, onSaveDraft]);
+  const isPublished = v4.canonicalEnabled
+    ? v4.activePageMeta?.status === "published"
+    : Boolean(publishedLayout && ((publishedLayout.sections?.length ?? 0) > 0 || (Array.isArray(pubPuckContent) && pubPuckContent.length > 0)));
+  const effectiveSave = v4.canonicalEnabled ? v4.pageDoc.saveStatus : effectiveSaveStatus;
+  const effectiveErr = v4.canonicalEnabled ? v4.pageDoc.lastSaveError : effectiveLastSaveError;
+  const effectivePublishing = v4.canonicalEnabled ? v4.pageDoc.isPublishing : isPublishing;
+  const effectiveVersion = v4.canonicalEnabled ? (v4.activePageMeta?.publishedVersion ?? 0) : publishedLayout?.versionNumber;
+  const effectiveDraftRev = v4.canonicalEnabled ? (v4.activePageMeta?.draftRevision ?? 0) : draftLayout?.draftRevision;
+  const effectiveConflictRev = v4.canonicalEnabled ? v4.pageDoc.conflictServerRev : props.conflictServerRev ?? draftLayout?.draftRevision;
+  const effectiveBlockCount = v4.canonicalEnabled
+    ? (v4.activePuckDoc?.content?.length ?? 0)
+    : Math.max(sections.length, Array.isArray(homePuckObj?.content) ? homePuckObj.content.length : 0);
+  const effectiveCanUndo = v4.canonicalEnabled ? v4.history.canUndo : Boolean(canUndo);
+  const effectiveCanRedo = v4.canonicalEnabled ? v4.history.canRedo : Boolean(canRedo);
+
+  const handleUndo = React.useCallback(() => { if (v4.canonicalEnabled) v4.history.undo(); else if (canUndo) { resetTransientPatch(); undo?.(); } }, [canUndo, resetTransientPatch, undo, v4.canonicalEnabled, v4.history]);
+  const handleRedo = React.useCallback(() => { if (v4.canonicalEnabled) v4.history.redo(); else if (canRedo) { resetTransientPatch(); redo?.(); } }, [canRedo, redo, resetTransientPatch, v4.canonicalEnabled, v4.history]);
+  const handleUnifiedSaveDraft = React.useCallback(async () => ((await flushPendingStoreConfig()) ? (v4.canonicalEnabled ? (await v4.pageDoc.flushDraft(false)) !== null : onSaveDraft ? await onSaveDraft() : true) : false), [flushPendingStoreConfig, onSaveDraft, v4.canonicalEnabled, v4.pageDoc]);
   const handleUnifiedPublish = React.useCallback(async (changeSummary?: string) => {
-    if (!hasActiveSubscription && onOpenSubscriptionModal) {
-      onOpenSubscriptionModal();
-      return false;
-    }
-    return (await flushPendingStoreConfig()) ? await publishStudio(changeSummary) : false;
-  }, [flushPendingStoreConfig, hasActiveSubscription, onOpenSubscriptionModal, publishStudio]);
+    if (!hasActiveSubscription && onOpenSubscriptionModal) { onOpenSubscriptionModal(); return false; }
+    if (!(await flushPendingStoreConfig())) return false;
+    return v4.canonicalEnabled ? await v4.pageDoc.publishPage(changeSummary) : await publishStudio(changeSummary);
+  }, [flushPendingStoreConfig, hasActiveSubscription, onOpenSubscriptionModal, publishStudio, v4.canonicalEnabled, v4.pageDoc]);
   const handleApplyFullArchetype = async (newSections: CustomPageSection[], newTheme: CustomPageTheme) => {
     applyThemePatch(newTheme);
     if (onReplaceSections) onReplaceSections(newSections, newTheme);
@@ -138,9 +127,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
     await persistStoreConfig({ theme: newTheme }, { skipUndoPush: Boolean(onReplaceSections) });
   };
   const handleSelectNavMode = React.useCallback((mode: StudioNavMode) => { setNavMode(mode); setShowRightSidebar(true); setMobileColumn(mode === "sections" ? "tree" : "inspector"); }, []);
-  const handleSelectMediaUrl = (url: string) => {
-    applyMediaToSection(selectedSection, url, updateSection, () => { setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector"); });
-  };
+  const handleSelectMediaUrl = (url: string) => applyMediaToSection(selectedSection, url, updateSection, () => { setNavMode("sections"); setShowRightSidebar(true); setMobileColumn("inspector"); });
   const handleReplaceMediaInSections = async (oldUrl: string, newUrl: string): Promise<number> => {
     const { nextSections, updatedConfigPatch, replacedCount } = replaceMediaUrlInSections(sections, effectiveStoreConfig, oldUrl, newUrl);
     if (replacedCount === 0) return 0;
@@ -149,55 +136,59 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
     if (updatedConfigPatch) await handleSaveStoreConfig(updatedConfigPatch);
     return replacedCount;
   };
-
-  const mediaContextValue = useMemo(() => ({
-    mediaGallery, onUploadMedia, isUploading: isMediaUploading, uploadProgress: mediaUploadProgress, uploadError: mediaUploadError,
-  }), [mediaGallery, onUploadMedia, isMediaUploading, mediaUploadProgress, mediaUploadError]);
+  const pageSwitcherSlot = (
+    <StudioV4PageSwitcher
+      canonicalEnabled={v4.canonicalEnabled}
+      pages={v4.pages}
+      legacyCustomPages={effectiveStoreConfig?.customPages}
+      activePageId={v4.canonicalEnabled ? v4.activePageId : (activeCustomPageId || "home")}
+      onSelectPage={(pid) => { if (v4.canonicalEnabled) void v4.selectPage(pid); else setActiveCustomPageId(pid === "home" ? null : pid); }}
+      onCreatePage={v4.createPage}
+      onOpenLegacyPages={() => handleSelectNavMode("pages")}
+    />
+  );
+  const mediaContextValue = useMemo(() => ({ mediaGallery, onUploadMedia, isUploading: isMediaUploading, uploadProgress: mediaUploadProgress, uploadError: mediaUploadError }), [mediaGallery, onUploadMedia, isMediaUploading, mediaUploadProgress, mediaUploadError]);
 
   return (
     <StudioMediaProvider value={mediaContextValue}>
-      <div
-        data-studio-theme={studioTheme}
-        data-testid="studio-workspace-root"
-        onContextMenu={handleContextMenu}
-        className="flex flex-col flex-1 h-full bg-[var(--studio-background)] text-[var(--studio-black)] overflow-hidden select-none min-w-0 min-h-0"
-      >
+      <div data-studio-theme={studioTheme} data-testid="studio-workspace-root" onContextMenu={handleContextMenu} className="flex flex-col flex-1 h-full bg-[var(--studio-background)] text-[var(--studio-black)] overflow-hidden select-none min-w-0 min-h-0">
         <div className="hidden md:block shrink-0">
           <StudioTopBar
-            viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
-            shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
-            hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
-            versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} sectionCount={effectiveHomeBlockCount} productCount={products.length} sections={sections} puckData={(puckData ?? draftLayout?.puckData) as Record<string, unknown> | null | undefined}
+            viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} saveStatus={effectiveSave} lastSaveError={effectiveErr} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
+            shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={effectivePublishing}
+            hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal} pageSwitcherSlot={pageSwitcherSlot}
+            versionNumber={effectiveVersion} draftRevision={effectiveDraftRev} sectionCount={effectiveBlockCount} productCount={products.length} sections={sections} puckData={activeAdapterPuckData as Record<string, unknown> | null | undefined}
             products={products} catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSelectNavMode={handleSelectNavMode}
             historyList={historyList} previewMode={isInteractiveMode ? "preview" : "edit"} onPreviewModeChange={(m) => setIsInteractiveMode(m === "preview")}
             onOpenAudit={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onSaveDraft={handleUnifiedSaveDraft} onPublish={handleUnifiedPublish} onRollback={onRollback} onExitStudio={onExitStudio}
-            onOpenSponsorships={onOpenSponsorships} canUndo={Boolean(canUndo)} canRedo={Boolean(canRedo)} onUndo={handleUndo} onRedo={handleRedo}
+            onOpenSponsorships={onOpenSponsorships} canUndo={effectiveCanUndo} canRedo={effectiveCanRedo} onUndo={handleUndo} onRedo={handleRedo}
           />
         </div>
         <MobileStudioBar
-          shopName={effectiveStoreConfig?.shopName || "Ma Boutique"} shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
+          shopName={effectiveStoreConfig?.shopName || "Ma Boutique"} shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={effectivePublishing}
           hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
-          versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError}
-          canUndo={Boolean(canUndo)} canRedo={Boolean(canRedo)} onUndo={handleUndo} onRedo={handleRedo} mobileColumn={mobileColumn}
-          setMobileColumn={setMobileColumn} navMode={navMode} onSelectNavMode={handleSelectNavMode} sections={sections} puckData={(puckData ?? draftLayout?.puckData) as Record<string, unknown> | null | undefined} products={products}
+          versionNumber={effectiveVersion} draftRevision={effectiveDraftRev} saveStatus={effectiveSave} lastSaveError={effectiveErr}
+          canUndo={effectiveCanUndo} canRedo={effectiveCanRedo} onUndo={handleUndo} onRedo={handleRedo} mobileColumn={mobileColumn}
+          setMobileColumn={setMobileColumn} navMode={navMode} onSelectNavMode={handleSelectNavMode} sections={sections} puckData={activeAdapterPuckData as Record<string, unknown> | null | undefined} products={products}
           catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} historyList={historyList} onSaveDraft={handleUnifiedSaveDraft} onPublish={handleUnifiedPublish}
           onRollback={onRollback} onOpenAudit={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenSponsorships={onOpenSponsorships} onExitStudio={onExitStudio}
         />
         <StudioRecoveryAndConflictBar
-          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={effectiveHomeBlockCount} serverRevision={props.conflictServerRev ?? draftLayout?.draftRevision}
+          saveStatus={effectiveSave} lastSaveError={effectiveErr} localSectionCount={effectiveBlockCount} serverRevision={effectiveConflictRev}
           sections={sections} onUploadMedia={onUploadMedia} onReplaceSections={onReplaceSections}
           recoverableBackup={recoverableBackup} onRestoreBackup={onRestoreBackup} onDismissBackup={onDismissBackup}
-          onReloadServerVersion={onReloadServerVersion} onForceOverwriteDraft={onForceOverwriteDraft}
+          onReloadServerVersion={v4.canonicalEnabled ? async () => { await v4.pageDoc.loadPage(v4.activePageId); } : onReloadServerVersion}
+          onForceOverwriteDraft={v4.canonicalEnabled ? () => v4.pageDoc.flushDraft(true) : onForceOverwriteDraft}
           onRetrySave={() => { void handleUnifiedSaveDraft(); }}
         />
         <PuckEditorAdapter
-          key={activeCustomPage ? `custom-page-${activeCustomPage.id}` : "home-page"}
-          sections={activeCustomPage ? [] : sections} puckData={activeAdapterPuckData} theme={currentTheme} products={products}
+          key={v4.canonicalEnabled ? `v4-page-${v4.activePageId}` : activeCustomPage ? `custom-page-${activeCustomPage.id}` : "home-page"}
+          sections={v4.canonicalEnabled || activeCustomPage ? [] : sections} puckData={activeAdapterPuckData as unknown as Record<string, unknown> | null | undefined} theme={currentTheme} products={products}
           storeConfig={effectiveStoreConfig} viewport={viewport} isInteractiveMode={isInteractiveMode}
           selectedSectionId={activeSectionId} onSelectSection={handleSelectSection}
           sectionGapPx={typeof currentTheme.spacingYPx === "number" ? currentTheme.spacingYPx : undefined}
-          onPuckDataChange={activeCustomPage ? handleCustomPagePuckChange : onPuckDataChange}
+          onPuckDataChange={v4.canonicalEnabled ? v4.handleCanvasPuckChange : activeCustomPage ? handleCustomPagePuckChange : onPuckDataChange}
         >
           <StudioColumnsLayout
             mobileColumn={mobileColumn} showLeftSidebar={showLeftSidebar} showRightSidebar={showRightSidebar} sections={sections}
@@ -213,7 +204,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
             isMediaUploading={isMediaUploading} mediaUploadProgress={mediaUploadProgress} mediaUploadError={mediaUploadError}
             updateSection={updateSection} handleSaveTheme={handleSaveTheme} setLiveThemeOverride={setLiveThemeOverride}
             onLiveStorePatch={handleLiveStorePatch} saveStoreConfig={handleSaveStoreConfig} handleApplyFullArchetype={handleApplyFullArchetype}
-            onReplaceSections={onReplaceSections} onSaveDraft={handleUnifiedSaveDraft} lastSaveError={effectiveLastSaveError}
+            onReplaceSections={onReplaceSections} onSaveDraft={handleUnifiedSaveDraft} lastSaveError={effectiveErr}
           />
         </PuckEditorAdapter>
         {isCommandPaletteOpen && (
@@ -222,7 +213,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
             onNavigatePage={(viewMode, slug) => window.dispatchEvent(new CustomEvent("studio:navigate-page", { detail: { viewMode, categorySlug: slug } }))}
             onToggleInteractiveMode={toggleInteractiveMode} isInteractiveMode={isInteractiveMode}
             onOpenAuditModal={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenQrModal={() => window.dispatchEvent(new CustomEvent("studio:open-qr"))}
-            onPublish={() => { void handleUnifiedPublish(); }} onUndo={handleUndo} onRedo={handleRedo} canUndo={canUndo} canRedo={canRedo} onSelectNavMode={handleSelectNavMode}
+            onPublish={() => { void handleUnifiedPublish(); }} onUndo={handleUndo} onRedo={handleRedo} canUndo={effectiveCanUndo} canRedo={effectiveCanRedo} onSelectNavMode={handleSelectNavMode}
             onDuplicateSelected={selectedSection && duplicateSection ? () => duplicateSection(selectedSection.id) : undefined}
             onCopySelectedStyle={selectedSection ? () => copySectionStyleToClipboard(selectedSection) : undefined}
             onPasteSelectedStyle={selectedSection ? () => pasteStyleOntoSection(selectedSection.id, sections, updateSection) : undefined}

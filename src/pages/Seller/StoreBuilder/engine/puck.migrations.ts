@@ -128,12 +128,4 @@ export function puckDataToOlmartSections(
   return extracted.map((sec, idx) => ({ ...sec, order: idx }));
 }
 
-export function isValidOlmartPuckDataStructure(
-  candidate: unknown
-): candidate is { root: { props?: Record<string, unknown> }; content: ComponentData[] } {
-  if (!candidate || typeof candidate !== "object") return false;
-  const record = candidate as Record<string, unknown>;
-  if (!Array.isArray(record.content)) return false;
-  if (!record.root || typeof record.root !== "object") return false;
-  return true;
-}
+export { isValidOlmartPuckDataStructure } from "./puckStructureGuard";

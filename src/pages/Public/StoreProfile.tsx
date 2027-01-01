@@ -21,9 +21,14 @@ import {
 } from "../../components/Store/useStoreFontLoader";
 import { buildFiveActsHomeLayout } from "../Seller/StoreBuilder/constants/fiveActsLayoutPreset";
 import { DEFAULT_MODERN_THEME } from "../Seller/StoreBuilder/constants/studioThemeDefaults";
-import { PuckPublicRenderer } from "../Seller/StoreBuilder/engine/PuckPublicRenderer";
-import { isValidOlmartPuckDataStructure } from "../Seller/StoreBuilder/engine/puck.migrations";
+import { lazyWithRetry } from "../../utils/lazyWithRetry";
+import { isValidOlmartPuckDataStructure } from "../Seller/StoreBuilder/engine/puckStructureGuard";
 import { useTranslation } from "react-i18next";
+
+const PuckPublicRenderer = lazyWithRetry(
+  () => import("../Seller/StoreBuilder/engine/PuckPublicRenderer").then((m) => ({ default: m.PuckPublicRenderer })),
+  "PuckPublicRenderer"
+);
 import { useStoreProfile } from "./hooks/useStoreProfile";
 import { PublicStoreInfo } from "./hooks/storeProfileVipHelper";
 import { apiPost } from "../../lib/api";
@@ -417,14 +422,24 @@ export const StoreProfile: React.FC = () => {
             isValidOlmartPuckDataStructure(publishedLayout?.puckData) &&
             publishedLayout.puckData.content.length > 0) ? (
           <div data-testid="storefront-public-sections" className="flex flex-col">
-            <PuckPublicRenderer
-              puckData={activeCustomPage ? activeCustomPage.puckData : publishedLayout?.puckData}
-              fallbackSections={displayedSections}
-              theme={theme}
-              products={products}
-              storeConfig={storeInfo as unknown as StoreConfig}
-              sectionGapPx={sectionGapPx}
-            />
+            <React.Suspense
+              fallback={
+                <div
+                  data-testid="puck-renderer-skeleton"
+                  aria-busy="true"
+                  className="min-h-[320px] w-full animate-pulse bg-[var(--store-surface,#ffffff)]"
+                />
+              }
+            >
+              <PuckPublicRenderer
+                puckData={activeCustomPage ? activeCustomPage.puckData : publishedLayout?.puckData}
+                fallbackSections={displayedSections}
+                theme={theme}
+                products={products}
+                storeConfig={storeInfo as unknown as StoreConfig}
+                sectionGapPx={sectionGapPx}
+              />
+            </React.Suspense>
             <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-6">
               <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} />
             </div>

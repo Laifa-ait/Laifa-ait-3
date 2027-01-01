@@ -213,7 +213,7 @@ describe("Seller Coupons Targeted Security & Routes Suite", () => {
         code: "SUMMER20",
         discountType: "percentage",
         discountValue: 20,
-        expiryDate: "2026-12-31T23:59:59.000Z",
+        expiryDate: new Date(Date.now() + 90 * 86_400_000).toISOString(),
         minOrderAmount: 1000,
         sellerId: "victim_seller_999", // Attempted spoofing
         createdBy: "victim_seller_999",
@@ -284,7 +284,7 @@ describe("Seller Coupons Targeted Security & Routes Suite", () => {
           code: "DUPLICATE10",
           discountType: "percentage",
           discountValue: 10,
-          expiryDate: "2026-12-31T23:59:59.000Z",
+          expiryDate: new Date(Date.now() + 90 * 86_400_000).toISOString(),
         });
 
       expect(res.status).toBe(400);

@@ -59,6 +59,7 @@ interface StudioTopBarProps {
   onRollback?: (versionNumber: number) => boolean | void | Promise<boolean | void>;
   onExitStudio?: () => void;
   onOpenSponsorships?: () => void;
+  pageSwitcherSlot?: React.ReactNode;
 }
 
 const VIEWPORT_OPTIONS = [
@@ -74,7 +75,7 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   historyList = [], saveStatus, lastSaveError, canUndo = false, canRedo = false, onUndo, onRedo,
   viewport, setViewport, onViewportChange, isFullWidthCanvas = false, onSetFullWidthCanvas, previewMode = "edit", onPreviewModeChange,
   onOpenAudit, onOpenCommandPalette, onSaveDraft, onPublish, onRollback,
-  onExitStudio, onOpenSponsorships,
+  onExitStudio, onOpenSponsorships, pageSwitcherSlot,
 }) => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const hasPendingEdits =
@@ -128,6 +129,7 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
               )}
             </span>
           </div>
+          {pageSwitcherSlot}
         </div>
 
         <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">

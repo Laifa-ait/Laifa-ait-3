@@ -1,7 +1,7 @@
 import React from "react";
-import { Image as ImageIcon, Layers, LayoutGrid, Palette } from "lucide-react";
+import { Files, Image as ImageIcon, Layers, LayoutGrid, Palette } from "lucide-react";
 
-export type StudioRailPanel = "structure" | "blocks" | "theme" | "media";
+export type StudioRailPanel = "pages" | "structure" | "blocks" | "theme" | "media";
 
 interface StudioPluginRailProps {
   activePanel: StudioRailPanel;
@@ -15,6 +15,7 @@ const RAIL_ITEMS: ReadonlyArray<{
   title: string;
   Icon: React.ElementType;
 }> = [
+  { id: "pages", label: "Pages", title: "Pages de la boutique", Icon: Files },
   { id: "structure", label: "Structure", title: "Calques et structure de la page", Icon: Layers },
   { id: "blocks", label: "Blocs", title: "Bibliothèque de blocs", Icon: LayoutGrid },
   { id: "theme", label: "Thème", title: "Thème, couleurs et typographie", Icon: Palette },
@@ -34,7 +35,7 @@ export const StudioPluginRail: React.FC<StudioPluginRailProps> = ({
     >
       {RAIL_ITEMS.map(({ id, label, title, Icon }) => {
         const isActive =
-          id === "theme" || id === "media"
+          id === "pages" || id === "theme" || id === "media"
             ? activePanel === id
             : isLeftOpen && activePanel === id;
         return (

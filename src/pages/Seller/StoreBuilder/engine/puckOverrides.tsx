@@ -5,22 +5,7 @@ import { isDomainPuckComponentType } from "./adapters/section.adapter";
 import { useOlmartPuck, type OlmartPuckConfig } from "./puck.config";
 import { OlmartDrawerItem } from "./OlmartDrawerItem";
 import { useStudioStore, type StudioInspectorTab } from "../store/useStudioStore";
-
-interface ZoneListLookup { zone: string; index: number; length: number; }
-
-function findZonePosition(
-  data: { content?: Array<{ props?: { id?: string } }>; zones?: Record<string, Array<{ props?: { id?: string } }>> },
-  selector: { zone?: string; index?: number } | null | undefined,
-  itemId: string
-): ZoneListLookup | null {
-  if (selector?.zone && typeof selector.index === "number") {
-    const zoneList = selector.zone === "root:default-zone" ? data.content || [] : data.zones?.[selector.zone] || [];
-    if (zoneList.length > 0) return { zone: selector.zone, index: selector.index, length: zoneList.length };
-  }
-  const rootList = data.content || [];
-  const rootIdx = rootList.findIndex((item) => item?.props?.id === itemId);
-  return rootIdx >= 0 ? { zone: "root:default-zone", index: rootIdx, length: rootList.length } : null;
-}
+import { findNodeSlotLocation, type MinimalSlotTreeData } from "./puckSlotTree";
 
 const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar"]> = ({
   label, children, parentAction, dragHandle,
@@ -37,12 +22,10 @@ const OlmartUnifiedActionBar: NonNullable<Overrides<OlmartPuckConfig>["actionBar
   const isLocked = Boolean(rawProps.isLocked);
   const isVisible = rawProps.isVisible !== false;
 
-  const zonePos = itemId
-    ? findZonePosition(
-        puckData as { content?: Array<{ props?: { id?: string } }>; zones?: Record<string, Array<{ props?: { id?: string } }>> },
-        itemSelector, itemId
-      )
+  const loc = itemId
+    ? findNodeSlotLocation(puckData as MinimalSlotTreeData, itemId, itemSelector)
     : null;
+  const zonePos = loc ? { zone: loc.zone, index: loc.index, length: loc.list.length } : null;
 
   const canMoveUp = Boolean(zonePos && zonePos.index > 0 && !isLocked);
   const canMoveDown = Boolean(zonePos && zonePos.index < zonePos.length - 1 && !isLocked);

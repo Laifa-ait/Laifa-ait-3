@@ -10,50 +10,14 @@ import {
   useCopiedBlockStyle,
 } from "./adapters/atelierStyleClipboard";
 
-interface MinimalZoneNode {
-  props?: Record<string, unknown>;
-}
+import { resolveSlotNodeList, type MinimalSlotNode, type MinimalSlotTreeData } from "./puckSlotTree";
 
-interface MinimalZoneData {
-  content?: MinimalZoneNode[];
-  zones?: Record<string, MinimalZoneNode[]>;
-}
-
-function getNodeId(node: MinimalZoneNode | undefined): string {
+function getNodeId(node: MinimalSlotNode | undefined): string {
   return typeof node?.props?.id === "string" ? node.props.id : "";
 }
 
-function findSlotInNodes(nodes: unknown, parentId: string, slotKey: string): MinimalZoneNode[] | null {
-  if (!Array.isArray(nodes)) return null;
-  for (const raw of nodes) {
-    if (!raw || typeof raw !== "object") continue;
-    const node = raw as MinimalZoneNode;
-    if (getNodeId(node) === parentId && node.props && Array.isArray(node.props[slotKey])) {
-      return node.props[slotKey] as MinimalZoneNode[];
-    }
-    if (node.props) {
-      for (const val of Object.values(node.props)) {
-        if (Array.isArray(val)) {
-          const hit = findSlotInNodes(val, parentId, slotKey);
-          if (hit) return hit;
-        }
-      }
-    }
-  }
-  return null;
-}
-
-export function resolveZoneListForToolbar(data: MinimalZoneData, zone: string): MinimalZoneNode[] {
-  if (zone === "root:default-zone") return data.content || [];
-  if (data.zones && Array.isArray(data.zones[zone])) return data.zones[zone];
-  const sep = zone.indexOf(":");
-  if (sep > 0) {
-    const parentId = zone.slice(0, sep);
-    const slotKey = zone.slice(sep + 1);
-    const nested = findSlotInNodes(data.content, parentId, slotKey);
-    if (nested) return nested;
-  }
-  return [];
+export function resolveZoneListForToolbar(data: MinimalSlotTreeData, zone: string): MinimalSlotNode[] {
+  return resolveSlotNodeList(data, zone);
 }
 
 /**
@@ -72,7 +36,7 @@ export const PuckBlockActionToolbar: React.FC = () => {
 
   const itemId = typeof selectedItem.props?.id === "string" ? selectedItem.props.id : "";
   const zone = itemSelector?.zone || "root:default-zone";
-  const zoneList = resolveZoneListForToolbar(puckData as MinimalZoneData, zone);
+  const zoneList = resolveZoneListForToolbar(puckData as MinimalSlotTreeData, zone);
   const index =
     typeof itemSelector?.index === "number" && getNodeId(zoneList[itemSelector.index]) === itemId
       ? itemSelector.index
