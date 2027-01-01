@@ -10,6 +10,7 @@ import sellerCouponRouter from "./controllers/SellerCouponController";
 import sellerSponsoredCampaignRouter from "../sponsorship/controllers/sellerSponsoredCampaign.controller";
 import sellerSubscriptionRouter from "./controllers/SellerSubscriptionController";
 import sellerStudioRouter from "./controllers/SellerStudioController";
+import sellerStudioV4Router from "./controllers/SellerStudioV4Controller";
 import sellerMarketingRouter from "./controllers/SellerMarketingController";
 
 const router = Router();
@@ -26,6 +27,7 @@ router.use(sellerCouponRouter);
 router.use(sellerSponsoredCampaignRouter);
 router.use(sellerSubscriptionRouter);
 router.use(sellerStudioRouter);
+router.use(sellerStudioV4Router);
 router.use(sellerMarketingRouter);
 
 export default router;

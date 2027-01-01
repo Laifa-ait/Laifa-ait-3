@@ -117,7 +117,10 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
     deleteSection, addSection, onReplaceSections, setShowRightSidebar, setNavMode, setMobileColumn, setIsCommandPaletteOpen, onSelectSection: handleSelectSection,
   });
 
-  const isPublished = Boolean(publishedLayout && publishedLayout.sections?.length > 0);
+  const homePuckObj = (puckData ?? draftLayout?.puckData) as Record<string, unknown> | null | undefined;
+  const pubPuckContent = (publishedLayout?.puckData as { content?: unknown[] } | undefined)?.content;
+  const isPublished = Boolean(publishedLayout && ((publishedLayout.sections?.length ?? 0) > 0 || (Array.isArray(pubPuckContent) && pubPuckContent.length > 0)));
+  const effectiveHomeBlockCount = Math.max(sections.length, Array.isArray(homePuckObj?.content) ? homePuckObj.content.length : 0);
   const handleUndo = React.useCallback(() => { if (!canUndo) return; resetTransientPatch(); undo?.(); }, [canUndo, resetTransientPatch, undo]);
   const handleRedo = React.useCallback(() => { if (!canRedo) return; resetTransientPatch(); redo?.(); }, [canRedo, resetTransientPatch, redo]);
   const handleUnifiedSaveDraft = React.useCallback(async () => ((await flushPendingStoreConfig()) ? (onSaveDraft ? await onSaveDraft() : true) : false), [flushPendingStoreConfig, onSaveDraft]);
@@ -164,7 +167,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
             viewport={viewport} setViewport={setViewport} isFullWidthCanvas={isFullWidthCanvas} onSetFullWidthCanvas={setIsFullWidthCanvas} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} shopName={effectiveStoreConfig?.shopName || "Ma Boutique"}
             shopSlug={effectiveStoreConfig?.shopSlug} sellerId={effectiveStoreConfig?.sellerId} isPublished={isPublished} isPublishing={isPublishing}
             hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
-            versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} sectionCount={sections.length} productCount={products.length} sections={sections}
+            versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} sectionCount={effectiveHomeBlockCount} productCount={products.length} sections={sections} puckData={(puckData ?? draftLayout?.puckData) as Record<string, unknown> | null | undefined}
             products={products} catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} onSelectNavMode={handleSelectNavMode}
             historyList={historyList} previewMode={isInteractiveMode ? "preview" : "edit"} onPreviewModeChange={(m) => setIsInteractiveMode(m === "preview")}
             onOpenAudit={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
@@ -177,12 +180,12 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = (props) => {
           hasActiveSubscription={hasActiveSubscription} onOpenSubscriptionModal={onOpenSubscriptionModal}
           versionNumber={publishedLayout?.versionNumber} draftRevision={draftLayout?.draftRevision} saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError}
           canUndo={Boolean(canUndo)} canRedo={Boolean(canRedo)} onUndo={handleUndo} onRedo={handleRedo} mobileColumn={mobileColumn}
-          setMobileColumn={setMobileColumn} navMode={navMode} onSelectNavMode={handleSelectNavMode} sections={sections} products={products}
+          setMobileColumn={setMobileColumn} navMode={navMode} onSelectNavMode={handleSelectNavMode} sections={sections} puckData={(puckData ?? draftLayout?.puckData) as Record<string, unknown> | null | undefined} products={products}
           catalogStatus={catalogStatus} storeConfig={effectiveStoreConfig} historyList={historyList} onSaveDraft={handleUnifiedSaveDraft} onPublish={handleUnifiedPublish}
           onRollback={onRollback} onOpenAudit={() => window.dispatchEvent(new CustomEvent("studio:open-audit"))} onOpenSponsorships={onOpenSponsorships} onExitStudio={onExitStudio}
         />
         <StudioRecoveryAndConflictBar
-          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={sections.length} serverRevision={props.conflictServerRev ?? draftLayout?.draftRevision}
+          saveStatus={effectiveSaveStatus} lastSaveError={effectiveLastSaveError} localSectionCount={effectiveHomeBlockCount} serverRevision={props.conflictServerRev ?? draftLayout?.draftRevision}
           sections={sections} onUploadMedia={onUploadMedia} onReplaceSections={onReplaceSections}
           recoverableBackup={recoverableBackup} onRestoreBackup={onRestoreBackup} onDismissBackup={onDismissBackup}
           onReloadServerVersion={onReloadServerVersion} onForceOverwriteDraft={onForceOverwriteDraft}

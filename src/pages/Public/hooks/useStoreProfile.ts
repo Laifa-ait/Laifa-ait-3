@@ -335,12 +335,15 @@ export function useStoreProfile() {
             }
 
             const hasPaidStudio = Boolean(shop.hasPaidStudioSubscription);
-            const validStudioLayout: StoreLayoutVersion | null =
+            const pubPuckContent = (shop.publishedLayout?.puckData as { content?: unknown[] } | undefined)?.content;
+            const hasStudioContent = Boolean(
               shop.publishedLayout &&
-              Array.isArray(shop.publishedLayout.sections) &&
-              shop.publishedLayout.sections.length > 0 &&
-              (isPreviewDraft || hasPaidStudio)
-                ? shop.publishedLayout
+              ((Array.isArray(shop.publishedLayout.sections) && shop.publishedLayout.sections.length > 0) ||
+                (Array.isArray(pubPuckContent) && pubPuckContent.length > 0))
+            );
+            const validStudioLayout: StoreLayoutVersion | null =
+              hasStudioContent && (isPreviewDraft || hasPaidStudio)
+                ? shop.publishedLayout!
                 : isPreviewDraft
                 ? {
                     versionNumber: 1,

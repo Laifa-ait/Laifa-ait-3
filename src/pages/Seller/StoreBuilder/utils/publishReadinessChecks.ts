@@ -33,6 +33,7 @@ export interface PublishReadinessReport {
 export function evaluatePublishReadiness(params: {
   storeConfig?: SellerStoreConfig | null;
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   products: Product[];
   catalogStatus?: CatalogLoadStatus;
   draftRevision?: number;
@@ -42,6 +43,7 @@ export function evaluatePublishReadiness(params: {
   const {
     storeConfig,
     sections,
+    puckData,
     products,
     catalogStatus = "loaded",
     draftRevision,
@@ -53,13 +55,14 @@ export function evaluatePublishReadiness(params: {
 
   const visibleSections = sections.filter((s) => s.isVisible !== false);
   const hiddenSections = sections.filter((s) => s.isVisible === false);
+  const puckBlockCount = Array.isArray(puckData?.content) ? puckData.content.length : 0;
   const activeProducts = products.filter(isCatalogProductPubliclyActive);
 
-  // 1. Blocage : Aucune section visible
-  if (visibleSections.length === 0) {
+  // 1. Blocage : Aucune section ni bloc visible
+  if (visibleSections.length === 0 && puckBlockCount === 0) {
     blockers.push({
       id: "no-visible-sections",
-      message: "Aucune section visible sur votre page d'accueil. Ajoutez ou affichez au moins une section avant de publier.",
+      message: "Aucune section ni bloc visible sur votre page d'accueil. Ajoutez au moins un élément avant de publier.",
       targetNav: "sections",
       actionLabel: "Gérer les sections",
     });
@@ -94,13 +97,16 @@ export function evaluatePublishReadiness(params: {
     }
   }
 
-  const emptyPublishedPages = (storeConfig?.customPages || []).filter(
-    (cp) => (cp.isPublished ?? true) && cp.templateId !== "collection" && (!Array.isArray(cp.sectionIds) || cp.sectionIds.length === 0)
-  );
+  const emptyPublishedPages = (storeConfig?.customPages || []).filter((cp) => {
+    const hasIds = Array.isArray(cp.sectionIds) && cp.sectionIds.length > 0;
+    const cpPuckContent = (cp.puckData as { content?: unknown[] } | undefined)?.content;
+    const hasPuck = Array.isArray(cpPuckContent) && cpPuckContent.length > 0;
+    return (cp.isPublished ?? true) && cp.templateId !== "collection" && !hasIds && !hasPuck;
+  });
   if (emptyPublishedPages.length > 0) {
     warnings.push({
       id: "empty-custom-pages",
-      message: `${emptyPublishedPages.length} page(s) personnalisée(s) publiée(s) ne contient aucune section.`,
+      message: `${emptyPublishedPages.length} page(s) personnalisée(s) publiée(s) ne contient aucun contenu.`,
       targetNav: "pages",
       actionLabel: "Vérifier les pages",
     });

@@ -9,7 +9,8 @@ import {
 } from "./puck.types";
 import { PUCK_MAX_NESTING_DEPTH } from "../../../../security/puckComponentAllowlist";
 
-export const SLOT_PROP_KEYS = ["children", "columnOne", "columnTwo", "columnThree"] as const;
+import { SLOT_PROP_KEYS } from "./puckSlotConstants";
+export { SLOT_PROP_KEYS };
 
 function getNodeOrder(node: ComponentData, sectionMap: Map<string, CustomPageSection>): number {
   const nodeId = typeof node.props?.id === "string" ? node.props.id : "";

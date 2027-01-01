@@ -11,7 +11,7 @@ import { deduplicateOversizedHeroMedia, OVERSIZED_INLINE_MEDIA_ERROR_MSG } from 
 import { assertTotalLayoutDocSize, prepareDraftPayload, runStudioTransaction, stableStringify, STUDIO_DRAFT_MERGE_FIELDS, STUDIO_OWNERSHIP_DEADLINE_MS, STUDIO_TX_DEADLINE_MS } from "./storeLayout.tx";
 import { assertDraftRevisionMatches, evaluateDraftPreRead, isDraftContentUnchanged, measureLayoutDocMetrics } from "./storeLayout.diagnostics";
 import { buildLegacyDraftDeletePayload, buildPublicProfileSyncFields, getStoreDraftRef, getStoreLayoutRef, hasPublicProfileMirrorChanges, initLegacyLayoutAtomically, readActiveDraftForPreCheck, readActiveDraftInTx, resolveDraftState } from "./storeLayout.storage";
-
+import { extractPuckReferencedProductIds, hasPublishableLayoutContent, pruneLayoutHistory } from "./storeLayout.helpers";
 const MAX_HISTORY_RETENTION = 10;
 
 export class StoreLayoutService {
@@ -175,8 +175,8 @@ export class StoreLayoutService {
     const [preSnap, preDraftSnap, configSnap] = await withFirestoreDeadline(Promise.all([layoutRef.get(), getStoreDraftRef(sellerId).get(), db.collection("store_configs").doc(sellerId).get().catch(() => null)]), 8_000, "studio.publishPreRead");
     if (!preSnap.exists) throw new Error("Aucun agencement trouvé pour cette boutique.");
     const preState = resolveDraftState(preDraftSnap, preSnap);
-    if (!preState.draft?.sections?.length) throw new Error("Le brouillon est vide. Impossible de publier un agencement sans sections.");
-    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, preState.draft.sections), 8_000, "studio.publishOwnership");
+    if (!hasPublishableLayoutContent(preState.draft)) throw new Error("Le brouillon est vide. Impossible de publier un agencement sans sections ni blocs.");
+    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, preState.draft?.sections || [], undefined, extractPuckReferencedProductIds(preState.draft?.puckData)), 8_000, "studio.publishOwnership");
     const shopSlug = configSnap?.exists ? (configSnap.data() as StoreConfig | undefined)?.shopSlug : undefined;
 
     const publishedVersion = await runStudioTransaction("studio.publishCommit", sellerId, async (t, tx) => {
@@ -184,14 +184,14 @@ export class StoreLayoutService {
       tx.assertActive();
       if (!doc.exists) throw new Error("Aucun agencement trouvé pour cette boutique.");
       const state = resolveDraftState(draftDoc, doc);
-      if (!state.draft?.sections?.length) throw new Error("Le brouillon est vide. Impossible de publier un agencement sans sections.");
-      if (typeof expectedRevision === "number" && typeof state.draft.draftRevision === "number" && state.draft.draftRevision !== expectedRevision) {
-        throw new Error(`Conflit de révision (CONFLICT_NEWER_VERSION) lors de la publication : rév. serveur #${state.draft.draftRevision} vs soumise #${expectedRevision}.`);
+      if (!hasPublishableLayoutContent(state.draft)) throw new Error("Le brouillon est vide. Impossible de publier un agencement sans sections ni blocs.");
+      if (typeof expectedRevision === "number" && typeof state.draft!.draftRevision === "number" && state.draft!.draftRevision !== expectedRevision) {
+        throw new Error(`Conflit de révision (CONFLICT_NEWER_VERSION) lors de la publication : rév. serveur #${state.draft!.draftRevision} vs soumise #${expectedRevision}.`);
       }
       const newVersionNumber = state.currentVersion + 1;
       const nextPublished: StoreLayoutVersion = stripUndefinedDeep({
-        versionNumber: newVersionNumber, sections: state.draft.sections, status: "published" as const,
-        ...(state.draft.puckData ? { puckData: state.draft.puckData, puckSchemaVersion: state.draft.puckSchemaVersion ?? 3 } : {}),
+        versionNumber: newVersionNumber, sections: state.draft!.sections, status: "published" as const,
+        ...(state.draft!.puckData ? { puckData: state.draft!.puckData, puckSchemaVersion: state.draft!.puckSchemaVersion ?? 3 } : {}),
         publishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         changeSummary: changeSummary || "Mise en ligne de l'agencement",
       });
@@ -205,6 +205,7 @@ export class StoreLayoutService {
       });
       return nextPublished;
     });
+    await pruneLayoutHistory(layoutRef, MAX_HISTORY_RETENTION);
     invalidatePublicStorefrontCache(sellerId, shopSlug);
     return publishedVersion;
   }
@@ -214,13 +215,12 @@ export class StoreLayoutService {
     const draftRef = getStoreDraftRef(sellerId);
     const historyRef = layoutRef.collection("history").doc(String(versionNumber));
     const [historyPreSnap, configSnap] = await withFirestoreDeadline(
-      Promise.all([historyRef.get(), db.collection("store_configs").doc(sellerId).get().catch(() => null)]),
-      8_000,
-      "studio.rollbackPreRead"
+      Promise.all([historyRef.get(), db.collection("store_configs").doc(sellerId).get().catch(() => null)]), 8_000, "studio.rollbackPreRead"
     );
     if (!historyPreSnap.exists) throw new Error(`La version historique #${versionNumber} est introuvable.`);
     const shopSlug = configSnap?.exists ? (configSnap.data() as StoreConfig | undefined)?.shopSlug : undefined;
-    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, (historyPreSnap.data()?.snapshot as StoreLayoutVersion)?.sections || []), 8_000, "studio.rollbackOwnership");
+    const preSnapData = historyPreSnap.data()?.snapshot as StoreLayoutVersion | undefined;
+    await withFirestoreDeadline(this.verifyProductOwnership(sellerId, preSnapData?.sections || [], undefined, extractPuckReferencedProductIds(preSnapData?.puckData)), 8_000, "studio.rollbackOwnership");
 
     const restoredDraft = await runStudioTransaction("studio.rollbackCommit", sellerId, async (t, tx) => {
       const [state, historyDoc] = await Promise.all([readActiveDraftInTx(t, sellerId), t.get(historyRef)]);

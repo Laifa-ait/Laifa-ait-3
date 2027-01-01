@@ -42,6 +42,7 @@ interface MobileStudioBarProps {
   navMode: StudioNavMode;
   onSelectNavMode: (mode: StudioNavMode) => void;
   sections: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   products: Product[];
   catalogStatus?: CatalogLoadStatus;
   storeConfig?: SellerStoreConfig | null;
@@ -58,7 +59,7 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
   shopName, shopSlug, sellerId, isPublished, isPublishing = false,
   hasActiveSubscription = true, onOpenSubscriptionModal, versionNumber = 1,
   draftRevision, saveStatus, lastSaveError, canUndo, canRedo, onUndo, onRedo,
-  mobileColumn, setMobileColumn, navMode, onSelectNavMode, sections, products,
+  mobileColumn, setMobileColumn, navMode, onSelectNavMode, sections, puckData, products,
   catalogStatus, storeConfig, historyList = [], onSaveDraft, onPublish,
   onRollback, onOpenAudit, onOpenSponsorships, onExitStudio,
 }) => {
@@ -70,7 +71,7 @@ export const MobileStudioBar: React.FC<MobileStudioBarProps> = ({
     modalPublishError, readinessReport, openPublishModal, closePublishModal, handleConfirmPublish,
   } = useStudioPublishModalController({
     hasActiveSubscription, onOpenSubscriptionModal, isPublishing, lastSaveError,
-    saveStatus, sections, products, catalogStatus, storeConfig, draftRevision, versionNumber, onPublish,
+    saveStatus, sections, puckData, products, catalogStatus, storeConfig, draftRevision, versionNumber, onPublish,
   });
 
   const hasPendingEdits =

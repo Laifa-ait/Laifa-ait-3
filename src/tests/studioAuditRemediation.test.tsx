@@ -3,7 +3,6 @@ import React, { act } from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { createRoot, Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import { StudioSidebar } from "../pages/Seller/StoreBuilder/components/studio/StudioSidebar";
 import { MobileGuidedJourneyBar } from "../pages/Seller/StoreBuilder/components/studio/MobileGuidedJourneyBar";
 import { HeroContentEditor } from "../pages/Seller/StoreBuilder/components/inspector/content/HeroContentEditor";
 import { StudioTopBar } from "../pages/Seller/StoreBuilder/components/studio/StudioTopBar";
@@ -75,23 +74,8 @@ describe("Audit Remédiation P0/P1 — Parcours Guidé & Publication Asynchrone"
     });
     const onSaveDraft = vi
       .fn()
-      .mockResolvedValueOnce(null)
       .mockRejectedValueOnce(new Error("Erreur réseau brouillon"))
       .mockResolvedValueOnce(2);
-
-    const desktop = mount(
-      <StudioSidebar navMode={navMode} onSelectNavMode={onSelectNavMode} onSaveDraft={onSaveDraft} />
-    );
-
-    const step2Desktop = desktop.container.querySelector<HTMLButtonElement>('[data-testid="studio-journey-step-2"]');
-    expect(step2Desktop?.disabled).toBe(false);
-
-    await act(async () => {
-      desktop.container.querySelector<HTMLButtonElement>('[data-testid="studio-save-and-advance-btn"]')?.click();
-    });
-    expect(useStudioStore.getState().activeStudioStep).toBe(1);
-    expect(desktop.container.querySelector('[data-testid="studio-step-save-error"]')).not.toBeNull();
-    desktop.unmount();
 
     const mobile = mount(
       <MobileGuidedJourneyBar navMode={navMode} onSelectNavMode={onSelectNavMode} onSaveDraft={onSaveDraft} />

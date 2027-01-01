@@ -31,6 +31,21 @@ const ARABIC_OR_GENERIC_FONTS = new Set([
 
 const PUCK_SLOT_KEYS = ["children", "columnOne", "columnTwo", "columnThree"] as const;
 
+export function collectPuckNodeTypes(puckData?: Record<string, unknown> | null): Set<string> {
+  const types = new Set<string>();
+  const walk = (nodes: unknown, depth: number): void => {
+    if (!Array.isArray(nodes) || depth > 8) return;
+    nodes.forEach((n) => {
+      if (!n || typeof n !== "object") return;
+      const obj = n as { type?: unknown; props?: Record<string, unknown> };
+      if (typeof obj.type === "string") types.add(obj.type);
+      PUCK_SLOT_KEYS.forEach((k) => walk(obj.props?.[k], depth + 1));
+    });
+  };
+  walk(puckData?.content, 0);
+  return types;
+}
+
 export function resolveAuditableColor(
   rawColor: unknown,
   theme: CustomPageTheme

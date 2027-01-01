@@ -11,6 +11,7 @@ import {
   LOCAL_BACKUP_DEBOUNCE_MS, parseServerRev, QUOTA_COOLDOWN_MS, QUOTA_ERROR_MSG,
 } from "./studioSaveErrors";
 import { deduplicateOversizedHeroMedia } from "../../../../security/studioInlineMediaGuard";
+import { OLMART_PUCK_SCHEMA_VERSION } from "../engine/puck.types";
 
 export type { StudioLocalBackupData };
 export type SaveStatus = "idle" | "unsaved" | "saving" | "retrying" | "saved" | "offline" | "error" | "conflict";
@@ -144,7 +145,7 @@ export function useStudioSaveManager(options?: StudioSaveManagerOptions) {
       const puckSnapshot = sourcePuck ? fastDeepClone(sourcePuck) : null;
       const payload = {
         sections: deduplicateOversizedHeroMedia(sanitizeStudioSections(targetSections)).sections,
-        ...(puckSnapshot ? { puckData: puckSnapshot, puckSchemaVersion: 3 } : {}),
+        ...(puckSnapshot ? { puckData: puckSnapshot, puckSchemaVersion: OLMART_PUCK_SCHEMA_VERSION } : {}),
         ...(typeof confirmedServerRevisionRef.current === "number" ? { expectedRevision: confirmedServerRevisionRef.current } : {}),
         ...(forceOverwrite ? { forceOverwrite: true } : {}),
       };

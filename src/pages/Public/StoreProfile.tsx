@@ -81,11 +81,15 @@ export const StoreProfile: React.FC = () => {
     }
   }, [pageSlug, loading, storeInfo, isDraftPreview, setActiveTab]);
 
+  const hasPublishedPuckContent = Boolean(
+    isValidOlmartPuckDataStructure(publishedLayout?.puckData) &&
+      publishedLayout.puckData.content.length > 0
+  );
   const showStudioStorefront = Boolean(
     isDraftPreview ||
       (storeInfo?.hasPaidStudioSubscription &&
-        publishedLayout?.sections &&
-        publishedLayout.sections.length > 0)
+        ((publishedLayout?.sections && publishedLayout.sections.length > 0) ||
+          hasPublishedPuckContent))
   );
 
   const theme = React.useMemo<CustomPageTheme>(() => {
@@ -100,6 +104,7 @@ export const StoreProfile: React.FC = () => {
     if (publishedLayout?.sections && publishedLayout.sections.length > 0) {
       return publishedLayout.sections;
     }
+    if (hasPublishedPuckContent) return [];
     return buildFiveActsHomeLayout(
       storeInfo?.shopName || "Notre Maison",
       storeInfo?.shopDescription || "Créations authentiques livrées dans les 69 wilayas.",
@@ -108,7 +113,7 @@ export const StoreProfile: React.FC = () => {
       "editorial-split",
       theme.sector || DEFAULT_MODERN_THEME.sector
     );
-  }, [showStudioStorefront, publishedLayout?.sections, storeInfo?.shopName, storeInfo?.shopDescription, storeInfo?.bannerUrl, products, theme.sector]);
+  }, [showStudioStorefront, publishedLayout?.sections, hasPublishedPuckContent, storeInfo?.shopName, storeInfo?.shopDescription, storeInfo?.bannerUrl, products, theme.sector]);
 
   const displayedSections = React.useMemo(() => {
     if (activeCustomPage?.sectionIds && activeCustomPage.sectionIds.length > 0) {
@@ -411,7 +416,7 @@ export const StoreProfile: React.FC = () => {
           (!activeCustomPage &&
             isValidOlmartPuckDataStructure(publishedLayout?.puckData) &&
             publishedLayout.puckData.content.length > 0) ? (
-          <div data-testid="storefront-public-sections" className="flex flex-col" style={{ gap: `${sectionGapPx}px` }}>
+          <div data-testid="storefront-public-sections" className="flex flex-col">
             <PuckPublicRenderer
               puckData={activeCustomPage ? activeCustomPage.puckData : publishedLayout?.puckData}
               fallbackSections={displayedSections}
@@ -420,7 +425,7 @@ export const StoreProfile: React.FC = () => {
               storeConfig={storeInfo as unknown as StoreConfig}
               sectionGapPx={sectionGapPx}
             />
-            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-6">
               <SellerCouponBanner sellerId={storeInfo.sellerId || storeInfo.id || storeInfo.uid} />
             </div>
           </div>

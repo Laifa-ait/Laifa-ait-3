@@ -3,6 +3,7 @@ import { StoreConfig, StoreLayoutVersion } from "../customPage.types";
 import { PublicShopDTO, PublicStorefrontProductDTO } from "../shop.types";
 import { buildPublicStorefrontProductDTO, buildWhitelistedShopDTO } from "../shopPublic.projection";
 import { LegacyStoreAdapter } from "./legacyStore.adapter";
+import { hasPublishableLayoutContent } from "./storeLayout.helpers";
 import { USER_STATUSES } from "../../user/user.status";
 import { redactStoreConfigForPublic } from "../../../security/studioCyberSecurity";
 import { serializeTimestampIso } from "../studioCatalogResolver";
@@ -245,13 +246,12 @@ export class StorePublicService {
     const dedicatedDraft = draftDoc?.exists ? (draftDoc.data()?.draft as StoreLayoutVersion | undefined) : undefined;
     const effectiveDraft = dedicatedDraft ?? layoutData?.draft;
     const pubSecs = Array.isArray(layoutData?.published?.sections) ? layoutData.published.sections : [];
-    const draftSecs = Array.isArray(effectiveDraft?.sections) ? effectiveDraft.sections : [];
     let publishedLayout: StoreLayoutVersion | null = null;
     if (isPreviewDraft) {
       const previewSource =
-        draftSecs.length > 0
+        hasPublishableLayoutContent(effectiveDraft)
           ? effectiveDraft
-          : pubSecs.length > 0
+          : hasPublishableLayoutContent(layoutData?.published)
           ? layoutData!.published
           : LegacyStoreAdapter.buildInitialLayoutVersion(storeConfig, products.map((p) => p.id));
       const previewRawSections = Array.isArray(previewSource?.sections) ? previewSource.sections : [];
@@ -262,7 +262,7 @@ export class StorePublicService {
           .filter((sec: { isVisible?: boolean }) => sec.isVisible !== false)
           .sort((a: { order?: number }, b: { order?: number }) => (a.order || 0) - (b.order || 0)),
       };
-    } else if (hasPaidStudioSubscription && pubSecs.length > 0) {
+    } else if (hasPaidStudioSubscription && hasPublishableLayoutContent(layoutData?.published)) {
       publishedLayout = {
         ...layoutData!.published,
         status: "published",

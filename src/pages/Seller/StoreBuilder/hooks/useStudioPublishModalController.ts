@@ -12,6 +12,7 @@ interface UseStudioPublishModalOptions {
   lastSaveError?: string | null;
   saveStatus: SaveStatus;
   sections?: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   products?: Product[];
   catalogStatus?: CatalogLoadStatus;
   storeConfig?: SellerStoreConfig | null;
@@ -31,6 +32,7 @@ export function useStudioPublishModalController({
   lastSaveError,
   saveStatus,
   sections,
+  puckData,
   products = [],
   catalogStatus,
   storeConfig,
@@ -50,6 +52,7 @@ export function useStudioPublishModalController({
     return evaluatePublishReadiness({
       storeConfig,
       sections,
+      puckData,
       products,
       catalogStatus,
       draftRevision,
@@ -62,7 +65,7 @@ export function useStudioPublishModalController({
         saveStatus === "error" ||
         saveStatus === "conflict",
     });
-  }, [isPublishModalOpen, catalogStatus, draftRevision, products, saveStatus, sections, storeConfig, versionNumber]);
+  }, [isPublishModalOpen, catalogStatus, draftRevision, products, puckData, saveStatus, sections, storeConfig, versionNumber]);
 
   const effectivePublishing = isPublishing || localPublishing;
   const modalPublishError =

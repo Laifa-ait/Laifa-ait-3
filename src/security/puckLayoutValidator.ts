@@ -204,26 +204,25 @@ export function validateAndSanitizePuckLayout(rawPayload: unknown): {
       ? (rawRoot.props as Record<string, unknown>)
       : {};
 
+  const cleanZones: Record<string, Array<{ type: string; props: Record<string, unknown> }>> = {};
+  if (doc.zones && typeof doc.zones === "object" && !Array.isArray(doc.zones)) {
+    const entries = Object.entries(doc.zones as Record<string, unknown>);
+    if (entries.length > 60) throw new Error("Nombre maximal de zones Puck (60) dépassé.");
+    for (const [zKey, zNodes] of entries) {
+      if (FORBIDDEN_KEYS.has(zKey) || !Array.isArray(zNodes)) continue;
+      const sanitized = validateNodeArray(zNodes, 1, state);
+      if (sanitized.length > 0) cleanZones[sanitizeStudioText(zKey).slice(0, 120)] = sanitized;
+    }
+  }
   const puckData: ValidatedPuckLayoutDocument = {
-    root: {
-      props: {
-        ...(typeof rawRootProps.title === "string"
-          ? { title: sanitizeStudioText(rawRootProps.title).slice(0, 160) }
-          : {}),
-        schemaVersion:
-          typeof rawRootProps.schemaVersion === "number" &&
-          Number.isFinite(rawRootProps.schemaVersion)
-            ? Math.max(1, Math.min(99, Math.round(rawRootProps.schemaVersion)))
-            : 3,
-        ...(typeof rawRootProps.pageSlug === "string" && rawRootProps.pageSlug.trim()
-          ? { pageSlug: sanitizeStudioText(rawRootProps.pageSlug).slice(0, 120) }
-          : {}),
-        ...(typeof rawRootProps.studioVersion === "string" && rawRootProps.studioVersion.trim()
-          ? { studioVersion: sanitizeStudioText(rawRootProps.studioVersion).slice(0, 24) }
-          : {}),
-      },
-    },
+    root: { props: {
+      ...(typeof rawRootProps.title === "string" ? { title: sanitizeStudioText(rawRootProps.title).slice(0, 160) } : {}),
+      schemaVersion: typeof rawRootProps.schemaVersion === "number" && Number.isFinite(rawRootProps.schemaVersion) ? Math.max(1, Math.min(99, Math.round(rawRootProps.schemaVersion))) : 3,
+      ...(typeof rawRootProps.pageSlug === "string" && rawRootProps.pageSlug.trim() ? { pageSlug: sanitizeStudioText(rawRootProps.pageSlug).slice(0, 120) } : {}),
+      ...(typeof rawRootProps.studioVersion === "string" && rawRootProps.studioVersion.trim() ? { studioVersion: sanitizeStudioText(rawRootProps.studioVersion).slice(0, 24) } : {}),
+    } },
     content: cleanContent,
+    ...(Object.keys(cleanZones).length > 0 ? { zones: cleanZones } : {}),
   };
 
   return { puckData, referencedProductIds: Array.from(state.productIds), nodeCount: state.nodeCount };

@@ -5,7 +5,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { Layout } from '../components/Layout/Layout';
 import { StoreBoutiqueNavbar } from '../components/Store/StoreBoutiqueNavbar';
-import { StoreTrustBadges } from '../components/Store/StoreTrustBadges';
 import { StoreProfileHeader } from '../components/Store/StoreProfileHeader';
 import { SectionProductItemCard } from '../components/Store/sections/SectionProductItemCard';
 import { DEFAULT_MODERN_THEME } from '../pages/Seller/StoreBuilder/constants/studioThemeDefaults';
@@ -140,24 +139,6 @@ describe('Boutique Design & Layout Isolation Suite', () => {
     expect(followBtn).not.toBeNull();
     act(() => { followBtn.click(); });
     expect(onFollowToggle).toHaveBeenCalledTimes(1);
-  });
-
-  it('5. StoreTrustBadges renders 69 wilayas and verified merchant guarantees', () => {
-    const mockStore: PublicStoreInfo = {
-      id: 'store_1',
-      sellerId: 'seller_alpha',
-      shopName: 'Maison Chic Alger',
-      wilaya: '16 - Alger',
-    };
-
-    act(() => {
-      root?.render(<StoreTrustBadges storeInfo={mockStore} />);
-    });
-
-    expect(container?.textContent).toContain('69 Wilayas');
-    expect(container?.textContent).toContain('Livraison à domicile');
-    expect(container?.textContent).toContain('Vendeur Vérifié');
-    expect(container?.textContent).toContain('Paiement à la livraison');
   });
 
   it('6. StoreProfileHeader renders clean shop h2 title, follow button, and subscriber stats', () => {

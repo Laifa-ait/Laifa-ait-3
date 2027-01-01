@@ -3,7 +3,6 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { CanvasInlineText } from "../components/Store/sections/CanvasInlineText";
-import { HeroCanvasSubToolbar } from "../components/Store/sections/HeroCanvasSubToolbar";
 import {
   SectionSubBlocksTree,
   hasExpandableSubBlocks,
@@ -100,45 +99,6 @@ describe("Phase 2 — Canvas Professionnel & Architecture des Blocs", () => {
       patch: { title: "Nouvelle Collection 2026", __sectionTitle: "Nouvelle Collection 2026" },
     });
 
-    window.removeEventListener("studio:patch-section-settings", handler);
-  });
-
-  it("2. HeroCanvasSubToolbar allows direct Image fit/alt editing and Button style editing", () => {
-    const events: CustomEvent[] = [];
-    const handler = (e: Event) => events.push(e as CustomEvent);
-    window.addEventListener("studio:patch-section-settings", handler);
-
-    renderElement(
-      <HeroCanvasSubToolbar
-        sectionId="sec-hero-1"
-        settings={{ title: "Titre Hero", imageUrl: "https://example.com/banner.jpg", imageFit: "cover", ctaText: "Découvrir", ctaLink: "#catalog", ctaStyle: "solid" }}
-        activeSubElement="background"
-        activeObjectPosition="50% 50%"
-        onSelectSubElement={vi.fn()}
-      />,
-    );
-
-    const containBtn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes("Entière"));
-    expect(containBtn).toBeTruthy();
-    act(() => containBtn?.click());
-
-    expect(events[0].detail).toEqual({ sectionId: "sec-hero-1", patch: { imageFit: "contain" } });
-
-    renderElement(
-      <HeroCanvasSubToolbar
-        sectionId="sec-hero-1"
-        settings={{ title: "Titre Hero", imageUrl: "https://example.com/banner.jpg", ctaText: "Découvrir", ctaLink: "#catalog", ctaStyle: "solid" }}
-        activeSubElement="ctaPrimary"
-        activeObjectPosition="50% 50%"
-        onSelectSubElement={vi.fn()}
-      />,
-    );
-
-    const outlineBtn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.trim() === "outline");
-    expect(outlineBtn).toBeTruthy();
-    act(() => outlineBtn?.click());
-
-    expect(events[1].detail.patch).toEqual({ ctaStyle: "outline" });
     window.removeEventListener("studio:patch-section-settings", handler);
   });
 

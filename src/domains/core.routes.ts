@@ -1,6 +1,7 @@
 import { Router } from "express";
 import sellerRouter from "./seller/seller.routes";
 import shopPublicRouter from "./seller/shopPublic.routes";
+import storePublicPageV4Router from "./seller/controllers/storePublicPageV4.controller";
 import buyerRouter from "./buyer/buyer.routes";
 import supportRouter from "./support/support.routes";
 import settingsRouter from "./home/settings.routes";
@@ -17,6 +18,7 @@ const router = Router();
 // Mount domain sub-routers
 router.use(sellerRouter);
 router.use(shopPublicRouter);
+router.use(storePublicPageV4Router);
 router.use(buyerRouter);
 router.use(supportRouter);
 router.use(publicHomeRouter);

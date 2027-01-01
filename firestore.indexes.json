@@ -360,6 +360,31 @@
         { "fieldPath": "segment", "order": "ASCENDING" },
         { "fieldPath": "__name__", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "history",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "pageId", "order": "ASCENDING" },
+        { "fieldPath": "kind", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "history",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "pageId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "assets",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "folder", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -371,6 +396,36 @@
     {
       "collectionGroup": "store_layouts",
       "fieldPath": "published",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "store_layout_drafts",
+      "fieldPath": "draft",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "drafts",
+      "fieldPath": "puckData",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "published",
+      "fieldPath": "puckData",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "history",
+      "fieldPath": "puckData",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "symbols",
+      "fieldPath": "draftData",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "symbols",
+      "fieldPath": "publishedData",
       "indexes": []
     }
   ]

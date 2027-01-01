@@ -15,6 +15,7 @@ import { DEFAULT_MODERN_THEME } from "../constants/studioThemeDefaults";
 import {
   auditLocalSectionOverrides,
   auditPuckBlocksContrast,
+  collectPuckNodeTypes,
   countDistinctLatinFontFamilies,
   hasFlatConsecutiveBackgrounds,
 } from "./storeContrastAuditor";
@@ -128,7 +129,7 @@ export function buildStoreQualityReport(params: {
     if (Array.isArray(val)) { val.forEach(walkBase64); return; }
     if (val && typeof val === "object") Object.values(val as Record<string, unknown>).forEach(walkBase64);
   };
-  walkBase64(visibleSections); walkBase64(storeConfig?.logoUrl); walkBase64(storeConfig?.bannerUrl);
+  walkBase64(visibleSections); walkBase64(puckData); walkBase64(storeConfig?.logoUrl); walkBase64(storeConfig?.bannerUrl);
   const weightStatus: AuditCheckStatus = inlineBase64Kb > 500 ? "fail" : inlineBase64Kb > 150 ? "warn" : "pass";
   score += weightStatus === "pass" ? 15 : weightStatus === "warn" ? 8 : 0;
 
@@ -148,7 +149,11 @@ export function buildStoreQualityReport(params: {
     if (isEmpty && !firstEmptySectionId) firstEmptySectionId = sec.id;
     return isEmpty;
   }).length;
-  const emptyCustomPagesCount = (storeConfig?.customPages || []).filter((cp) => (cp.isPublished ?? true) && Array.isArray(cp.sectionIds) && cp.sectionIds.length === 0).length;
+  const emptyCustomPagesCount = (storeConfig?.customPages || []).filter((cp) => {
+    const hasIds = Array.isArray(cp.sectionIds) && cp.sectionIds.length > 0;
+    const cpPuck = (cp.puckData as { content?: unknown[] } | undefined)?.content;
+    return (cp.isPublished ?? true) && !hasIds && !(Array.isArray(cpPuck) && cpPuck.length > 0);
+  }).length;
   const bodySize = theme.bodyFontSizePx ?? 15;
   const latinFontCount = countDistinctLatinFontFamilies(theme);
   const isFlatRhythm = hasFlatConsecutiveBackgrounds(visibleSections, theme);
@@ -163,11 +168,12 @@ export function buildStoreQualityReport(params: {
   const seoStatus: AuditCheckStatus = !effectiveSlug || (!metaTitle && metaDesc.length < 20) ? "fail" : metaTitle.length < 10 || metaDesc.length < 40 || pagesMissingSeo > 0 ? "warn" : "pass";
   score += seoStatus === "pass" ? 15 : seoStatus === "warn" ? 8 : 0;
 
-  // 6. Structure E-Commerce, Catalogue, Stocks & Livraison 69 Wilayas
-  const hasHero = visibleSections.some((s) => s.type === "hero_banner" || s.type === "promo_carousel");
-  const hasCategories = visibleSections.some((s) => s.type === "featured_categories");
-  const hasProducts = visibleSections.some((s) => ["featured_products", "product_grid", "best_sellers", "new_arrivals"].includes(s.type));
-  const hasTrust = visibleSections.some((s) => ["delivery_info", "verified_reviews", "faq_accordion", "return_policy", "contact_footer"].includes(s.type));
+  // 6. Structure E-Commerce, Catalogue, Stocks & Livraison 69 Wilayas (inclut blocs Puck purs)
+  const puckNodeTypes = collectPuckNodeTypes(puckData);
+  const hasHero = visibleSections.some((s) => s.type === "hero_banner" || s.type === "promo_carousel") || puckNodeTypes.has("HeroBannerBlock") || puckNodeTypes.has("PromoCarouselBlock") || (puckNodeTypes.has("AtomHeading") && puckNodeTypes.has("AtomImage"));
+  const hasCategories = visibleSections.some((s) => s.type === "featured_categories") || puckNodeTypes.has("FeaturedCategoriesBlock");
+  const hasProducts = visibleSections.some((s) => ["featured_products", "product_grid", "best_sellers", "new_arrivals"].includes(s.type)) || ["FeaturedProductsBlock", "ProductGridBlock", "BestSellersBlock", "NewArrivalsBlock"].some((t) => puckNodeTypes.has(t));
+  const hasTrust = visibleSections.some((s) => ["delivery_info", "verified_reviews", "faq_accordion", "return_policy", "contact_footer"].includes(s.type)) || ["DeliveryInfoBlock", "VerifiedReviewsBlock", "FaqAccordionBlock", "ReturnPolicyBlock", "ContactFooterBlock", "AtomWilayaFinder"].some((t) => puckNodeTypes.has(t));
   const activeCatalogProducts = products.filter(isCatalogProductPubliclyActive);
   const inStockCount = activeCatalogProducts.filter((p) => (p.stock ?? 0) > 0).length;
   const outOfStockCount = activeCatalogProducts.filter((p) => (p.stock ?? 0) <= 0).length;

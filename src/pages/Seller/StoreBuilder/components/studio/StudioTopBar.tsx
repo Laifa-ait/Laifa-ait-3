@@ -33,6 +33,7 @@ interface StudioTopBarProps {
   sectionCount?: number;
   productCount?: number;
   sections?: CustomPageSection[];
+  puckData?: Record<string, unknown> | null;
   products?: Product[];
   catalogStatus?: CatalogLoadStatus;
   storeConfig?: SellerStoreConfig | null;
@@ -69,7 +70,7 @@ const VIEWPORT_OPTIONS = [
 export const StudioTopBar: React.FC<StudioTopBarProps> = ({
   shopName, shopSlug, sellerId, isPublished = false, isPublishing = false,
   hasActiveSubscription = true, onOpenSubscriptionModal, versionNumber = 1, draftRevision,
-  sectionCount, sections, products = [], catalogStatus, storeConfig, onSelectNavMode,
+  sectionCount, sections, puckData, products = [], catalogStatus, storeConfig, onSelectNavMode,
   historyList = [], saveStatus, lastSaveError, canUndo = false, canRedo = false, onUndo, onRedo,
   viewport, setViewport, onViewportChange, isFullWidthCanvas = false, onSetFullWidthCanvas, previewMode = "edit", onPreviewModeChange,
   onOpenAudit, onOpenCommandPalette, onSaveDraft, onPublish, onRollback,
@@ -88,7 +89,7 @@ export const StudioTopBar: React.FC<StudioTopBarProps> = ({
     modalPublishError, readinessReport, openPublishModal, closePublishModal, handleConfirmPublish,
   } = useStudioPublishModalController({
     hasActiveSubscription, onOpenSubscriptionModal, isPublishing, lastSaveError,
-    saveStatus, sections, products, catalogStatus, storeConfig, draftRevision, versionNumber, onPublish,
+    saveStatus, sections, puckData, products, catalogStatus, storeConfig, draftRevision, versionNumber, onPublish,
   });
 
   const handleViewport = (vp: StudioViewport) => {

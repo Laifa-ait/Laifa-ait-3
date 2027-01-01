@@ -1108,6 +1108,54 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Protection Zero-Trust des collections canoniques Olmart Studio V4 (pages, symboles, médias)
+    // Lecture directe autorisée uniquement au propriétaire ou Admin ; exposition publique filtrée via /api/v1/public/stores/*
+    // Écriture exclusivement via le backend Express Admin SDK (/api/v1/seller/studio/* avec validation Zod + transactions ACID + expectedRevision strict)
+    match /store_pages/{sellerId} {
+      allow read: if isOwner(sellerId) || isAdmin();
+      allow write: if false;
+
+      match /pages/{pageId} {
+        allow read: if isOwner(sellerId) || isAdmin();
+        allow write: if false;
+      }
+
+      match /drafts/{pageId} {
+        allow read: if isOwner(sellerId) || isAdmin();
+        allow write: if false;
+      }
+
+      match /published/{pageId} {
+        allow read: if isOwner(sellerId) || isAdmin();
+        allow write: if false;
+      }
+
+      match /history/{historyId} {
+        allow read: if isOwner(sellerId) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    match /store_symbols/{sellerId} {
+      allow read: if isOwner(sellerId) || isAdmin();
+      allow write: if false;
+
+      match /symbols/{symbolId} {
+        allow read: if isOwner(sellerId) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    match /store_media/{sellerId} {
+      allow read: if isOwner(sellerId) || isAdmin();
+      allow write: if false;
+
+      match /assets/{assetId} {
+        allow read: if isOwner(sellerId) || isAdmin();
+        allow write: if false;
+      }
+    }
+
     // =========================================================================
     // 26. ARTISANS ACTIFS (Collections alignées avec le domaine artisan)
     // =========================================================================
